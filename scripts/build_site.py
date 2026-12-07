@@ -71,6 +71,7 @@ NAV = [
         ("going-further", "Going further", False),
         ("update-your-thesis", "Update your thesis", False),
         ("reviewer-checklist", "Reviewer checklist", False),
+        ("glossary", "Glossary", False),
     ]),
     # Only tools that exist; each is also linked from the page where it helps most.
     # The first entry (TOOLS_OVERVIEW) lists the others in the order a thesis needs
@@ -109,7 +110,7 @@ TAGS = {
     "Start here": ("start", ["get-started"]),
     "Need now": ("now", ["writing", "citations", "from-word"]),
     "If you have a draft": ("draft", ["bring-your-draft", "convert-to-latex"]),
-    "When stuck": ("stuck", ["troubleshooting", "how-do-i", "explain-my-error"]),
+    "When stuck": ("stuck", ["troubleshooting", "how-do-i", "explain-my-error", "glossary"]),
     "Before you submit": ("later", ["before-you-submit", "check-references", "check-pdf", "submission"]),
     "Optional": ("optional", ["tools", "settings-builder", "how-it-works", "going-further", "update-your-thesis",
                               "reviewer-checklist"]),

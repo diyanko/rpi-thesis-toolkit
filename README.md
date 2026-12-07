@@ -51,7 +51,8 @@ Follow the core path in order, or go straight to what you need.
   [Going further](docs/going-further.md) (advisor review, backups, AI help,
   every setting) · [Update your thesis](docs/update-your-thesis.md) (a newer
   formatting file) · [Reviewer checklist](docs/reviewer-checklist.md) (for
-  advisors, committee members, and OGE reviewers)
+  advisors, committee members, and OGE reviewers) · [Glossary](docs/glossary.md)
+  (LaTeX words in plain English)
 - **Tools** (in your browser; nothing is uploaded):
   [Tools overview](docs/tools.md) ·
   [Settings builder](docs/settings-builder.md) ·
