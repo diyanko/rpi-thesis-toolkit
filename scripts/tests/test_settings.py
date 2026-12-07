@@ -73,6 +73,21 @@ class Schema(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     settings.load(folder)
 
+    def test_pages_include_rows_of_the_one_table(self):
+        # Review: three pages kept their own copies of the settings table.
+        table = settings.load()["table"]
+        text, problems = settings.include("{{settings-table:degree,title}}\n\n{{settings-table}}", table, "docs/x.md")
+        self.assertEqual(problems, [])
+        part, whole = text.split("\n\n")
+        self.assertEqual(whole, table)
+        self.assertEqual(part.splitlines()[:2], table.splitlines()[:2])
+        self.assertEqual([line.split("|")[1].strip() for line in part.splitlines()[2:]], ["`degree`", "`title`"])
+        _, problems = settings.include("{{settings-table:title,nowhere}}", table, "docs/x.md")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("docs/x.md: {{settings-table:title,nowhere}} names no setting (nowhere)", problems[0])
+        for page in ("get-started", "settings-builder"):
+            self.assertNotIn("| `title` |", (ROOT / f"docs/{page}.md").read_text(encoding="utf-8"), page)
+
     @unittest.skipUnless(build_site.pandoc_ready(), "no Pandoc 3.11 or newer")
     def test_reference_table_online_and_offline(self):
         for offline in (False, True):
