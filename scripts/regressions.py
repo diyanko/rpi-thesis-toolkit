@@ -973,6 +973,121 @@ def case_class_alone_order(proj, work):
           "the recipe lists references alphabetically; the starter lists them in citation order")
 
 
+# ---- reference lists without biblatex (audit) --------------------------------
+# BibTeX (natbib with IEEEtran.bst) and a thebibliography list typed by hand
+# must get the biblatex route's layout: single spaced inside entries, one
+# blank line between them (manual 2.1, p. 16), REFERENCES at the top margin,
+# and a contents line with the right page number (manual 1.3, p. 4).
+
+BIBTEX_BIB = r"""
+@article{zkey,
+  author = {Zimmerman, Alicia and Brandt, Carl},
+  title = {Quixotic Zymurgy of Thin Films under Unusually Long Titles That Wrap Twice Over},
+  journal = {Journal of Odd Results}, year = {2019}, volume = {12}, pages = {1--9},
+}
+@book{whit1,
+  author = {Whitfield, Odessa},
+  title = {Wombat Cartography Handbook for Field Surveys in Difficult Terrain and Weather},
+  publisher = {Fictional Press}, address = {Troy}, year = {2017},
+}
+@book{whit2,
+  author = {Whitfield, Odessa},
+  title = {Xylophone Badger Atlas of Northern Regions and Their Many Valleys and Rivers},
+  publisher = {Fictional Press}, address = {Troy}, year = {2021},
+}
+@article{okey,
+  author = {{Vexillology Institute}},
+  title = {Pennant Archive Guidelines for Long-Term Preservation of Flags and Banners},
+  journal = {Journal of Odd Results}, year = {2020}, volume = {4}, pages = {5--8},
+}
+@article{akey,
+  author = {Abbott, Mira},
+  title = {Aardvark Kinematics in Shallow Burrows with Several Exits and Long Tunnels},
+  journal = {Journal of Odd Results}, year = {2015}, volume = {3}, pages = {10--20},
+}
+"""
+
+HAND_BIBLIOGRAPHY = "\\begin{thebibliography}{9}\n" + "".join(
+    "\\bibitem{%s} A. Author, \\emph{%s of a Long Study That Wraps onto a Second Line in "
+    "the Reference List}, Fictional Press, Troy, 2020.\n" % (key, word.capitalize())
+    for key, word in BIBOUT_WORD.items()) + "\\end{thebibliography}\n"
+
+
+def class_recipe():
+    """The first LaTeX block of 'Use just the class' in docs/bring-your-draft.md,
+    and the section's text."""
+    doc = read(ROOT / "docs/bring-your-draft.md")
+    section = doc[doc.index("## Already have a LaTeX thesis? Use just the class"):]
+    section = section[:section.index("\n## ", 10)]
+    begin = section.index("```latex") + 8
+    return section[begin: section.index("```", begin)], section
+
+
+def check_bibtex_layout(folder):
+    """Spacing, heading position, and contents line of a reference list made without biblatex."""
+    pdf = folder / "main.pdf"
+    entries = reference_entries(pdf)
+    check(len(entries) == 5, "expected 5 reference entries, found %d" % len(entries))
+    inside, between = bib_gaps(entries)
+    pitch = sorted(inside)[len(inside) // 2]
+    check(abs(pitch - 14.5) < 0.5, "line pitch inside entries %.2f pt; single spacing at 12 pt "
+          "is 14.5 pt" % pitch)
+    bad = [round(g, 2) for g in between if abs(g - 2 * pitch) > 0.5]
+    check(not bad, "gaps between entries %s pt; expected %.2f (one blank line)" % (bad, 2 * pitch))
+    pages = [" ".join((p.extract_text() or "").split()) for p in PdfReader(str(pdf)).pages]
+    first = next(i for i, t in enumerate(pages) if t.lower().startswith("references"))
+    heading = pdf_lines(pdf, first, first)[0][0]
+    check(abs(heading[0] - (792 - 84)) < 1.5,
+          "REFERENCES baseline %.1f pt from the top, not 84" % (792 - heading[0]))
+    toc = re.findall(r"\\contentsline \{chapter\}\{REFERENCES\}\{(\w+)\}", read(folder / "main.toc"))
+    check(len(toc) == 1, "%d REFERENCES lines in the contents, expected 1" % len(toc))
+    printed = pages[first].split()[-1]   # bottom-center number on an opening page
+    check(toc[0] == printed, "contents says REFERENCES is on page %s; it starts on page %s"
+          % (toc[0], printed))
+    contents = next(t for t in pages if t.lower().startswith("contents"))
+    check("REFERENCES" in contents, "REFERENCES is not on the contents page")
+
+
+def case_bib_bibtex_natbib(proj, work):
+    """Audit: with natbib and BibTeX (IEEEtran.bst), entries were double spaced inside,
+    REFERENCES was missing from the contents, and \\thesisreferences stopped.
+    Uses the BibTeX lines from docs/bring-your-draft.md."""
+    recipe, section = class_recipe()
+    begin = section.index("```latex", section.index("**Using BibTeX**")) + 8
+    bibtex = section[begin: section.index("```", begin)].strip()
+    check("\\thesisreferences[references]" in section, "fixture drift: the guide does not "
+          "show \\thesisreferences[references]")
+    lines = [l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l]
+    recipe = "\n".join(lines).replace("\\documentclass{rpi-thesis}",
+                                      "\\documentclass{rpi-thesis}\n" + bibtex, 1)
+    cites = "".join("Cite \\cite{%s}.\n" % key for key in BIBOUT_CITED)
+    recipe = recipe.replace("\\thesisreferences", cites + "\\thesisreferences[references]", 1)
+    alone = work / "alone"
+    alone.mkdir()
+    (alone / "rpi-thesis.cls").write_bytes((proj / "rpi-thesis.cls").read_bytes())
+    (alone / "references.bib").write_text(BIBTEX_BIB, encoding="utf-8")
+    (alone / "main.tex").write_text(recipe, encoding="utf-8")
+    code, out = latexmk(alone, work)
+    check(code == 0, "natbib and BibTeX recipe does not compile: " + tail(out))
+    check(re.search(r"\\bibstyle\{IEEEtran\}", read(alone / "main.aux")), "IEEEtran.bst not used")
+    check_bibtex_layout(alone)
+
+
+def case_bib_thebibliography(proj, work):
+    """Audit: a thebibliography list typed by hand was double spaced inside and not in the contents."""
+    recipe, _ = class_recipe()
+    lines = [l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l]
+    check("\\thesisreferences" in recipe, "fixture drift: no \\thesisreferences in the recipe")
+    recipe = "\n".join(lines).replace("\\thesisreferences", "See \\cite{zkey}.\n" + HAND_BIBLIOGRAPHY, 1)
+    alone = work / "alone"
+    alone.mkdir()
+    (alone / "rpi-thesis.cls").write_bytes((proj / "rpi-thesis.cls").read_bytes())
+    (alone / "main.tex").write_text(recipe, encoding="utf-8")
+    code, out = latexmk(alone, work)
+    check(code == 0, "thebibliography recipe does not compile: " + tail(out))
+    check_bibtex_layout(alone)
+
+
 CASES = {}
 
 
@@ -1002,6 +1117,10 @@ for _style in ("numeric", "apa", "mla", "chicago"):
 register("bib-output:chicago-own-setting", make_bib_output("chicago", own_setting=True),
          needs_pdf_text=True)
 register("class-alone-order", case_class_alone_order, needs_pdf_text=True)
+register("bib-bibtex:natbib", case_bib_bibtex_natbib,
+         tools=("latexmk", "pdflatex", "bibtex"), needs_pdf_text=True)
+register("bib-bibtex:thebibliography", case_bib_thebibliography,
+         tools=("latexmk", "pdflatex"), needs_pdf_text=True)
 
 
 # ---- class stress test and build-helper messages ------------------------------
@@ -1134,6 +1253,69 @@ def case_seal_underscore(proj, work):
     check("assets/my_seal.jpg" in text, "the placeholder does not show the seal path")
 
 
+def layout_warnings(proj):
+    """The class's layout warnings in main.log, each on one line."""
+    log = read(proj / "main.log").replace("\n", "")
+    return re.findall(r"Class rpi-thesis Warning: Page layout changed: (.*?)\. The class sets", log)
+
+
+def make_layout_guard(kind):
+    def case(proj, work):
+        """Audit: a margin or font-size line in preamble.tex (often added by an AI
+        helper) changed the layout OGE asks for without any message."""
+        expected = []
+        if kind == "geometry":
+            append(proj / "preamble.tex", "\\geometry{left=0.8in}\n"
+                   "\\renewcommand{\\normalsize}{\\fontsize{11pt}{13.6pt}\\selectfont}\n")
+            expected = ["left margin 0.8 in instead of 1 in", "text size 11 pt instead of 12 pt"]
+        elif kind == "newgeometry":
+            append(proj / "chapters/01-introduction.tex",
+                   "\\newgeometry{margin=0.8in}\nA page with narrow margins.\n\\restoregeometry\n")
+            expected = ["right margin 0.8 in instead of 1 in",
+                        "page number from the bottom edge 0.55 in instead of 0.75 in"]
+        elif kind == "landscape":   # pdflscape swaps the text height for a while: no warning
+            append(proj / "preamble.tex", "\\usepackage{pdflscape}\n")
+            append(proj / "chapters/01-introduction.tex",
+                   "\\begin{landscape}\nA landscape page.\n\\end{landscape}\n")
+        code, out = latex(proj, work)
+        check(code == 0, "the build stopped: " + tail(out))
+        found = layout_warnings(proj)
+        if not expected:
+            check(not found, "unexpected layout warning: " + "; ".join(found))
+            return
+        check(len(found) == 1, "%d layout warnings, expected 1" % len(found))
+        missing = [item for item in expected if item not in found[0]]
+        check(not missing, "the warning does not say %s: %s" % (missing, found[0]))
+    return case
+
+
+def case_seal_names(proj, work):
+    """Audit: a seal saved as rpi-seal.JPG or rpi-seal.jpeg (Overleaf and Linux are
+    case-sensitive) showed the placeholder; rpi-seal.jpg.jpg (Windows hides the
+    extension) gave no hint."""
+    for old in (proj / "assets").glob("rpi-seal.*"):
+        old.unlink()
+    image = subprocess.run(["kpsewhich", "example-image.jpg"], stdout=subprocess.PIPE,
+                           text=True).stdout.strip()
+    if not image:
+        raise Skip("needs example-image.jpg (mwe package)")
+    for name in ("rpi-seal.JPG", "rpi-seal.jpeg"):
+        seal = proj / "assets" / name
+        shutil.copy2(image, seal)
+        code, out = latex(proj, work)
+        check(code == 0, "%s stopped the build: %s" % (name, tail(out)))
+        log = read(proj / "main.log")
+        check("RPI seal not found" not in log, "%s was not used as the seal" % name)
+        check("assets/%s" % name in log.replace("\n", ""), "%s not read" % name)
+        seal.unlink()
+    shutil.copy2(image, proj / "assets/rpi-seal.jpg.jpg")
+    code, out = latex(proj, work)
+    check(code == 0, "rpi-seal.jpg.jpg stopped the build: " + tail(out))
+    log = read(proj / "main.log").replace("\n", "")
+    check("Found assets/rpi-seal.jpg.jpg: rename it to rpi-seal.jpg" in log,
+          "no hint to rename assets/rpi-seal.jpg.jpg")
+
+
 def case_build_first_error(proj, work):
     """Audit: a failed build printed the tail of latexmk's output and a stale
     Biber log instead of the first error and where it is."""
@@ -1194,6 +1376,9 @@ def case_build_biber_error(proj, work):
 
 register("contents-stress", case_contents_stress, tools=("pdflatex",), needs_pdf_text=True)
 register("seal-underscore", case_seal_underscore, tools=("pdflatex",), needs_pdf_text=True)
+for _kind in ("starter", "geometry", "newgeometry", "landscape"):
+    register("layout-guard:" + _kind, make_layout_guard(_kind), tools=("pdflatex",))
+register("seal-names", case_seal_names, tools=("pdflatex", "kpsewhich"))
 register("build-first-error", case_build_first_error)
 register("build-missing-figure", case_build_missing_figure)
 register("build-undefined", case_build_undefined)
