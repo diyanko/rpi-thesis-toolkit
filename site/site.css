@@ -503,8 +503,9 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .nav-menu-icon { width: 30px; height: 30px; flex: none; margin-top: 2px; }   /* the tool's doodle from the home page */
 .nav-menu-name { display: block; font-weight: 700; }
 .nav-menu-blurb { display: block; font-size: 0.85rem; color: var(--muted); }
+.os-list > .os-item > p { margin: 0 0 0.9rem; }   /* Get started: one system's install step; os-first.js puts the visitor's first */
 .nav-menu-all { margin-top: 4px; padding-top: 4px; border-top: 1.5px dashed var(--line); }   /* "All tools, in order": the overview page */
-.site-nav .nav-menu-tools .nav-menu-all a { padding-left: 54px; font-weight: 700; }   /* lines up with the tool names */
+.nav-menu-all-label { margin-left: 42px; font-weight: 700; }   /* lines up with the tool names; the row keeps the menu's padding */
 @media (max-width: 700px) {   /* phones: the menu opens across the header, under the links */
   .nav-menu { position: static; }
   .nav-menu-list { left: var(--gutter); right: var(--gutter); top: 100%; width: auto; max-width: none; }
@@ -842,21 +843,13 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .here-col .tk-icon { width: 36px; height: 36px; }
 .here-col li :is(a, strong) { display: inline-block; font-weight: 700; font-size: 1rem; }
 .here-col li p > span { display: block; }
-/* Phones: each part is a small tile with its icon and name, two to a row; the
-   page it opens explains the rest, so the one-line descriptions stay for laptops. */
+/* Phones: one part per line, each with its icon, name and one line, as on
+   laptops; only the icons and the padding get smaller. */
 @media (max-width: 600px) {
-  .here-col { padding: 16px 14px 14px; }
-  .here-col ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-  .here-col li, .here-col li:first-child {
-    align-items: center; gap: 8px; padding: 10px;
-    background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px 14px 9px 13px / 13px 9px 14px 10px;
-  }
-  .here-col .tk-icon { width: 26px; height: 26px; }
-  .here-col li p { font-size: 0.95rem; line-height: 1.25; }
-  .here-col li p > span { display: none; }
-  .here-col li { position: relative; }
-  .here-col li a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole tile opens it */
-  .here-col li:has(a:hover) { border-color: var(--line-strong); background: var(--card); }
+  .here-col { padding: 16px 14px 8px; }
+  .here-col .tk-icon { width: 30px; height: 30px; }
+  .here-col li { gap: 10px; padding: 8px 0; }
+  .here-col li p { line-height: 1.35; }
 }
 
 .home-foot {
