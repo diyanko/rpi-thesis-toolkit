@@ -4,6 +4,23 @@ How to write anything a student or contributor reads: the guide in `docs/`,
 the front-door pages, the website, LaTeX comments, issue forms, and error
 messages. When in doubt, choose the plainer sentence.
 
+## A toolkit, not a course
+
+Students come here to finish a thesis, not to learn LaTeX from scratch. Think
+of the guide as a toolkit: many small things that each help with one task.
+
+- **Lead with the task and the shortest path:** the steps or the answer
+  first, in as few words as work.
+- **Depth is optional.** Background, edge cases, and alternatives go in a
+  `<details>` with a clear summary, or behind a link to the page that
+  explains them ("Learn more" at the end of a section). A reader who skips
+  every fold still finishes the task.
+- **Every page opens with an "In short" box** under its title: at most three
+  lines, such as what you'll do, how long it takes, and what you need, or
+  the one-sentence answer ([component gallery](components.md#in-short)).
+- **Supportive and practical:** say what to do next, not everything there is
+  to know. Plain words; define a term in passing or leave it out.
+
 ## Audience
 
 - Readers are students at every level, from undergraduates to doctoral
@@ -254,8 +271,9 @@ further), and to the matching card in `site/index.html` and list in
 `README.md`. Otherwise add a section to an existing page. Each topic has
 one canonical page; elsewhere, link to it instead of repeating it.
 
-Open every page with one sentence saying who it is for and what they need
-first. End it so the next step is obvious: the previous/next links follow
+Open every page with its "In short" box ([above](#a-toolkit-not-a-course)),
+and give it a `description:` line in the front matter for search engines and
+link previews. End it so the next step is obvious: the previous/next links follow
 `NAV`, so add a closing link only when a different page is the better next step.
 Every page stands alone: a student may arrive from a search engine, so link to
 the exact section instead of writing "as described above" or "on the previous
