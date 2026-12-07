@@ -254,7 +254,9 @@ The seal belongs to RPI, so this unofficial starter doesn't include it.
    [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation).
 2. Save it in your project's `assets` folder as **`rpi-seal.jpg`** (or
    `rpi-seal.png` if it is a PNG). On Overleaf, upload it into `assets`.
-3. Compile again. The seal replaces the placeholder.
+3. Compile again. The seal replaces the placeholder. Still a placeholder?
+   Windows may have hidden a second extension (`rpi-seal.jpg.jpg`); the
+   build's reminder names the file to rename.
 
 ## Step 5: Make it yours
 

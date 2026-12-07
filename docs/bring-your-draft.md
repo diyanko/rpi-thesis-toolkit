@@ -285,6 +285,20 @@ instead. The class still puts one blank line between references (tested with
 numeric, APA, MLA, and Chicago author-date); check your PDF with any other
 style ([citations](citations.md#change-the-citation-style)).
 
+**Using BibTeX** (natbib, or a `.bst` style such as IEEEtran)? Replace the
+three biblatex lines with your own, for example:
+
+```latex
+\usepackage[numbers]{natbib}
+\bibliographystyle{IEEEtran}
+```
+
+Then name your `.bib` file, without `.bib`, in square brackets:
+`\thesisreferences[references]`. A `thebibliography` list typed by hand
+needs no `\thesisreferences`. Either way the class lays out the list as the
+biblatex route does: single spaced, one blank line between entries, titled
+REFERENCES, and listed in the contents.
+
 Saving in your editor, or clicking **Recompile** on Overleaf, also runs the
 bibliography step. Coming from RPI's official template?
 [The section above](#from-rpis-official-latex-template) maps its settings

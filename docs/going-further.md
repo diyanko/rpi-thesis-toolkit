@@ -514,7 +514,9 @@ Which file changes which part of the PDF is drawn in
 | Formatting rules | `rpi-thesis.cls` | Avoid: [updating the class](#update-the-formatting-safely) overwrites edits. Check [the requirements map](project/requirements.md) first |
 
 Extra geometry, spacing, caption, or heading packages in `preamble.tex` can
-silently break a requirement; prefer the documented settings. Also:
+break a requirement; prefer the documented settings. A changed paper size,
+margin, page-number distance, or text size gets a "Page layout changed"
+warning that names it; other changes go unnoticed. Also:
 
 - **Class options are rejected.** `\documentclass[11pt]{rpi-thesis}` stops with
   "Unsupported class option". The class always uses 12pt, US letter, one-sided.
