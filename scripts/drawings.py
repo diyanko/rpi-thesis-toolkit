@@ -153,7 +153,7 @@ DOODLES = dict(re.findall(r'<svg data-doodle="([\w-]+)" viewBox="0 0 48 48">(.*?
                           (ROOT / "site" / "doodles.html").read_text(encoding="utf-8"), re.S))
 STOPS = [("get-started", "w-blue"), ("writing", "w-sage"), ("citations", "w-terra"),
          ("check-pdf", "w-butter"), ("submission", "w-plum")]
-WIDE = dict(w=1040, h=250, r=44, icon=50, ys=[96, 126, 92, 126, 96])     # rings at x = 104 + 208 i
+WIDE = dict(w=1040, h=156, r=44, icon=50, y=96)     # rings in one row at x = 104 + 208 i, so the names line up
 STACK = dict(w=360, h=560, r=34, icon=40, xs=[56, 76, 56, 76, 56])     # rings at y = 56 + 112 i
 STYLE = """  <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24;
@@ -193,19 +193,15 @@ def smooth(points, closed=False):
     return d
 
 
-def blob(cx, cy, r, seed, ink=False):
-    """A hand-drawn circle; an ink ring runs a little past its start."""
+def blob(cx, cy, r, seed):
+    """A hand-drawn circle: closed, so no stroke doubles back over itself."""
     rnd = random.Random(seed)
     a0 = rnd.uniform(0, 2 * math.pi)
     points = []
     for i in range(9):
         k = 1 + rnd.uniform(-0.045, 0.045)
         points.append((cx + r * k * math.cos(a0 + 2 * math.pi * i / 9), cy + r * k * math.sin(a0 + 2 * math.pi * i / 9)))
-    if not ink:
-        return smooth(points, closed=True) + "Z"
-    a = a0 + 2 * math.pi * 1.12
-    return smooth(points + [(cx + r * 1.03 * math.cos(a0), cy + r * 1.03 * math.sin(a0)),
-                            (cx + r * 1.06 * math.cos(a), cy + r * 1.06 * math.sin(a))])
+    return smooth(points, closed=True) + "Z"
 
 
 def wobble(points, seed, jitter=1.2):
@@ -217,10 +213,10 @@ def stop(i, cx, cy, r, wash, name, icon):
     bx, by, br = cx - 0.75 * r, cy - 0.78 * r, 12 if r < 40 else 13
     return (f'  <path class="{wash}" d="{blob(cx + 6, cy + 7, r, i * 7)}"/>\n'
             f'  <path class="fill" d="{blob(cx, cy, r, i * 7 + 1)}"/>\n'
-            f'  <path class="ring" d="{blob(cx, cy, r, i * 7 + 2, ink=True)}"/>\n'
+            f'  <path class="ring" d="{blob(cx, cy, r, i * 7 + 2)}"/>\n'
             f'  <svg x="{f(cx - icon / 2)}" y="{f(cy - icon / 2)}" width="{icon}" height="{icon}" viewBox="0 0 48 48" overflow="visible">{DOODLES[name]}</svg>\n'
             f'  <path class="badge" d="{blob(bx, by, br, i * 7 + 3)}"/>\n'
-            f'  <path class="ring" style="stroke-width:1.8" d="{blob(bx, by, br, i * 7 + 4, ink=True)}"/>\n'
+            f'  <path class="ring" style="stroke-width:1.8" d="{blob(bx, by, br, i * 7 + 4)}"/>\n'
             f'  <text x="{f(bx)}" y="{f(by + 5.5)}">{i}</text>\n')
 
 
@@ -233,8 +229,8 @@ def drawing(size, body):
 def journey():
     """The two drawings, and the CSS that places each stop's name under its ring."""
     w = WIDE
-    rings = [(104 + 208 * i, y) for i, y in enumerate(w["ys"])]
-    bends = [(208 + 208 * i, (w["ys"][i] + w["ys"][i + 1]) / 2 + 8) for i in range(4)]
+    rings = [(104 + 208 * i, w["y"]) for i in range(5)]
+    bends = [(208 + 208 * i, w["y"] + (16 if i % 2 == 0 else -12)) for i in range(4)]   # the road waves between rings
     road = [(6, 118)] + [p for pair in zip(rings, bends + [None]) for p in pair if p] + [(1034, 74)]
     body = (f'  <path class="road-w" d="{wobble(road, 1)}" transform="translate(3 6)"/>\n'
             f'  <path class="road" d="{wobble(road, 2)}"/>\n'
@@ -251,13 +247,12 @@ def journey():
     body += "".join(stop(i, x, y, s["r"], wash, name, s["icon"]) for i, ((name, wash), (x, y)) in enumerate(zip(STOPS, rings), 1))
     stack = drawing(s, body)
     pct = lambda a, b: f"{100 * a / b:.1f}".removesuffix(".0") + "%"
-    r, d = w["r"], 2 * w["r"] + 10   # a name starts 10 units under its ring
-    css = [f".journey-stops a {{ width: 20%; padding-top: {pct(d, w['w'])}; }}   /* past the ring; padding counts the map's width */",
-           f".journey-stops a::before {{ width: {pct(2 * r, w['w'] / 5)}; }}   /* the ring, lit on hover and focus */"]
-    css += [f".journey-stops li:nth-child({i + 1}) a {{ left: {pct(104 + 208 * i, w['w'])}; top: {pct(y - r, w['h'])}; }}"
-            for i, y in enumerate(w["ys"])]
+    r, d, col = w["r"], 2 * w["r"] + 10, w["w"] / 5   # a name starts 10 units under its ring
+    css = [f".journey-stops {{ margin-top: -{pct(w['h'] - w['y'] - r - 10, w['w'])}; }}   /* names 10 units under the rings; counts the map's width */",
+           f".journey-stops a {{ margin-top: -{pct(d, col)}; padding-top: {pct(d, col)}; }}   /* the link reaches up over its ring; counts a column */",
+           f".journey-stops a::before {{ width: {pct(2 * r, col)}; }}   /* the ring, lit on hover and focus */"]
     css += ["@media (max-width: 860px) {   /* the stacked drawing: one row per stop, names right of the rings */",
-            f"  .journey-stops li:nth-child(n) a {{ left: 0; width: 100%; height: 20%; padding: 0 0 0 {pct(max(s['xs']) + s['r'] + 20, s['w'])}; }}"]
+            f"  .journey-stops li:nth-child(n) a {{ left: 0; width: 100%; height: 20%; margin: 0; padding: 0 0 0 {pct(max(s['xs']) + s['r'] + 20, s['w'])}; }}"]
     css += [f"  .journey-stops li:nth-child({i + 1}) a {{ top: {pct(112 * i, s['h'])}; }}" for i in range(5)] + ["}"]
     return {ART / "home-journey.svg": wide, ART / "home-journey-stack.svg": stack}, "\n".join(css)
 
