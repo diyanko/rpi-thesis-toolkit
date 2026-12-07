@@ -43,6 +43,8 @@
                     link("example", "going-further.html#all-thesis-settings"), ")."],
       "degree-name": () => ["Only if your degree's name is not in the menu."],
       "graduation-month": () => ["The month you graduate, not the month you submit."],
+      "list-of-tables": () => ["auto: only if your thesis has a table. true: always. false: never."],
+      "list-of-figures": () => ["auto: only if your thesis has a figure. true: always. false: never."],
     };
     // Browsers without field-sizing: grow a text box to its content.
     function fit(box) {
