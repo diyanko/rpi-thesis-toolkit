@@ -138,7 +138,7 @@ welcome.
 2. **Copy the first error,** with its file and line.
 3. **Send it:**
    <!-- Maintainer: the form URL below is the ONLY place it appears. README.md,
-   CONTRIBUTING.md, and the website footer link to this section
+   CONTRIBUTING.md, and the website's Help page link to this section
    (#ask-for-help); change the URL here and nowhere else. -->
    - **No account needed:** the
      [help and feedback form](https://forms.gle/fjfiLfkmVhkcyRNCA).

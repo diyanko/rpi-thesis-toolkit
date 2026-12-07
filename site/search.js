@@ -301,7 +301,7 @@
       results.unknownError = true;
     } else if (!results.length) {
       // Nothing matched: offer the task index and the troubleshooting page.
-      results = ["How do I…?", "Fixing problems"].map(function (page) {
+      results = ["Help", "Fixing problems"].map(function (page) {
         return entries.find(function (entry) { return entry.source.title === page && entry.source.page === page; });
       }).filter(Boolean).map(function (entry) { return {entry: entry.source, score: 0}; });
       results.none = true;
@@ -367,7 +367,7 @@
       if (!query) { status.textContent = ""; return; }
       if (normalize(query).length < 2) { status.textContent = "Type at least two letters or numbers."; return; }
       var results = search(query), shown = results.slice(0, 8);
-      status.textContent = results.length ? (results.length > 8 ? "Showing 8 of " + results.length + " results." : results.length + (results.length === 1 ? " result." : " results.")) : "No matching sections. Try fewer words or a different topic. The task links on How do I…? can also help.";
+      status.textContent = results.length ? (results.length > 8 ? "Showing 8 of " + results.length + " results." : results.length + (results.length === 1 ? " result." : " results.")) : "No matching sections. Try fewer words or a different topic. The task links on the Help page can also help.";
       var isMatch = results.none || results.policy ? function () { return false; } : matcher(query, results.highlight);
       if (results.none) status.textContent = "No matching sections. Try fewer or different words, or start from one of these pages.";
       else if (results.unknownError) status.textContent = "This exact error is not covered in the guide. These sections explain how to read it and get help.";

@@ -21,7 +21,7 @@
     var first = item.querySelector("p");
     if (!first) return;
     var tag = document.createElement("span");
-    tag.className = "tag tag-now";
+    tag.className = "tag";
     tag.textContent = "Your system";
     first.insertBefore(document.createTextNode(" "), first.firstChild);
     first.insertBefore(tag, first.firstChild);

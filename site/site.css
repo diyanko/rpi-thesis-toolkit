@@ -465,56 +465,17 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: 999px;
 }
 .site-nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 4px; margin-left: -10px; }   /* the first name lines up with the wordmark */
-@media (min-width: 1120px) {   /* one row: the name, four entries, search and appearance (narrower: two rows) */
+@media (min-width: 1000px) {   /* one row: the name, Start, Toolbox and Help, search and appearance (narrower: two rows) */
   .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 24px; }
   .header-tools { grid-column: 3; grid-row: 1; }
   .site-nav { grid-column: 2; grid-row: 1; justify-self: center; margin-left: 0; }
 }
-/* Guide and Tools: menus that open under their name, drawn like the
-   appearance menu. Native details, so they work without JavaScript. */
-.nav-menu { position: relative; }
-.nav-menu > summary {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; font-size: 1rem; color: var(--ink-soft);
-  list-style: none; cursor: pointer; border-radius: var(--sketch);
-}
-.nav-menu > summary::-webkit-details-marker { display: none; }
-.nav-menu > summary::after {
-  content: ""; width: 0.8em; height: 0.8em; background: currentColor;
-  -webkit-mask: var(--chevron) no-repeat center / contain; mask: var(--chevron) no-repeat center / contain;
-  transition: transform .15s ease;
-}
-.nav-menu[open] > summary::after { transform: rotate(180deg); }
-.nav-menu > summary:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); }
-.nav-menu > summary.is-current, .nav-menu[open] > summary { color: var(--ink); background: var(--sage-wash); text-decoration: none; }
-.nav-menu > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.nav-menu-list {
-  position: absolute; top: calc(100% + 8px); left: -8px; z-index: 30;
-  width: max-content; min-width: 14rem; max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
-  margin: 0; padding: 8px; list-style: none;
-  background: var(--card); border: 1.5px solid var(--control-edge); border-radius: 14px;
-  box-shadow: 0 8px 24px var(--scroll-hint);
-}
-.site-nav .nav-menu-list a { display: block; padding: 8px 12px; color: var(--ink); text-decoration: none; border-radius: 8px; }   /* not the header bar's link padding */
-.nav-menu-list a:hover { background: var(--paper-2); }
-.nav-menu-list a[aria-current="page"] { background: var(--sage-wash); font-weight: 700; }
-.nav-menu-list a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.site-nav .nav-menu-tools .nav-menu-list a { display: flex; align-items: flex-start; gap: 12px; }
-.nav-menu-icon { width: 30px; height: 30px; flex: none; margin-top: 2px; }   /* the tool's doodle from the home page */
-.nav-menu-name { display: block; font-weight: 700; }
-.nav-menu-blurb { display: block; font-size: 0.85rem; color: var(--muted); }
-.os-list > .os-item > p { margin: 0 0 0.9rem; }   /* Get started: one system's install step; os-first.js puts the visitor's first */
-.nav-menu-all { margin-top: 4px; padding-top: 4px; border-top: 1.5px dashed var(--line); }   /* "All tools, in order": the overview page */
-.nav-menu-all-label { margin-left: 42px; font-weight: 700; }   /* lines up with the tool names; the row keeps the menu's padding */
-@media (max-width: 700px) {   /* phones: the menu opens across the header, under the links */
-  .nav-menu { position: static; }
-  .nav-menu-list { left: var(--gutter); right: var(--gutter); top: 100%; width: auto; max-width: none; }
-}
 /* Link states, the same in the header, the sidebar and the footer:
-   hover underlines the text; the current page is the one sage pill. */
+   hover underlines the text; the current page, or the part of the site it
+   is in (aria-current="true"), is the one sage pill. */
 .site-nav { align-items: center; }
-.site-nav > a { display: inline-flex; align-items: center; }   /* the same box as the menu names */
 .site-nav a {
+  display: inline-flex; align-items: center;
   color: var(--ink-soft);
   text-decoration: none;
   font-size: 1rem;
@@ -522,7 +483,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: var(--sketch);
 }
 .site-nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); }
-.site-nav a[aria-current="page"] { color: var(--ink); background: var(--sage-wash); text-decoration: none; }
+:is(.site-nav, .journey-strip, .guide-nav) a[aria-current] { color: var(--ink); font-weight: 700; background: var(--sage-wash); text-decoration: none; }
 
 /* ---------- 5. Shared pieces -------------------------------------------- */
 .wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--gutter); }
@@ -616,7 +577,6 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .dd .ln { stroke: var(--muted); stroke-width: calc(var(--dd-line, 2.2) * 0.8); }
 .tk-icon { --dd-line: 1.7; }
 .tool-mark { --dd-line: 1.8; }
-.nav-menu-icon { --dd-line: 1.35; }
 .dd .k { fill: var(--card); stroke: none; }
 .dd :is(.w-sage, .w-blue, .w-butter, .w-terra, .w-plum) { stroke: none; }
 .dd .w-sage   { fill: var(--sage-wash); }
@@ -635,10 +595,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   padding: clamp(20px, 3vw, 30px);
 }
 
-/* Tags: when a student needs a page ("Need now", "Optional", ...), from TAGS
-   in scripts/build_site.py. Calm washes with their own ink; every pair is AA. */
+/* Tags: a short label in a calm wash with its own ink (AA), such as
+   "What's new" on the home page. */
 .tag {
-  --c: var(--muted); --w: var(--paper-2);
+  --c: var(--sage); --w: var(--sage-wash);
   display: inline-block;
   padding: 1px 12px;
   font-family: var(--font-body);
@@ -654,12 +614,6 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
   border-radius: 999px;
 }
-.tag-start { --c: var(--ink);  --w: var(--butter-wash); }
-.tag-now   { --c: var(--sage);  --w: var(--sage-wash); }
-.tag-draft { --c: var(--blue);  --w: var(--blue-wash); }
-.tag-stuck { --c: var(--terra); --w: var(--terra-wash); }
-.tag-later { --c: var(--plum);  --w: var(--plum-wash); }
-.tag-optional { border-style: dashed; }
 /* The change log (website copy): each release's PDF answer as a tag, its links under the heading. */
 .release-meta { margin: -0.3rem 0 0.9rem; font-size: 0.95rem; color: var(--ink-soft); }
 .release-meta .sep { margin: 0 0.6em; }
@@ -707,71 +661,25 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 
 .kicker { margin: 0; color: var(--muted); font-size: 1rem; }
 
-/* Cards with an icon, a kicker, a title and text, and a list of links (the home page's doors) */
-.guide-list {
-  list-style: none;
-  margin: 0; padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-.help-card { display: flex; flex-direction: column; }
-.help-card > svg { width: 52px; height: 52px; margin-bottom: 10px; }
-@media (max-width: 600px) {
-  .help-card > svg { float: left; width: 44px; height: 44px; margin: 0 14px 0 0; }
-  .help-card .kicker { margin-top: 2px; }
-  .help-card .help-text { clear: left; }
-}
-.help-card .kicker {   /* the stage name, as in the guide sidebar */
-  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  margin-bottom: 2px;
-}
-.help-card :is(h2, h3) { margin: 0 0 0.35rem; font-size: 1.3rem; }
-.help-text > :last-child { margin-bottom: 0.9rem; }
-.help-card p { color: var(--ink-soft); font-size: 1.02rem; margin-bottom: 0.9rem; }
-.help-card ul { list-style: none; margin: auto 0 0; padding: 0.8rem 0 0; border-top: 1.5px dashed var(--line-strong); }
-.help-card li { margin: 0; font-size: 1.02rem; line-height: 1.4; }
-.help-card li a { display: inline-block; padding: 9px 0; white-space: nowrap; }   /* the arrow never wraps alone; page names are short */
-.help-card li a::after { content: "→" / ""; display: inline-block; margin-left: 0.3em; }   /* inline-block: the arrow is not underlined, as with .text-link */
-/* A door with one action (the Contribute page): the button sits at the foot of each card. */
-/* Doors with one action each (the Contribute page): one row per way, what it
-   is on the left and its button on the right; stacked on phones. */
-.guide-content > .action-rows { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: none; margin: 1.6rem 0 2.2rem; padding: 0; }
-.guide-content .action-rows .help-card { display: flex; flex-direction: row; align-items: center; gap: 20px; padding: 12px 18px; }
+/* Action rows (.guide-list.action-rows of .card.help-card): one row per way
+   of doing something, what it is on the left and its button on the right;
+   stacked on phones (Get started, Toolbox, Help, Contribute). */
+.guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: none; margin: 1.6rem 0 2.2rem; padding: 0; }
+.guide-content .action-rows .help-card { display: flex; align-items: center; gap: 20px; padding: 12px 18px; box-shadow: 3px 3px 0 var(--line-strong); }
 .action-rows .help-card h3 { margin: 0 0 2px; font-size: 1.15rem; }
-.action-rows .help-card .kicker { margin: 4px 0 0; font-size: 0.75rem; }
 .action-rows .help-text { flex: 1 1 auto; min-width: 0; }
-.action-rows .help-text > :last-child { margin-bottom: 0; }
-.action-rows .help-card p { margin-bottom: 0; }
-.action-rows .help-action { flex: none; margin: 0; }
+.action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
+.action-rows .help-action { flex: none; }
 .action-rows .button { white-space: nowrap; }
+.help-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--ink) 45%, var(--line-strong)); }
 @media (max-width: 600px) {
   .guide-content .action-rows .help-card { flex-direction: column; align-items: stretch; gap: 12px; }
   .action-rows .button { width: 100%; }
 }
 
-/* Cards lift a little while you point at them or tab into them */
-.help-card:is(:hover, :focus-within) {
-  border-color: color-mix(in srgb, var(--ink) 45%, var(--line-strong));
-}
-
-/* Cards in a row share row lines, so their link lists start at the same height. */
-@supports (grid-template-rows: subgrid) {
-  .guide-list { grid-auto-rows: auto; }
-  .help-card {
-    display: grid;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-    align-content: start;
-  }
-  .help-card { grid-row: span 4; }   /* icon, stage, title and text, links */
-  .help-card ul { margin-top: 0; }
-}
-
-/* Short home page (#16): the message with the two ways to start, one
-   drawing, the "What's here" columns (Start, Tools, Help), then a
-   "What's new" line and "Share this guide". Compact: the core fits in about
-   one and a half laptop screens. */
+/* Home page: the message with the two ways to start and one drawing; six
+   task cards ("What are you working on?"); the journey map; the Help and Learn more
+   cards; then feedback, "What's new" and "Share this guide". */
 .home-top { max-width: var(--page-max); margin: 0 auto; padding: clamp(14px, 3vw, 36px) var(--gutter) 0; }
 .home-top h1 { max-width: 20ch; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem); margin-bottom: 0.3em; }
 .home-top .lead { max-width: 44ch; margin-bottom: 0.9em; }
@@ -797,10 +705,9 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
 .section-title { font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem); margin: 0 0 16px; }
+.section-title:has(+ .section-lead) { margin-bottom: 4px; }
+.section-lead { margin: 0 0 16px; color: var(--ink-soft); }
 
-/* Small doodles beside each line of "What's here" (below). */
-.tk-icon { width: 40px; height: 40px; flex: none; }
-.here-col li p { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--ink-soft); }
 .toolkit-isnt {
   margin: 18px 0 0; padding: 10px 16px;
   font-size: 0.95rem; line-height: 1.5; color: var(--ink-soft);
@@ -810,47 +717,84 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 .toolkit-isnt strong { color: var(--ink); }
 
-.doors { gap: 26px; isolation: isolate; }
-.doors .card, .here-col { box-shadow: 3px 3px 0 var(--line-strong); }   /* the pager's and result cards' offset */
-.doors .card { padding: clamp(18px, 2.2vw, 24px) clamp(18px, 2.4vw, 26px) clamp(10px, 1.4vw, 14px); }
-.doors .help-card > svg { position: absolute; top: 16px; right: 18px; width: 46px; height: 46px; margin: 0; }   /* beside the title, not above it */
-.doors .help-card { grid-row: span 3; }   /* kicker, title and text, links */
-.doors .help-card .help-text h2 { padding-right: 52px; }
-.doors .help-card p { font-size: 0.98rem; margin-bottom: 0.7rem; }
-.doors .help-card ul { padding-top: 0.5rem; }
-.doors .help-card li a { padding: 7px 0; }
-.here-start .kicker { color: var(--sage); }
-.here-tools .kicker { color: var(--blue); }
-.here-learn .kicker { color: var(--terra); }
-.doors li a { white-space: normal; }   /* longer link names wrap at large text sizes */
+/* Task cards: a doodle, the task, one line, and what opens (guide or tool).
+   The whole card is the link; it lifts and presses like the pager. */
+.tasks { padding-top: clamp(26px, 3.4vw, 40px); }
+.task-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 20px 22px; }   /* three across on laptops, two on tablets, one on phones */
+.task-grid li { margin: 0; }
+.task-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 4px 16px;
+  height: 100%; padding: 16px 20px 14px;
+  color: var(--ink); text-decoration: none;
+  background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+  box-shadow: 3px 3px 0 var(--line-strong);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.task-card .tk-icon { grid-row: 1 / span 3; width: 44px; height: 44px; margin-top: 2px; }
+.task-name { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.25; }
+.task-name .nw { white-space: nowrap; }   /* the arrow never wraps alone */
+.task-name .nw::after { content: "→" / ""; display: inline-block; margin-left: 0.35em; color: var(--terra); transition: transform .15s ease; }
+.task-card:is(:hover, :focus-visible) .nw::after { transform: translateX(3px); }
+.task-blurb { min-height: 2lh; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.45; }   /* two lines, so the cards of a row match whatever the width */
+.task-kind { margin-top: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
-/* "What's here", the doors with everything in the toolkit listed
-   under them; each line is an icon, a link and a few words. */
-.here { padding-top: clamp(22px, 3vw, 34px); }
-.here-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; isolation: isolate; }
-.here-col {
-  position: relative;
-  background: var(--card);
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius);
-  padding: 18px 20px 8px;
+/* The journey map: a decorative drawing (site/art/home-journey*.svg) with the
+   stops' names laid over it as links. scripts/drawings.py journey draws it
+   and writes where each name sits (the marked block below). */
+.journey { margin-top: clamp(36px, 5vw, 56px); }
+.journey-map { position: relative; max-width: 65rem; margin: 0 auto 2.5rem; }   /* room for names that wrap below the lowest ring */
+.journey-map img { display: block; width: 100%; height: auto; }
+.journey-stops { list-style: none; margin: 0; padding: 0; }
+.journey-stops li { margin: 0; }
+.journey-stops a {
+  position: absolute; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--ink); text-align: center; text-decoration: none; border-radius: var(--sketch);
 }
-.here-col .kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.here-col h3 { margin: 0 0 6px; font-size: 1.25rem; }
-.here-col ul { list-style: none; margin: 0; padding: 0; }
-.here-col li { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 9px 0; border-top: 1.5px dashed var(--line); }
-.here-col li:first-child { border-top: 0; }
-.here-col .tk-icon { width: 36px; height: 36px; }
-.here-col li :is(a, strong) { display: inline-block; font-weight: 700; font-size: 1rem; }
-.here-col li p > span { display: block; }
-/* Phones: one part per line, each with its icon, name and one line, as on
-   laptops; only the icons and the padding get smaller. */
-@media (max-width: 600px) {
-  .here-col { padding: 16px 14px 8px; }
-  .here-col .tk-icon { width: 30px; height: 30px; }
-  .here-col li { gap: 10px; padding: 8px 0; }
-  .here-col li p { line-height: 1.35; }
+.journey-stops a::before {   /* the ring lights up on hover and focus */
+  content: ""; position: absolute; top: 0; left: 50%; aspect-ratio: 1; transform: translateX(-50%);
+  border: 2.5px solid transparent; border-radius: var(--wobble);
 }
+.journey-stops a:is(:hover, :focus-visible)::before { border-color: var(--terra); }
+.journey-stops a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+/* journey positions: scripts/drawings.py journey */
+.journey-stops a { width: 20%; padding-top: 9.4%; }   /* past the ring; padding counts the map's width */
+.journey-stops a::before { width: 42.3%; }   /* the ring, lit on hover and focus */
+.journey-stops li:nth-child(1) a { left: 10%; top: 20.8%; }
+.journey-stops li:nth-child(2) a { left: 30%; top: 32.8%; }
+.journey-stops li:nth-child(3) a { left: 50%; top: 19.2%; }
+.journey-stops li:nth-child(4) a { left: 70%; top: 32.8%; }
+.journey-stops li:nth-child(5) a { left: 90%; top: 20.8%; }
+@media (max-width: 860px) {   /* the stacked drawing: one row per stop, names right of the rings */
+  .journey-stops li:nth-child(n) a { left: 0; width: 100%; height: 20%; padding: 0 0 0 36.1%; }
+  .journey-stops li:nth-child(1) a { top: 0%; }
+  .journey-stops li:nth-child(2) a { top: 20%; }
+  .journey-stops li:nth-child(3) a { top: 40%; }
+  .journey-stops li:nth-child(4) a { top: 60%; }
+  .journey-stops li:nth-child(5) a { top: 80%; }
+}
+/* end of journey positions */
+.journey-stop-name { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; }
+.journey-stop-hint { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.35; }
+.journey-stops a:hover .journey-stop-name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
+
+/* Help and Learn more: two cards, each a doodle, a kicker, a title, and links
+   with a few words each. */
+.side-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.side-card { padding: 18px 22px 10px; box-shadow: 3px 3px 0 var(--line-strong); }
+.side-help { background: var(--sage-wash); }
+.side-card > .tk-icon { position: absolute; top: 16px; right: 18px; width: 44px; height: 44px; }
+.side-card .kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.side-help .kicker { color: var(--sage); }
+.side-learn .kicker { color: var(--terra); }
+.side-card h2 { margin: 0 0 4px; padding-right: 52px; font-size: 1.45rem; }
+.side-card > p { margin: 0 0 8px; color: var(--ink-soft); }
+.side-card ul { list-style: none; margin: 0; padding: 0; }
+.side-card li { margin: 0; padding: 8px 0; border-top: 1.5px dashed var(--line-strong); line-height: 1.4; }
+.side-card li a { font-weight: 700; }
+.side-card li span { color: var(--ink-soft); }
+.side-card li span::before { content: "· " / ""; color: var(--muted); }
+
 
 .home-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -859,18 +803,16 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   padding-top: 14px;
   border-top: 1.5px dashed var(--line-strong);
 }
-.here-more { margin: 0 0 10px; padding-top: 9px; border-top: 1.5px dashed var(--line); font-size: 0.95rem; line-height: 1.4; color: var(--ink-soft); }
-.here-more a { font-weight: 700; }
-/* "Help shape it": the feedback ask, a sage card like a tip */
+/* "Help shape it": the feedback ask, a quiet card (sage stays for Help) */
 .home-feedback {
   margin-top: clamp(24px, 3vw, 34px); padding: 18px 22px 4px;
-  background: var(--sage-wash); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+  background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
   box-shadow: 3px 3px 0 var(--line-strong);
 }
 .home-feedback .section-title { margin-bottom: 8px; }
 .home-feedback p { max-width: 64ch; margin: 0 0 14px; }
 .home-feedback .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-:is(.here, .home-feedback) + .home-foot { margin-top: clamp(24px, 3vw, 34px); }
+.home-feedback + .home-foot { margin-top: clamp(24px, 3vw, 34px); }
 .home-news { margin: 0; flex: 1 1 30rem; max-width: 60rem; color: var(--ink-soft); }
 .home-news .tag { margin-right: 0.4em; }
 .home-news a { white-space: nowrap; }   /* "All changes" and "How to update" stay whole */
@@ -921,25 +863,21 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .button-small svg { width: 18px; height: 18px; }
 .share-status { font-weight: 700; font-size: 0.95rem; color: var(--sage); }
 .share-status:empty { display: none; }
-@media (max-width: 1080px) {
-  .guide-list.doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-}
 @media (max-width: 860px) {
-  .guide-list.doors, .here-grid { grid-template-columns: minmax(0, 1fr); padding-right: 6px; gap: 20px; }
-}
-/* Tablets: one card per row, so each card lists its parts in two columns. */
-@media (min-width: 601px) and (max-width: 860px) {
-  .here-col ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
-  .here-col li:nth-child(2) { border-top: 0; }
+  .side-cards { grid-template-columns: minmax(0, 1fr); }
+  .journey-map { max-width: 26rem; margin: 0 0 1.5rem; }   /* the stacked drawing: one row per stop */
+  .journey-stops a { transform: none; justify-content: center; align-items: flex-start; text-align: left; }   /* beside the rings: positions above */
+  .journey-stops a::before { content: none; }
 }
 @media (max-width: 600px) {
+  .task-grid { gap: 12px; }
+  .task-card { grid-template-columns: 36px minmax(0, 1fr); column-gap: 14px; padding: 12px 14px; }
+  .task-card .tk-icon { width: 36px; height: 36px; }
+  .side-card { padding: 16px 16px 8px; }
   .home-top br { display: none; }   /* the message wraps naturally on phones */
   .home-top .lead { margin-bottom: 0.7em; }
   .home-actions .button { flex: 1 1 100%; }   /* both ways to start, full width */
   .home-more .sep { display: block; height: 0; overflow: hidden; }   /* one link per line */
-  .tk-icon { width: 32px; height: 32px; }
-  .doors .help-card > svg { float: none; width: 40px; height: 40px; }
-  .doors .help-card .help-text { clear: none; }
   .home-foot { justify-content: flex-start; }
 }
 
@@ -963,6 +901,31 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   align-items: start;
 }
 
+/* The journey strip (stop pages and the tools of a stop): the five stops,
+   this one highlighted. One compact row at every width: each stop a number
+   over its name, joined by a dashed road. */
+.journey-strip { max-width: var(--page-max); margin: 0 auto; padding: 2px var(--gutter) 0; }
+.journey-strip ol { list-style: none; display: flex; max-width: 34rem; margin: 0 auto; padding: 0; }
+.journey-strip li { position: relative; flex: 1 1 0; min-width: 0; margin: 0; text-align: center; }
+.journey-strip li + li::before {   /* the road from the previous stop, between the two numbers */
+  content: ""; position: absolute; top: 19px; left: calc(-50% + 22px); right: calc(50% + 22px);
+  border-top: 2px dashed var(--line-strong);
+}
+.journey-strip a {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: var(--control-h); max-width: 100%; padding: 4px 10px;
+  font-size: 0.9rem; line-height: 1.3; color: var(--ink-soft); text-decoration: none;
+  border-radius: var(--sketch);
+}
+.journey-name { max-width: 100%; overflow-wrap: anywhere; }   /* large text on a phone: a name may break rather than widen the page */
+.journey-num {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  font-family: var(--font-display); font-size: 0.9rem; color: var(--ink);
+  background: var(--card); border: 1.5px solid var(--ink-soft); border-radius: var(--wobble);
+}
+.journey-strip a:hover .journey-name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
+.journey-strip a[aria-current] .journey-num { background: var(--butter-wash); border: 2px solid var(--ink); }
+
 /* Sidebar (wide screens) */
 .guide-sidebar {
   position: sticky;
@@ -979,92 +942,42 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   color: var(--muted);
   margin: 0 0 0.5rem;
 }
-.guide-groups { list-style: none; margin: 0; padding: 0; counter-reset: topic; }
+/* Every group by name: the five stops numbered, then Toolbox, Help and
+   Learn more, each with a hand-drawn ring in the same marker column. The
+   group this page is in lists its pages (and a stop its tools) under it. */
+.guide-groups { list-style: none; margin: 0; padding: 0; }
 .guide-sidebar .guide-groups { margin-inline: -10px 0; }   /* text, not the pill, sits on the page's left edge */
-.guide-groups > li { margin: 0 0 16px; }   /* the same gap as under "How do I…?" */
-.guide-group {   /* label above each group of pages: Core path, Go further */
-  display: block;
-  padding: 0 10px 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.guide-nav { list-style: none; margin: 0; padding: 0; }
-.guide-nav li { margin: 1px 0; counter-increment: topic; }
-/* One marker column for the whole list, as wide as the "?" bubble above it:
-   the core path is numbered, the optional "Go further" pages get a small
-   hand-drawn ring in the same column, same color, centred on the first line. */
-.guide-nav a {
-  display: flex; gap: 10px; align-items: baseline;
+.guide-groups > li { margin: 0 0 2px; }
+.guide-groups > li:has(.guide-num) + li:not(:has(.guide-num)) { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+:is(.guide-group, .guide-nav a) {
+  display: flex; gap: 10px; align-items: center;
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: var(--sketch);
   color: var(--ink-soft);
   text-decoration: none;
   font-size: 1rem;
   line-height: 1.35;
 }
-.guide-nav a::before {
-  content: counter(topic);
-  flex: 0 0 1.6rem;
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  text-align: center;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.guide-groups > li + li .guide-nav li { counter-increment: none; }
-.guide-groups > li + li .guide-nav a::before {
-  content: "";
-  align-self: flex-start;
-  height: 1.35rem;   /* one line of the label (1rem at line-height 1.35) */
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5.3 1.3C7.5 1.2 8.9 2.9 8.8 5.1 8.7 7.3 7.1 8.8 4.9 8.8 2.8 8.7 1.2 7.2 1.2 5 1.3 2.8 2.9 1.3 5.6 1.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center calc(50% + 1px) / 10px 10px;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5.3 1.3C7.5 1.2 8.9 2.9 8.8 5.1 8.7 7.3 7.1 8.8 4.9 8.8 2.8 8.7 1.2 7.2 1.2 5 1.3 2.8 2.9 1.3 5.6 1.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center calc(50% + 1px) / 10px 10px;
-}
-.guide-nav .nav-text { min-width: 0; }
-.guide-nav a .tag, .guide-quick .tag { margin-left: 2px; font-size: 0.7rem; padding: 0 7px; }
-.guide-nav a[aria-current="page"] .tag, .guide-quick[aria-current="page"] .tag { font-weight: 700; }
-.guide-nav .tag-optional { padding: 0; background: none; border: 0; font-weight: 600; }
-.guide-nav a:hover, .guide-quick:hover { color: var(--ink); }
-:is(.guide-nav a, .guide-quick):hover .nav-text { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.22em; }
-.guide-nav a[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 700;   /* the sidebar is wide enough for the longest name in bold (--sidebar) */
-  background: var(--sage-wash);
-  border-radius: var(--sketch);
-}
-:is(.guide-nav a, .guide-quick)[aria-current="page"] .nav-text { text-decoration: none; }
-.guide-nav a[aria-current="page"]::before { color: var(--sage); }
-
-/* "How do I…?": quick answers, above the stages */
-.guide-quick {
-  display: flex; gap: 10px; align-items: center;
-  min-height: var(--control-h);
-  margin: 0 0 16px;
-  padding: 8px 10px 8px 8.5px;   /* 8.5px + the 1.5px border: the "?" sits in the list's marker column */
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.35;
-  text-decoration: none;
-  background: var(--card);
-  border: 1.5px dashed var(--line-strong);
-  border-radius: var(--sketch);
-}
-.guide-sidebar .guide-quick { margin-inline: -10px 0; }
-.guide-quick-mark {   /* a little hand-drawn "?" bubble */
-  display: inline-grid; place-items: center; flex: none;
+.guide-num, .guide-group:not(:has(.guide-num))::before {   /* the marker column: a number, or a ring */
+  display: grid; place-items: center; flex: none;
   width: 1.6rem; height: 1.6rem;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  color: var(--ink);
-  background: var(--butter-wash);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--wobble);
+  font-family: var(--font-display); font-size: 0.875rem; color: var(--muted);
+  border: 1.5px solid var(--line-strong); border-radius: var(--wobble);
 }
-.guide-quick[aria-current="page"] { background: var(--sage-wash); }
+.guide-group:not(:has(.guide-num))::before {
+  content: ""; border: 0; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5.3 1.3C7.5 1.2 8.9 2.9 8.8 5.1 8.7 7.3 7.1 8.8 4.9 8.8 2.8 8.7 1.2 7.2 1.2 5 1.3 2.8 2.9 1.3 5.6 1.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 10px 10px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5.3 1.3C7.5 1.2 8.9 2.9 8.8 5.1 8.7 7.3 7.1 8.8 4.9 8.8 2.8 8.7 1.2 7.2 1.2 5 1.3 2.8 2.9 1.3 5.6 1.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 10px 10px;
+}
+.guide-group[aria-current] { color: var(--ink); font-weight: 700; }
+.guide-group[aria-current] .guide-num { color: var(--ink); background: var(--butter-wash); border-color: var(--ink); }
+.guide-nav { list-style: none; margin: 0 0 6px calc(1.6rem + 10px); padding: 0; }   /* under the group's name, past its marker */
+.guide-nav li { margin: 1px 0; }
+.guide-nav-label { margin: 4px 0 0 calc(1.6rem + 20px); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.guide-nav .nav-text, .guide-group .nav-text { min-width: 0; }
+:is(.guide-group, .guide-nav a):hover { color: var(--ink); }
+:is(.guide-group, .guide-nav a):hover .nav-text { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.22em; }
+.guide-nav a[aria-current] .nav-text { text-decoration: none; }   /* the sidebar fits the longest name in bold (--sidebar) */
 
 /* "Guide topics" disclosure (small screens only, see section 10) */
 .guide-topics { display: none; }
@@ -1073,10 +986,19 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-content { min-width: 0; padding-bottom: 8px; }
 .guide-content > * { max-width: 68ch; }   /* comfortable lines of text */
 .guide-content > :is(.table-wrap, figure, p:has(> :is(img, picture.theme-pick):only-child)) { max-width: none; }   /* tables and drawings may use the whole column */
-.guide-content > h1:first-child { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
-.guide-content > :is(h1:first-child, .page-tag) + p { font-size: 1.2rem; color: var(--ink-soft); line-height: 1.6; }
-.guide-content > h1:first-child:has(+ .page-tag) { margin-bottom: 0.25em; }
-.page-tag { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 1.1rem; }   /* several tags wrap with a gap (component gallery) */
+.guide-content > h1 { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
+.guide-content > h1 + p { font-size: 1.2rem; color: var(--ink-soft); line-height: 1.6; }
+/* Breadcrumb above the title: the page's group, then the page. */
+.crumbs { margin: 30px 0 0; font-size: 0.92rem; color: var(--muted); }
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; }
+/* Lists that are navigation, not text, also inside a page (the component gallery). */
+.guide-content :is(.crumbs ol, .journey-strip ol, .task-grid, .journey-stops, .side-card ul) { margin: 0; padding: 0; }
+.guide-content :is(.crumbs, .journey-strip, .task-grid, .journey-stops, .side-card) li { margin: 0; }
+.guide-content > :is(nav.journey-strip, ul.task-grid, div.journey-map) { margin-block: 1.2rem 1.6rem; }
+.crumbs li { margin: 0; }
+.crumbs li + li::before { content: "›" / ""; margin: 0 0.5em; color: var(--muted); }
+.crumbs a { display: inline-block; padding: 2px 0; color: var(--ink-soft); }
+.guide-content > .crumbs + h1 { margin-top: 4px; }
 /* .tag sets one size for every tag: page tags, the home page's "What's new". */
 .guide-content :is(h2, h3, h4) { scroll-margin-top: 20px; }
 
@@ -1194,9 +1116,9 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   text-decoration: none;
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
-.pager a:is(:hover, :focus-visible) { border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line-strong); }
-.pager a:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line-strong); }
-.pager a:focus-visible { outline-offset: 4px; border-radius: var(--sketch); }
+:is(.pager a, .task-card):is(:hover, :focus-visible) { border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line-strong); }
+:is(.pager a, .task-card):active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line-strong); }
+:is(.pager a, .task-card):focus-visible { outline-offset: 4px; border-radius: var(--sketch); }
 .pager-label {
   display: block;
   font-family: var(--font-display);
@@ -1626,8 +1548,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 /* ---------- 9. Footer ---------------------------------------------------- */
-/* About and the edition stamp on the left; four short link columns (Guide,
-   Tools, Project, Help) on the right. Help puts the no-account form first. */
+/* About, the edition stamp and the fine print on the left; four short link
+   columns (Guide, Toolbox, Help and learn more, Project) on the right. */
 .site-footer { background: var(--footer); border-top: 1px solid var(--line); }
 .footer-inner {
   max-width: var(--page-max);
@@ -1663,6 +1585,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.5 C 3 7.5, 4.5 9, 5.8 10.5 C 8 6.5, 11 3.5, 14.5 1.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
 }
 .updated { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.footer-fine { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }   /* license, privacy, source: one quiet line */
+.footer-fine a { display: inline-block; padding: 6px 0; color: var(--ink-soft); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.footer-fine .sep { margin: 0 0.5em; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; }
 .footer-head {
   margin: 0 0 4px;
@@ -1670,8 +1595,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--muted);
 }
+.footer-col { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }   /* a heading on two lines keeps the lists level */
+.footer-col .footer-head { align-self: end; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; }
-.footer-col li { margin: 0; line-height: 1.35; }
+.footer-col li { margin: 0; line-height: 1.35; overflow-wrap: anywhere; }   /* a long name in bold, at large text sizes */
 .footer-col a {
   display: inline-block; padding: 6px 0;
   font-size: 0.95rem;
@@ -1744,10 +1671,6 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 @media print { .search-open, .guide-search, .search-dialog[open] { display: none; } }
 
 /* ---------- 10. Small screens ------------------------------------------- */
-@media (max-width: 1080px) {
-  .guide-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 860px) {
 
   .guide-frame { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -1779,9 +1702,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
   .guide-topics > nav { padding: 0 12px 8px; }
   .guide-topics .guide-groups { padding: 10px 0 4px; border-top: 1.5px dashed var(--line); }
-  .guide-topics .guide-group { padding-inline: 8px; }
-  .guide-topics .guide-nav a { padding: 11px 8px; min-height: var(--control-h); }   /* label centred in the 44px row */
-  .guide-topics .guide-quick { padding-left: 6.5px; }   /* + 1.5px border: "?" in the marker column */
+  .guide-topics :is(.guide-group, .guide-nav a) { min-height: var(--control-h); padding-inline: 8px; }   /* 44px rows */
+  .guide-topics .guide-nav { margin-left: calc(1.6rem + 8px); }
 }
 
 @media (max-width: 640px) {
@@ -1796,13 +1718,11 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .search-header > span { display: none; }
   .site-nav { gap: 0 2px; margin-left: -8px; }
   .site-nav a { font-size: 0.95rem; padding: 2px 8px; }
-  .page-guide .site-nav { display: none; }   /* "Guide topics", just below, lists every page */
-  .guide-topics-here { display: none; }   /* the page title immediately below already names this page */
+  .guide-topics-here { display: none; }   /* the breadcrumb just below already names the group */
   .guide-topics-here::before { content: none; }
   .unofficial-more { display: none; }   /* phones: just "Unofficial" */
   .lead { font-size: 1.15rem; }
-  .guide-list { grid-template-columns: minmax(0, 1fr); }
-  .guide-content > :is(h1:first-child, .page-tag) + p { font-size: 1.1rem; }
+  .guide-content > h1 + p { font-size: 1.1rem; }
   .guide-content :is(p:has(> :is(img, picture.theme-pick):only-child), figure.diagram) { margin-inline: -10px; }   /* diagrams get a little more room */
   /* PDF crops keep a readable size and scroll sideways inside their box */
   .guide-content .shot-scroll { overflow-x: auto; scrollbar-width: thin; }
@@ -1921,7 +1841,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 @media print {
-  .site-header, .nav-menu-list, .guide-sidebar, .guide-topics, .pager, .guide-end, .skip-link, .site-footer, .hero-actions, .diagram-open, .viewer, .page-toc, .page-toc-wide, .code-toolbar, .page-feedback { display: none !important; }
+  .site-header, .journey-strip, .crumbs, .guide-sidebar, .guide-topics, .pager, .guide-end, .skip-link, .site-footer, .hero-actions, .diagram-open, .viewer, .page-toc, .page-toc-wide, .code-toolbar, .page-feedback { display: none !important; }
   .code-block { border: 0; background: none; }
   .guide-content .code-block > pre { padding-top: 16px; }
   :root, :root[data-theme], :root:not([data-theme]) {
@@ -1948,7 +1868,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     background: none; -webkit-mask: none; mask: none;
   }
   /* White boxes, black text, thin grey borders */
-  .card, .note, .tip, .important, .warning, .caution, details, summary, code, kbd, mark, .guide-content pre, .table-wrap, th, td, .tag, .edition, .guide-quick {
+  .card, .note, .tip, .important, .warning, .caution, details, summary, code, kbd, mark, .guide-content pre, .table-wrap, th, td, .tag, .edition {
     background: #fff !important;
     color: #000 !important;
   }
@@ -1960,7 +1880,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     border-bottom: 2px solid var(--rpi-red);
   }
   .lead { font-size: 1.1rem; max-width: 36ch; }
-  .guide-content > :is(h1:first-child, .page-tag) + p { font-size: 1em; max-width: 68ch; }
+  .guide-content > h1 + p { font-size: 1em; max-width: 68ch; }
   .guide-content pre { white-space: pre-wrap; overflow: visible; }
   .table-wrap { overflow: visible; }
   .guide-content td:first-child code { white-space: normal; }
