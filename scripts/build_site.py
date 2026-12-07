@@ -40,6 +40,7 @@ import settings
 import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 from common import ROOT, class_version, site_config
+import drawings
 from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections,
                          checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
@@ -1655,8 +1656,9 @@ def drawing_colors():
 
 
 def drawing_code_style():
-    """The code classes every drawing's <style> carries: the LaTeX colors of
-    site/site.css (the --code-* tokens and tok-* rules), c-cmd for tok-cmd."""
+    """The code classes a drawing that shows code carries in its <style>: the
+    LaTeX colors of site/site.css (the --code-* tokens and tok-* rules), c-cmd
+    for tok-cmd. scripts/drawings.py tidy drops them where no code is drawn."""
     css = (SITE / "site.css").read_text(encoding="utf-8")
     lines = ["    .c-tex, .c-bib, .c-md { fill: var(--ink); }"]
     for name, token in re.findall(r"--code-(\w+):\s*var\(--([\w-]+)\)", css):
@@ -1703,7 +1705,7 @@ def drawing_code_colors():
     drawings = sorted((ROOT / "docs/diagrams").glob("*.svg")) + sorted((SITE / "art").glob("*.svg"))
     for path in drawings:
         svg, name = path.read_text(encoding="utf-8"), path.relative_to(ROOT)
-        if style not in svg:
+        if style not in svg and re.search(r'class="[^"]*\bc-(tex|bib|md)\b', svg):
             errors.append(f"{name}: its <style> lacks the code classes; paste these lines before </style> "
                           f"(made from the LaTeX colors in site/site.css):\n{style}")
         for rule in re.findall(r"[^{}]*\{[^{}]*monospace[^{}]*\}|style=\"[^\"]*monospace[^\"]*\"", svg):
@@ -1776,6 +1778,7 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
     site.errors.extend(checker_ids())
     site.errors.extend(drawing_colors())
     site.errors.extend(drawing_code_colors())
+    site.errors.extend(drawings.problems())
     site.errors.extend(stylesheet_colors())
     checks = (SITE / "pdf-check/core.js").read_text(encoding="utf-8")
     pinned = re.search(r'PDFJS_VERSION = "([^"]+)"', checks)
