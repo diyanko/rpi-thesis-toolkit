@@ -93,7 +93,7 @@
     [/^(symbol|symbols)$/, ["Find a symbol's command", "Add a list of symbols or abbreviations"]],
     [/^(contents|table contents|list figures|list tables)$/, ["All thesis settings", 'What "compiling" does']],
     [/^(margins|font|fonts|double spacing|line spacing)$/, ["Your words and your formatting are separate", "Final PDF checklist"]],
-    [/^(update template|update class|upgrade)$/, ["Update the formatting safely"]],
+    [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]]
   ];

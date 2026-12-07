@@ -52,7 +52,7 @@ thesis.
 | Fonts | Information: every font is embedded in the PDF, so it looks the same on any computer. | none |
 | Blank pages | Information: pages with no text and nothing drawn on them. | none |
 | File size | Information: the size of the file. The requirements map lists no size limit. | none |
-| Toolkit version | Information: if the PDF was made with this toolkit, which version made it, so you can [update the formatting](going-further.md#update-the-formatting-safely) before you submit. | none |
+| Toolkit version | Information: if the PDF was made with this toolkit, which version made it, so you can [update the formatting](update-your-thesis.md) before you submit. | none |
 
 <!-- TODO(verify): no row of the requirements map makes embedded fonts or a file-size limit an OGE rule; both stay information only until the manual or OGE's submission page says otherwise. -->
 

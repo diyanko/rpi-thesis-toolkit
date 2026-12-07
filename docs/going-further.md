@@ -1,7 +1,7 @@
 # Going further
 
 For a thesis or dissertation that already compiles: share drafts, back up,
-update the formatting file, get technical help, or change a setting. Pick
+update the formatting file ([update your thesis](update-your-thesis.md)), get technical help, or change a setting. Pick
 the task you need; Git, AI, and the extra packages are optional. Still setting
 up? [Get started](get-started.md). For the bigger picture, see
 [the suggested workflow](how-it-works.md#the-suggested-workflow-and-why).
@@ -396,32 +396,8 @@ for your system ([AI help](#use-ai-for-technical-help)).
 
 ## Update the formatting safely
 
-Formatting fixes arrive in one file, `rpi-thesis.cls`. Updating usually means
-replacing that file; your chapters, `metadata.tex`, and `references.bib` stay
-as they are ([why](how-it-works.md#your-words-and-your-formatting-are-separate)).
-Before version 1.0, anything may change, and the changelog says what to do.
-
-1. **Read the changelog** entries newer than your version (below), and note
-   any edit they ask for besides the class.
-2. **Download the newest class:**
-   [rpi-thesis.cls](https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls)
-   (it is also inside every new starter ZIP).
-3. **Replace yours.** On your computer, save it over the `rpi-thesis.cls` next
-   to `main.tex`. On Overleaf, click **Upload**, choose the file, and confirm
-   that it replaces the old one. Make any other edit the changelog named.
-4. **Recompile and look** at your PDF, especially the title page, contents,
-   and page numbers.
-
-Which version do you have? The quickest way: drop your PDF into
-[Check your PDF](check-pdf.md); it names the version that made it and says
-whether a newer one exists. Your compile log also has a line of the form
-`rpi-thesis YYYY/MM/DD vX.Y.Z`, and the website's footer shows the newest. The
-[changelog](../CHANGELOG.md) lists what each version changed, starting with
-**Changes your PDF?**
-
-Close to a deadline, update only if a change fixes something that affects
-you. To hear about updates, use **Watch → Custom → Releases** on the toolkit's
-GitHub page (needs an account).
+Updating `rpi-thesis.cls` has its own page, with steps for your computer,
+Overleaf, and Git: [Update your thesis](update-your-thesis.md).
 
 ## Use AI for technical help
 
@@ -511,7 +487,7 @@ Which file changes which part of the PDF is drawn in
 | Details shown on the title page | `metadata.tex` | Every setting is in the table below |
 | Document order, chapters, optional sections | `main.tex` | References stay before appendices |
 | Packages and citation style | `preamble.tex` | Loaded after the class |
-| Formatting rules | `rpi-thesis.cls` | Avoid: [updating the class](#update-the-formatting-safely) overwrites edits. Check [the requirements map](project/requirements.md) first |
+| Formatting rules | `rpi-thesis.cls` | Avoid: [updating the class](update-your-thesis.md) overwrites edits. Check [the requirements map](project/requirements.md) first |
 
 Extra geometry, spacing, caption, or heading packages in `preamble.tex` can
 break a requirement; prefer the documented settings. A changed paper size,

@@ -1,0 +1,67 @@
+# Update your thesis
+
+For a thesis or dissertation that already compiles with this toolkit: get
+the newest formatting without touching your writing. Formatting fixes arrive
+in one file, `rpi-thesis.cls` (the *class file*). Your chapters,
+`metadata.tex`, and `references.bib` stay as they are
+([why](how-it-works.md#your-words-and-your-formatting-are-separate)).
+
+<p class="tool-actions"><a class="button" data-icon="download" href="https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls">Download the newest rpi-thesis.cls</a></p>
+
+## Before you update
+
+1. **Find your version.** Drop your PDF into [Check your PDF](check-pdf.md):
+   it names the version that made it and says whether a newer one exists.
+   The `\ProvidesClass` line near the top of `rpi-thesis.cls` shows it too.
+2. **Read the [changelog](../CHANGELOG.md)** entries newer than yours,
+   starting with **Changes your PDF?** Note any other edit they ask for.
+   Before version 1.0, anything may change, and the changelog says what to do.
+3. **Keep the old class and PDF.** Copy your current `rpi-thesis.cls` and your
+   latest PDF into a folder *outside* your thesis folder. With them you can
+   compare pages, and put the old file back if something looks wrong.
+
+Close to a deadline? Update only if a change fixes something that affects you.
+
+## On your computer
+
+1. Save the new file over the `rpi-thesis.cls` next to `main.tex`. If your
+   browser named it `rpi-thesis (1).cls`, rename it to `rpi-thesis.cls`.
+2. Make any other edit the changelog named.
+3. Compile, and compare the new PDF with the old one: title page, contents,
+   page numbers, and any page the changelog mentions.
+
+## On Overleaf
+
+1. Download the project's **source ZIP** and the PDF first
+   ([Overleaf: downloading a project](https://docs.overleaf.com/managing-projects-and-files/downloading-a-project)).
+   Overleaf's **History** also keeps older versions.
+2. Click **Upload**, choose the new `rpi-thesis.cls`, and confirm that it
+   replaces the old one. Make any other edit the changelog named.
+3. Open **Settings** (the gear icon) and check that the **TeX Live version**
+   is the newest. A project made long ago can keep an old one, and a new
+   class may need the newer version
+   ([Overleaf: TeX Live version](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)).
+4. Click **Recompile**, and compare the new PDF with the one you downloaded.
+
+## With Git
+
+Optional: only if your thesis is already in Git or a private GitHub
+repository ([set one up](going-further.md#use-a-private-github-repository)).
+
+1. Commit (save a snapshot of) your work first, so the update is one change
+   you can see and undo.
+2. Replace `rpi-thesis.cls` as above, compile, and compare.
+3. Commit with a message that names the version, such as "Update
+   rpi-thesis.cls to the newest version".
+
+To undo it, restore the earlier `rpi-thesis.cls` from your history: on
+GitHub, open the file, choose **History**, and download the older version.
+
+## If something looks wrong
+
+Put your saved `rpi-thesis.cls` back and compile again: you are where you
+started. Then paste the first error into [Explain my error](explain-my-error.md),
+or [ask for help](troubleshooting.md#ask-for-help) and name both versions.
+
+To hear about new versions, use **Watch → Custom → Releases** on the
+toolkit's GitHub page (needs a free account).

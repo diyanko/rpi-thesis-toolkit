@@ -230,7 +230,7 @@ look.
 *In words:* your files + `rpi-thesis.cls` give your PDF. Replace the class
 file, recompile, and the same words come out with the updated formatting
 (check the changelog first: an update may need other edits, see
-[update the formatting safely](going-further.md#update-the-formatting-safely)).
+[update the formatting safely](update-your-thesis.md)).
 
 So when OGE changes a rule or the toolkit fixes something, you usually replace
 **one file** and your chapters are untouched.

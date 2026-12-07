@@ -164,7 +164,7 @@ same to it; the change log says which versions work together.
 
 Before 1.0, anything may change (settings, files, pages, addresses), with no
 aliases and no redirects, and the change log says what to do. The guide's
-"Update the formatting safely" section and the README that
+"Update your thesis" page and the README that
 `scripts/package.py` writes into both ZIPs say the same.
 
 From 1.0, students update by replacing `rpi-thesis.cls` alone, often in the

@@ -25,7 +25,7 @@ on a Mac) and type a word.
 - [Add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)
 - [Change the title, my name, degree, or committee](get-started.md#put-your-name-on-it)
 - [Fill in my title page settings with a form](settings-builder.md)
-- [Update to the newest formatting file (`rpi-thesis.cls`)](going-further.md#update-the-formatting-safely)
+- [Update to the newest formatting file (`rpi-thesis.cls`)](update-your-thesis.md)
 - [Find my PDF](how-it-works.md#where-the-pdf-ends-up)
 
 ## Write

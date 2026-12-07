@@ -99,8 +99,11 @@ STUDENT_README = """\
 4. Put your details in metadata.tex, then write in chapters/.
 
 Formatting lives in rpi-thesis.cls. To update the formatting later, follow
-"Update the formatting safely" in the guide (Going further page). Before
-version 1.0, anything may change, and the changelog says what to do.
+the guide's "Update your thesis" page. Before version 1.0, anything may
+change, and the changelog says what to do.
+
+Using an AI assistant that can edit files? AGENTS.md (and CLAUDE.md, which
+points to it) tells it which files it may change and how to check its work.
 
 This is an unofficial, community-made starter. It does not include RPI's
 seal or original template. Check the current requirements of RPI's Office of
@@ -156,9 +159,9 @@ OVERLEAF_README = """\
 3. Put your details in metadata.tex, then write in chapters/.
 
 The full guide: {guide_url}
-To update the formatting later, follow "Update the formatting safely" in the
-guide (Going further page). Before version 1.0, anything may change, and
-the changelog says what to do.
+To update the formatting later, follow the guide's "Update your thesis"
+page. Before version 1.0, anything may change, and the changelog says what
+to do.
 This is an unofficial, community-made starter. Check the current requirements
 of RPI's Office of Graduate Education (OGE) before you submit.
 """
