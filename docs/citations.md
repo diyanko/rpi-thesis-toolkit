@@ -142,9 +142,11 @@ things to get right in the `author` field:
 - **An organization:** use double braces so it is not read as a person's
   name: `author = {{Example Research Institute}}`.
 
-Only have a messy reference? An AI chat can turn it into a BibTeX entry.
-Then compare every field with the source, and paste only published
-references, never confidential material.
+Take every reference from Zotero, a library database, or its DOI, never
+from a chatbot: AI chats make up references that look real but do not
+exist. Only have a messy reference to a source you have seen? An AI chat
+can turn it into a BibTeX entry. Then compare every field with the source,
+and paste only published references, never confidential material.
 
 ## Web sources need an access date
 
