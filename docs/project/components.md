@@ -29,6 +29,13 @@ not the one spot where it showed up.
   sits above them. `ui_check.py` fails when they do not.
 - **Shadows stay inside.** A control at a container's edge leaves room for
   its offset shadow.
+- **Cards in a row match.** A task card's name fits one line and its blurb
+  two (`.task-blurb` reserves two lines); Help and Learn more hold the same
+  number of links with short hints. `ui_check.py` fails a row whose cards
+  differ by half a line (`ROW_CARDS`).
+- **One current pill.** The current page, or the part of the site it is in,
+  is bold text on sage with hand-drawn corners in the header, the journey
+  strip and the sidebar; the footer marks it with a wavy underline instead.
 - **No media queries inside images.** Themed drawings come as fixed light and
   dark copies, chosen by the page.
 
@@ -291,7 +298,8 @@ the task, one line, and what opens. The whole card is the link.
 
 **Journey map** (`.journey-map`, home page): a decorative drawing
 (`site/art/home-journey.svg`, stacked on phones) with the stops' names laid
-over it as links; the positions in `site/site.css` follow the drawing.
+over it as links. `python3 scripts/drawings.py journey` draws both and writes
+the names' positions into `site/site.css`.
 
 <div class="journey-map"><picture><source media="(max-width: 860px)" srcset="../../site/art/home-journey-stack.svg" width="360" height="560"><img src="../../site/art/home-journey.svg" width="1040" height="250" alt=""></picture><ol class="journey-stops" role="list"><li><a href="../get-started.md"><span class="journey-stop-name">Set up</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../writing.md"><span class="journey-stop-name">Write</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../citations.md"><span class="journey-stop-name">Cite</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../before-you-submit.md"><span class="journey-stop-name">Check</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../submission.md"><span class="journey-stop-name">Submit</span> <span class="journey-stop-hint">a short hint</span></a></li></ol></div>
 
