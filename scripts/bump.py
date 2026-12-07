@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
-"""Set a new version everywhere it appears, for a release.
+"""Set a new version everywhere it appears, in the pull request that changes
+files students download.
 
-    python3 scripts/bump.py          choose the version from the change log
-    python3 scripts/bump.py X.Y.Z    use this version
+    python3 scripts/bump.py X.Y.Z
 
-Without a version it reads "## Unreleased" in CHANGELOG.md: minor when its
-"Changes your PDF?" line says anything but No (Yes, "Only if ...") or it
-mentions a new setting, else patch. A line "**Version:** minor" (or patch) in
-the section overrides the choice, for example for a new setting.
-(docs/project/maintenance.md, "Versions and compatibility").
 Edits the class line (version and today's date), main.tex's requested date,
 the release the website links, the README and Get started download links,
 the cheat sheet's version line, CITATION.cff, and turns the change log's
-"Unreleased" heading into the version. Touches only files; then run
-verify.py release and follow docs/project/maintenance.md ("Make a release").
+"## Unreleased" heading into the version with today's date. Touches only
+files; merging to main publishes the release. Which number to choose:
+docs/project/maintenance.md, "Versions and compatibility".
 """
 
 import re
 import sys
 from datetime import date
 
-from common import CLASS_LINE, ROOT, class_version
+from common import CLASS_LINE, ROOT
 
 
 def plan(new, today):
@@ -45,61 +41,24 @@ def plan(new, today):
         ("CHANGELOG.md", r"^## Unreleased[ \t]*$",
          f"## {new} (beta), {today.day} {today:%b %Y}\n\nPublished as the pre-release `v{new}`."),
     ]
-    # The "**Version:**" line only steers this script; the released entry leaves it out.
-    log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    section = re.search(r"(?ms)^## Unreleased[ \t]*$.*?(?=^## |\Z)", log)
-    if section:
-        cleaned = re.sub(r"(?m)^\*\*Version:\*\*[^\n]*\n\n?", "", section[0], count=1)
-        log = log[:section.start()] + cleaned + log[section.end():]
     for name, pattern, replacement in edits:
-        source = log if name == "CHANGELOG.md" else (ROOT / name).read_text(encoding="utf-8")
-        text, count = re.subn(pattern, replacement, source, flags=re.M)
+        text, count = re.subn(pattern, replacement, (ROOT / name).read_text(encoding="utf-8"), flags=re.M)
         if not count or (name not in {"README.md", "docs/get-started.md"} and count != 1):
             raise ValueError(f"{name}: expected release text is missing or repeated; check it before bumping.")
         prepared[name] = text
     return old, prepared
 
 
-def choose(old, changelog):
-    """(new version, why) from the Unreleased section of the change log."""
-    if len(re.findall(r"(?m)^## Unreleased[ \t]*$", changelog)) > 1:
-        raise ValueError("CHANGELOG.md: more than one '## Unreleased' section; merge them into one.")
-    section = re.search(r"(?ms)^## Unreleased[ \t]*$(.*?)(?=^## |\Z)", changelog)
-    if not section:
-        raise ValueError("CHANGELOG.md: no '## Unreleased' section; add the change-log lines first.")
-    text = section[1]
-    pdf = re.search(r"\*\*Changes your PDF\?\*\*\s*\**\s*(\w+)", text)
-    major, minor, patch = map(int, old.split("."))
-    if not pdf:
-        raise ValueError("CHANGELOG.md: the Unreleased section needs a '**Changes your PDF?**' line.")
-    forced = re.search(r"(?im)^\*\*Version:\*\*\s*(minor|patch)\b", text)   # an explicit override
-    if forced:
-        bumped = f"{major}.{minor + 1}.0" if forced[1].lower() == "minor" else f"{major}.{minor}.{patch + 1}"
-        return bumped, f"{forced[1].lower()}: **Version:** line in the change log"
-    if pdf[1].lower() != "no":  # Yes, or "Only if ...": some PDFs change
-        return f"{major}.{minor + 1}.0", f"minor: Changes your PDF? {pdf[1]}"
-    if re.search(r"(?i)\bnew settings?\b", text):
-        return f"{major}.{minor + 1}.0", "minor: a new setting"
-    return f"{major}.{minor}.{patch + 1}", "patch: no PDF change and no new setting"
-
-
 def main():
-    if len(sys.argv) > 2 or (len(sys.argv) == 2 and not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1])):
+    if len(sys.argv) != 2 or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1]):
         sys.exit(__doc__)
-    today = date.today()
     try:
-        if len(sys.argv) == 2:
-            new = sys.argv[1]
-        else:
-            old, _ = class_version(ROOT)
-            new, why = choose(old, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
-            print(f"version {new} ({why})")
-        old, prepared = plan(new, today)
+        old, prepared = plan(sys.argv[1], date.today())
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     for name, text in prepared.items():
         (ROOT / name).write_text(text, encoding="utf-8")
-    print(f"{old} -> {new}. Next: python3 scripts/verify.py release")
+    print(f"{old} -> {sys.argv[1]}. Next: python3 scripts/verify.py, then commit it with this change")
 
 
 if __name__ == "__main__":
