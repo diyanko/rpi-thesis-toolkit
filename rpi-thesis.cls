@@ -486,11 +486,23 @@
 %     Rules: title-page
 % ---------------------------------------------------------------------------
 % The seal belongs to RPI and is not part of this starter: each student
-% downloads it (assets/README.md). If seal-file is missing, a PNG named
-% assets/rpi-seal.png is used instead; failing that, a framed box the size of
-% RPI's current seal (605 x 608 pixels) holds its place, so adding the seal
-% later does not move anything else on the title page.
-\tl_const:Nn \c_rpi_seal_png_tl { assets/rpi-seal.png }
+% downloads it (assets/README.md). If seal-file is missing, the first of
+% the names below that exists is used instead (Overleaf and Linux tell
+% .JPG from .jpg); failing that, a framed box the size of RPI's current seal
+% (605 x 608 pixels) holds its place, so adding the seal later does not move
+% anything else on the title page.
+\seq_const_from_clist:Nn \c_rpi_seal_names_seq
+  { assets/rpi-seal.png, assets/rpi-seal.jpeg, assets/rpi-seal.JPG,
+    assets/rpi-seal.JPEG, assets/rpi-seal.PNG }
+% Names Windows makes when it hides the extension, and the name to use.
+\prop_const_from_keyval:Nn \c_rpi_seal_doubled_prop
+  {
+    assets/rpi-seal.jpg.jpg = rpi-seal.jpg, assets/rpi-seal.jpg.png = rpi-seal.png,
+    assets/rpi-seal.jpg.jpeg = rpi-seal.jpeg, assets/rpi-seal.png.png = rpi-seal.png,
+    assets/rpi-seal.png.jpg = rpi-seal.jpg,
+  }
+\tl_new:N \l_rpi_seal_found_tl
+\tl_new:N \l_rpi_seal_hint_tl
 \dim_new:N \l_rpi_seal_dim
 \cs_new_protected:Npn \rpi_seal_image:n #1
   {
@@ -499,14 +511,24 @@
   }
 \cs_new_protected:Npn \rpi_seal_placeholder:
   {
+    \tl_clear:N \l_rpi_seal_hint_tl
+    \prop_map_inline:Nn \c_rpi_seal_doubled_prop
+      {
+        \file_if_exist:nT {##1}
+          {
+            \tl_set:Nn \l_rpi_seal_hint_tl
+              { ~Found~##1:~rename~it~to~##2~(Windows~can~hide~the~extension). }
+            \prop_map_break:
+          }
+      }
     \ClassWarning{rpi-thesis}{RPI~seal~not~found.~Download~it~from~RPI's~
       Thesis~Preparation~page~and~save~it~as~\tl_to_str:N \g_rpi_seal_tl\space
-      (see~assets/README.md)}
-    % latexmk reads these standard log lines and recompiles once either file
-    % appears: the seal-file setting or the PNG used in its place.
+      (see~assets/README.md).\tl_to_str:N \l_rpi_seal_hint_tl}
+    % latexmk reads these standard log lines and recompiles once any of the
+    % files appears: the seal-file setting or a name used in its place.
     \iow_log:x { No~file~\tl_to_str:N \g_rpi_seal_tl . }
-    \tl_if_eq:NNF \g_rpi_seal_tl \c_rpi_seal_png_tl
-      { \iow_log:x { No~file~\tl_use:N \c_rpi_seal_png_tl . } }
+    \seq_map_inline:Nn \c_rpi_seal_names_seq
+      { \tl_if_eq:NnF \g_rpi_seal_tl {##1} { \iow_log:n { No~file~##1. } } }
     \dim_set:Nn \l_rpi_seal_dim { 0.25\linewidth }
     \group_begin:
       \setlength{\fboxsep}{0pt}
@@ -530,13 +552,19 @@
     \exp_args:NV \file_if_exist:nTF \g_rpi_seal_tl
       { \exp_args:NV \rpi_seal_image:n \g_rpi_seal_tl }
       {
-        \exp_args:NV \file_if_exist:nTF \c_rpi_seal_png_tl
+        \tl_clear:N \l_rpi_seal_found_tl
+        \seq_map_inline:Nn \c_rpi_seal_names_seq
+          {
+            \file_if_exist:nT {##1}
+              { \tl_set:Nn \l_rpi_seal_found_tl {##1} \seq_map_break: }
+          }
+        \tl_if_empty:NTF \l_rpi_seal_found_tl
+          { \rpi_seal_placeholder: }
           {
             % Log the missing seal-file too, so adding it later recompiles.
             \iow_log:x { No~file~\tl_to_str:N \g_rpi_seal_tl . }
-            \exp_args:NV \rpi_seal_image:n \c_rpi_seal_png_tl
+            \exp_args:NV \rpi_seal_image:n \l_rpi_seal_found_tl
           }
-          { \rpi_seal_placeholder: }
       }
   }
 \RenewDocumentCommand \maketitle { }
