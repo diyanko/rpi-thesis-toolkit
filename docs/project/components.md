@@ -115,6 +115,21 @@ first line and before `</div>`:
 
 </div>
 
+## Glossary term
+
+The first use of a glossary word on a guide page links to its row in the
+[glossary](../glossary.md), with the meaning as the browser's own tooltip:
+point at the word to read it, or follow the link (on a touch screen, tap it).
+Screen readers hear "(glossary)" after the word and the meaning as its
+description. The build adds these (`mark_terms` in `scripts/build_site.py`)
+from the table in `docs/glossary.md`; never write one by hand. Code,
+headings, links, bold text, tables, the In short box, and tool interfaces
+are never marked. On the glossary page, each term is a `<dfn>` and the row
+you arrive at is outlined.
+
+<p>Save the file and <a class="term" href="../glossary.md#term-compile" title="Make the PDF from your files. It never changes your writing.">compile<span class="visually-hidden"> (glossary)</span></a> again; the
+<a class="term" href="../glossary.md#term-reference-list" title="The list of sources at the end of your thesis, built from the sources you cite.">reference list<span class="visually-hidden"> (glossary)</span></a> updates with it.</p>
+
 ## Callouts
 
 > [!NOTE]

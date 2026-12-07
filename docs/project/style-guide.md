@@ -29,7 +29,10 @@ of the guide as a toolkit: many small things that each help with one task.
   terminal, has never heard of LaTeX, and may not be a native English
   speaker. Short sentences, one idea each. Define a technical word (compile,
   class file, package, preamble, environment, command, repository, ZIP,
-  terminal) the first time a page uses it, in a few plain words.
+  terminal) the first time a page uses it, in a few plain words. Words in
+  the [glossary](../glossary.md) also get a dotted underline and a tooltip on
+  their first use, added by the build; add a word there (one plain line, in
+  alphabetical order) when several pages use it.
 - Mark every terminal command as optional ("Optional:", "If you already use
   LaTeX:"), and give a route without it. Never gatekeep ("for experienced
   users", "for experts").
