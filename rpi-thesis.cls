@@ -371,8 +371,8 @@
 \tl_new:N \g_rpi_year_tl
 \tl_new:N \g_rpi_seal_tl
 \bool_new:N \g_rpi_copyright_bool
-\bool_new:N \g_rpi_tables_bool
-\bool_new:N \g_rpi_figures_bool
+\tl_new:N \g_rpi_tables_tl    % auto, true, or false
+\tl_new:N \g_rpi_figures_tl
 \seq_new:N \g_rpi_committee_seq
 \int_new:N \g_rpi_chairs_int
 \tl_new:N \l_rpi_setup_tl
@@ -410,8 +410,17 @@
     graduation-year .tl_gset:N = \g_rpi_year_tl,
     seal-file .tl_gset:N = \g_rpi_seal_tl,
     copyright-page .bool_gset:N = \g_rpi_copyright_bool,
-    list-of-tables .bool_gset:N = \g_rpi_tables_bool,
-    list-of-figures .bool_gset:N = \g_rpi_figures_bool,
+    % auto: the list prints only if the thesis has an entry for it (section 12).
+    list-of-tables .choice:,
+    list-of-tables / auto .code:n = { \tl_gset:Nn \g_rpi_tables_tl {auto} },
+    list-of-tables / true .code:n = { \tl_gset:Nn \g_rpi_tables_tl {true} },
+    list-of-tables / false .code:n = { \tl_gset:Nn \g_rpi_tables_tl {false} },
+    list-of-tables / unknown .code:n = { \rpi_list_unknown: },
+    list-of-figures .choice:,
+    list-of-figures / auto .code:n = { \tl_gset:Nn \g_rpi_figures_tl {auto} },
+    list-of-figures / true .code:n = { \tl_gset:Nn \g_rpi_figures_tl {true} },
+    list-of-figures / false .code:n = { \tl_gset:Nn \g_rpi_figures_tl {false} },
+    list-of-figures / unknown .code:n = { \rpi_list_unknown: },
     unknown .code:n =
       { \ClassError{rpi-thesis}{Unknown~setting~
           "\l_keys_key_str"~in~metadata.tex.~Check~its~spelling~against~
@@ -420,10 +429,16 @@
            Every~setting~is~listed~in~the~guide:~Going~further,~
            "All~thesis~settings".} },
   }
+\cs_new_protected:Npn \rpi_list_unknown:
+  { \ClassError{rpi-thesis}{Unknown~\l_keys_key_str \c_space_tl choice~
+      "\tl_to_str:N \l_keys_value_tl"~in~metadata.tex:~use~auto,~true,~
+      or~false~(lower~case)}
+      {Use~auto~(the~list~prints~only~if~the~thesis~has~an~entry~for~it),~
+       true,~or~false,~in~lower~case.} }
 % Defaults
 \keys_set:nn { rpi/thesis }
   { degree=doctoral, seal-file=assets/rpi-seal.jpg,
-    copyright-page=false, list-of-tables=true, list-of-figures=true }
+    copyright-page=false, list-of-tables=auto, list-of-figures=auto }
 
 % Blank lines may group the settings, and a comma after the last one is fine.
 \NewDocumentCommand \thesissetup { +m }
@@ -603,14 +618,63 @@
 
 % ---------------------------------------------------------------------------
 % 12. Commands for main.tex, in the order they appear there
-%     Rules: copyright-page, front-matter-order, single-spacing, attribution,
-%     appendices
+%     Rules: copyright-page, front-matter-order, lists, single-spacing,
+%     attribution, appendices
 % ---------------------------------------------------------------------------
 % \thesisfrontmatter: copyright page (if set; manual 1.2, p. 3), contents,
 % and the lists.
 % One even gap between list entries: ignore the extra gap report.cls adds at
 % each new chapter, as RPI's original class did.
 \cs_new_protected:Npn \rpi_even_list: { \cs_set_eq:NN \addvspace \use_none:n }
+% The lists of tables and figures are required only when there are tables or
+% figures (manual 1.4-1.5, pp. 7-10). With list-of-tables = auto, the list
+% prints when the previous compile wrote an entry to main.lot (main.lof for
+% figures), including entries from appendices and from chapters left out by
+% \includeonly, or when there is no such file yet (the first compile). The
+% file is rewritten on every compile, even when the list is left out, so a
+% first table makes its list appear on the next compile. When a list appears
+% or disappears, the contents in main.aux change, so latexmk and Overleaf
+% compile again until the page numbers settle.
+\ior_new:N \g_rpi_list_ior
+\bool_new:N \l_rpi_list_bool
+\str_const:Nx \c_rpi_contentsline_str { \c_backslash_str contentsline }
+\cs_new_protected:Npn \rpi_list_entries:n #1
+  {
+    \bool_set_true:N \l_rpi_list_bool
+    \ior_open:NnT \g_rpi_list_ior { \jobname . #1 }
+      {
+        \bool_set_false:N \l_rpi_list_bool
+        \ior_str_map_inline:Nn \g_rpi_list_ior
+          {
+            \exp_args:NnV \str_if_in:nnT {##1} \c_rpi_contentsline_str
+              { \bool_set_true:N \l_rpi_list_bool \ior_map_break: }
+          }
+        \ior_close:N \g_rpi_list_ior
+      }
+  }
+% #1 file extension, #2 setting, #3 list command, #4 list name.
+\cs_new_protected:Npn \rpi_list:nNNN #1#2#3#4
+  {
+    \str_case:VnF #2
+      {
+        {true} { \bool_set_true:N \l_rpi_list_bool }
+        {false} { \bool_set_false:N \l_rpi_list_bool }
+      }
+      { \rpi_list_entries:n {#1} }
+    \bool_if:NTF \l_rpi_list_bool
+      {
+        \phantomsection\addcontentsline{toc}{chapter}{#4}
+        \begin{singlespace}\rpi_even_list: #3 \end{singlespace}\clearpage
+      }
+      {
+        % Open the file as \@starttoc (latex.ltx) does, without printing it.
+        \legacy_if:nT { @filesw }
+          {
+            \exp_args:Nc \newwrite { tf@ #1 }
+            \immediate \openout \cs:w tf@ #1 \cs_end: \jobname . #1 \scan_stop:
+          }
+      }
+  }
 \NewDocumentCommand \thesisfrontmatter { }
   {
     \bool_if:NT \g_rpi_copyright_bool
@@ -626,16 +690,8 @@
         \clearpage
       }
     \begin{singlespace}\tableofcontents\end{singlespace}\clearpage
-    \bool_if:NT \g_rpi_tables_bool
-      {
-        \phantomsection\addcontentsline{toc}{chapter}{\listtablename}
-        \begin{singlespace}\rpi_even_list:\listoftables\end{singlespace}\clearpage
-      }
-    \bool_if:NT \g_rpi_figures_bool
-      {
-        \phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
-        \begin{singlespace}\rpi_even_list:\listoffigures\end{singlespace}\clearpage
-      }
+    \rpi_list:nNNN {lot} \g_rpi_tables_tl \listoftables \listtablename
+    \rpi_list:nNNN {lof} \g_rpi_figures_tl \listoffigures \listfigurename
   }
 % \thesismainmatter: arabic page numbers, top right, from chapter 1.
 \NewDocumentCommand \thesismainmatter { }
