@@ -1,8 +1,9 @@
 # Check your PDF
 
 Choose your thesis or dissertation PDF, made with any program. The page
-measures paper size, page numbers, headings, side margins, the contents, and
-fonts against OGE's *Dissertation and Thesis Manual*. It is not an OGE
+measures paper size, page numbers, headings, side margins, line spacing, the
+contents, and fonts against OGE's *Dissertation and Thesis Manual*, and looks
+for signs of unfinished work, such as the starter's sample text. It is not an OGE
 review, so use the [final PDF checklist](submission.md#final-pdf-checklist)
 too.
 
@@ -46,9 +47,14 @@ thesis.
 | Page-number position | Bottom center on front matter and on the first page of each chapter, the references, and each appendix; top right on other pages. | §2.2 pp. 16-17 |
 | Page-number distance | Each number is 0.75 in from the edge. A distance between 0.3 in and 1.2 in is reported as differing from the manual's wording; one closer or farther, as a point to look at. | §2.2 pp. 16-17 |
 | Level-1 headings | A page that starts a chapter, the references, an appendix, or a front-matter section starts its heading at the top margin, not lower. On a PDF made with this toolkit, the heading must sit exactly where the class puts it; on another PDF, a heading a little lower (down to 1.5 in from the top edge) is reported as differing from the manual's wording. | §2.2 |
-| Side margins | No text reaches into the 1 in left or right margin. Text up to 0.125 in into it is reported as differing from the manual's wording. | §2.2 p. 16 |
+| Side margins | No text reaches into the 1 in left or right margin. Text up to 0.125 in into it is reported as differing from the manual's wording. When text crosses a margin on nearly every page, the result says the margins themselves were probably changed. | §2.2 p. 16 |
+| Line spacing | Body text is double spaced: the usual distance between lines of body text from Chapter 1 on, leaving out single-spaced lines such as captions, tables, and references. On a PDF made with this toolkit it must match the class's double spacing; on another PDF, spacing clearly below double, such as 1.5 lines, is a point to look at. | §2.1 p. 16 |
 | Contents entries | Each contents entry matches a heading on the page it names, line for line, not words inside a paragraph. A title may wrap at different words, and a "CHAPTER 1" line above the title on the page matches "1. TITLE" in the contents. | §1.3 p. 4 |
 | Headings in the contents | Every level-1 heading after the contents has its own contents entry; an entry for its first section does not count. | §1.3 p. 4 |
+| Lists of tables and figures | A LIST OF TABLES or LIST OF FIGURES page has entries; a list belongs in the thesis only when there is something to list. | §§1.4-1.5 pp. 7-10 |
+| Sample text | Information: the starter's sample text left in, such as "Your thesis title", "Your full name", "Committee member two", the seal placeholder, or "Replace this paragraph with". | none |
+| References resolved | Information: `??` where a cross-reference goes, `[?]`, or a citation key in brackets such as `[lamport1994]`: a label or citation LaTeX could not find. Run [Check your references](check-references.md), then compile again. | none |
+| Heading numbers | Information: a heading numbered twice, such as `3.1 2.1 Data collection` or `3. CHAPTER 2: METHODS`, which happens when a title is typed with its own number. | none |
 | Fonts | Information: every font is embedded in the PDF, so it looks the same on any computer. | none |
 | Blank pages | Information: pages with no text and nothing drawn on them. | none |
 | File size | Information: the size of the file. The requirements map lists no size limit. | none |
