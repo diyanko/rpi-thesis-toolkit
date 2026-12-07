@@ -120,8 +120,10 @@ Use Zotero sync plus a [computer backup](going-further.md#back-up-your-work).
 - **An organization:** double braces, `author = {{Example Research Institute}}`.
 - **Capitals that must stay:** braces, like `{RPI}`.
 
-An AI chat can turn a messy reference into an entry; compare every field
-with the source.
+Take every reference from Zotero, a library database, or its DOI, never from
+a chatbot: AI chats make up references that look real but do not exist. An AI
+chat can tidy a messy reference to a source you have seen; compare every
+field with the source, and never paste confidential material.
 
 ## Web sources need an access date
 

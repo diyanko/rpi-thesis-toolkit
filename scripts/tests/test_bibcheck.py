@@ -20,6 +20,26 @@ from common import ROOT, find_chrome
 BOOK = '@book{key, author={Alice Smith}, title={An example}, date={2024}, publisher={Example Press}}'
 ARTICLE = '@article{key, author={Alice Smith}, title={An example}, date={2024}, journaltitle={Example Journal}, volume={1}, pages={1--9}}'
 NUMERIC = r'\usepackage[style=numeric]{biblatex}'
+FIXTURE_DIR = Path(__file__).resolve().parent / 'bibcheck_fixtures'
+# Expected (finding id, key) pairs for each synthetic export, with no preamble
+# and no chapters (bibcheck_fixtures/README.txt says what each imitates).
+FIXTURES = {
+    'zotero': {('language', 'smith_example_2021'), ('exportNote', 'smith_example_2021'), ('ignored', 'smith_example_2021'),
+               ('language', 'garcia_methods_2018'), ('urldate', 'noauthor_example_nodate'), ('language', 'noauthor_example_nodate'),
+               ('exportNote', 'noauthor_example_nodate'), ('recommended', 'noauthor_example_nodate')},
+    'betterbibtex': {('access', 'exampleMaterialsDatabase'), ('ignored', 'smithExampleThinfilmGrowth2021')},
+    'scholar': {('nameTwice', 'patel2020preprint'), ('urlText', 'example2020data'), ('noIdentifier', 'smith2021example'),
+                ('noIdentifier', 'lee2019sample'), ('noIdentifier', 'patel2020preprint'), ('recommended', 'patel2020preprint')},
+    'ieee': {('month', '9123456'), ('doi', '8765432'), ('ignored', '9123456'), ('ignored', '8765432')},
+}
+BCF = '''<?xml version="1.0" encoding="UTF-8"?>
+<bcf:controlfile version="3.10" bltxversion="3.19" xmlns:bcf="https://sourceforge.net/projects/biblatex">
+  <bcf:section number="0">
+    <bcf:citekey order="1" intorder="1">key</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">a&amp;b</bcf:citekey>
+  </bcf:section>
+</bcf:controlfile>
+'''
 
 @unittest.skipUnless(find_chrome(), 'no Chrome or Chromium')
 class BibCheck(unittest.TestCase):
@@ -85,7 +105,86 @@ class BibCheck(unittest.TestCase):
     def test_keys_duplicate_case_and_spaces(self):
         self.assertIn('duplicate', self.ids(BOOK + '\n' + BOOK))
         self.assertIn('keyCase', self.ids(BOOK + '\n' + BOOK.replace('key,', 'KEY,')))
-        self.assertIn('key', self.ids(BOOK.replace('key,', 'bad key,')))
+        self.assertIn('key', self.ids(BOOK.replace('key,', 'bad/key!,')))
+
+    def test_key_biber_cannot_read_may_stop_citations(self):
+        for key in ('bad url', 'tab\tkey', 'brace{x'):
+            with self.subTest(key=key):
+                found = [f for f in self.check(BOOK.replace('key,', key + ','))['findings'] if f['id'] == 'keyBreak']
+                self.assertEqual([f['severity'] for f in found], ['break'])
+        self.assertNotIn('keyBreak', self.ids(BOOK.replace('key,', 'smith:2020-a,')))
+
+    def test_urls_outside_url_and_unreadable_access_dates(self):
+        for field in ('howpublished={\\url{https://example.org}}', 'note={Online at https://example.org/x}'):
+            with self.subTest(field=field):
+                found = [f for f in self.check(BOOK[:-1] + ', ' + field + '}')['findings'] if f['id'] == 'urlText']
+                self.assertEqual(len(found), 1)
+                self.assertIn('urldate', found[0]['fix'])
+                self.assertIn('§3.4 p. 34', found[0]['fix'])
+        self.assertNotIn('urlText', self.ids(BOOK[:-1] + ', url={https://a.org}, urldate={2024-01-01}, note={See https://b.org}}'))
+        online = '@online{k, title={T}, url={https://a.org}, urldate={2023-02-30}}'
+        self.assertIn('urldate', self.ids(online))
+        self.assertNotIn('date', self.ids(online))
+        self.assertIn('no access date prints', next(f['fix'] for f in self.check(online)['findings'] if f['id'] == 'urldate'))
+        self.assertEqual(self.ids(online.replace('2023-02-30', '2024')) & {'date', 'urldate'}, {'date'})
+
+    def test_export_leftovers_and_their_safe_fixes(self):
+        for value, fixed in (('en', 'english'), ('EN', 'english'), ('en-GB', 'british'), ('de', 'german')):
+            with self.subTest(value=value):
+                self.assertIn('language = {' + fixed + '}', [f['edit']['after'] for f in self.check(BOOK[:-1] + ', language={' + value + '}}')['findings'] if f.get('edit')])
+        for value in ('english', 'German'):
+            self.assertNotIn('language', self.ids(BOOK[:-1] + ', language={' + value + '}}'))
+        self.assertEqual(self.fixed(BOOK[:-1] + ', language={xx}}')[0], [])
+        fixes, text = self.fixed(BOOK.replace(', publisher={Example Press}', '')[:-1] + ', note={Publisher: IEEE}}')
+        self.assertIn('publisher={IEEE}', text)
+        self.assertNotIn('exportNote', self.ids(text))
+        online = '@online{k, title={T}, url={https://a.org}, note={Accessed: 2024-05-01}}'
+        self.assertIn('urldate={2024-05-01}', self.fixed(online)[1])
+        # No fix when the field exists already or the value is unclear.
+        for bib in (BOOK[:-1] + ', note={Publisher: Other Press}}', BOOK[:-1] + ', note={Accessed: 2024-05-01}}',
+                    online.replace('2024-05-01', 'May 2024')):
+            with self.subTest(bib=bib):
+                self.assertIn('exportNote', self.ids(bib))
+                self.assertEqual([f for f in self.check(bib)['findings'] if f['id'] == 'exportNote' and f.get('edit')], [])
+        self.assertNotIn('exportNote', self.ids(BOOK[:-1] + ', note={Published in two parts}}'))
+
+    def test_only_cited_entries_get_field_checks_by_default(self):
+        library = BOOK + '\n' + BOOK.replace('key,', 'other,').replace('An example', 'A & B') + '\n@book{bad key, title={T}}'
+        tex = [{'name': 'ch.tex', 'text': r'\cite{key}'}]
+        report = self.check(library, tex=tex)
+        self.assertEqual((report['checked'], report['skipped']), (1, 2))
+        self.assertIn('1 cited entry', report['coverage'])
+        # Keys are checked everywhere: one bad key stops Biber for every citation.
+        self.assertEqual({f['id'] for f in report['findings']}, {'keyBreak'})
+        self.assertIn('special', self.ids(library, tex=tex, allEntries=True))
+        self.assertIn('special', self.ids(library))
+        self.assertIn('special', self.ids(library, tex=[{'text': r'\nocite{*}'}]))
+
+    def test_repeated_points_group_into_one(self):
+        library = '\n'.join(BOOK.replace('key,', 'k' + str(n) + ',').replace('An example', 'T' + str(n))[:-1] + ', language={en}}' for n in range(4))
+        findings = self.check(library)['findings']
+        groups = self.browser.evaluate('api.groupFindings(' + json.dumps(findings) + ')')
+        self.assertEqual([len(g) for g in groups], [4])
+        self.assertEqual([g['key'] for g in groups[0]], ['k0', 'k1', 'k2', 'k3'])
+
+    def test_bcf_lists_cited_keys(self):
+        bcf = {'name': 'main.bcf', 'text': BCF}
+        report = self.check(BOOK, tex=[bcf], unused=True)
+        missing = [f for f in report['findings'] if f['id'] == 'missing']
+        self.assertEqual([(f['key'], f['file'], f['line']) for f in missing], [('a&b', 'main.bcf', 5)])
+        self.assertIn('the chapter that cites it', missing[0]['fix'])
+        self.assertNotIn('unused', {f['id'] for f in report['findings']})
+        nocite = BCF.replace('>key<', ' nocite="1">*<')
+        self.assertIn('unused', self.ids(BOOK, tex=[{'name': 'main.bcf', 'text': BCF.replace('>key<', '>other<')}], unused=True))
+        self.assertNotIn('unused', self.ids(BOOK, tex=[{'name': 'main.bcf', 'text': nocite}], unused=True))
+
+    def test_macro_parameters_and_capitals_in_citations(self):
+        self.assertNotIn('missing', self.ids(tex=[{'text': r'\newcommand{\mycite}[1]{\cite{#1}} \cite{key}'}]))
+        report = self.check(tex=[{'name': 'ch.tex', 'text': r'\cite{KEY}'}])
+        case = [f for f in report['findings'] if f['id'] in ('missing', 'citeCase')]
+        self.assertEqual([(f['id'], f['severity']) for f in case], [('citeCase', 'break')])
+        self.assertIn('key', case[0]['fix'])
+        self.assertEqual(case[0]['related']['line'], 1)
 
     def test_citations_comments_multicites_optional_arguments_and_nocite(self):
         tex = r'''% \cite{commented}
@@ -120,7 +219,9 @@ class BibCheck(unittest.TestCase):
         self.assertIn('style', self.ids(preamble=r'\usepackage[style=custom]{biblatex}'))
         self.assertNotIn('required', self.ids(ARTICLE))
         self.assertIn('required', self.ids(ARTICLE.replace('journaltitle', 'notjournal')))
-        self.assertIn('recommended', self.ids(ARTICLE, preamble=r'\usepackage[style=apa]{biblatex}'))
+        self.assertIn('recommended', self.ids(BOOK, preamble=r'\usepackage[style=apa]{biblatex}'))
+        # An article without DOI or URL: one point about identifiers, not APA's field advice too.
+        self.assertEqual(self.ids(ARTICLE, preamble=r'\usepackage[style=apa]{biblatex}'), {'noIdentifier'})
         self.assertNotIn('recommended', self.ids(ARTICLE, preamble=NUMERIC))
         self.assertIn('recommended', self.ids(BOOK, preamble=r'\usepackage[style=chicago-authordate]{biblatex}'))
         # BibTeX aliases imply a thesis type; the student need not repeat it.
@@ -158,6 +259,12 @@ class BibCheck(unittest.TestCase):
         self.assertIn('url', self.ids(BOOK[:-1] + ', url={example.org}}'))
 
     def test_names_organizations_separators_particles_suffixes(self):
+        for word in ('Laboratory', 'Center', 'Centre', 'Office', 'Bureau', 'Administration', 'Ministry', 'Commission', 'Consortium'):
+            with self.subTest(word=word):
+                self.assertIn('organization', self.ids(BOOK.replace('Alice Smith', 'Example ' + word)))
+        self.assertIn('nameTwice', self.ids(BOOK.replace('Alice Smith', 'Alice Smith and Bob Jones and Alice Smith')))
+        self.assertIn('nameTwice', self.ids(BOOK.replace('Alice Smith', 'Smith, A. and Smith, A')))
+        self.assertNotIn('nameTwice', self.ids(BOOK.replace('Alice Smith', 'Smith, A. and Smith, B.')))
         for name, expected in [('Example Research Institute', 'organization'), ('Alice Smith; Bob Jones', 'separators'),
                                ('Alice Smith & Bob Jones', 'separators'), ('Alice Smith, Bob Jones', 'commas'),
                                ('Ludwig van Beethoven', 'particle'),
@@ -201,6 +308,37 @@ class BibCheck(unittest.TestCase):
         self.assertIn('type', self.ids(BOOK.replace('@book', '@custom')))
         self.assertIn('duplicateEntry', self.ids(BOOK + BOOK.replace('key,', 'different,')))
         self.assertIn('duplicateEntry', self.ids(BOOK[:-1] + ',doi={10.1234/x}}' + BOOK.replace('key,', 'other,').replace('An example', 'Different title')[:-1] + ',doi={10.1234/x}}'))
+        for doi in ('https://doi.org/10.1234/X ', 'doi:10.1234/x', 'DOI: 10.1234/X', 'http://dx.doi.org/10.1234/x'):
+            with self.subTest(doi=doi):
+                other = BOOK.replace('key,', 'other,').replace('An example', 'Different title')[:-1] + ',doi={' + doi + '}}'
+                self.assertIn('duplicateEntry', self.ids(BOOK[:-1] + ',doi={10.1234/x}}' + other))
+        self.assertNotIn('type', self.ids('@electronic{k, title={T}, url={https://a.org}, urldate={2024-01-01}}'))
+
+    def test_articles_without_an_identifier_get_one_advice(self):
+        found = [f for f in self.check(ARTICLE)['findings'] if f['id'] == 'noIdentifier']
+        self.assertEqual([f['severity'] for f in found], ['advice'])
+        self.assertIn('AI chat', found[0]['fix'])
+        inproceedings = '@inproceedings{k, author={A B}, title={T}, booktitle={P}, date={2020}, pages={1--2}}'
+        self.assertEqual(self.ids(inproceedings), {'noIdentifier'})
+        for field in ('doi={10.1234/x}', 'url={https://a.org}, urldate={2024-01-01}', 'isbn={9780201529838}', 'eprint={2001.00001}'):
+            with self.subTest(field=field):
+                self.assertNotIn('noIdentifier', self.ids(ARTICLE[:-1] + ', ' + field + '}'))
+        self.assertNotIn('noIdentifier', self.ids(BOOK))
+
+    def test_consistency_summary(self):
+        articles = '\n'.join(ARTICLE.replace('key,', 'a' + str(n) + ',').replace('An example', title).replace('Example Journal', journal)[:-1] + extra + '}'
+                             for n, (title, journal, extra) in enumerate([('AN EXAMPLE TITLE', 'Phys. Rev. Lett.', ', doi={10.1234/a}'),
+                                                                          ('{NASA} at work', 'journal of examples', ''),
+                                                                          ('Another one', 'Journal of Examples', ', doi={10.1234/b}')]))
+        summary = self.check(articles)['consistency']
+        self.assertEqual({k: summary[k] for k in ('capsTitles', 'lowercaseJournals', 'abbreviatedJournals', 'fullJournals', 'articles', 'articlesWithDoi')},
+                         {'capsTitles': 1, 'lowercaseJournals': 1, 'abbreviatedJournals': 1, 'fullJournals': 2, 'articles': 3, 'articlesWithDoi': 2})
+
+    def test_golden_export_fixtures(self):
+        for name, expected in FIXTURES.items():
+            with self.subTest(fixture=name):
+                report = self.check((FIXTURE_DIR / (name + '.bib')).read_text(encoding='utf-8'))
+                self.assertEqual({(f['id'], f['key']) for f in report['findings']}, expected)
 
     def test_later_visibility_options_win(self):
         bib = BOOK[:-1] + ', doi={10.1234/x}}'
@@ -427,7 +565,7 @@ class PageControls(unittest.TestCase):
 
     def test_wrong_file_type_and_empty_input(self):
         self.choose([('draft.pdf', 'not a bib file')])
-        self.assertIn('Choose .bib and .tex files', self.js("document.querySelector('[role=status]').textContent"))
+        self.assertIn('Choose .bib, .tex, or .bcf files', self.js("document.querySelector('[role=status]').textContent"))
         self.run_check()
         self.assertIn('Paste references.bib', self.js("document.querySelector('[role=status]').textContent"))
 
@@ -500,6 +638,33 @@ class PageControls(unittest.TestCase):
         self.assertIn('May print wrong', self.text())
         self.js("document.querySelector('input[value=severity]').click(); true")
         self.assertIn('May print wrong (', self.js("document.querySelector('[data-groups] h4').textContent"))
+
+    def test_repeated_points_show_once_with_their_entries_and_one_fix(self):
+        library = '\n'.join(BOOK.replace('key,', 'k' + str(n) + ',').replace('An example', 'T' + str(n))[:-1] + ', language={en}}' for n in range(3))
+        self.paste(library)
+        self.run_check()
+        items = self.js("[...document.querySelectorAll('[data-groups] li')].map(li => li.querySelector('strong').textContent)")
+        self.assertEqual(items, ['3 entries — language'])
+        self.assertEqual(self.js("document.querySelector('.bibcheck-keys summary').textContent"), 'Show the 3 entries')
+        self.assertEqual(self.js("document.querySelectorAll('.bibcheck-keys .bibcheck-line').length"), 3)
+        self.assertEqual(self.js("document.querySelector('[data-fix]').textContent"), 'Apply these 3 fixes')
+        self.js("document.querySelector('[data-fix]').click(); true")
+        self.assertEqual(self.js("document.querySelector('[data-bib]').value").count('language={english}'), 3)
+        self.assertIn('Fixed in 3 entries', self.status())
+
+    def test_bcf_file_every_entry_toggle_and_consistency(self):
+        other = BOOK.replace('key,', 'other,').replace('An example', 'A & B')
+        self.choose([('references.bib', BOOK + '\n' + ARTICLE.replace('key,', 'art,').replace('An example', 'LOUD TITLE HERE')), ('main.bcf', BCF.replace('>key<', '>art<'))])
+        self.paste(BOOK + '\n' + other + '\n' + ARTICLE.replace('key,', 'art,').replace('An example', 'LOUD TITLE HERE'))
+        self.run_check()
+        self.assertIn('a&b', self.text())
+        self.assertIn('main.bcf, line 5', self.text())
+        self.assertNotIn('A & B', self.text())
+        self.assertIn('1 title is in all capitals', self.text())
+        self.assertIn('0 of 1 article has a DOI', self.text())
+        self.js("const box = document.querySelector('[data-every]'); box.checked = true; box.dispatchEvent(new Event('input')); true")
+        self.run_check()
+        self.assertIn('Escape', self.text())
 
     def test_javascript_disabled_leaves_checklist_route(self):
         self.browser.call('Emulation.setScriptExecutionDisabled', value=True)

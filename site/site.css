@@ -2372,6 +2372,14 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .bibcheck-fixbar p { margin: 0.4rem 0 0; }
 .guide-content .bibcheck-fixbar .tool-actions { margin-top: 0.7rem; }
 .bibcheck .bibcheck-view { margin: 1.2rem 0 0; }
+/* The same point about several entries: the entries sit in a plain
+   disclosure inside the point, not a boxed section. */
+.guide-content .bibcheck details.bibcheck-keys { margin: 0.2rem 0 0; padding: 0; background: none; border: 0; }
+.guide-content .bibcheck-keys > summary { min-height: var(--control-h); margin: 0; padding: 0 4px; align-items: center; font-weight: 600; }
+.guide-content .bibcheck-keys[open] > summary { margin: 0; border-bottom: 0; }
+.bibcheck-keys p { margin: 0 0 0.4rem; }
+.bibcheck .bibcheck-summary-title { margin: 1rem 0 0.2rem; font-weight: 700; }
+.guide-content .bibcheck .bibcheck-summary { margin-top: 0; }
 
 /* Explain my error: one big paste area, the shared file picker under it, and
    "Also in the log" closed under the first error. */

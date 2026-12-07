@@ -6,8 +6,8 @@ description: Check references.bib for citation keys, missing fields, names, date
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` and chapters) and get each problem with its fix.
-- **Finds:** repeated keys, missing fields, names, and dates.
+- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` and chapters, or `main.bcf`) and get each problem with its fix.
+- **Finds:** repeated keys, missing fields, names, dates, and access dates.
 - **Then:** compile and look at the reference list in your PDF.
 
 </div>
@@ -17,17 +17,18 @@ description: Check references.bib for citation keys, missing fields, names, date
 <!-- bibcheck-interactive-start -->
 
 <div class="tool bibcheck" data-bibcheck hidden>
-<label class="tool-drop tool-file" for="bibcheck-files" data-drop><span class="tool-file-button" data-icon="file">Choose files</span> <span class="tool-file-or">or drop references.bib and .tex files here</span></label><input class="visually-hidden" id="bibcheck-files" type="file" accept=".bib,.tex" multiple>
+<label class="tool-drop tool-file" for="bibcheck-files" data-drop><span class="tool-file-button" data-icon="file">Choose files</span> <span class="tool-file-or">or drop references.bib, .tex files, or main.bcf here</span></label><input class="visually-hidden" id="bibcheck-files" type="file" accept=".bib,.tex,.bcf" multiple>
 <p class="tool-file-names" data-file-names></p>
 <label for="bibcheck-bib">Contents of references.bib</label>
 <textarea id="bibcheck-bib" data-bib rows="10" spellcheck="false" placeholder="@article{lamport1994,&#10;  author = {Leslie Lamport},&#10;  title  = {LaTeX: A Document Preparation System},&#10;  ...&#10;}"></textarea>
 <details><summary>Optional: add your style and citations</summary>
-<p>Choose these files above, or paste them here. Any file other than preamble.tex counts as a chapter.</p>
+<p>Choose these files above, or paste them here. Any file other than preamble.tex counts as a chapter; main.bcf lists the citations of every chapter at once.</p>
 <label for="bibcheck-preamble">Contents of preamble.tex</label>
 <textarea id="bibcheck-preamble" data-preamble rows="4" spellcheck="false" placeholder="\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}"></textarea>
 <label for="bibcheck-tex">Chapter text</label>
 <textarea id="bibcheck-tex" data-tex rows="5" spellcheck="false" placeholder="As \textcite{lamport1994} shows, ..."></textarea>
-<label><input type="checkbox" data-unused> Also list entries not cited in the supplied .tex files</label>
+<label><input type="checkbox" data-unused> Also list entries not cited in the supplied files</label>
+<label><input type="checkbox" data-every> Check every entry, not only the cited ones</label>
 </details>
 <p class="tool-actions"><button type="button" class="button" data-run data-icon="search">Check references</button> <button type="button" class="button button-secondary" data-clear data-icon="clear">Clear</button></p>
 <div class="tool-status" role="status" aria-live="polite"></div>
@@ -42,13 +43,19 @@ description: Check references.bib for citation keys, missing fields, names, date
 
 Results are grouped by how they may affect your references:
 
-- **May stop citations:** repeated keys, missing cited entries, or broken
-  entry syntax. These can cause errors or unresolved citations in the PDF.
-- **May print wrong:** missing usual fields, access dates, or a name that may
-  be parsed incorrectly. Check the source before adding information.
+- **May stop citations:** repeated keys, a key with a space, comma, or
+  brace, missing cited entries, a citation whose key differs from its entry
+  only in capitals, or broken entry syntax. These can cause errors or
+  unresolved citations in the PDF.
+- **May print wrong:** missing usual fields, missing or unreadable access
+  dates, a link in `note` or `howpublished` instead of `url`, export
+  leftovers such as `language = {en}` or a note that starts with
+  `Publisher:`, or a name that may be parsed incorrectly or is listed twice.
+  Check the source before adding information.
 - **Style advice:** fields worth adding, possible capitalization problems,
-  and settings that may hide fields. Advice can be wrong for a particular
-  source or a customized style.
+  settings that may hide fields, and articles or papers with no DOI, URL, or
+  ISBN, which are worth checking against a library search. Advice can be
+  wrong for a particular source or a customized style.
 - **Tidy-ups:** possible duplicate records, repeated DOI links, or entries
   not cited in the supplied chapters, if you requested that check.
 
@@ -56,7 +63,28 @@ Every point gives the key (the label after `@book{`, for example), the
 field, and its line in the box (with the file name when you added several
 `.bib` files). Choose the line to select that entry or field in the box.
 Each point also suggests a fix and links to the guide section that explains
-it. **By entry** lists the same points under each entry instead.
+it. When the same point applies to several entries, it appears once with a
+count; choose **Show the entries** to see them. **By entry** lists the
+points under each entry instead.
+
+Above the points, a short consistency summary counts what matters in any
+style: titles in all capitals, journal names in lowercase, a mix of
+abbreviated and full journal names, and how many articles have a DOI.
+
+### Check only what you cite
+
+A library exported from Zotero can hold thousands of entries you never
+cite. When you add your chapters or `main.bcf`, the page checks the fields
+of the cited entries only; keys and syntax are still checked everywhere,
+because a broken entry can stop Biber for the whole file. Tick **Check every
+entry** to check them all.
+
+`main.bcf` is the list of citations that LaTeX writes for Biber, from every
+chapter at once. It sits next to `main.pdf` after a compile (or in the
+output folder, such as `build/`, if your editor uses one). In Overleaf, open
+the logs and output files next to **Recompile**, then **Other logs and
+files**, and download `main.bcf`.
+<!-- TODO(verify): the Overleaf menu names for downloading main.bcf; checked only from the task description, not in Overleaf. -->
 
 ### Safe fixes
 
@@ -71,6 +99,11 @@ certain and keeps the meaning:
   or starts with `doi:`;
 - writing an English month name, such as `January`, as its number;
 - moving a full date such as `2020-05-01` from `year` to `date`;
+- writing a language code such as `en` as the name biblatex knows, such as
+  `english`;
+- moving a note such as `Publisher: IEEE` into `publisher`, or
+  `Accessed: 2024-05-01` into `urldate` when the entry has a `url`, if the
+  entry has no such field yet;
 - adding a missing comma between two fields.
 
 Fixes never add information, such as dates, DOIs, or pages, and never change
@@ -83,13 +116,18 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
 ## Checklist without JavaScript
 
-- [ ] <span id="checklist-keys"></span>Each key is unique, including capitalization; every cited key exists
-  in a `.bib` file your document loads.
+- [ ] Every entry comes from Zotero, a library database, or the DOI, and
+  you have seen the source. Never use a reference that an AI chat wrote or
+  suggested: chatbots make up references that do not exist.
+- [ ] <span id="checklist-keys"></span>Each key is unique, including capitalization, and has no spaces,
+  commas, or braces; every cited key exists, with the same capitals, in a
+  `.bib` file your document loads.
 - [ ] <span id="checklist-fields"></span>Each entry has its usual fields: an article's author, title, journal,
   and date; a book's author or editor, title, date, and publisher; a chapter's
   book title and pages; a thesis or report's institution and type. Compare
   with the source and [your style guide](citations.md#step-1-agree-on-a-style-with-your-advisor).
-- [ ] Each URL has `urldate = {YYYY-MM-DD}`, the date you read it, and that
+- [ ] Each URL is in `url` (not in `note` or `howpublished`) and has
+  `urldate = {YYYY-MM-DD}`, a real date you read it, and that
   access date appears in the PDF. This follows the OGE manual §3.4 p. 34
   ([access dates](citations.md#web-sources-need-an-access-date)). DOIs alone
   do not need access dates.
@@ -110,6 +148,9 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
   `\%`, `\_`, and `\#`. URL and DOI fields handle these characters
   separately. Mathematical expressions such as `$L_p$` keep their mathematical
   syntax. Braces balance, and accented names remain readable in UTF-8.
+- [ ] <span id="checklist-export"></span>No export leftovers print: a `language` field holds a name such as
+  `english`, not a code such as `en`, and no `note` holds only
+  `Publisher: ...` or `Accessed: ...`.
 - [ ] The chosen style prints the information you need. A library's abstract,
   keywords, or attachment path normally does not appear in the reference
   list. `doi=false` or `url=false` in the style options can hide fields.
@@ -132,7 +173,8 @@ what prints.
 This is a partial check, not Biber (the bibliography processor) or a style
 review. It does not visit links, verify published facts, infer which chapter
 files your document includes, or decide whether two similar names are the
-same person. Citation commands hidden in custom commands may be missed.
+same person. Citation commands hidden in custom commands may be missed;
+`main.bcf` lists them all.
 It reads common braced and quoted entries, string macros defined before use,
 and concatenated values. When an entry is missing a closing brace, the page
 reports it and checks the following entries on their own. It skips citations
