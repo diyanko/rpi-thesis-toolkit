@@ -129,24 +129,39 @@
   \setcounter{biburlnumpenalty}{9000}%
   \setcounter{biburllcpenalty}{9000}%
   \setcounter{biburlucpenalty}{9000}}
-% Called after a package finishes; \@currnamestack starts with the file that
-% loaded it ({name}{ext}{catcode}): another package, or the document itself.
-% If the stack is empty (no file to wait for), apply the defaults at once.
-\def\rpi@bibdefaults@after{%
+% \rpi@after@loader\cmd runs \cmd after a package finishes; \@currnamestack
+% starts with the file that loaded it ({name}{ext}{catcode}): another
+% package, or the document itself. If the stack is empty (no file to wait
+% for), \cmd runs at once.
+\def\rpi@after@loader#1{%
   \ifx\@currnamestack\@empty
-    \rpi@bibdefaults
+    #1%
   \else
-    \expandafter\rpi@bibdefaults@from\@currnamestack\@nil
+    \expandafter\rpi@after@loader@from\@currnamestack\@nil#1%
   \fi}
-\def\rpi@bibdefaults@from#1#2#3#4\@nil{%
+\def\rpi@after@loader@from#1#2#3#4\@nil#5{%
   \def\@tempa{#2}\def\@tempb{sty}%
   \ifx\@tempa\@tempb
-    \AddToHook{package/#1/after}{\rpi@bibdefaults@after}%
+    \AddToHook{package/#1/after}{\rpi@after@loader#5}%
   \else
-    \rpi@bibdefaults
+    #5%
   \fi}
-\AddToHook{package/biblatex/after}{\rpi@bibdefaults@after}
-\AtEndPreamble{\@ifpackageloaded{biblatex}{\appto\bibsetup{\raggedright}}{}}
+\AddToHook{package/biblatex/after}{\rpi@after@loader\rpi@bibdefaults}
+% Without biblatex (BibTeX, with or without natbib, or a thebibliography
+% list typed by hand), the same layout: single spaced, one blank line between
+% entries, titled \referencesname, and listed in the contents like
+% \thesisreferences (manual 1.3, p. 4). natbib's \bibsep is set once natbib
+% has loaded, so a student's own \setlength{\bibsep}{...} on a later line
+% still wins. tocbibind adds its own contents line.
+\AddToHook{package/natbib/after}{\rpi@after@loader\rpi@natbibdefaults}
+\def\rpi@natbibdefaults{\setlength{\bibsep}{\baselineskip}}
+\def\rpi@thebibliography{%
+  \@ifpackageloaded{tocbibind}{}{%
+    \clearpage\phantomsection\addcontentsline{toc}{chapter}{\referencesname}}%
+  \singlespacing\raggedright
+  \appto\@openbib@code{\itemsep\baselineskip\parsep\z@}}% report's own list
+\AtEndPreamble{\@ifpackageloaded{biblatex}{\appto\bibsetup{\raggedright}}
+  {\AtBeginEnvironment{thebibliography}{\rpi@thebibliography}}}
 
 % ---------------------------------------------------------------------------
 % 5. Headings (manual 2.3, pp. 17-18), following RPI's original thesis.cls:
@@ -176,11 +191,11 @@
 \renewcommand{\contentsname}{CONTENTS}
 \renewcommand{\listtablename}{LIST OF TABLES}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
-\renewcommand{\bibname}{REFERENCES}
+\newcommand{\referencesname}{REFERENCES}   % used by \thesisreferences
+\renewcommand{\bibname}{\referencesname}   % BibTeX and natbib lists too
 \renewcommand{\appendixname}{APPENDIX}
 \renewcommand{\abstractname}{ABSTRACT}
 \newcommand{\appendicesname}{APPENDICES}
-\newcommand{\referencesname}{REFERENCES}   % used by \thesisreferences
 
 % ---------------------------------------------------------------------------
 % 6. Contents and lists of tables and figures (manual 1.3-1.5, pp. 4-10)
@@ -548,12 +563,22 @@
 
 % \thesisreferences: the reference list, single-spaced, titled REFERENCES
 % (to change it: \renewcommand{\referencesname}{...} in preamble.tex),
-% and listed in the contents. It needs biblatex, which preamble.tex loads.
-\NewDocumentCommand{\thesisreferences}{}{%
+% and listed in the contents. With biblatex (preamble.tex loads it) it
+% prints the files named by \addbibresource. With BibTeX, name the .bib
+% files: \thesisreferences[references] is \bibliography{references}, laid
+% out by the thebibliography settings in section 4.
+\NewDocumentCommand{\thesisreferences}{o}{%
   \@ifundefined{printbibliography}
-    {\ClassError{rpi-thesis}{\string\thesisreferences\space needs biblatex}
-      {Keep the biblatex line in preamble.tex, or use your own bibliography commands.}}
-    {\begin{singlespace}\printbibliography[heading=bibintoc,title={\referencesname}]\end{singlespace}}}
+    {\IfNoValueTF{#1}
+      {\ClassError{rpi-thesis}{\string\thesisreferences\space needs biblatex,
+        or your .bib file name for BibTeX}
+        {Keep the biblatex line in preamble.tex. With BibTeX, write
+          \string\thesisreferences[references] for references.bib.}}
+      {\bibliography{#1}}}
+    {\IfValueT{#1}{\ClassWarning{rpi-thesis}{\string\thesisreferences[#1]:
+        biblatex ignores the file name and reads the files named by
+        \string\addbibresource}}%
+     \begin{singlespace}\printbibliography[heading=bibintoc,title={\referencesname}]\end{singlespace}}}
 
 % ---------------------------------------------------------------------------
 % 13. Links and PDF properties. Links stay black in print and on screen
