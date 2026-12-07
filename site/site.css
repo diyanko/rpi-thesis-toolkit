@@ -483,7 +483,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: var(--sketch);
 }
 .site-nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); }
-.site-nav a[aria-current] { color: var(--ink); background: var(--sage-wash); text-decoration: none; }
+:is(.site-nav, .journey-strip, .guide-nav) a[aria-current] { color: var(--ink); font-weight: 700; background: var(--sage-wash); text-decoration: none; }
 
 /* ---------- 5. Shared pieces -------------------------------------------- */
 .wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--gutter); }
@@ -678,8 +678,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 
 /* Home page: the message with the two ways to start and one drawing; six
-   task cards ("What do you need right now?"); the journey map; the Help and
-   Learn more cards; then feedback, "What's new" and "Share this guide". */
+   task cards ("What are you working on?"); the journey map; the Help and Learn more
+   cards; then feedback, "What's new" and "Share this guide". */
 .home-top { max-width: var(--page-max); margin: 0 auto; padding: clamp(14px, 3vw, 36px) var(--gutter) 0; }
 .home-top h1 { max-width: 20ch; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem); margin-bottom: 0.3em; }
 .home-top .lead { max-width: 44ch; margin-bottom: 0.9em; }
@@ -705,6 +705,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
 .section-title { font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem); margin: 0 0 16px; }
+.section-title:has(+ .section-lead) { margin-bottom: 4px; }
+.section-lead { margin: 0 0 16px; color: var(--ink-soft); }
 
 .toolkit-isnt {
   margin: 18px 0 0; padding: 10px 16px;
@@ -733,37 +735,45 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .task-name .nw { white-space: nowrap; }   /* the arrow never wraps alone */
 .task-name .nw::after { content: "→" / ""; display: inline-block; margin-left: 0.35em; color: var(--terra); transition: transform .15s ease; }
 .task-card:is(:hover, :focus-visible) .nw::after { transform: translateX(3px); }
-.task-blurb { color: var(--ink-soft); font-size: 0.98rem; line-height: 1.45; }
+.task-blurb { min-height: 2lh; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.45; }   /* two lines, so the cards of a row match whatever the width */
 .task-kind { margin-top: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 /* The journey map: a decorative drawing (site/art/home-journey*.svg) with the
-   stops' names laid over it as links. Positions are the drawing's: wide,
-   rings of 88 units at x = 104 + 208 i and y = 96, 126, 92, 126, 96 in
-   1040 x 250; stacked (phones), one row of 112 units per stop in 360 x 560. */
+   stops' names laid over it as links. scripts/drawings.py journey draws it
+   and writes where each name sits (the marked block below). */
 .journey { margin-top: clamp(36px, 5vw, 56px); }
-.journey .section-title { margin-bottom: 4px; }
-.journey-lead { margin: 0 0 8px; color: var(--ink-soft); }
 .journey-map { position: relative; max-width: 65rem; margin: 0 auto 2.5rem; }   /* room for names that wrap below the lowest ring */
 .journey-map img { display: block; width: 100%; height: auto; }
 .journey-stops { list-style: none; margin: 0; padding: 0; }
 .journey-stops li { margin: 0; }
 .journey-stops a {
-  position: absolute; width: 20%; transform: translateX(-50%);
+  position: absolute; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding-top: 9.4%;   /* past the ring (98 of 1040 units; padding counts the map's width) */
   color: var(--ink); text-align: center; text-decoration: none; border-radius: var(--sketch);
 }
 .journey-stops a::before {   /* the ring lights up on hover and focus */
-  content: ""; position: absolute; top: 0; left: 50%; width: 42.3%; aspect-ratio: 1; transform: translateX(-50%);
+  content: ""; position: absolute; top: 0; left: 50%; aspect-ratio: 1; transform: translateX(-50%);
   border: 2.5px solid transparent; border-radius: var(--wobble);
 }
 .journey-stops a:is(:hover, :focus-visible)::before { border-color: var(--terra); }
 .journey-stops a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+/* journey positions: scripts/drawings.py journey */
+.journey-stops a { width: 20%; padding-top: 9.4%; }   /* past the ring; padding counts the map's width */
+.journey-stops a::before { width: 42.3%; }   /* the ring, lit on hover and focus */
 .journey-stops li:nth-child(1) a { left: 10%; top: 20.8%; }
 .journey-stops li:nth-child(2) a { left: 30%; top: 32.8%; }
 .journey-stops li:nth-child(3) a { left: 50%; top: 19.2%; }
 .journey-stops li:nth-child(4) a { left: 70%; top: 32.8%; }
 .journey-stops li:nth-child(5) a { left: 90%; top: 20.8%; }
+@media (max-width: 860px) {   /* the stacked drawing: one row per stop, names right of the rings */
+  .journey-stops li:nth-child(n) a { left: 0; width: 100%; height: 20%; padding: 0 0 0 36.1%; }
+  .journey-stops li:nth-child(1) a { top: 0%; }
+  .journey-stops li:nth-child(2) a { top: 20%; }
+  .journey-stops li:nth-child(3) a { top: 40%; }
+  .journey-stops li:nth-child(4) a { top: 60%; }
+  .journey-stops li:nth-child(5) a { top: 80%; }
+}
+/* end of journey positions */
 .journey-stop-name { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; }
 .journey-stop-hint { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.35; }
 .journey-stops a:hover .journey-stop-name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
@@ -780,11 +790,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .side-card h2 { margin: 0 0 4px; padding-right: 52px; font-size: 1.45rem; }
 .side-card > p { margin: 0 0 8px; color: var(--ink-soft); }
 .side-card ul { list-style: none; margin: 0; padding: 0; }
-.side-card li, .side-aside { margin: 0; padding: 8px 0; border-top: 1.5px dashed var(--line-strong); line-height: 1.4; }
+.side-card li { margin: 0; padding: 8px 0; border-top: 1.5px dashed var(--line-strong); line-height: 1.4; }
 .side-card li a { font-weight: 700; }
 .side-card li span { color: var(--ink-soft); }
 .side-card li span::before { content: "· " / ""; color: var(--muted); }
-.side-card .side-aside { margin: 0; font-size: 0.95rem; color: var(--ink-soft); }
 
 
 .home-foot {
@@ -794,10 +803,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   padding-top: 14px;
   border-top: 1.5px dashed var(--line-strong);
 }
-/* "Help shape it": the feedback ask, a sage card like a tip */
+/* "Help shape it": the feedback ask, a quiet card (sage stays for Help) */
 .home-feedback {
   margin-top: clamp(24px, 3vw, 34px); padding: 18px 22px 4px;
-  background: var(--sage-wash); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+  background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
   box-shadow: 3px 3px 0 var(--line-strong);
 }
 .home-feedback .section-title { margin-bottom: 8px; }
@@ -857,12 +866,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 @media (max-width: 860px) {
   .side-cards { grid-template-columns: minmax(0, 1fr); }
   .journey-map { max-width: 26rem; margin: 0 0 1.5rem; }   /* the stacked drawing: one row per stop */
-  .journey-stops li:nth-child(n) a { left: 0; width: 100%; height: 20%; transform: none; padding: 0 0 0 36.1%; justify-content: center; align-items: flex-start; text-align: left; }   /* names start at 130 of 360 units */
-  .journey-stops li:nth-child(1) a { top: 0; }
-  .journey-stops li:nth-child(2) a { top: 20%; }
-  .journey-stops li:nth-child(3) a { top: 40%; }
-  .journey-stops li:nth-child(4) a { top: 60%; }
-  .journey-stops li:nth-child(5) a { top: 80%; }
+  .journey-stops a { transform: none; justify-content: center; align-items: flex-start; text-align: left; }   /* beside the rings: positions above */
   .journey-stops a::before { content: none; }
 }
 @media (max-width: 600px) {
@@ -909,7 +913,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 .journey-strip a {
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
-  min-width: var(--control-h); max-width: 100%; padding: 4px 8px;
+  min-width: var(--control-h); max-width: 100%; padding: 4px 10px;
   font-size: 0.9rem; line-height: 1.3; color: var(--ink-soft); text-decoration: none;
   border-radius: var(--sketch);
 }
@@ -920,7 +924,6 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   background: var(--card); border: 1.5px solid var(--ink-soft); border-radius: var(--wobble);
 }
 .journey-strip a:hover .journey-name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
-.journey-strip a[aria-current] { color: var(--ink); font-weight: 700; background: var(--sage-wash); }
 .journey-strip a[aria-current] .journey-num { background: var(--butter-wash); border: 2px solid var(--ink); }
 
 /* Sidebar (wide screens) */
@@ -949,7 +952,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 :is(.guide-group, .guide-nav a) {
   display: flex; gap: 10px; align-items: center;
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: var(--sketch);
   color: var(--ink-soft);
   text-decoration: none;
   font-size: 1rem;
@@ -974,13 +977,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-nav .nav-text, .guide-group .nav-text { min-width: 0; }
 :is(.guide-group, .guide-nav a):hover { color: var(--ink); }
 :is(.guide-group, .guide-nav a):hover .nav-text { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.22em; }
-.guide-nav a[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 700;   /* the sidebar is wide enough for the longest name in bold (--sidebar) */
-  background: var(--sage-wash);
-  border-radius: var(--sketch);
-}
-.guide-nav a[aria-current="page"] .nav-text { text-decoration: none; }
+.guide-nav a[aria-current] .nav-text { text-decoration: none; }   /* the sidebar fits the longest name in bold (--sidebar) */
 
 /* "Guide topics" disclosure (small screens only, see section 10) */
 .guide-topics { display: none; }
@@ -1551,8 +1548,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 /* ---------- 9. Footer ---------------------------------------------------- */
-/* About and the edition stamp on the left; four short link columns (Guide,
-   Tools, Project, Help) on the right. Help puts the no-account form first. */
+/* About, the edition stamp and the fine print on the left; four short link
+   columns (Guide, Toolbox, Help and learn more, Project) on the right. */
 .site-footer { background: var(--footer); border-top: 1px solid var(--line); }
 .footer-inner {
   max-width: var(--page-max);
@@ -1588,6 +1585,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.5 C 3 7.5, 4.5 9, 5.8 10.5 C 8 6.5, 11 3.5, 14.5 1.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
 }
 .updated { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.footer-fine { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }   /* license, privacy, source: one quiet line */
+.footer-fine a { display: inline-block; padding: 6px 0; color: var(--ink-soft); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.footer-fine .sep { margin: 0 0.5em; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; }
 .footer-head {
   margin: 0 0 4px;

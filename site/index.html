@@ -26,7 +26,7 @@ $else$
     <a class="button" href="docs/get-started.md">Get started</a>
 $endif$
   </div>
-  <p class="home-more"><a href="docs/get-started.md">Step-by-step setup</a><span class="sep" aria-hidden="true">·</span>Already use LaTeX? <a href="docs/bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class">Get just the class</a><span class="sep" aria-hidden="true">·</span>Advising a student? <a href="docs/reviewer-checklist.md#if-you-advise-students">For advisors</a></p>
+  <p class="home-more">New to LaTeX? <a href="docs/get-started.md">Step-by-step setup</a><span class="sep" aria-hidden="true">·</span>Already use it? <a href="docs/bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class">Just the class</a><span class="sep" aria-hidden="true">·</span>Staying with Word? <a href="docs/how-it-works.md#when-word-might-still-make-sense">When Word fits</a><span class="sep" aria-hidden="true">·</span>Advising? <a href="docs/reviewer-checklist.md#if-you-advise-students">For advisors</a></p>
   <p class="home-note">Unofficial and community-made. Always check the <a href="docs/submission.md#official-resources">current OGE requirements</a>.</p>
 </section>
 
@@ -42,15 +42,18 @@ $-- Phones get the stacked version of the same drawing.
 <div class="wrap">
 $-- ============ Tasks: one card per thing a student comes to do ============
 $-- Each opens the one page or tool that does it; doodles from site/doodles.html.
+$-- Keep each name to one line and each blurb to two at 1280 px, so the cards
+$-- in a row match without stretched space (ui_check.py checks it).
 <section class="tasks" aria-labelledby="tasks-title">
-  <h2 class="section-title" id="tasks-title">What do you need right now?</h2>
+  <h2 class="section-title" id="tasks-title">What are you working on?</h2>
+  <p class="section-lead">Pick a card: each opens the one page or tool for that job.</p>
   <ul class="task-grid" role="list">
-    <li><a class="task-card" href="docs/get-started.md">$doodle.get_started$<span class="task-name">Start a <span class="nw">thesis</span></span><span class="task-blurb">Get the starter files and see your first PDF.</span><span class="task-kind">Guide, step by step</span></a></li>
-    <li><a class="task-card" href="docs/bring-your-draft.md">$doodle.convert_to_latex$<span class="task-name">Bring my <span class="nw">draft</span></span><span class="task-blurb">Move chapters from Word, Google Docs, or Markdown.</span><span class="task-kind">Guide and converter</span></a></li>
-    <li><a class="task-card" href="docs/explain-my-error.md">$doodle.explain_my_error$<span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">Paste the message; see what it means and what to try.</span><span class="task-kind">Tool, in your browser</span></a></li>
+    <li><a class="task-card" href="docs/get-started.md">$doodle.get_started$<span class="task-name">Start a <span class="nw">thesis</span></span><span class="task-blurb">Get the starter files and see your first PDF.</span><span class="task-kind">Guide</span></a></li>
+    <li><a class="task-card" href="docs/bring-your-draft.md">$doodle.convert_to_latex$<span class="task-name">Bring my <span class="nw">draft</span></span><span class="task-blurb">Move chapters from Word, Google Docs, or Markdown.</span><span class="task-kind">Guide and tool</span></a></li>
+    <li><a class="task-card" href="docs/explain-my-error.md">$doodle.explain_my_error$<span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">Paste the message; see what it means and what to try.</span><span class="task-kind">Tool</span></a></li>
     <li><a class="task-card" href="docs/citations.md">$doodle.citations$<span class="task-name">Add a <span class="nw">reference</span></span><span class="task-blurb">Cite a source with Zotero, or paste an entry by hand.</span><span class="task-kind">Guide</span></a></li>
-    <li><a class="task-card" href="docs/check-pdf.md">$doodle.check_pdf$<span class="task-name">Check before <span class="nw">submitting</span></span><span class="task-blurb">Drop in your PDF; it measures margins, page numbers, and the contents.</span><span class="task-kind">Tool, in your browser</span></a></li>
-    <li><a class="task-card" href="docs/update-your-thesis.md">$doodle.update_your_thesis$<span class="task-name">Update my <span class="nw">template</span></span><span class="task-blurb">Get the newest formatting and keep your words.</span><span class="task-kind">Guide</span></a></li>
+    <li><a class="task-card" href="docs/check-pdf.md">$doodle.check_pdf$<span class="task-name">Check my <span class="nw">PDF</span></span><span class="task-blurb">Drop in your PDF to measure margins and page numbers.</span><span class="task-kind">Tool</span></a></li>
+    <li><a class="task-card" href="docs/update-your-thesis.md">$doodle.update_your_thesis$<span class="task-name">Update my <span class="nw">template</span></span><span class="task-blurb">Get the newest formatting and keep every word you wrote.</span><span class="task-kind">Guide</span></a></li>
   </ul>
 </section>
 
@@ -58,8 +61,8 @@ $-- ============ The journey: five stops, each a link (NAV in scripts/build_site
 $-- The drawing (site/art/home-journey*.svg) is decorative; the
 $-- names over it are the links. Its stops and .journey-stops in site.css line up.
 <section class="journey" aria-labelledby="journey-title">
-  <h2 class="section-title" id="journey-title">Or take the whole way, in five stops</h2>
-  <p class="journey-lead">Each stop is a short page and the tools that go with it. Start at any stop; each works on its own.</p>
+  <h2 class="section-title" id="journey-title">Or follow the guide, start to finish</h2>
+  <p class="section-lead">Five short stops, each a page and its tools. Start at any one.</p>
   <div class="journey-map">
     <picture>
       <source media="(max-width: 860px)" srcset="${root}art/home-journey-stack.svg" width="360" height="560">
@@ -81,34 +84,32 @@ $-- ============ Help and Learn more ============
     $doodle.help$
     <p class="kicker">Stuck?</p>
     <h2 id="help-title">Help</h2>
-    <p>Quick answers, error messages, and plain meanings of words.</p>
+    <p>Quick answers, error messages, and plain words.</p>
     <ul role="list">
-      <li><a href="docs/help.md">Quick answers</a> <span>Short answers to common tasks</span></li>
-      <li><a href="docs/explain-my-error.md">Explain my error</a> <span>Paste a message; see what it means</span></li>
+      <li><a href="docs/help.md">Quick answers</a> <span>Short answers, by task</span></li>
+      <li><a href="docs/explain-my-error.md">Explain my error</a> <span>What a message means</span></li>
       <li><a href="docs/troubleshooting.md">Fixing problems</a> <span>When a compile stops</span></li>
-      <li><a href="docs/glossary.md">Glossary</a> <span>Compile, class, preamble, in plain words</span></li>
+      <li><a href="docs/glossary.md">Glossary</a> <span>LaTeX words, explained</span></li>
     </ul>
   </section>
   <section class="card side-card side-learn" aria-labelledby="learn-title">
     $doodle.writing$
     <p class="kicker">When you have time</p>
     <h2 id="learn-title">Learn more</h2>
-    <p>Background and extras. Nothing here is needed to finish.</p>
+    <p>Background and extras; none of it is required.</p>
     <ul role="list">
-      <li><a href="docs/how-it-works.md">How it works</a> <span>What each file does, and why LaTeX</span></li>
-      <li><a href="docs/going-further.md">Going further</a> <span>Backups, sharing, recipes for extras</span></li>
-      <li><a href="docs/from-word.md">If you know Word</a> <span>Your Word habits, in LaTeX</span></li>
-      <li><a href="docs/update-your-thesis.md">Update your thesis</a> <span>Newer formatting, same words</span></li>
-      <li><a href="docs/how-it-works.md#want-to-learn-more-latex">Learn more LaTeX</a> <span>Skills for papers, posters, slides</span></li>
+      <li><a href="docs/how-it-works.md">How it works</a> <span>What each file does</span></li>
+      <li><a href="docs/from-word.md">If you know Word</a> <span>Word habits, in LaTeX</span></li>
+      <li><a href="docs/going-further.md">Going further</a> <span>Backups, sharing, extras</span></li>
+      <li><a href="docs/reviewer-checklist.md">Reviewer checklist</a> <span>For advisors</span></li>
     </ul>
-    <p class="side-aside">Advising a student? <a href="docs/reviewer-checklist.md">Reviewer checklist</a></p>
   </section>
 </div>
 <p class="toolkit-isnt"><strong>Good to know:</strong> it doesn't write your thesis for you, and nothing you paste or check is uploaded; the tools run in your browser.</p>
 $-- ============ Feedback: a living community resource ============
 <section class="home-feedback" aria-labelledby="feedback-title">
   <h2 class="section-title" id="feedback-title">Help shape it</h2>
-  <p>This is a community resource, and it keeps growing. Tell us what helped, what didn't, and what to add next. A short form, no account needed.</p>
+  <p>A community resource that keeps growing. Share what helped, what didn't, and what to add next: a short form, no account needed.</p>
   <p class="tool-actions"><a class="button button-secondary" href="$form_url$">Share feedback</a> <a class="text-link" href="docs/troubleshooting.md#ask-for-help">Or ask for help</a></p>
 </section>
 
@@ -118,7 +119,7 @@ $-- (RELEASE_VERSION), its date, and the start of its first item.
 $-- Share: an e-mail link; site/share.js turns it into share or copy. No tracking.
 <section class="home-foot" aria-label="News and sharing">
 $if(whats_new)$
-  <p class="home-news"><span class="tag">What's new</span> Version $whats_new.version$, $whats_new.date$: $whats_new.highlight$. <a href="CHANGELOG.md">All changes</a><span class="sep" aria-hidden="true">·</span><a href="docs/update-your-thesis.md">How to update</a><span class="sep" aria-hidden="true">·</span><a href="$form_url$">Suggest what's next</a></p>
+  <p class="home-news"><span class="tag">What's new</span> Version $whats_new.version$, $whats_new.date$: $whats_new.highlight$. <a href="CHANGELOG.md">All changes</a><span class="sep" aria-hidden="true">·</span><a href="docs/update-your-thesis.md">How to update</a></p>
 $endif$
 $if(share_url)$
   <p class="home-share"><a class="button button-secondary button-small" href="$share_url$" data-share="$share_link$"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 13.6C10.8 14.9 13.1 16.2 15.4 17.4M15.5 6.6C13.2 7.9 10.9 9.1 8.6 10.4"/><path d="M20.6 5C20.6 6.4 19.4 7.6 18 7.6C16.6 7.6 15.4 6.4 15.4 5C15.4 3.6 16.6 2.4 18 2.4C19.4 2.4 20.6 3.6 20.6 5.1M8.6 12C8.6 13.4 7.4 14.6 6 14.6C4.6 14.6 3.4 13.4 3.4 12C3.4 10.6 4.6 9.4 6 9.4C7.4 9.4 8.6 10.6 8.6 12.1M20.6 19C20.6 20.4 19.4 21.6 18 21.6C16.6 21.6 15.4 20.4 15.4 19C15.4 17.6 16.6 16.4 18 16.4C19.4 16.4 20.6 17.6 20.6 19.1"/></svg>Share this guide</a><span class="share-status" role="status"></span></p>

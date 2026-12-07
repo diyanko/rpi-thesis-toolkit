@@ -46,15 +46,15 @@ this project.
 ## One flow for every visitor
 
 The home page gives the message, one big-picture drawing, six task cards
-("What do you need right now?"), and the way through in five stops. The
-header has three doors: **Start**, **Toolbox**, **Help**. Each visitor
+("What are you working on?"), and the guide in five stops. The
+header has three doors: **Guide**, **Toolbox**, **Help**. Each visitor
 reaches their next step in one or two clicks.
 
 | Visitor | First click | Then |
 | --- | --- | --- |
-| First-time student | Start | Overleaf or your computer, first compile |
+| First-time student | Guide | Overleaf or your computer, first compile |
 | Draft written elsewhere | Toolbox: Convert to LaTeX | Paste, convert, place into the starter |
-| Already uses LaTeX | Start: use just the class | Swap the class, compile |
+| Already uses LaTeX | Home: just the class | Swap the class, compile |
 | Stuck on an error | Help | Explain my error, or Fixing problems |
 | Advisor or OGE reviewer | Toolbox: Check your PDF | Reviewer checklist |
 | Contributor | Footer: Contribute | The form, an issue, or the agent prompt |

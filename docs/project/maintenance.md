@@ -120,6 +120,13 @@ What to run is in [AGENTS.md](../../AGENTS.md#development-cycle). How it works:
   design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your PDF
   showing a result. Shared helpers live in `scripts/common.py` (paths, site
   settings, class version) and `scripts/chrome.py` (the headless browser).
+- **Drawings:** after drawing or editing an SVG in `docs/diagrams/` or
+  `site/art/`, run `python3 scripts/drawings.py tidy FILE`: it writes path data
+  with relative coordinates where shorter and drops style rules, colors and
+  arrow markers the drawing does not use (the same shapes; edges may shift by
+  a fraction of a pixel). `python3 scripts/drawings.py journey` redraws the home
+  page's journey map and writes its label positions into the marked block of
+  `site/site.css`. The build fails on a drawing the script would change.
 - **`tidy.py`** removes local branches and worktrees already merged into
   `origin/main`, including rebase merges when every unique commit's patch is
   in `main` and all changed paths still match it, and branches whose pull
