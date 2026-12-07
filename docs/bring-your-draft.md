@@ -1,11 +1,16 @@
+---
+description: Move a thesis or dissertation draft from Word, Google Docs, Markdown, a LaTeX paper, or RPI's official template into the starter, one section at a time.
+---
+
 # Bring your draft
 
-For anyone with a draft in Word, Google Docs, Markdown, or LaTeX: you do not
-have to start over. Get the sample compiling first
-([get started](get-started.md)) and keep your original untouched. Move **one
-small section** first, to meet any surprises early. Then go one chapter at a
-time, compiling after each. Moving a section or a table? Paste it into
-[Convert to LaTeX](convert-to-latex.md) for a first pass.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** move your draft in one small section at a time, compiling after each; your original stays untouched.
+- **Fastest:** paste a section or table into [Convert to LaTeX](convert-to-latex.md) for a first pass.
+- **You need:** a starter that compiles ([get started](get-started.md)).
+
+</div>
 
 Where do you start?
 
@@ -26,51 +31,45 @@ and page numbers are built for you.
 
 ## From Word or Google Docs
 
-In Google Docs, copy the text, or choose **File → Download → Microsoft
-Word**.
-
 1. **Convert one section:** paste it into
-   [Convert to LaTeX](convert-to-latex.md). It turns headings, bold and
-   italics, lists, links, special characters, and tables into LaTeX, and
-   lists what it left for you. By hand instead: headings become
-   `\chapter{...}`, `\section{...}`, or `\subsection{...}`; footnotes become
-   `\footnote{...}`; italics become `\emph{...}`; and special characters get
-   a backslash: `%` → `\%`, `&` → `\&`, `_` → `\_`, `$` → `\$`, `#` → `\#`.
+   [Convert to LaTeX](convert-to-latex.md). It handles headings, bold and
+   italics, lists, links, special characters, and tables, and lists what it
+   left for you.
 2. **Paste the LaTeX** into a chapter file ([add a chapter](writing.md#chapters)).
-3. **Rebuild what doesn't paste** (quotations, equations, tables, figures,
-   cross-references, citations) from [writing basics](writing.md) and
-   `chapters/02-research.tex`. Use `\label` and `\ref`, not "see Figure 3".
-4. **References:** [export your Zotero library](citations.md#step-2-collect-and-cite-sources-with-zotero),
+3. **Rebuild what doesn't paste** (quotations, equations, figures,
+   cross-references, citations) from [writing basics](writing.md). Use
+   `\label` and `\ref`, not "see Figure 3".
+4. **References:** [export from Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero)
    or [paste entries](citations.md#if-you-cant-use-zotero-paste-an-entry-by-hand)
    into `references.bib`.
 
-A long `.docx`? [Pandoc](#convert-a-draft-with-pandoc-optional) can make a
-rough first pass.
+<details><summary>Optional: convert by hand, or a long draft with Pandoc</summary>
+
+By hand: headings become `\chapter{...}`, `\section{...}`, or
+`\subsection{...}`; footnotes `\footnote{...}`; italics `\emph{...}`; and
+`%`, `&`, `_`, `$`, `#` get a backslash (`\%`). For a long `.docx`,
+[Pandoc](#convert-a-draft-with-pandoc-optional) can make a rough first pass.
+In Google Docs, **File → Download → Microsoft Word** gives you a `.docx`.
+
+</details>
 
 ## From Markdown
 
-Markdown marks text with symbols, such as `**bold**` and `## Heading`; LaTeX
-uses commands, such as `\textbf{bold}` and `\section{Heading}`. Most of a
-Markdown draft carries over once each symbol becomes its command. Neither
-route below changes your original file.
+Most of a Markdown draft carries over once each symbol becomes its command.
+Your original file stays unchanged.
 
-- **In your browser, nothing to install:** paste a section into
-  [Convert to LaTeX](convert-to-latex.md), which reads Markdown too.
-- **One short section by hand:** [move it by hand](#move-a-section-by-hand).
-- **A longer draft:** [use Pandoc](#convert-a-draft-with-pandoc-optional), then
-  clean up its output.
+- **In your browser:** paste a section into [Convert to LaTeX](convert-to-latex.md).
+- **One short section:** [move it by hand](#move-a-section-by-hand).
+- **A longer draft:** [use Pandoc](#convert-a-draft-with-pandoc-optional).
 
 ### Move a section by hand
 
 1. **Copy the text** into a chapter file, below its `\chapter{...}` and
-   `\label{...}` lines ([add a chapter](writing.md#chapters)). If your draft
-   starts with `# Title`, use that title in the existing `\chapter{...}` and
-   leave out the `# Title` line when pasting the text.
-2. **Change the Markdown symbols** to commands, using the table below.
-3. **Put a backslash before special characters** in ordinary text:
-   `%` → `\%`, `&` → `\&`, `_` → `\_`, `#` → `\#`, and `$` → `\$` unless it
-   starts or ends math.
-4. **Compile.** Fix the first error before moving the next section.
+   `\label{...}` lines. A `# Title` line becomes the title in that
+   `\chapter{...}`.
+2. **Change the symbols** to commands (table below), and put a backslash
+   before `%`, `&`, `_`, `#`, and any `$` that is not math.
+3. **Compile,** and fix the first error before the next section.
 
 | In Markdown | In your chapter file | Example |
 | --- | --- | --- |
@@ -88,29 +87,21 @@ route below changes your original file.
 
 <details id="convert-a-draft-with-pandoc-optional"><summary>Optional: convert a long draft with Pandoc</summary>
 
-[Pandoc](https://pandoc.org/) is a free program that converts Markdown or
-Word (`.docx`) files. It saves typing but does not make a finished chapter.
-It runs in a terminal (a text window for commands). Prefer not to use one?
-For Markdown, use the [by-hand route](#move-a-section-by-hand); for Word or
-Google Docs, use [From Word or Google Docs](#from-word-or-google-docs).
-
-**Tip:** installing Pandoc and running terminal commands is where an AI chat
-helps most. Never paste confidential or unpublished material, and keep your
-original to compare ([more](going-further.md#ask-for-a-file-conversion)). Try:
+[Pandoc](https://pandoc.org/) is a free converter for Markdown and Word
+files. It saves typing, but the result is a rough first pass, and it runs in
+a terminal. An AI chat can walk you through it
+([more](going-further.md#ask-for-a-file-conversion)):
 
 ```prompt
 I use [Windows/macOS/Linux]. Walk me through installing Pandoc and converting my-chapter.md into LaTeX chapter content for this thesis template. Tell me what to check afterwards.
 ```
 
-1. **Install Pandoc** from its
-   [installation page](https://pandoc.org/installing.html). You can convert on
-   your computer even if you compile on Overleaf.
-2. **Open a terminal in your file's folder:** Terminal on macOS or Linux;
-   PowerShell or Command Prompt on Windows
+1. **Install Pandoc** ([installation page](https://pandoc.org/installing.html)).
+   You can convert on your computer even if you compile on Overleaf.
+2. **Open a terminal in your file's folder**
    ([how](https://pandoc.org/getting-started.html)).
-3. **Run one command,** replacing the input and output names and keeping the
-   quotes. It writes a new `.tex` file beside your original; pick another
-   output name if that file exists.
+3. **Run one command,** replacing the file names and keeping the quotes. It
+   writes a new `.tex` file beside your original.
 
 For Markdown:
 
@@ -124,53 +115,39 @@ For Word:
 pandoc "my-draft.docx" --to=latex --extract-media=figures -o "my-draft.tex"
 ```
 
-The `--extract-media=figures` part saves the images in `figures/media/`, next
-to where you run the command. Move that folder into the thesis `figures/`
-folder, or run the command from the thesis folder with the draft path in
-quotes.
+Images land in `figures/media/` where you ran the command; move that folder
+into the thesis `figures/` folder.
 
-The result is a rough first pass: body text, no document setup or title
-page. From Word, headings usually arrive as `\section`, so add the
-`\chapter` yourself. **Open the new `.tex` file before copying anything,**
-and check:
+**Open the new `.tex` file before copying anything,** and check:
 
-- **Headings:** one `\chapter{...}` per file, in CAPITALS. For a single
-  section, keep the existing chapter heading.
+- **Headings:** one `\chapter{...}` per file, in CAPITALS. From Word,
+  headings usually arrive as `\section`, so add the `\chapter` yourself.
 - **Equations:** change `\[ ... \]` to the numbered
   [`equation` example](writing.md#equations), with a unique `\label`.
-- **Tables and figures:** rebuild from the
-  [table](writing.md#edit-a-table) and [figure](writing.md#add-a-figure)
-  examples. Images go in `figures/`.
-- **Citations and cross-references:** every key must be in `references.bib`;
-  use `\ref`, not typed numbers.
+- **Tables and figures:** rebuild from the [table](writing.md#edit-a-table)
+  and [figure](writing.md#add-a-figure) examples.
+- **Citations and cross-references:** every key in `references.bib`; `\ref`,
+  not typed numbers.
 
-Copy the cleaned content into your [chapter file](writing.md#chapters), with
-no second chapter heading. Compile, fix the first error, then compare every
-equation, table, figure, and citation with the original. Once a chapter is in
-LaTeX, edit the `.tex`; changes do not flow back.
+Then compile and compare every equation, table, figure, and citation with
+the original. From now on, edit the `.tex`; changes do not flow back.
 
 <details><summary>If the converted file does not compile: common Pandoc fixes</summary>
 
-Paste the first error and the lines around it into an AI chat or a web
-search, plus what you were converting.
-
-- **`\tightlist` undefined:** delete that line. The list around it stays.
-- **`longtable` undefined:** copy the cells into the template's
-  [table example](writing.md#edit-a-table) and remove the generated
-  `\noalign{}`, `\endhead`, and `\endlastfoot` lines.
-- **`\pandocbounded` undefined:** use the template's
-  [`\includegraphics` example](writing.md#add-a-figure) with your image's path.
-- **Citations:** `--biblatex` turns `[@key]` into `\autocite{key}` and `@key`
-  into `\textcite{key}`; both work here
-  ([Pandoc's citation syntax](https://pandoc.org/MANUAL.html#citations)).
-- **A printed tilde before a reference:** Pandoc writes a literal `~` as
-  `\textasciitilde`. Change it back to `~`, as in `Figure~\ref{fig:my-plot}`.
+- **`\tightlist` undefined:** delete that line.
+- **`longtable` undefined:** copy the cells into the
+  [table example](writing.md#edit-a-table) and remove `\noalign{}`,
+  `\endhead`, and `\endlastfoot`.
+- **`\pandocbounded` undefined:** use the
+  [`\includegraphics` example](writing.md#add-a-figure).
+- **Citations:** `--biblatex` writes `\autocite{key}` and `\textcite{key}`;
+  both work here ([Pandoc's citation syntax](https://pandoc.org/MANUAL.html#citations)).
+- **A printed tilde before a reference:** change `\textasciitilde` back to `~`.
 - **Other undefined commands:** use the starter's example for that part, not
   another document's packages.
 
-`--top-level-division=chapter` makes `#` a `\chapter` and `##` a `\section`.
-Leave out `--standalone`: you need chapter content, not a second complete
-document. More options: the [Pandoc manual](https://pandoc.org/MANUAL.html).
+Leave out `--standalone`: you need chapter content, not a second document.
+More: the [Pandoc manual](https://pandoc.org/MANUAL.html).
 
 </details>
 
@@ -198,20 +175,19 @@ Text, equations, figures, labels, and `\cite` keys usually carry over.
    unique), and delete `\bibliographystyle` and `\bibliography`.
 4. Copy the images into `figures/`, fix the `\includegraphics` paths, and add
    any extra packages to `preamble.tex`.
-5. Add `\include{chapters/your-chapter-file}` to `main.tex` where the chapter
-   belongs, as in the [chapter recipe](writing.md#chapters).
-6. Compile, then add the [chapter attribution](writing.md#chapters-based-on-published-papers)
-   and any [permission statements](writing.md#reproduced-figures-and-permissions)
-   your publisher's terms require.
+5. Add `\include{chapters/your-chapter-file}` to `main.tex`
+   ([chapters](writing.md#chapters)), compile, then add the
+   [chapter attribution](writing.md#chapters-based-on-published-papers) and
+   any [permission statements](writing.md#reproduced-figures-and-permissions).
 
 Paper used `\citep` or `\citet`? Add `natbib=true` to the biblatex options in
-`preamble.tex`, or switch to `\parencite` and `\textcite`. Two papers reuse
-a label such as `fig:results`? Prefix each chapter's labels (`ch3:fig:results`).
+`preamble.tex`. Two papers reuse a label such as `fig:results`? Prefix each
+chapter's labels (`ch3:fig:results`).
 
 ## From RPI's official LaTeX template
 
 Your chapters, figures, tables, equations, labels, and citations mostly carry
-over. Copy each old chapter into a new file in `chapters/`, include it from
+over. Copy each old chapter into its own file in `chapters/`, include it from
 `main.tex`, then update:
 
 | RPI's official template | RPI Thesis Toolkit |
@@ -299,29 +275,17 @@ needs no `\thesisreferences`. Either way the class lays out the list as the
 biblatex route does: single spaced, one blank line between entries, titled
 REFERENCES, and listed in the contents.
 
-Saving in your editor, or clicking **Recompile** on Overleaf, also runs the
-bibliography step. Coming from RPI's official template?
-[The section above](#from-rpis-official-latex-template) maps its settings
-one by one.
+Coming from RPI's official template? [The section above](#from-rpis-official-latex-template)
+maps its settings one by one.
 
 ## Still drafting? Make the move easy
 
-Many people draft elsewhere and bring each chapter into LaTeX once it is
-stable ([where to draft](how-it-works.md#draft-where-you-and-your-advisor-can-work-comfortably)).
-It goes smoothly if you:
+Many people draft elsewhere and bring each chapter in once it is stable
+([where to draft](how-it-works.md#draft-where-you-and-your-advisor-can-work-comfortably)).
+Move one small section early, write real citation keys such as
+`\parencite{lamport1994}` (or `[@lamport1994]` in Markdown), and mark
+equations, tables, and figures `[EQ]`, `[TABLE]`, `[FIG]`, since they are
+rebuilt anyway. Drafting directly in LaTeX is equally fine.
 
-- **move one small section early,** long before a deadline;
-- **write citation keys,** such as `\parencite{lamport1994}` (or `[@lamport1994]`
-  in Markdown), with the key from Zotero
-  ([citations](citations.md#step-2-collect-and-cite-sources-with-zotero));
-- **keep equations, tables, and cross-references simple,** or mark them
-  `[EQ]`, `[TABLE]`, `[FIG]`, since they are rebuilt anyway.
-
-Drafting directly in LaTeX is equally fine.
-
-## Then keep going
-
-Compile after each chapter. When something breaks, it is almost always the
-last thing you pasted; see [fixing problems](troubleshooting.md). Next,
-[writing basics](writing.md) covers figures, tables, equations, and
-cross-references.
+Something broke? It is almost always the last thing you pasted
+([fixing problems](troubleshooting.md)).
