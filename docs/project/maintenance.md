@@ -55,7 +55,7 @@ and PDFs or LaTeX working files outside `build/`.
 
 | What | Where |
 | --- | --- |
-| Notes, prototypes, agent scratch files, worktrees | `_local/` |
+| Notes, prototypes, agent scratch files | `_local/` |
 | Downloaded OGE manuals and checklists | `_local/oge/` (read them from the official page; never commit or mirror) |
 | RPI's original LaTeX template, for comparison | `_local/legacy/` (from RPI ITS's [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation)) |
 | The RPI seal, to compile the sample | `assets/rpi-seal.jpg` (each student downloads it) |
@@ -91,23 +91,26 @@ redistribute RPI artwork.
 
 What to run is in [AGENTS.md](../../AGENTS.md#development-cycle). How it works:
 
-- **Auto mode** runs full whenever Git cannot tell what changed, on a clean
-  tree, or when any staged, unstaged, or untracked file is outside guide and
-  website text.
+- **Modes:** `quick` (hygiene and the website without previews), `full`
+  (the default, and what CI runs), and `release` (full plus a strict publish
+  build, the browser layout sweep, and reproducible ZIPs; optional, locally).
 - **Full** compiles the thesis and runs `check.py` (isolated MS, PhD with
   copyright and a large committee, minimal DEng, LuaLaTeX, and XeLaTeX
-  variants) and `regressions.py` in parallel, then `scripts/tests/test_*.py`, the
-  website, and the ZIPs. Browser tests run after the TeX checks so they do not
-  compete with the compilers.
+  variants) and `regressions.py` in parallel, then `scripts/tests/test_*.py`,
+  the release guard, the website, and the ZIPs.
+- **Release guard:** when the tag `v<class version>` exists, every file in
+  `FILES` of `scripts/package.py` must equal it; otherwise the step asks for
+  `python3 scripts/bump.py X.Y.Z` in the same pull request. Guide, website,
+  and cheat sheet changes need no new version; they reach students through the
+  website at once.
 - **Missing tools:** a step whose tool (TeX Live, Pandoc 3.11 or newer,
   `pypdf`, Chrome) is missing is skipped and named in the summary, with
-  skip counts for tests; CI and release mode fail instead, since they have
-  every tool. **Release** mode adds a strict publish build, a browser layout
-  sweep, and reproducible ZIPs, and fails when the sweep cannot run. CI's
-  container has no browser and sets `VERIFY_ALLOW_NO_BROWSER=1`: only the
-  sweep and the unit tests that need a browser may then skip, and the summary
-  labels them ("no browser, allowed in CI"). Run release mode locally before
-  tagging.
+  skip counts for tests; CI and release mode fail instead. CI's TeX container
+  has no browser and sets `VERIFY_ALLOW_NO_BROWSER=1`, so the unit tests that
+  need a browser skip there (labelled "no browser, allowed in CI"); the
+  `browser` job in `build.yml` runs them in Chrome without TeX and fails if any
+  test skips for another reason than TeX Live. Tests that need both Chrome and
+  TeX Live (Check your PDF fixtures) run only locally.
 - **Screenshots:** `ui_check.py --baseline save` keeps them in
   `_local/shots/baseline/`; `--baseline compare` lists which pages, widths,
   and themes changed (informational, exit status unaffected). The component
@@ -115,22 +118,6 @@ What to run is in [AGENTS.md](../../AGENTS.md#development-cycle). How it works:
   design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your PDF
   showing a result. Shared helpers live in `scripts/common.py` (paths, site
   settings, class version) and `scripts/chrome.py` (the headless browser).
-- **`tidy.py`** removes local branches and worktrees already merged into
-  `origin/main`, including rebase merges when every unique commit's patch is
-  in `main` and all changed paths still match it, and branches whose pull
-  request into `main` (from `gh`) has the branch tip as its head and its merge
-  commit in `origin/main` ("PR #N merged";
-  without `gh`, or offline, only the git checks apply). A branch that changed again,
-  moved after the check, or cannot be proven merged stays. It never touches
-  `main`, the current worktree, locked worktrees, or uncommitted changes. It
-  also deletes entries of `_local/design/` and `_local/shots/` untouched for
-  14 days, never the screenshot baseline or the rest of `_local/`.
-- **`task.py`** runs the cycle. Worktrees live in the main checkout's
-  `_local/wt/`, and every worktree writes screenshots to the main checkout's
-  `_local/shots/`, so one baseline serves them all. The branch has no
-  upstream until `finish` pushes it, so a plain push never targets `main`.
-  The Codex review prompt lives only in `REVIEW_PROMPT` in `task.py`; its
-  output is saved to `build/review.md`.
 
 ## Pull requests from forks
 
@@ -287,20 +274,18 @@ destinations are rewritten, and a broken or unfindable link stops the build.
 
 ### Workflows
 
-- **`build.yml`** verifies every pull request and push. A push to `main`
-  deploys the website when `scripts/release.py gate` allows it: the commit is
-  still the tip of `main`, its version is the newest release, and the starter
-  ZIP built in this run equals the released one except for the offline guide
-  and cheat sheet. So guide fixes go live at once and starter changes wait for
-  a release. Every deploy also reads the live `build.txt` and refuses when the
-  live commit is newer or on another line of history, unless **rollback** is
-  set; a missing `build.txt` counts as the first deploy, an unreadable one
-  fails. The gate runs again inside the Pages lock just before publishing. A
-  pushed `vX.Y.Z` tag releases.
+- **`build.yml`**: on every pull request, `build` (verify full in the
+  pinned TeX Live container) and `browser` (unit tests in Chrome) run in
+  parallel. On a push to `main`, after both pass, `release` creates the tag
+  and pre-release when the version is new, then `deploy` publishes the
+  website and waits until the live `build.txt` names this commit. Run
+  workflow on `main` redeploys.
 - **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu
-  machines the way the guide says and compiles the starter: on each release
-  tag, monthly, and on demand. It never blocks a release.
-- **`health.yml`** runs monthly: external links and RPI's thesis pages
+  machines the way the guide says and compiles the starter: on pull requests
+  that change starter files, monthly, and on demand. It is not a required
+  check.
+- **`health.yml`** runs monthly: external links (a failed one is tried once
+  more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on
   the newest, unpinned TeX Live. Problems open one issue labelled `health`.
   The watch compares the links and text in each page's `<main>`; `--update`
@@ -329,31 +314,19 @@ CI pins its tools so a build does not change by itself.
 
 ## Release internals
 
-The steps are the Release row of the
-[development cycle](../../AGENTS.md#development-cycle).
-
-- **`bump.py`** sets the version everywhere (class line and date, `main.tex`,
-  download links, the cheat sheet, `CITATION.cff`, the change-log heading). Without a version
-  it picks minor when the Unreleased "Changes your PDF?" line says anything
-  but No or the section names a new setting, else patch. The version must
-  increase, and it checks every source before writing, so a missing heading
-  or link changes no files.
-- **On the tag**, `build.yml` verifies in release mode, creates or resumes the
-  GitHub pre-release with both ZIPs and `rpi-thesis.cls`
-  (`scripts/release.py publish`: existing assets must match by sha256), deploys
-  the website, and checks that the live site serves this build and every
-  download matches (`scripts/release.py live`).
-- **A failed tag run** can be re-run: each step checks what is already done.
-  If it needs a code fix and the release does not exist yet, fix on `main`
-  and move the tag (`git tag -f vX.Y.Z && git push -f origin vX.Y.Z`); once
-  assets are published, make a new patch release instead. A tag older than
-  the newest release never deploys.
-- **Rollback:** Actions, **Build thesis, website, and starter ZIP**, Run
-  workflow on the older tag with **rollback** ticked; the next deploy from
-  `main` replaces it. A tag run uses that tag's own `build.yml`, so never
-  dispatch a tag whose `build.yml` lacks the **rollback** input or the
-  live-site check; revert on `main` and release a patch instead. The
-  `github-pages` environment allows `main` and `v*` tags to deploy.
+- **`bump.py X.Y.Z`** sets the version everywhere (class line and date,
+  `main.tex`, download links, the cheat sheet, `CITATION.cff`) and turns
+  `## Unreleased` in the change log into the version heading. The version
+  must increase, and it checks every source before writing.
+- **On `main`**, `scripts/release.py publish` does nothing when the tag
+  `v<version>` already exists at another commit. Otherwise it creates the tag
+  at this commit and the GitHub pre-release with both ZIPs built and tested
+  earlier in the same run and `rpi-thesis.cls`; a re-run uploads only missing
+  files, and files already there must match by sha256. The website deploys
+  only after this job succeeds, so it never links a missing release.
+- **A failed run** can be re-run from the Actions page. A published release
+  never changes; fix forward with a new version.
+- The `github-pages` environment must allow `main` to deploy.
 
 ## Public release readiness
 

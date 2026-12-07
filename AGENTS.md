@@ -90,22 +90,17 @@ the smallest useful correction.
 
 ## Development cycle
 
-Keep it fast: CI runs the full checks on every pull request, so work locally
-with the quick check; one review pass, and only P0 or P1 findings block;
-after two fix rounds, ship what is solid and file the rest as an issue.
-
-One issue, one branch, one pull request. Push only with the maintainer's OK
-(running `finish` pushes).
+A change goes live when its pull request merges: CI checks it, `main`
+releases a new version if there is one, and the website deploys.
 
 | Step | Command | What happens |
 | --- | --- | --- |
 | Issue | `gh issue create`, or pick one | GitHub Issues is the to-do list; label it `class`, `guide`, `site`, `checker`, `tooling`, or `health` |
-| Start | `python3 scripts/task.py start N` | branch `issue-N-<title>` and a worktree in `_local/wt/issue-N`, from fresh `origin/main` |
-| Change | edit, then `python3 scripts/verify.py` | quick or full from what changed; missing tools are skipped, CI runs them |
-| Finish | `python3 scripts/task.py finish -m "type(scope): summary"` | rebase, quick verify (CI runs the full suite before merge), screenshot compare, one Codex review (only P0 and P1 stop it), push, pull request, auto-merge |
-| Ship | none | merges when CI passes; guide and website fixes deploy by themselves |
-| Release | `python3 scripts/bump.py`, `python3 scripts/verify.py release`, commit `build: release vX.Y.Z`, `git tag vX.Y.Z`, `git push --atomic origin main vX.Y.Z` | bump picks the version from `## Unreleased`; CI publishes the pre-release and checks the live site ([release internals](docs/project/maintenance.md#release-internals)) |
-| Clean | `python3 scripts/tidy.py --apply` | removes merged branches and worktrees, and old `_local/design/` and `_local/shots/` folders |
+| Branch | `git switch -c issue-N-<title> origin/main` | one issue, one branch, one pull request |
+| Change | edit, then `python3 scripts/verify.py` (`quick` for guide or website text only) | missing tools are skipped; CI runs everything |
+| New version | `python3 scripts/bump.py X.Y.Z` in the same pull request | needed when files students download change (CI's release guard says so); choose X.Y.Z by [versions](docs/project/maintenance.md#versions-and-compatibility) |
+| Pull request | `git push -u origin HEAD`, `gh pr create`, `gh pr merge --auto --rebase` | only with the maintainer's OK; merges when the `build` check passes |
+| Ship | none | `main` creates the tag and pre-release for a new version, then deploys the website ([release internals](docs/project/maintenance.md#release-internals)) |
 
 While changing:
 
@@ -118,11 +113,11 @@ While changing:
   page) or the official-template comparison, and a `CHANGELOG.md` line under
   `## Unreleased` with **Changes your PDF?** Title page: also run
   `python3 scripts/check.py` with `assets/rpi-seal.jpg` present and moved
-  aside (CI has no seal). Class and starter changes reach students only with
-  a release.
+  aside (CI has no seal). Class and starter changes need `bump.py` in the
+  same pull request.
 - **A bug worth fixing twice** gets a case in `scripts/regressions.py`; no
   tests that merely restate prose.
-- **Parallel work:** one writer per worktree, about three at once. The shared
+- **Parallel work:** one writer per branch, about three at once. The shared
   files (`CHANGELOG.md`, `README.md`, `NAV` and `TAGS` in
   `scripts/build_site.py`, the tokens in section 2 of `site/site.css`) belong
   to whoever merges; others put proposed lines in their report.
@@ -130,10 +125,10 @@ While changing:
 ### Briefing an agent
 
 ```text
-Issue #N: <one sentence>. Work in <worktree>, from task.py start N.
+Issue #N: <one sentence>. Work on branch <branch>, from origin/main.
 Own only: <files>. Do not touch: <files>, and the shared files.
 Commit on your branch in small conventional commits; never push.
-Before reporting: python3 scripts/task.py finish if told to, else scripts/verify.py.
+Before reporting: python3 scripts/verify.py.
 Report in under 200 words: files changed, verify summary line, commit hashes,
 anything not done or marked TODO(verify).
 ```
