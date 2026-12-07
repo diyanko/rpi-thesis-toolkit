@@ -45,7 +45,8 @@ Follow the core path in order, or go straight to what you need.
   and tools, in order) · [Submitting](docs/submission.md) (the path to
   graduation and final checks)
 - **Go further:** [How it works](docs/how-it-works.md) (why LaTeX, files, and
-  compiling) · [Bring your draft](docs/bring-your-draft.md) (from Markdown,
+  compiling) · [If you know Word](docs/from-word.md) (what to type for
+  bold, headings, footnotes, and more) · [Bring your draft](docs/bring-your-draft.md) (from Markdown,
   Google Docs, Word, a paper, or RPI's official LaTeX template) ·
   [Going further](docs/going-further.md) (advisor review, backups, AI help,
   every setting) · [Update your thesis](docs/update-your-thesis.md) (a newer

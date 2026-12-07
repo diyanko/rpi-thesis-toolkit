@@ -66,6 +66,7 @@ NAV = [
     ]),
     ("Go further", [
         ("how-it-works", "How it works", False),
+        ("from-word", "If you know Word", False),
         ("bring-your-draft", "Bring your draft", False),
         ("going-further", "Going further", False),
         ("update-your-thesis", "Update your thesis", False),
@@ -106,7 +107,7 @@ TOOLS_OVERVIEW = "tools"
 # Tag -> (CSS class in site.css, pages). Every guide page has exactly one tag.
 TAGS = {
     "Start here": ("start", ["get-started"]),
-    "Need now": ("now", ["writing", "citations"]),
+    "Need now": ("now", ["writing", "citations", "from-word"]),
     "If you have a draft": ("draft", ["bring-your-draft", "convert-to-latex"]),
     "When stuck": ("stuck", ["troubleshooting", "how-do-i", "explain-my-error"]),
     "Before you submit": ("later", ["before-you-submit", "check-references", "check-pdf", "submission"]),
