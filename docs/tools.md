@@ -4,10 +4,13 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 
 # Tools, in the order you need them
 
-For anyone wondering which tool helps when. Five small tools, each for one
-moment on the way from the first compile to submission. They run in your
-browser, and nothing you paste or drop is uploaded. Each one is optional:
-every task also works by hand, with the guide.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** see which of five small tools helps at each step, from the first compile to submission.
+- **Privacy:** they run in your browser; nothing you paste or drop is uploaded.
+- **Optional:** every task also works by hand, with the guide.
+
+</div>
 
 ## Setting up
 

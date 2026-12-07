@@ -1,8 +1,16 @@
+---
+description: Paste a LaTeX error or the whole log from Overleaf or your editor, and see what the first real error means and how to fix it.
+---
+
 # Explain my error
 
-Paste the error, or the whole log, from Overleaf or your editor; the page
-finds the first real error and says what it means and how to fix it. With a
-whole log, it also lists the other errors and the warnings worth a look.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** paste the error, or the whole log, from Overleaf or your editor.
+- **You get:** the first real error, what it means, and how to fix it.
+- **With a whole log:** the other errors, and the warnings worth a look.
+
+</div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page reads the text or the file in your browser and saves nothing. Still, remove anything confidential before you paste it anywhere.</p>
 

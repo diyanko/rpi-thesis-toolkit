@@ -261,7 +261,7 @@ it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 right-hand rail so the tool uses the whole main column, and show the tool's
 doodle from the home page before the title. The classes live in section 12 of `site/site.css`.
 
-1. **Purpose:** one or two short sentences under the title.
+1. **In short:** the [In short](#in-short) box under the title: what to paste or choose, what comes back, and any caveat.
 2. **Privacy:** `<p class="tool-privacy"><strong>Nothing is uploaded.</strong> ...</p>`,
    one sentence on what stays in the browser, drawn like a tip.
 3. **Steps** (optional): three short numbered steps.

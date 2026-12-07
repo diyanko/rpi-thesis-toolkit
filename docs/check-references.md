@@ -4,10 +4,13 @@ description: Check references.bib for citation keys, missing fields, names, date
 
 # Check your references
 
-Paste or drop your `references.bib`, and optionally your `preamble.tex` and
-chapters; the page lists common problems (repeated keys, missing fields,
-names, dates) and the fix for each. Then compile and look at the reference
-list in your PDF.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` and chapters) and get each problem with its fix.
+- **Finds:** repeated keys, missing fields, names, and dates.
+- **Then:** compile and look at the reference list in your PDF.
+
+</div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page reads your files in your browser and saves nothing.</p>
 

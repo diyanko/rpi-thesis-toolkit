@@ -6,7 +6,7 @@ description: The usual path from a finished thesis or dissertation draft to the 
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** check your PDF, get OGE's formatting review, defend, and upload to ProQuest.
+- **You'll:** check your PDF, get a formatting review from the Office of Graduate Education (OGE), defend, and upload to ProQuest.
 - **When:** ask for OGE's formatting review at least a week before you defend.
 - **You need:** a complete draft and the current OGE checklist for your degree.
 

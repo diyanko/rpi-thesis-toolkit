@@ -1,7 +1,15 @@
+---
+description: A task index for the RPI Thesis Toolkit guide: find your task, from setting up to submitting, and follow the link to the answer.
+---
+
 # How do I…?
 
-Find your task, then follow the link to the answer. Tip: press Ctrl+F (Cmd+F
-on a Mac) and type a word.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** find your task, then follow the link to the answer.
+- **Tip:** press Ctrl+F (Cmd+F on a Mac) and type a word.
+
+</div>
 
 ## Fix a problem
 
