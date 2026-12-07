@@ -348,7 +348,7 @@ def release_guard(root=ROOT, files=None):
     if not (root / ".git").exists():
         return None, "not a git checkout"
     if git("rev-parse", "--is-shallow-repository", cwd=root).stdout.strip() == "true":
-        return None, "shallow clone; cannot compare with the release tag"
+        return skip("shallow clone, so no release tags (fetch-depth: 0 in CI)")
     if files is None:
         from package import FILES as files
     tag = "v" + class_version(root)[0]
