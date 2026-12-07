@@ -1112,8 +1112,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 8'%3E%3Cpath d='M2 5 C 14 2, 24 7, 36 4 S 56 3, 62 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
 }
 
-/* "On this page" (pages with many sections): a box under the opening
-   paragraph, or a list beside the text on wide screens. */
+/* "On this page" (pages with many sections): a box under the "In short"
+   box (or the opening paragraph), or a list beside the text on wide screens. */
 .guide-content .page-toc {
   margin: 0 0 1.8rem;
   padding: 0 16px;
@@ -1419,6 +1419,32 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .note { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 7.5 19 6.6l.5 13.4-13.5.6z'/%3E%3Cpath d='M9 12.5h7M9 16h5'/%3E%3Ccircle cx='12.3' cy='5.6' r='2'/%3E%3C/svg%3E"); }
 .important { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.1 3.4C12.9 5.2 13.6 7 14.5 8.8C16.3 9 18.2 9.2 20.1 9.5C18.7 10.8 17.3 12.1 15.9 13.4C16.2 15.2 16.6 17 17 18.9C15.4 17.9 13.7 17 12.1 16C10.4 16.9 8.7 17.9 7 18.8C7.4 17 7.8 15.2 8.2 13.3C6.8 12 5.4 10.7 4 9.4C5.9 9.2 7.7 9 9.6 8.7C10.4 6.9 11.2 5.2 12.1 3.4Z'/%3E%3C/svg%3E"); }
 .warning, .caution { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5C15 9 18 14 21.2 19.6 15 20.2 9 19.8 2.8 19.6 6 14 9 9 12 3.5z'/%3E%3Cpath d='M12 9.5v5M12 17.3v.2'/%3E%3C/svg%3E"); }
+
+/* "In short": the box that opens every guide page. Up to three lines, each a
+   bold label ("You'll", "Time", "You need") and a few words; the labels hang
+   in their own column on wide screens and run into the text on phones. */
+.in-short {
+  margin: 0 0 1.8rem;
+  padding: 12px 20px 12px;
+  background: var(--card);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--sketch);
+  box-shadow: var(--offset-sm) var(--offset-sm) 0 var(--butter-wash);
+}
+.in-short-title {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--terra);
+}
+.guide-content .in-short ul { list-style: none; margin: 0; padding: 0; }
+.guide-content .in-short li { margin: 0.2em 0; padding-left: 6.5em; }
+.in-short li > strong:first-child { display: inline-block; width: 6.5em; margin-left: -6.5em; }
+@media (max-width: 480px) {
+  .guide-content .in-short li { padding-left: 0; }
+  .in-short li > strong:first-child { display: inline; width: auto; margin: 0; }
+}
 
 /* Details: optional sections, closed until wanted */
 .guide-content details {

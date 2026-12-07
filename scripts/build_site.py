@@ -889,7 +889,8 @@ class Site:
     @staticmethod
     def page_top(body, name):
         """Put the page's tag under its title and, on a page with TOC_MIN or more
-        ## sections, an "On this page" list after the opening paragraph. Returns
+        ## sections, an "On this page" list after the opening paragraph and the
+        "In short" box. Returns
         (body, [{href, label}]); the template also shows the list beside the
         text on wide screens."""
         if name in PAGE_TAGS:
@@ -906,7 +907,8 @@ class Site:
         links = "".join(f'<li><a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
         box = (f'<details class="page-toc"><summary>On this page</summary>'
                f'<nav aria-label="On this page"><ol role="list">{links}</ol></nav></details>')
-        opening = re.search(r'</h1>\s*(?:<p class="page-tag">.*?</p>\s*)?(?:<p>.*?</p>)?', body, flags=re.S)
+        opening = re.search(r'</h1>\s*(?:<p class="page-tag">.*?</p>\s*)?(?:<p>.*?</p>\s*)?'
+                            r'(?:<div class="in-short">.*?</div>)?', body, flags=re.S)
         if opening:
             body = body[: opening.end()] + "\n" + box + body[opening.end() :]
         return body, toc

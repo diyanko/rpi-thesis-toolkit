@@ -89,6 +89,32 @@ A checklist (the boxes can be ticked; nothing is saved):
 - [ ] A longer item that wraps onto a second line, so the box stays on the
   first line and the wrapped text lines up with the text above it.
 
+## In short
+
+Every student guide page opens with this box, right under the title: at most
+three lines, each a bold label and a few words. Use the labels that fit:
+**You'll**, **Time**, **You need**, or **Answer** for a page that answers one
+question. Write it in Markdown inside the `div`, with a blank line after the
+first line and before `</div>`:
+
+```html
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** ...
+- **Time:** ...
+- **You need:** ...
+
+</div>
+```
+
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** compile the sample thesis with your own name on its title page.
+- **Time:** about 15 minutes on Overleaf; about an hour on your computer, mostly waiting for a download.
+- **You need:** nothing yet, and no LaTeX experience.
+
+</div>
+
 ## Callouts
 
 > [!NOTE]
