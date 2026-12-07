@@ -627,7 +627,8 @@ class Site:
                        "site/search.js": "search.js",   # optional: offline section search
                        "site/share.js": "share.js",     # optional: the home page's "Share this guide" button
                        "site/tools-highlight.js": "tools-highlight.js",   # optional: colored LaTeX in tool output
-                       "site/dates.js": "dates.js"}     # optional: footer dates as "3 weeks ago"
+                       "site/dates.js": "dates.js",     # optional: footer dates as "3 weeks ago"
+                       "site/os-first.js": "os-first.js"}   # optional: the visitor's system first in setup steps
         self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: "Explain my error" page
         if not offline:
             self.assets["site/measurement.js"] = "measurement.js"
@@ -1248,6 +1249,8 @@ class Site:
                 values["starter_zip"] = self.starter_zip
             if self.overleaf:
                 values["overleaf_url"] = escape(self.overleaf)
+        if kind == "guide" and "data-os-list" in body:
+            values["os_first"] = True
         if kind == "guide":
             names = [name for name, _, _ in chain]
             if Path(source).stem in names:

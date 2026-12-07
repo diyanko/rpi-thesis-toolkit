@@ -2,19 +2,29 @@
 
 No LaTeX experience needed. By the end of this page you will *compile* the
 sample thesis (turn its files into a PDF) with your own name on its title
-page. Pick one of two setups; both work the same way: edit, save, see the PDF.
+page. Two questions pick your route; every route works the same way: edit,
+save, see the PDF.
 
-- **An editor on your computer** (suggested): an editor with a LaTeX
-  extension rebuilds the PDF each time you save and shows it beside your text.
-  The one-time install takes an hour or more, mostly waiting for a download.
-- **Overleaf** (no install): the same in your browser, ready in minutes.
+## Step 1: Choose your route
 
-Have a draft? Do these steps first, then [bring your draft](bring-your-draft.md).
-Not sure LaTeX suits you? Read [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+**Where do you want to work?**
 
-## Step 1: Choose your LaTeX workspace
+<ul class="guide-list doors action-rows" role="list">
+<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Free, works offline, no compile time limit, and your files stay with you. A one-time install of about an hour, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-your-computer-route">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan has a compile time limit, and your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
+</ul>
 
-With the same files, engine, packages, and fonts, both make the same PDF; choose the one that fits you.
+**Used LaTeX before?** If not, follow the steps below in order; each one
+says what to click. If you have, download the starter in Step 2, open the
+folder in your editor, and compile `main.tex` with pdfLaTeX and Biber.
+Already have a LaTeX thesis? [Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+
+Two more routes: [let an AI assistant set up your computer](#let-an-ai-assistant-set-it-up),
+or [use GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
+
+<details><summary>Optional: compare your computer and Overleaf side by side</summary>
+
+With the same files, engine, packages, and fonts, both make the same PDF.
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
@@ -30,6 +40,11 @@ with you. Overleaf suits you if you would rather install nothing or co-edit in
 real time. It is your choice, not an OGE requirement, and you can
 [switch later](going-further.md#use-your-computer-and-overleaf).
 
+</details>
+
+Have a draft? Do these steps first, then [bring your draft](bring-your-draft.md).
+Not sure LaTeX suits you? Read [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+
 ## Step 2: Get the files
 
 <!-- Maintainer: scripts/bump.py moves the download link in this step and
@@ -40,7 +55,8 @@ page's computer card opens this step. -->
 <p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.10.3/rpi-thesis-starter-v0.10.3.zip">Download the starter (ZIP)</a></p>
 
 1. **What's inside:** the thesis files, this guide for offline reading (open
-   `START-HERE.html`), and a cheat sheet. A ZIP is one compressed file that
+   `START-HERE.html`), a cheat sheet, and `AGENTS.md`, rules for an AI
+   assistant if you use one. A ZIP is one compressed file that
    holds a folder. No account needed. Reading this in `START-HERE.html`? You
    already have the files: continue to your route below.
 2. **Your computer:** extract (unzip) it and move the folder that contains
@@ -68,27 +84,53 @@ extension, a popular free editor the starter's settings are made for. Already
 happy with TeXstudio or another LaTeX editor? Keep it
 ([other editors](#other-editors)).
 
-1. **Install a current, full LaTeX distribution.** Allow an hour or more.
-   - **Windows:** [TeX Live for Windows](https://tug.org/texlive/windows.html).
-     Keep the default install folder. Choose TeX Live rather than MiKTeX: it
-     includes everything this starter needs.
-   - **macOS:** [MacTeX](https://tug.org/mactex/). When it finishes, open
-     **TeX Live Utility** (in Applications → TeX) and choose **Update all
-     packages** once. This fixes known problems, such as the bibliography step
-     failing on newer macOS.
-   - **Linux:** the install needs a terminal (a text window for commands);
-     see the Linux steps below, or use [Overleaf](#step-3b-overleaf-route).
+1. **Install LaTeX,** a current, full distribution for your system. Allow
+   an hour or more, mostly waiting for the download.
 
-   **Check:** Windows shows a **TeX Live** folder in the Start menu; macOS
-   has a `TeX` folder in Applications.
-2. **Install [VS Code](https://code.visualstudio.com/)**, a free editor.
-   Already open? Quit it completely and reopen it, so it finds LaTeX.
-3. **Open the folder:** **File → Open Folder**, then pick the folder that
+   <!-- TODO(verify): the two direct download links (mirror.ctan.org) could not be re-fetched from the maintainer's agent environment on 7 Dec 2026; they are the links tug.org's MacTeX and TeX Live pages give. -->
+
+   <div class="os-list" data-os-list>
+   <div class="os-item" data-os="windows">
+
+   **Windows:** [download the TeX Live installer](https://mirror.ctan.org/systems/texlive/tlnet/install-tl-windows.exe)
+   (`install-tl-windows.exe`), open it, and keep the default install folder.
+   Choose TeX Live rather than MiKTeX: it includes everything this starter needs
+   ([TeX Live for Windows](https://tug.org/texlive/windows.html)). **Check:** the
+   Start menu has a **TeX Live** folder.
+
+   </div>
+   <div class="os-item" data-os="mac">
+
+   **macOS:** [download MacTeX](https://mirror.ctan.org/systems/mac/mactex/MacTeX.pkg)
+   (`MacTeX.pkg`) and open it ([about MacTeX](https://tug.org/mactex/)). When it
+   finishes, open **TeX Live Utility** (in Applications → TeX) and choose
+   **Update all packages** once; this fixes known problems, such as the
+   bibliography step failing on newer macOS. **Check:** Applications has a `TeX`
+   folder.
+
+   </div>
+   <div class="os-item" data-os="linux">
+
+   **Linux:** the install needs a terminal (a text window for commands); see
+   [the Linux steps](#linux-steps) below, or use
+   [Overleaf](#step-3b-overleaf-route).
+
+   </div>
+   </div>
+
+2. **Install VS Code,** a free editor:
+   [download VS Code](https://code.visualstudio.com/Download) and open the
+   installer. Already open? Quit it completely and reopen it, so it finds
+   LaTeX.
+3. **Install LaTeX Workshop:** with VS Code installed,
+   [open LaTeX Workshop in VS Code](vscode:extension/James-Yu.latex-workshop)
+   and choose **Install**. If the link does nothing, VS Code offers the
+   extension when you open the folder in the next step; or search the
+   Extensions view (the squares icon on the left) for "LaTeX Workshop" by
+   James Yu.
+4. **Open the folder:** **File → Open Folder**, then pick the folder that
    contains `main.tex` (not a single file, and not the ZIP). If VS Code asks
    whether you trust the authors, choose **Yes**.
-4. **Install LaTeX Workshop:** VS Code offers the extension this starter
-   recommends; choose **Install**. No offer? Open the Extensions view (the
-   squares icon on the left) and search for "LaTeX Workshop" by James Yu.
 5. **Save to compile:** open `main.tex` and save it (Ctrl+S, or Cmd+S on
    macOS). LaTeX Workshop compiles the whole thesis, bibliography included,
    every time you save. The first compile can take a minute.
@@ -104,7 +146,7 @@ reopen it (on Windows, restart the computer). For anything else, paste the
 error into [Explain my error](explain-my-error.md), or see
 [fixing problems](troubleshooting.md#common-messages).
 
-<details><summary>If you use Linux: install LaTeX and VS Code</summary>
+<details id="linux-steps"><summary>If you use Linux: install LaTeX and VS Code</summary>
 
 Install your distribution's full LaTeX package. Ubuntu or Debian: first
 refresh the package list, then install.
@@ -193,6 +235,29 @@ BibTeX in its menus), then compiles twice more.
 
 Then go to [Step 4](#step-4-check-your-first-pdf).
 
+### Let an AI assistant set it up
+
+An **AI assistant that can edit files and run programs on your computer** can
+do Step 3a for you. Use one you already have access to; it is optional, and
+the steps above work without it. Copy this prompt into it and stay at the
+screen: it should ask before it installs anything.
+
+```prompt
+Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starter for RPI theses and dissertations) on this computer, following the "Your-computer route" of https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. Before you install or download anything, tell me what it is, where it goes, and how big it is, and wait for my OK.
+
+1. Find out my operating system. If latexmk and biber do not already work, install a full TeX Live (MacTeX on macOS, TeX Live on Windows, the full TeX Live package on Linux).
+2. Install VS Code and its LaTeX Workshop extension (James-Yu.latex-workshop) if they are missing.
+3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.10.3/rpi-thesis-starter-v0.10.3.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
+4. Compile main.tex once and tell me where the PDF is. If it fails, show me the first error and your suggested fix, and change no file without asking.
+
+Follow the starter's AGENTS.md: never edit rpi-thesis.cls, never change margins or spacing, and never invent references or OGE rules.
+```
+
+Check its work as you would your own: the PDF should show the sample title
+page, as in [Step 4](#step-4-check-your-first-pdf). The starter's
+`AGENTS.md` tells an assistant which files it may change later; keep it in
+the folder.
+
 ## Step 3b: Overleaf route
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough
@@ -233,6 +298,32 @@ systems should work the same way. Tried one? Share how it went through the
 [help and feedback form](troubleshooting.md#ask-for-help).
 
 </details>
+
+### Use GitHub Codespaces
+
+Optional: another way to work in your browser, with VS Code and LaTeX
+already installed. Nothing to
+install on your computer, so it suits a Chromebook or a shared computer. Your
+files live in a **private** GitHub repository, and GitHub's free plan for
+personal accounts includes a monthly allowance of Codespaces hours and storage
+([GitHub: Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)).
+
+1. Put the starter's files in a private repository
+   ([how](going-further.md#use-a-private-github-repository)), including the
+   `.devcontainer` and `.vscode` folders. On macOS, press Cmd+Shift+. in
+   Finder to show them.
+2. On the repository's page, choose **Code → Codespaces → Create codespace on
+   main**. The first start takes several minutes while LaTeX downloads.
+3. Open `main.tex` and save it: LaTeX Workshop compiles and shows the PDF, as
+   in [Step 3a](#step-3a-your-computer-route). To add the seal later, drag it
+   into the `assets` folder in the file list.
+4. **Send your work to GitHub** each time you stop: **Source Control** (the
+   branch icon on the left) → **Commit** → **Sync Changes**. GitHub deletes a
+   codespace left unused for some weeks, with anything not sent
+   ([GitHub: automatic deletion](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)).
+
+<!-- TODO(verify): the starter's .devcontainer/devcontainer.json (texlive/texlive:latest with LaTeX Workshop) is valid JSON but has not been started in a real codespace; check the first start, the compile, and the seal upload before release. -->
+
 
 ## Step 4: Check your first PDF
 

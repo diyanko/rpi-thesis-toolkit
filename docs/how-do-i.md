@@ -16,7 +16,7 @@ on a Mac) and type a word.
 ## Set up
 
 - [Decide whether LaTeX suits my thesis](how-it-works.md#why-latex-for-a-thesis)
-- [Choose between my computer and Overleaf](get-started.md#step-1-choose-your-latex-workspace)
+- [Choose between my computer and Overleaf](get-started.md#step-1-choose-your-route)
 - [Download the starter files](get-started.md#step-2-get-the-files)
 - [Set up an editor and LaTeX on my computer](get-started.md#step-3a-your-computer-route)
 - [Set up the starter on Overleaf](get-started.md#step-3b-overleaf-route)
