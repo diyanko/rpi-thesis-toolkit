@@ -333,6 +333,7 @@ class Browser(unittest.TestCase):
         found = self.browser.evaluate(f"""(async () => (await import('../settings/core.js')).readMetadata(
           {json.dumps(tricky)}, (await import('../settings/data.js')).default))()""")
         self.assertEqual(found["skipped"], ["title"])
+        self.assertEqual(found["kept"], {"title": r"With \texorpdfstring{$\alpha$}{alpha} and 50\%"})
         self.assertEqual(found["unknown"], ["colour"])
         self.assertEqual(found["settings"]["author"], "A. B Doe")
         self.assertEqual(found["committee"], [{"name": "Ann & Co", "role": "Chair"}])
@@ -378,10 +379,24 @@ class Browser(unittest.TestCase):
         self.assertEqual(found["settings"]["title"], VALID["title"])
         self.assertEqual(found["skipped"], [])
 
+    def test_kept_latex_is_copied_unchanged(self):
+        # Review: a title with $\alpha$ was dropped from the copied block.
+        source = (ROOT / "metadata.tex").read_text(encoding="utf-8").replace(
+            "title = {Your thesis title}", "title = {Effects of $\\alpha$ on {Mn} Oxides}") + "\n\\committeemember{Jos\\'{e} X}\n"
+        made = self.browser.evaluate(f"""(async () => {{
+          const core = await import('../settings/core.js'), schema = (await import('../settings/data.js')).default;
+          const found = core.readMetadata({json.dumps(source)}, schema);
+          return core.generate(found.settings, found.committee, schema, found.kept);
+        }})()""")
+        self.assertEqual(made["errors"], [])
+        self.assertIn("  title = {Effects of $\\alpha$ on {Mn} Oxides},\n", made["text"])
+        self.assertIn("\\committeemember{Jos\\'{e} X}\n", made["text"])
+
     def test_load_never_drops_what_it_cannot_read(self):
         self.browser.open(self.server.url + "/guide/settings-builder.html?keep")
         self.wait_for_form()
-        odd = json.dumps("\\thesissetup{ title = {T}, degree-name = {M\\'{a}ster} }"
+        odd = json.dumps((ROOT / "metadata.tex").read_text(encoding="utf-8").split("% Your committee")[0]
+                         + "\\thesissetup{ degree-name = {M\\'{a}ster} }"
                          " \\committeemember[Chair]{Ann} \\committeemember{Jos\\'{e} X}")
         none = json.dumps("\\thesissetup{ title = {T} }")
         result = self.browser.evaluate("""(async () => {
@@ -394,13 +409,25 @@ class Browser(unittest.TestCase):
             for (let i = 0; i < 50 && !note.textContent; i++) await new Promise(r => setTimeout(r, 20));
             const rows = [...document.querySelectorAll('.settings-member [data-member-name]')].map(i => i.value);
             return {rows, copy: document.querySelector('[data-settings-copy]').disabled,
-                    errors: document.querySelector('[data-settings-errors]').textContent};
+                    errors: document.querySelector('[data-settings-errors]').textContent,
+                    block: document.querySelector('[data-settings-output]').textContent,
+                    placeholders: [document.getElementById('setting-degree-name').placeholder,
+                                   (document.querySelectorAll('.settings-member [data-member-name]')[1] || {}).placeholder]};
           };
-          return {odd: await load(ODD), none: await load(NONE)};
+          const odd = await load(ODD);
+          const name = document.getElementById('setting-degree-name');
+          name.value = 'Master'; name.dispatchEvent(new Event('input', {bubbles: true}));
+          const typed = document.querySelector('[data-settings-output]').textContent;
+          return {odd, typed, none: await load(NONE)};
         })()""".replace("ODD", odd).replace("NONE", none))
+        # The fields stay empty and say what is kept; the copied block keeps it as written.
         self.assertEqual(result["odd"]["rows"], ["Ann", ""])
-        self.assertIn("Other degree name (optional): your file uses LaTeX", result["odd"]["errors"])
-        self.assertTrue(result["odd"]["copy"])
+        self.assertEqual(result["odd"]["placeholders"], ["Kept from your file: M\\'{a}ster", "Kept from your file: Jos\\'{e} X"])
+        self.assertFalse(result["odd"]["copy"], result["odd"]["errors"])
+        self.assertIn("  degree-name = {M\\'{a}ster},", result["odd"]["block"])
+        self.assertIn("\\committeemember{Jos\\'{e} X}", result["odd"]["block"])
+        # Typing in the field replaces the kept value.
+        self.assertIn("  degree-name = {Master},", result["typed"])
         self.assertEqual(result["none"]["rows"], [""])
         self.assertTrue(result["none"]["copy"])
 

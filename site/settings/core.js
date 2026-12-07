@@ -3,11 +3,16 @@
 const blank = value => /^[ \t\r\n]*$/.test(value);
 const message = (schema, id, values = {}) => schema.errors[id].replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-export function validate(settings, committee, schema) {
+// kept: settings read from a metadata.tex that hold LaTeX the form cannot
+// edit ({key: LaTeX}); they are copied unchanged, and the class checks them.
+// A committee member may likewise carry keptName and keptRole.
+export function validate(settings, committee, schema, kept = {}) {
   const errors = [];
   const effective = Object.fromEntries(Object.entries(schema.keys)
     .filter(([, spec]) => "default" in spec).map(([key, spec]) => [key, spec.default]));
+  for (const [key, value] of Object.entries(kept)) if (Object.hasOwn(schema.keys, key)) effective[key] = value;
   for (const [key, value] of Object.entries(settings)) {
+    if (Object.hasOwn(kept, key)) continue;
     const spec = Object.hasOwn(schema.keys, key) ? schema.keys[key] : null;
     if (!spec) {
       errors.push(message(schema, "unknown", {key}));
@@ -27,12 +32,14 @@ export function validate(settings, committee, schema) {
   for (const key of schema.required) {
     if (blank(effective[key] ?? "")) errors.push(message(schema, "required", {key}));
   }
-  if (!/^[0-9]{4}$/.test(effective["graduation-year"] ?? "")) errors.push(message(schema, "year"));
+  if (!Object.hasOwn(kept, "graduation-year") && !/^[0-9]{4}$/.test(effective["graduation-year"] ?? "")) {
+    errors.push(message(schema, "year"));
+  }
   for (const member of committee) {
-    if (blank(member.name)) errors.push(message(schema, "blank-member"));
+    if (blank(member.name) && member.keptName === undefined) errors.push(message(schema, "blank-member"));
   }
   if (!committee.length) errors.push(message(schema, "committee"));
-  if (!committee.some(member => schema.chairRoles.includes(member.role))) {
+  if (!committee.some(member => schema.chairRoles.includes(member.role) || member.keptRole !== undefined)) {
     const roles = committee.filter(member => member.role !== "").map(member => ` [${member.role}]`).join("");
     errors.push(message(schema, "chair") + (roles ? message(schema, "roles", {roles}) : ""));
   }
@@ -52,14 +59,15 @@ function escapePath(text) {
     `\\csname char_generate:nn\\endcsname{${char.codePointAt(0)}}{12}`).replace(/[\r\n\t]/g, " ");
 }
 
-export function generate(settings, committee, schema) {
-  const errors = validate(settings, committee, schema);
+export function generate(settings, committee, schema, kept = {}) {
+  const errors = validate(settings, committee, schema, kept);
   if (errors.length) return {errors, text: ""};
-  const path = settings["seal-file"]?.replace(/\\/g, "/");
+  const keeps = key => Object.hasOwn(kept, key);
+  const path = keeps("seal-file") ? undefined : settings["seal-file"]?.replace(/\\/g, "/");
   const encodedPath = path === undefined ? undefined : escapePath(path);
   const expandPath = path !== encodedPath;
-  const lines = Object.keys(schema.keys).filter(key => key in settings).map(key => {
-    const value = key === "seal-file" ? encodedPath : escapeText(settings[key]);
+  const lines = Object.keys(schema.keys).filter(key => key in settings || keeps(key)).map(key => {
+    const value = keeps(key) ? kept[key] : key === "seal-file" ? encodedPath : escapeText(settings[key]);
     return [key, `  ${key} = {${value}},`];
   });
   let setup;
@@ -75,15 +83,20 @@ export function generate(settings, committee, schema) {
   }
   const chairs = committee.filter(member => schema.chairRoles.includes(member.role));
   const others = committee.filter(member => !schema.chairRoles.includes(member.role));
-  const members = [...chairs, ...others].map(member =>
-    `\\committeemember${member.role ? `[${escapeText(member.role).replace(/[\[\]]/g, char => `{${char}}`)}]` : ""}{${escapeText(member.name)}}`);
+  const members = [...chairs, ...others].map(member => {
+    const role = member.keptRole !== undefined && !member.role ? member.keptRole
+      : escapeText(member.role).replace(/[\[\]]/g, char => `{${char}}`);
+    const name = member.keptName !== undefined && blank(member.name) ? member.keptName : escapeText(member.name);
+    return `\\committeemember${role ? `[${role}]` : ""}{${name}}`;
+  });
   return {errors: [], text: `${setup}\n\n${members.join("\n")}\n`};
 }
 
-// Reading an existing metadata.tex back into the form. Only plain values are
-// taken: a value that still holds a LaTeX command after the form's own escapes
-// are undone (math in a title, for example) is left out and named, because the
-// form would print its backslashes as text.
+// Reading an existing metadata.tex back into the form. Only plain values go
+// into the form: a value that still holds a LaTeX command after the form's own
+// escapes are undone (math in a title, for example) is named in skipped and
+// kept as written in kept (members: keptName, keptRole), so generate() copies
+// it unchanged instead of dropping it.
 const UNESCAPE = [["\\textbackslash{}", "\\"], ["\\textasciitilde{}", "~"], ["\\textasciicircum{}", "^"],
   ["\\&", "&"], ["\\%", "%"], ["\\_", "_"], ["\\#", "#"], ["\\$", "$"], ["\\{", "{"], ["\\}", "}"]];
 
@@ -111,15 +124,20 @@ function braceGroup(text, start) {
 
 // A seal path as the form writes it: characters such as # as \csname char_generate:nn\endcsname{35}{12}.
 function sealValue(value) {
-  let text = value.trim();
-  while (text.startsWith("{") && braceGroup(text, 0)?.[1] === text.length) text = text.slice(1, -1).trim();
+  let text = unwrapped(value);
   text = text.replace(/\\csname char_generate:nn\\endcsname\{(\d+)\}\{12\}/g, (_, code) => String.fromCharCode(Number(code)));
   return /[\\{}]/.test(text) ? null : text;
 }
 
-function plainValue(value) {
+// A value as written, without the braces around all of it.
+function unwrapped(value) {
   let text = value.trim();
   while (text.startsWith("{") && braceGroup(text, 0)?.[1] === text.length) text = text.slice(1, -1).trim();
+  return text;
+}
+
+function plainValue(value) {
+  let text = unwrapped(value);
   // The form's own escapes become characters; any other command means "not plain".
   const marks = ["\u0001", "\u0002", "\u0003"];
   ["\\textbackslash{}", "\\textasciitilde{}", "\\textasciicircum{}"].forEach((code, i) => { text = text.split(code).join(marks[i]); });
@@ -133,7 +151,7 @@ function plainValue(value) {
 
 export function readMetadata(source, schema) {
   const text = stripComments(String(source || ""));
-  const found = {settings: {}, committee: [], skipped: [], unknown: []};
+  const found = {settings: {}, committee: [], skipped: [], unknown: [], kept: {}};
   // Every \thesissetup block, in order: as in LaTeX, a later value replaces an earlier one.
   const groups = [];
   for (let at = text.indexOf("\\thesissetup"); at >= 0; at = text.indexOf("\\thesissetup", at + 1)) {
@@ -165,8 +183,8 @@ export function readMetadata(source, schema) {
       if (!key) continue;
       if (!Object.hasOwn(schema.keys, key)) { found.unknown.push(key); continue; }
       const value = (key === "seal-file" ? sealValue : plainValue)(part.slice(eq + 1));
-      if (value === null) { found.skipped.push(key); delete found.settings[key]; }
-      else { found.settings[key] = value; found.skipped = found.skipped.filter(name => name !== key); }
+      if (value === null) { found.skipped.push(key); delete found.settings[key]; found.kept[key] = unwrapped(part.slice(eq + 1)); }
+      else { found.settings[key] = value; found.skipped = found.skipped.filter(name => name !== key); delete found.kept[key]; }
     }
   }
   const member = /\\committeemember\s*(?:\[([^\]]*)\])?\s*/g;
@@ -175,10 +193,13 @@ export function readMetadata(source, schema) {
     const name = braceGroup(text, member.lastIndex);
     if (!name) continue;
     const plainName = plainValue("{" + name[0] + "}"), plainRole = plainValue(match[1] || "");
-    // A name the form cannot keep stays as an empty row to fill in, never dropped.
+    // A name the form cannot edit stays as an empty row, kept as written, never dropped.
     if (plainName === null || plainRole === null) {
       found.skipped.push("committee member");
-      found.committee.push({name: "", role: plainRole ?? "", unreadable: true});
+      const row = {name: plainName ?? "", role: plainRole ?? "", unreadable: true};
+      if (plainName === null) row.keptName = name[0].trim();
+      if (plainRole === null) row.keptRole = match[1].trim();
+      found.committee.push(row);
     } else found.committee.push({name: plainName, role: plainRole});
     member.lastIndex = name[1];
   }
