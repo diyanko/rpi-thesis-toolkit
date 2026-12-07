@@ -155,21 +155,20 @@ class Convert(unittest.TestCase):
         latex = result["latex"]
         self.assertEqual(result["source"], "word")
         for piece in [r"\section{Field Methods}", r"\subsection{Sites and Steps}",
-                      r"We visited \textbf{three sites} over \emph{two seasons}, spending 40\% of the R\&D budget on site \#2 at \$12 each.[1]",
+                      r"We visited \textbf{three sites} over \emph{two seasons}, spending 40\% of the R\&D budget on site \#2 at \$12 each.\footnote{Measured at noon.} Temperatures",
                       r"20~°C, with \ensuremath{\alpha}~=~0.05.",
                       "\\begin{itemize}\n  \\item Site A, on the river\n  \\begin{itemize}\n    \\item North bank\n  \\end{itemize}\n  \\item Site B, in the hills\n\\end{itemize}",
                       "\\begin{enumerate}\n  \\item Collect the samples\n  \\item Label each one\n\\end{enumerate}",
                       r"\caption{Visits by site}", r"\label{tab:visits-by-site}", r"\begin{tabular}{lrl}",
                       r"\textbf{Site} & \textbf{Visits} & \textbf{Notes} \\", r"{[}B] & 18 & 50\% wet\_ground \\",
                       '% A picture was here ("Map of the three sites")',
-                      r"The rate was [equation] per day, as in the \href{https://example.org/field_guide?ed=2&ch=3\#tables}{field guide}.",
-                      "[1] Measured at noon."]:
+                      r"The rate was [equation] per day, as in the \href{https://example.org/field_guide?ed=2&ch=3\#tables}{field guide}."]:
             self.assertIn(piece, latex)
-        for absent in ["Check this number", "AB1", "Calibri", "mso-", "·", "clip_image", "Table 1"]:
+        for absent in ["Check this number", "AB1", "Calibri", "mso-", "·", "clip_image", "Table 1", "[1]"]:
             self.assertNotIn(absent, latex)
         notes = self.notes(result)
-        self.assertEqual(sorted(notes), ["comment", "equation", "footnote", "picture"])
-        self.assertTrue(notes["footnote"].startswith("1 footnote"))
+        # The footnote went into \footnote at its marker, so it needs no note.
+        self.assertEqual(sorted(notes), ["comment", "equation", "picture"])
         chapter = self.convert(html=fixture("word-paste.html"), chapter=True, key="word-chapter")["latex"]
         self.assertTrue(chapter.startswith("% !TEX root = ../main.tex\n\\chapter{FIELD METHODS}\n\\label{chap:field-methods}\n"))
         self.assertIn(r"\section{Sites and Steps}", chapter)
@@ -179,16 +178,57 @@ class Convert(unittest.TestCase):
         latex = result["latex"]
         self.assertEqual(result["source"], "gdocs")
         for piece in [r"\section{Interview Themes}", r"\subsection{Themes}",
-                      r"Participants described \textbf{cost} and \emph{access} as the main themes (\$30 per trip, 25\% of income); see the \href{https://example.org/report_2024?page=2}{full report}.[1]Comment here",
+                      r"Participants described \textbf{cost} and \emph{access} as the main themes (\$30 per trip, 25\% of income); see the \href{https://example.org/report_2024?page=2}{full report}.\footnote{Interviews ran in 2024.}Comment here",
                       "\\begin{itemize}\n  \\item Cost of travel\n  \\begin{itemize}\n    \\item Fuel and tolls\n  \\end{itemize}\n  \\item Access to sites\n\\end{itemize}",
                       "\\begin{enumerate}\n  \\item Code the transcripts\n  \\item Compare the codes\n\\end{enumerate}",
-                      "A risky link and a photo:", "[1] Interviews ran in 2024."]:
+                      "A risky link and a photo:"]:
             self.assertIn(piece, latex)
         # The wrapper <b style="font-weight:normal"> is not bold.
         self.assertEqual(latex.count(r"\textbf"), 1)
-        for absent in ["javascript", "googleusercontent", "google.com/url", "[a]", "Should this say travel"]:
+        for absent in ["javascript", "googleusercontent", "google.com/url", "[a]", "[1]", "Should this say travel"]:
             self.assertNotIn(absent, latex)
-        self.assertEqual(sorted(self.notes(result)), ["comment", "footnote", "link", "picture"])
+        self.assertEqual(sorted(self.notes(result)), ["comment", "link", "picture"])
+
+    def test_footnotes_without_their_text_stay_noted(self):
+        # A marker whose footnote text was not copied, and an endnote, stay as text with a note.
+        html = ('<p class=MsoNormal>One<a href="#_ftn2" name="_ftnref2">[2]</a> and two<a href="#_edn1" name="_ednref1">[i]</a>.</p>'
+                '<p>Kept.<a href="#ftnt3" id="ftnt_ref3">[3]</a></p><div><p><a href="#ftnt_ref3" id="ftnt3">[3]</a> Third note.</p></div>')
+        result = self.convert(html=html)
+        self.assertIn(r"One[2] and two[i].", result["latex"])
+        self.assertIn(r"Kept.\footnote{Third note.}", result["latex"])
+        self.assertTrue(self.notes(result)["footnote"].startswith("2 footnotes"))
+        # The preview shows the footnote text where it goes.
+        para = self.preview(result["latex"])[1]
+        self.assertEqual(self.words(para["children"]), "Kept. [Footnote: Third note.]")
+
+    def test_typed_heading_numbers_are_removed(self):
+        result = self.convert(text="# Chapter 2: Methods\n\n## 2.1 Data collection\n\n### A.2 Sources\n\n"
+                                   "## 2020 in review\n\n## 3\n\nText.", chapter=True)
+        latex = result["latex"]
+        for piece in [r"\chapter{METHODS}", r"\section{Data collection}", r"\subsection{Sources}",
+                      r"\section{2020 in review}", r"\section{3}"]:
+            self.assertIn(piece, latex)
+        self.assertTrue(self.notes(result)["numbers"].startswith("3 heading numbers"))
+        self.assertEqual(self.places(result, "numbers"), [r"\chapter{METHODS}", r"\section{Data collection}", r"\subsection{Sources}"])
+        html = self.convert(html="<h1>3. <b>Results</b></h1><h2>Section 3.1 Overview</h2><p>x</p>")["latex"]
+        self.assertIn(r"\section{Results}", html)
+
+    def test_bare_urls_and_typed_citations(self):
+        result = self.convert(text="See https://example.org/a_b?x=1&y=2. Also (https://example.org/c).\n\n"
+                                   "Prior work (Smith et al., 2020) and [12, 13] agree.\n\nNo citation in 2020 or [a].")
+        latex = result["latex"]
+        self.assertIn(r"See \url{https://example.org/a_b?x=1&y=2}. Also (\url{https://example.org/c}).", latex)
+        self.assertNotIn(r"a\_b", latex)
+        self.assertEqual(self.places(result, "cite-text"), ["Prior work (Smith et al., 2020) and [12, 13] agree."])
+        self.assertIn("\\parencite", self.notes(result)["cite-text"])
+        self.assertIn("Check your references", self.notes(result)["cite-text"])
+        # An address with % or # becomes \href, and a link's own text is not linked twice.
+        self.assertIn(r"\href{https://example.org/a\%20b}{https://example.org/a\%20b}", self.convert(text="Go to https://example.org/a%20b now.")["latex"])
+        linked = self.convert(html='<p><a href="https://example.org/x">see https://example.org/x here</a></p>')["latex"]
+        self.assertEqual(linked.count("example.org"), 2)
+        for text in ["Smith (2020) argued.", "In 2020 (see Table 2) we [sic] did."]:
+            with self.subTest(text=text):
+                self.assertNotIn("cite-text", self.notes(self.convert(text=text)))
 
     def test_equation_only_paragraph(self):
         for equation in ['<span style="font-family:Cambria Math">x = y</span>',
@@ -317,7 +357,6 @@ class Convert(unittest.TestCase):
         self.assertEqual(len(self.places(word, "picture")), 1)
         self.assertTrue(self.places(word, "picture")[0].startswith('% A picture was here ("Map of the three sites")'))
         self.assertIn("[equation]", self.places(word, "equation")[0])
-        self.assertIn(r"site \#2 at \$12 each.[1]", self.places(word, "footnote")[0])
         self.assertEqual(next(n for n in word["notes"] if n["id"] == "comment")["places"], [])
         gdocs = self.convert(html=fixture("gdocs-paste.html"))
         self.assertIn("A risky link", self.places(gdocs, "link")[0])
