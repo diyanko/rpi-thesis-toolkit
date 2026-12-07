@@ -163,6 +163,81 @@
 \AtEndPreamble{\@ifpackageloaded{biblatex}{\appto\bibsetup{\raggedright}}
   {\AtBeginEnvironment{thebibliography}{\rpi@thebibliography}}}
 
+% A change to the paper, margins, page-number distance, or text size (by
+% \geometry, \newgeometry, or a \setlength in preamble.tex or a chapter)
+% gets one warning, at \begin{document} or when the first changed page is
+% finished. The values: US letter and 1 in margins (manual 2.2, p. 16), page
+% numbers 0.75 in from the edge (manual 2.2, p. 17), 12 pt text (manual 2.1,
+% p. 16).
+\ExplSyntaxOn
+\bool_new:N \g_rpi_layout_warned_bool
+\seq_new:N \l_rpi_layout_seq
+\cs_new:Npn \rpi_inches:n #1
+  { \fp_eval:n { round(\dim_to_decimal_in_unit:nn {#1} {1in}, 2) } }
+% #1 what, #2 its value now, #3 the class's value.
+\cs_new_protected:Npn \rpi_layout_compare:nnn #1#2#3
+  {
+    \dim_compare:nNnT { \dim_abs:n { (#2) - (#3) } } > { 0.1pt }
+      {
+        \seq_put_right:Nx \l_rpi_layout_seq
+          { #1~\rpi_inches:n {#2}~in~instead~of~\rpi_inches:n {#3}~in }
+      }
+  }
+% #1: more checks, which add to \l_rpi_layout_seq.
+\cs_new_protected:Npn \rpi_layout_check:n #1
+  {
+    \bool_if:NF \g_rpi_layout_warned_bool
+      {
+        \seq_clear:N \l_rpi_layout_seq
+        \rpi_layout_compare:nnn {paper~width} {\paperwidth} {8.5in}
+        \rpi_layout_compare:nnn {paper~height} {\paperheight} {11in}
+        \rpi_layout_compare:nnn {left~margin} {1in + \hoffset + \oddsidemargin} {1in}
+        \rpi_layout_compare:nnn {right~margin}
+          {\paperwidth - 1in - \hoffset - \oddsidemargin - \textwidth} {1in}
+        \rpi_layout_compare:nnn {top~margin}
+          {1in + \voffset + \topmargin + \headheight + \headsep} {1in}
+        \rpi_layout_compare:nnn {bottom~margin}
+          {\paperheight - 1in - \voffset - \topmargin - \headheight - \headsep
+           - \textheight} {1in}
+        \rpi_layout_compare:nnn {page~number~from~the~top~edge}
+          {1in + \voffset + \topmargin + \headheight} {0.75in}
+        \rpi_layout_compare:nnn {page~number~from~the~bottom~edge}
+          {\paperheight - 1in - \voffset - \topmargin - \headheight - \headsep
+           - \textheight - \footskip} {0.75in}
+        #1
+        \seq_if_empty:NF \l_rpi_layout_seq
+          {
+            \bool_gset_true:N \g_rpi_layout_warned_bool
+            \ClassWarningNoLine{rpi-thesis}{Page~layout~changed:~
+              \seq_use:Nn \l_rpi_layout_seq {;~}.~The~class~sets~US~letter~
+              paper~and~1~in~margins~(manual~2.2,~p.~16),~page~numbers~
+              0.75~in~from~the~edge~(manual~2.2,~p.~17),~and~12~pt~text~
+              (manual~2.1,~p.~16).~Remove~the~line~that~changes~this~
+              (such~as~\token_to_str:N \geometry,~
+              \token_to_str:N \newgeometry,~or~a~font~size)~from~
+              preamble.tex~or~your~chapter,~and~recompile}
+          }
+      }
+  }
+\tl_new:N \g_rpi_text_size_tl
+\AddToHook{begindocument/end}
+  {
+    \rpi_layout_check:n
+      {
+        \group_begin: \normalsize \tl_gset:Nx \g_rpi_text_size_tl {\f@size} \group_end:
+        \dim_compare:nNnF {\g_rpi_text_size_tl pt} = {12pt}
+          { \seq_put_right:Nx \l_rpi_layout_seq
+              { text~size~\g_rpi_text_size_tl\c_space_tl pt~instead~of~12~pt } }
+      }
+  }
+% Pages inside lscape's or pdflscape's landscape environment are skipped:
+% it swaps the text height for the width while they are made.
+\bool_new:N \l_rpi_landscape_bool
+\AtBeginEnvironment{landscape}{\bool_set_true:N \l_rpi_landscape_bool}
+\AddToHook{shipout/before}
+  { \bool_if:NF \l_rpi_landscape_bool { \rpi_layout_check:n {} } }
+\ExplSyntaxOff
+
 % ---------------------------------------------------------------------------
 % 5. Headings (manual 2.3, pp. 17-18), following RPI's original thesis.cls:
 %    large bold centered chapter titles numbered "1. TITLE", and the same
