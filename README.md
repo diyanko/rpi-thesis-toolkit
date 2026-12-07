@@ -41,15 +41,18 @@ Follow the core path in order, or go straight to what you need.
   Overleaf, first compile, your name on the title page) · [Writing basics](docs/writing.md)
   (headings, figures, tables, equations) · [Citations](docs/citations.md)
   (Zotero, styles) · [Fixing problems](docs/troubleshooting.md) (errors and
-  getting help) · [Submitting](docs/submission.md) (the path to graduation and
-  final checks)
+  getting help) · [Before you submit](docs/before-you-submit.md) (the checks
+  and tools, in order) · [Submitting](docs/submission.md) (the path to
+  graduation and final checks)
 - **Go further:** [How it works](docs/how-it-works.md) (why LaTeX, files, and
   compiling) · [Bring your draft](docs/bring-your-draft.md) (from Markdown,
   Google Docs, Word, a paper, or RPI's official LaTeX template) ·
-  [Going further](docs/going-further.md) (advisor review, backups, updates, AI
-  help, every setting) · [Reviewer checklist](docs/reviewer-checklist.md) (for
+  [Going further](docs/going-further.md) (advisor review, backups, AI help,
+  every setting) · [Update your thesis](docs/update-your-thesis.md) (a newer
+  formatting file) · [Reviewer checklist](docs/reviewer-checklist.md) (for
   advisors, committee members, and OGE reviewers)
 - **Tools** (in your browser; nothing is uploaded):
+  [Tools overview](docs/tools.md) ·
   [Settings builder](docs/settings-builder.md) ·
   [Convert to LaTeX](docs/convert-to-latex.md) ·
   [Check your references](docs/check-references.md) ·
