@@ -318,8 +318,8 @@ needs an attribution on its first page, even if you wrote it alone.
 ## Optional sections
 
 - Drop the acknowledgments or appendices by following the comments in `main.tex`.
-- No tables (or figures) anywhere? Set `list-of-tables` (or
-  `list-of-figures`) to `false` in `metadata.tex`.
+- The list of tables (or figures) appears only when you have a table (or
+  figure), appendices included (`auto` in `metadata.tex`).
 - Keep the abstract and the contents.
 
 ## Helpers for common tasks

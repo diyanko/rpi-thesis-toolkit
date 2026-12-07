@@ -428,8 +428,8 @@ does a setting name the class does not know.
 | `graduation-year` | four digits, required | |
 | `seal-file` | file path (default: `assets/rpi-seal.jpg`) | Download the seal from RPI ([add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)). If missing, `assets/rpi-seal.png` is tried, then a placeholder box with a warning |
 | `copyright-page` | `true`, `false` (default) | Adds the copyright page (ii) |
-| `list-of-tables` | `true` (default), `false` | `false` only if you have no tables |
-| `list-of-figures` | `true` (default), `false` | `false` only if you have no figures |
+| `list-of-tables` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a table caption (appendices included); `true` always prints it, `false` never |
+| `list-of-figures` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a figure caption (appendices included); `true` always prints it, `false` never |
 
 **Math in the title:** write it as `\texorpdfstring{$\alpha$}{alpha}`. The
 first part is printed; the second is the plain text the PDF's title property

@@ -1374,11 +1374,105 @@ def case_build_biber_error(proj, work):
           "build.py did not show Biber's error: " + tail(out))
 
 
+# ---- lists of tables and figures with list-of-tables = auto ------------------
+
+APPENDIX_TABLE = ("\n\\begin{table}[htbp]\n\\centering\n\\caption{An appendix-only table.}\n"
+                  "\\begin{tabular}{l}APPXROW\\\\\\end{tabular}\n\\end{table}\n")
+
+
+def drop_floats(proj, kind):
+    """Remove every table (or figure) environment from the sample chapter."""
+    path = proj / "chapters/02-research.tex"
+    text, count = re.subn(r"\\begin\{%s\}.*?\\end\{%s\}" % (kind, kind), "", read(path), flags=re.S)
+    check(count, "fixture drift: no %s environment in %s" % (kind, path.name))
+    path.write_text(text, encoding="utf-8")
+
+
+def check_lists(proj, tables, figures, numbers=True):
+    """After a latexmk build: each list is present or absent, as a page and as a
+    contents line, every contents line's page number is the page it names
+    (unless numbers is False), and nothing in main.log asks for another run."""
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    log = read(proj / "main.log")
+    check(not re.search(r"Rerun to get|may have changed|has changed\. Rerun", log),
+          "latexmk stopped before the contents settled: main.log still asks for a rerun")
+    pages = [" ".join((page.extract_text() or "").split()) for page in PdfReader(str(proj / "main.pdf")).pages]
+    toc = re.findall(r"\\contentsline \{chapter\}\{(?:\\numberline \{[^}]*\})?([^{}]+)\}\{(\w+)\}",
+                     read(proj / "main.toc"))
+    names = [name for name, _ in toc]
+    for name, wanted in (("LIST OF TABLES", tables), ("LIST OF FIGURES", figures)):
+        shown = any(text.startswith(name) for text in pages)
+        check(shown == wanted, "%s page %s" % (name, "missing" if wanted else "printed although empty"))
+        check((name in names) == wanted, "%s %s the contents" % (name, "missing from" if wanted else "still in"))
+    for name, number in toc if numbers else ():
+        if name == "APPENDICES":   # a contents line only; it shares page A's number
+            continue
+        opening = [text for text in pages if not text.startswith("CONTENTS") and name.strip() in text[:80]]
+        check(opening, "no page opens with the contents line %r" % name)
+        printed = opening[0].split()[-1]   # bottom-center number on an opening page
+        check(printed == number, "contents says %s is on page %s; it starts on page %s"
+              % (name, number, printed))
+
+
+def make_lists_auto(kind):
+    def case(proj, work):
+        if kind == "no-tables":
+            drop_floats(proj, "table")
+        elif kind == "no-figures":
+            drop_floats(proj, "figure")
+        elif kind == "forced":
+            drop_floats(proj, "table")
+            drop_floats(proj, "figure")
+            replace_once(proj / "metadata.tex", "list-of-tables = auto", "list-of-tables = true")
+            replace_once(proj / "metadata.tex", "list-of-figures = auto", "list-of-figures = false")
+        elif kind in ("appendix-only", "includeonly"):
+            drop_floats(proj, "table")
+            append(proj / "appendices/additional-material.tex", APPENDIX_TABLE)
+        code, out = latexmk(proj, work)
+        check(code == 0, "latexmk failed: " + tail(out))
+        if kind == "no-tables":
+            check_lists(proj, tables=False, figures=True)
+            # The first table makes the list appear, with right page numbers.
+            shutil.copy2(ROOT / "chapters/02-research.tex", proj / "chapters/02-research.tex")
+            code, out = latexmk(proj, work)
+            check(code == 0, "latexmk failed after adding a table back: " + tail(out))
+            check_lists(proj, tables=True, figures=True)
+        elif kind == "no-figures":
+            check_lists(proj, tables=True, figures=False)
+        elif kind == "forced":
+            check_lists(proj, tables=True, figures=False)
+        elif kind == "appendix-only":
+            check_lists(proj, tables=True, figures=True)
+            text = pdf_text(proj / "main.pdf")
+            listed = text[text.index("LIST OF TABLES", text.index("LIST OF FIGURES") + 1):]
+            check(re.match(r"LIST OF TABLES A\.1 An appendix-only table", listed),
+                  "the appendix table is not in the list of tables: " + listed[:80])
+        elif kind == "includeonly":
+            # Drafting with \includeonly: the appendix's table still counts.
+            replace_once(proj / "main.tex", "\\begin{document}",
+                         "\\includeonly{chapters/01-introduction}\n\\begin{document}")
+            code, out = latexmk(proj, work)
+            check(code == 0, "latexmk failed with \\includeonly: " + tail(out))
+            check_lists(proj, tables=True, figures=True, numbers=False)
+    case.__doc__ = {
+        "no-tables": "Review: a thesis with no tables printed an empty LIST OF TABLES page in the "
+                     "contents; adding the first table brings it back with right page numbers.",
+        "no-figures": "Review: a thesis with no figures printed an empty LIST OF FIGURES page.",
+        "forced": "list-of-tables = true prints an empty list; list-of-figures = false leaves one out.",
+        "appendix-only": "A table only in an appendix keeps the list of tables (list-of-tables = auto).",
+        "includeonly": "\\includeonly leaving out the chapter with the only table keeps the list.",
+    }[kind]
+    return case
+
+
 register("contents-stress", case_contents_stress, tools=("pdflatex",), needs_pdf_text=True)
 register("seal-underscore", case_seal_underscore, tools=("pdflatex",), needs_pdf_text=True)
 for _kind in ("starter", "geometry", "newgeometry", "landscape"):
     register("layout-guard:" + _kind, make_layout_guard(_kind), tools=("pdflatex",))
 register("seal-names", case_seal_names, tools=("pdflatex", "kpsewhich"))
+for _kind in ("no-tables", "no-figures", "forced", "appendix-only", "includeonly"):
+    register("lists-auto:" + _kind, make_lists_auto(_kind), needs_pdf_text=True)
 register("build-first-error", case_build_first_error)
 register("build-missing-figure", case_build_missing_figure)
 register("build-undefined", case_build_undefined)

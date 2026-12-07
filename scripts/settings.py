@@ -84,12 +84,17 @@ def load(root=ROOT):
     for match in re.finditer(r"\\ClassError\{rpi-thesis\}", messages):
         message, _ = group(messages, match.end())
         message = message.replace(r"\tl_to_str:N \l_keys_value_tl", "{value}")
+        message = message.replace(r"\l_keys_key_str \c_space_tl", "{key}~")
         message = message.replace(r"\l_keys_key_str", "{key}").replace("#2", "{key}")
         if message.startswith("Committee~chair"):
             prefix, rest = message.split(r"\tl_if_empty:NF \g_rpi_roles_tl", 1)
             detail, _ = group(rest, rest.index("{"))
             errors["chair"] = plain(prefix)
             errors["roles"] = plain(detail.replace(r"\g_rpi_roles_tl", "{roles}"))
+        elif plain(message).startswith("Unknown {key} choice"):
+            # One message for the list keys: the builder looks errors up by key.
+            for key in ("list-of-tables", "list-of-figures"):
+                errors[key] = plain(message).replace("{key}", key)
         else:
             message = plain(message)
             for label, beginning in (("degree", "Unknown degree"), ("graduation-month", "Unknown graduation"),
@@ -101,7 +106,8 @@ def load(root=ROOT):
                     break
             else:
                 raise ValueError("settings: unhandled class validation message: " + message)
-    expected = {"degree", "graduation-month", "unknown", "blank-member", "required", "year", "committee", "chair", "roles"}
+    expected = {"degree", "graduation-month", "list-of-tables", "list-of-figures", "unknown", "blank-member", "required",
+                "year", "committee", "chair", "roles"}
     if set(errors) != expected:
         raise ValueError("settings: class validation messages changed; update the generator")
     year = re.search(r"\\regex_match:nnF \{([^\n]+)\} \\g_rpi_year_tl", cls)[1]
