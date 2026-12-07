@@ -43,8 +43,8 @@
   var PDFJS_VERSION = "6.3.289";
   var INCH = 72;
   // build_site.py reads these two lists as JSON: keep each on one line, in double quotes.
-  var RULE_IDS = ["page-size", "front-roman", "body-arabic", "page-number-position", "heading-top", "contents-match", "contents-entries"];
-  var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-far", "heading-size-tolerance"];
+  var RULE_IDS = ["page-size", "front-roman", "body-arabic", "page-number-position", "heading-top", "contents-match", "contents-entries", "double-spacing", "lists"];
+  var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-far", "heading-size-tolerance", "line-pitch", "pitch-tolerance", "single-pitch", "pitch-floor"];
 
   // The numbers the checks compare with, from the Measurements table of the
   // requirements map. TODO(verify): the tolerances there (paper size, margin,
@@ -70,7 +70,9 @@
       column: measure("contents-column"),
       near: measure("page-number-near"), far: measure("page-number-far"),
       overrun: measure("margin-overrun"), headingFar: measure("heading-far"),
-      headingSize: measure("heading-size-tolerance")
+      headingSize: measure("heading-size-tolerance"),
+      pitch: measure("line-pitch"), pitchTolerance: measure("pitch-tolerance"),
+      single: measure("single-pitch"), pitchFloor: measure("pitch-floor")
     };
   }
 
@@ -465,6 +467,20 @@
   // reported as "differs", not "check"; the summary names both values.
   var CONFIRM = "If you are unsure whether this is acceptable, confirm it with OGE.";
 
+  // Sample text of the starter (metadata.tex, frontmatter/) and the class's
+  // seal placeholder (rpi-thesis.cls §11), compared without case or spaces.
+  // test_pdf_check.py checks that each is still in those files: keep it on one line.
+  var STARTER_TEXT = ["RPI seal: add", "Your thesis title", "Your full name", "Your committee chair", "Your co-chair", "Committee member two", "Committee member three", "Committee member four", "Your Full Department Name", "Replace this paragraph with"];
+  // Signs of a reference LaTeX could not resolve: "??" for \ref, "[?]" for a
+  // missing citation, and a citation key in brackets, as biblatex prints a
+  // key it cannot find ("[lamport1994]": letters, then a year or number).
+  var UNRESOLVED = /\?\?|\[\?\]|\[[A-Za-z][A-Za-z_:.\-]{2,}[0-9]{2,}[A-Za-z0-9_:.\-]*\]/;
+  // A heading number printed twice, as when a heading typed with its own
+  // number is numbered again: "3.1 2.1 Data collection", "3. CHAPTER 2: METHODS".
+  var DOUBLED = /^[0-9]+(?:\.[0-9]+)*\.?\s+(?:(?:chapter|appendix|section)\s+(?:[0-9]+|[A-Z])|[0-9]+(?:\.[0-9]+)+|[0-9]+\.)[.:]?\s+[A-Za-z]{2}/i;
+  // The opening of a list of tables or figures.
+  var LIST_PAGE = /^LIST OF (TABLES|FIGURES)$/i;
+
   // ---------- The checks ---------------------------------------------------------
   function analyse(data, options) {
     options = options || {};
@@ -793,11 +809,15 @@
       else { slight.push(point); widest = Math.max(widest, worst); }
       marginShows.push(show(p.index, point, worstRun, "text", ["margin"]));
     });
+    // Nearly every page (four in five, and at least three) over the margin.
+    var marginsChanged = outside.length > 0 && outside.length + slight.length >= Math.max(3, 0.8 * (count - textless.length));
     found.push({
       id: "margins", title: "Text inside the " + String(Number((limits.margin / INCH).toFixed(2))) + " in side margins",
       rules: ["page-size"],
       state: !anyText ? "unknown" : outside.length ? "check" : slight.length ? "differs" : "ok",
       summary: !anyText ? NO_TEXT
+        : marginsChanged ? "Text reaches into a side margin on " + (outside.length + slight.length) + " of " + plural(count - textless.length, "page") +
+          ", so the margins themselves were probably changed, not one long line: look for a \\geometry or margin setting in preamble.tex (or the page setup in another program)."
         : outside.length ? plural(outside.length + slight.length, "page") + " with text in a side margin. Long lines, equations, URLs, and wide tables are the usual cause."
         : slight.length ? "The manual asks for " + String(Number((limits.margin / INCH).toFixed(2))) + " in side margins; on " +
           plural(slight.length, "page") + " text reaches slightly into one, up to " + inches(widest) +
@@ -872,6 +892,132 @@
       pages: unlisted,
       shows: unlistedPages.map(function (index, k) { return show(index, unlisted[k], pages[index].lines[0], "heading", ["margin"]); })
     });
+
+    // Body line spacing: the median baseline-to-baseline distance between
+    // lines of body-size type on the pages from Chapter 1 on, leaving out
+    // single-spaced lines (captions, tables, block quotes, references).
+    // TODO(verify): single-pitch and pitch-floor are this project's choices.
+    var spaced = [], single = 0, spacingPages = {};
+    pages.forEach(function (p, index) {
+      if (index === 0 || (body >= 0 && index < body)) return;
+      p.lines.forEach(function (line, k) {
+        var next = p.lines[k + 1];
+        if (!next || Math.abs(line.size - bodySize) > limits.headingSize || Math.abs(next.size - bodySize) > limits.headingSize) return;
+        var gap = line.y - next.y;
+        if (gap <= 0) return;
+        if (gap < limits.single) { single++; return; }
+        spaced.push(gap);
+        spacingPages[index] = (spacingPages[index] || []).concat([gap]);
+      });
+    });
+    spaced.sort(function (a, b) { return a - b; });
+    var pitch = spaced.length ? spaced[Math.floor(spaced.length / 2)] : 0;
+    var PAIRS = 10;  // fewer line pairs than this are too few to tell
+    var pt = function (points) { return points.toFixed(1) + " pt"; };
+    var singleSpaced = single >= PAIRS && single > spaced.length;
+    var pitchOff = !singleSpaced && spaced.length >= PAIRS &&
+      (version ? Math.abs(pitch - limits.pitch) > limits.pitchTolerance : pitch < limits.pitchFloor);
+    var spacingShows = [];
+    if (pitchOff) {
+      Object.keys(spacingPages).map(Number).slice(0, 3).forEach(function (index) {
+        var gaps = spacingPages[index].sort(function (a, b) { return a - b; });
+        spacingShows.push(show(index, where(index) + ": lines " + pt(gaps[Math.floor(gaps.length / 2)]) + " apart.", null, "", ["margin"]));
+      });
+    }
+    found.push({
+      id: "spacing", title: "Body text double spaced", rules: ["double-spacing"],
+      state: !anyText ? "unknown" : singleSpaced || pitchOff ? "check" : spaced.length < PAIRS ? "unknown" : "ok",
+      summary: !anyText ? NO_TEXT
+        : singleSpaced ? "Most lines of body text are single spaced (" + single + " of " + (single + spaced.length) + " line pairs). The manual asks for double spacing in the body."
+        : spaced.length < PAIRS ? "Too few lines of body text were found to measure the line spacing; check it by eye."
+        : pitchOff ? "Body lines are " + pt(pitch) + " apart (the median of " + spaced.length + " line pairs); " +
+          (version ? "this class's double spacing puts them " + pt(limits.pitch) + " apart. Look for a line-spacing command in preamble.tex."
+            : "that is less than double spacing (at least " + pt(limits.pitchFloor) + " for 12 pt type), as with 1.5 line spacing.")
+        : "Body lines are " + pt(pitch) + " apart (the median of " + spaced.length + " line pairs; single-spaced lines such as captions and references are left out).",
+      pages: pitchOff ? spacingShows.map(function (s) { return s.note; }) : [],
+      shows: spacingShows
+    });
+
+    // Lists of tables and figures with no entries.
+    var emptyLists = [], listPages = 0;
+    pages.forEach(function (p) {
+      if (!LIST_PAGE.test(top(p))) return;
+      listPages++;
+      if (p.lines.slice(1).some(function (l) { return entryLike(l.text); })) return;
+      emptyLists.push(show(p.index, where(p.index) + ": " + top(p) + " has no entries.", p.lines[0], "heading", []));
+    });
+    found.push({
+      id: "empty-lists", title: "Lists of tables and figures have entries", rules: ["lists"],
+      state: !anyText ? "unknown" : emptyLists.length ? "check" : "ok",
+      summary: !anyText ? NO_TEXT
+        : emptyLists.length ? plural(emptyLists.length, "list") + " with no entries. A list belongs in the thesis only when it has tables or figures; " +
+          "in this toolkit, set list-of-tables or list-of-figures to false in metadata.tex."
+        : listPages ? every(listPages, "list of tables or figures", "has", "have", "lists of tables or figures") + " entries."
+        : "No LIST OF TABLES or LIST OF FIGURES page was found, so there is no empty list.",
+      pages: emptyLists.map(function (s) { return s.note; }),
+      shows: emptyLists
+    });
+
+    // Lines of text to look at, for the three checks below: test(line)
+    // returns what is wrong with the line, or "".
+    function search(test) {
+      var hits = [];
+      pages.forEach(function (p) {
+        p.lines.forEach(function (line) {
+          var what = test(line);
+          if (what) hits.push(show(p.index, where(p.index) + ": \"" + line.text.slice(0, 80) + "\" " + what, line, "text", []));
+        });
+      });
+      return hits;
+    }
+    function textCheck(id, title, hits, flagged, clean) {
+      found.push({
+        id: id, title: title, info: true,
+        state: !anyText ? "unknown" : hits.length ? "check" : "ok",
+        summary: !anyText ? NO_TEXT : hits.length ? flagged(hits.length) : clean,
+        pages: hits.slice(0, 30).map(function (s) { return s.note; }).concat(hits.length > 30 ? ["And " + (hits.length - 30) + " more."] : []),
+        shows: hits.slice(0, 30)
+      });
+    }
+
+    // Sample text of the starter left in: each page's text compared without
+    // case, spaces, or punctuation, so a phrase may wrap onto the next line;
+    // it is shown on the line where it starts.
+    var leftover = [];
+    pages.forEach(function (p) {
+      var ends = [], text = "";
+      p.lines.forEach(function (line) { text += plain(line.text); ends.push(text.length); });
+      STARTER_TEXT.forEach(function (phrase) {
+        var at = text.indexOf(plain(phrase)), k = 0;
+        if (at < 0) return;
+        while (ends[k] <= at) k++;
+        var line = p.lines[k];
+        leftover.push(show(p.index, where(p.index) + ": \"" + line.text.slice(0, 80) + "\" is sample text of the starter (\"" + phrase + "\").", line, "text", []));
+      });
+    });
+    leftover = byPage(leftover);
+    textCheck("starter-text", "Sample text of the starter replaced", leftover,
+      function (n) { return plural(n, "line") + " with sample text of the starter, such as the title, name, committee, or seal placeholder. Replace it in metadata.tex or frontmatter/, and add the seal (assets/README.md)."; },
+      "No sample text of the starter was found.");
+
+    // References LaTeX could not resolve.
+    var unresolved = search(function (line) {
+      var match = UNRESOLVED.exec(line.text);
+      return match ? (match[0] === "??" ? "has ?? where a reference goes." : "has " + match[0] + " where a citation goes.") : "";
+    });
+    textCheck("references", "References and citations resolved", unresolved,
+      function (n) { return plural(n, "line") + " with ?? or a citation key in brackets: a label or citation LaTeX could not find. Check its spelling and references.bib (Check your references), then compile again, Biber included."; },
+      "No ?? or bracketed citation keys were found.");
+
+    // Heading numbers printed twice.
+    var doubled = search(function (line) {
+      // A heading: short, no closing period, and not a contents entry (its heading is checked).
+      return line.text.length <= 100 && DOUBLED.test(line.text) && !LEADERS.test(line.text) && !/\.$/.test(line.text)
+        ? "has two numbers before the title." : "";
+    });
+    textCheck("heading-numbers", "Each heading numbered once", doubled,
+      function (n) { return plural(n, "heading") + " with two numbers, as when a title typed with its own number (\"2.1 Data\" or \"Chapter 2: Methods\") is numbered again. Type the title without its number."; },
+      "No heading with two numbers was found.");
 
     // Fonts embedded in the PDF. TODO(verify): no row of the requirements
     // map makes embedded fonts an OGE rule, so this is information only.

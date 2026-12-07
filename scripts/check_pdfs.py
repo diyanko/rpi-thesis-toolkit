@@ -31,6 +31,7 @@ import rules
 
 SAMPLES = ROOT / "_local" / "pdf-samples"
 ORDER = ["paper", "same-size", "numbering", "position", "distance", "headings", "margins", "contents", "listed",
+         "spacing", "empty-lists", "starter-text", "references", "heading-numbers",
          "fonts", "blank", "size", "version"]
 MARK = {"ok": ".", "differs": "~", "check": "X", "unknown": "?", "info": "i"}
 # The harness page carries the same rules block as the guide page (scripts/rules.py);
