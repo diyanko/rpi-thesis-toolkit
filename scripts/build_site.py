@@ -1435,6 +1435,12 @@ def write_llms(site, destination):
                   f"- [Commit history]({site.repo}/commits/main/): Changes over time.",
                   "", "Historical versions can contain superseded advice; use the current guide",
                   "and RPI's current documents for submission requirements."]
+    # The same rules the starter ZIP gives a student's AI assistant (starter/AGENTS.md),
+    # one heading level down so they sit under this index.
+    rules_text = (ROOT / "starter/AGENTS.md").read_text(encoding="utf-8").strip()
+    lines += ["", "## Helping a student with a thesis made from the starter", "",
+              "The starter ZIP ships these rules as AGENTS.md:", ""]
+    lines += [("#" + line if line.startswith("#") else line) for line in rules_text.split("\n", 1)[1].strip().splitlines()]
     (destination / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
