@@ -35,7 +35,8 @@
       .replace(/^Blank committee member name in metadata\.tex$/, "A committee member has no name")
       .replace(/ in metadata\.tex/g, "");
     const controls = new Map();
-    let held = new Set();   // optional settings an import could not read (see fill)
+    let kept = {};   // settings from a loaded file that hold LaTeX the form cannot edit, copied as written (see fill)
+    const KEPT = "Kept from your file: ";
     // A short hint under the field it is about, instead of notes above the form.
     const link = (text, href) => { const a = document.createElement("a"); a.textContent = text; a.href = href; return a; };
     const HINTS = {
@@ -132,7 +133,7 @@
         const useName = chosen => {
           if (chosen && chosen[0]) {
             control.value = "assets/" + chosen[0].name;
-            held.delete(key);
+            release(control);
             update();
           }
         };
@@ -173,7 +174,8 @@
       line(degree.toUpperCase(), "tp-italic tp-gap-10", "DEGREE");
       line(approved, "tp-gap-40", "");
       for (const member of committee.length ? committee : [{name: "", role: ""}]) {
-        line(member.name.trim() ? member.name + (member.role.trim() ? ", " + member.role : "") : "", "", "Committee member");
+        const name = member.name.trim() || member.keptName || "", role = member.role.trim() || member.keptRole || "";
+        line(name ? name + (role ? ", " + role : "") : "", "", "Committee member");
       }
       const seal = element("p", "RPI seal", sheet);
       seal.className = "tp-seal";
@@ -257,13 +259,14 @@
       if (settings["degree-name"] === "") delete settings["degree-name"];
       const committee = [...members.querySelectorAll(".settings-member")].map(row => ({
         name: row.querySelector("[data-member-name]").value,
-        role: roleOf(row)
+        role: roleOf(row),
+        keptName: row.querySelector("[data-member-name]").dataset.kept,
+        keptRole: row.dataset.keptRole
       }));
       // Chairs first, as in the copied block.
-      sketch(settings, [...committee.filter(m => schema.chairRoles.includes(m.role)),
-                        ...committee.filter(m => !schema.chairRoles.includes(m.role))]);
-      const result = generate(settings, committee, schema);
-      for (const key of held) result.errors.push(`${labels[key] || key}: your file uses LaTeX here that the form cannot keep; edit that line in your file instead`);
+      sketch({...settings, ...kept}, [...committee.filter(m => schema.chairRoles.includes(m.role)),
+                                       ...committee.filter(m => !schema.chairRoles.includes(m.role))]);
+      const result = generate(settings, committee, schema, kept);
       errors.replaceChildren();
       // An empty field gets one line, "still empty", not also a format error;
       // the empty fields share that line.
@@ -312,7 +315,11 @@
         const spec = schema.keys[key];
         if (control.type === "checkbox") control.checked = spec.default === "true";
         else control.value = spec.default ?? "";
+        control.placeholder = "";
       }
+      // A value with LaTeX the form cannot edit is copied as written; the empty field says so.
+      kept = Object.fromEntries(Object.entries(found.kept).filter(([key]) => controls.has(key)));
+      for (const [key, value] of Object.entries(kept)) controls.get(key).placeholder = KEPT + value;
       for (const [key, value] of Object.entries(found.settings)) {
         const control = controls.get(key);
         if (!control) continue;
@@ -321,16 +328,19 @@
       }
       // The committee always comes from the file: with no lines there, one empty chair row.
       members.querySelectorAll(".settings-member").forEach(row => row.remove());
-      for (const member of found.committee) addMember(member.role).value = member.name;
+      for (const member of found.committee) {
+        const name = addMember(member.role);
+        name.value = member.name;
+        if (member.keptName !== undefined) { name.dataset.kept = member.keptName; name.placeholder = KEPT + member.keptName; }
+        if (member.keptRole !== undefined) name.closest(".settings-member").dataset.keptRole = member.keptRole;
+      }
       if (!found.committee.length) addMember(schema.chairRoles[0]);
-      // An optional setting the form could not read would vanish from the block: hold the copy back.
-      held = new Set(found.skipped.filter(key => controls.has(key) && !schema.required.includes(key)));
       update();
       const count = Object.keys(found.settings).length;
       const parts = ["Filled in from " + name + ": " + count + (count === 1 ? " setting" : " settings") + " and " +
         found.committee.length + (found.committee.length === 1 ? " committee member." : " committee members.")];
-      if (found.skipped.length) parts.push("Left empty, because they use LaTeX the form cannot keep: " +
-        [...new Set(found.skipped)].join(", ") + ". Fill them in here, or edit those lines in your file instead of copying this block.");
+      if (found.skipped.length) parts.push("Kept as written, because they use LaTeX the form cannot edit: " +
+        [...new Set(found.skipped)].join(", ") + ". The copied block keeps them unchanged; type in a field to replace one.");
       if (found.unknown.length) parts.push("Not settings of this class: " + found.unknown.join(", ") + ".");
       loaded.textContent = parts.join(" ");
     };
@@ -359,7 +369,15 @@
       status.textContent = "Downloaded metadata.tex. Put it in your thesis folder in place of the old one.";
     });
     form.addEventListener("submit", event => event.preventDefault());
-    form.addEventListener("input", event => { for (const [key, control] of controls) if (control === event.target) held.delete(key); update(); });
+    // Typing in a field replaces the value kept from a loaded file.
+    function release(control) {
+      for (const [key, each] of controls) if (each === control) delete kept[key];
+      const row = control.closest(".settings-member");
+      if (row && !control.matches("[data-member-name]")) delete row.dataset.keptRole;
+      delete control.dataset.kept;
+      if ((control.placeholder || "").startsWith(KEPT)) control.placeholder = "";
+    }
+    form.addEventListener("input", event => { release(event.target); update(); });
     form.addEventListener("change", update);
     copy.addEventListener("click", async () => {
       const text = block;
