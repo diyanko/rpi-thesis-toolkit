@@ -36,6 +36,7 @@ adding it.
 | Scripts and CI | `scripts/`, `.github/workflows/` |
 | Outreach print material (handout, poster) | `outreach/` (PDFs built by `scripts/outreach.py` into `build/outreach/`) |
 | Student editor settings | `.vscode/settings.json`, `.vscode/extensions.json` (shipped in the ZIP) |
+| Student files with a name the repository already uses | `starter/`: `AGENTS.md` and `CLAUDE.md` (rules for a student's AI assistant) and `.devcontainer/devcontainer.json` (Codespaces), copied to the ZIP's root by `STARTER_FILES` in `scripts/package.py` |
 
 **How the class is organized.** `rpi-thesis.cls` has numbered sections, one
 per group of rules. Each opens with a banner naming its rule ids
