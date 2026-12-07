@@ -1,5 +1,5 @@
 ---
-description: For a thesis or dissertation that already compiles: share drafts and review, back up, use AI for technical help, change settings, compile options, and recipes for extras.
+description: For a thesis or dissertation that already compiles. Share drafts, back up, use AI for technical help, change settings, and add extras.
 ---
 
 # Going further

@@ -1,5 +1,5 @@
 ---
-description: Check a thesis or dissertation PDF, made with any program, against OGE's manual: paper size, page numbers, headings, margins, contents, and fonts.
+description: Check a thesis or dissertation PDF, made with any program, against OGE's manual for paper size, page numbers, headings, margins, contents, and fonts.
 ---
 
 # Check your PDF

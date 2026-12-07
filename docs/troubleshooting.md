@@ -1,5 +1,5 @@
 ---
-description: What to do when a LaTeX compile stops: find the first error, look it up, try a clean recompile, or ask for help.
+description: What to do when a LaTeX compile stops. Find the first error, look it up, try a clean recompile, or ask for help.
 ---
 
 # Fixing problems

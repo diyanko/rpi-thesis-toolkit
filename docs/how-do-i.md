@@ -1,5 +1,5 @@
 ---
-description: A task index for the RPI Thesis Toolkit guide: find your task, from setting up to submitting, and follow the link to the answer.
+description: A task index for the RPI Thesis Toolkit guide. Find your task, from setting up to submitting, and follow the link to the answer.
 ---
 
 # How do I…?

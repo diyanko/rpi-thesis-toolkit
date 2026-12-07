@@ -1,5 +1,5 @@
 ---
-description: Everything you need to write a thesis or dissertation in the starter: the ten commands, chapters, citations, figures, tables, and equations.
+description: Everything you need to write a thesis or dissertation in the starter, from the ten commands to chapters, citations, figures, tables, and equations.
 ---
 
 # Writing basics

@@ -1,5 +1,5 @@
 ---
-description: Add sources to a thesis or dissertation: try the sample citation, collect sources with Zotero or by hand, choose a citation style, and check the output.
+description: Add sources to a thesis or dissertation. Try the sample citation, collect sources with Zotero or by hand, choose a citation style, and check the output.
 ---
 
 # Citations and references

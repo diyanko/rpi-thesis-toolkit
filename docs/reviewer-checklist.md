@@ -1,5 +1,5 @@
 ---
-description: For advisors, committee members, and OGE reviewers: what this unofficial toolkit sets in a thesis or dissertation, and what still needs your eye.
+description: For advisors, committee members, and OGE reviewers. What this unofficial toolkit sets in a thesis or dissertation, and what still needs your eye.
 ---
 
 # Reviewer checklist
