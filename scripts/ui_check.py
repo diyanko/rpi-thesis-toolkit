@@ -19,7 +19,8 @@ What it does:
     font size pass at 390 px. Image loading is checked in light and dark mode.
     It also catches the small things a screenshot shows: text cut off in a
     menu, field or button; an edge or shadow cut by its container; fields side
-    by side in a form that do not line up; and one component (STYLED: buttons,
+    by side in a form that do not line up; cards in one row (ROW_CARDS) whose
+    content differs by half a line or more; and one component (STYLED: buttons,
     file pickers, tags, tool parts, callouts) measuring differently on two
     pages at 1280 px.
   * With --shots, saves PNG screenshots (390 and 1280 px, light and dark; the
@@ -210,6 +211,28 @@ function details(win, doc, add) {
       note("paired boxes do not line up: " + boxes.map((b) => describe(b[0])).join(" / "));
     }
   }
+  // Cards side by side in one row (ROW_CARDS) hold about the same content, so the row
+  // has no stretched empty space: measured at their natural height, they differ by
+  // less than half a line.
+  const cards = Array.from(doc.querySelectorAll(ROW_CARDS)).filter((c) => shown(c, win.getComputedStyle(c)));
+  const items = cards.map((c) => (c.parentElement.matches("li") ? c.parentElement : c));
+  items.forEach((item, i) => { item.style.alignSelf = "start"; cards[i].style.height = "auto"; });
+  const rowsOf = new Map();
+  cards.forEach((c, i) => {
+    const r = c.getBoundingClientRect(), key = items[i].parentElement;
+    const rows = rowsOf.get(key) || rowsOf.set(key, []).get(key);
+    const row = rows.find((x) => Math.abs(x.top - r.top) < 2);
+    if (row) row.cards.push([c, r.height]); else rows.push({ top: r.top, cards: [[c, r.height]] });
+  });
+  items.forEach((item, i) => { item.style.alignSelf = ""; cards[i].style.height = ""; });
+  for (const rows of rowsOf.values()) for (const { cards: row } of rows) {
+    if (row.length < 2) continue;
+    const heights = row.map((x) => x[1]), line = parseFloat(win.getComputedStyle(row[0][0]).fontSize) * 1.45;
+    if (Math.max(...heights) - Math.min(...heights) > line / 2) {
+      const tall = row.reduce((a, b) => (b[1] > a[1] ? b : a));
+      note("cards in one row differ in height by " + Math.round(Math.max(...heights) - Math.min(...heights)) + " px (shorten " + describe(tall[0]) + ")");
+    }
+  }
   const extra = found.filter((m) => m === null).length;
   for (const m of found.filter(Boolean)) add(m);
   if (extra) add("... and " + extra + " more detail problem(s)");
@@ -258,6 +281,8 @@ function measure(win, doc, width, opts, add) {
     });
   }
 }
+// Cards laid out side by side whose rows must not stretch one card with empty space.
+const ROW_CARDS = ".task-card, .side-card";
 // Components that must look the same wherever they appear (measured at one width).
 const STYLE_WIDTH = 1280;
 const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
