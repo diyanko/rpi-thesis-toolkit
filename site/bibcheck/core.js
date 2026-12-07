@@ -21,7 +21,9 @@ export const RULES = {
     dates: ['check-references.html#checklist-dates', 'Checklist: dates'],
     links: ['check-references.html#checklist-links', 'Checklist: DOIs and links'],
     text: ['check-references.html#checklist-special-characters', 'Checklist: special characters'],
-    capitals: ['check-references.html#checklist-capitals', 'Checklist: capitals']
+    capitals: ['check-references.html#checklist-capitals', 'Checklist: capitals'],
+    exists: ['citations.html#if-you-cant-use-zotero-paste-an-entry-by-hand', 'Where entries should come from'],
+    exported: ['check-references.html#checklist-export', 'Checklist: export leftovers']
   },
   monthNames: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
   // A value that holds a link keeps its characters; escaping would break it.
@@ -59,12 +61,25 @@ export const RULES = {
     dataset: {required: ['title'], recommended: ['author|organization', 'date|year', 'doi|url']},
     unpublished: {required: ['author', 'title', 'date|year'], recommended: ['note']}
   },
-  aliases: {conference: 'inproceedings', techreport: 'report', phdthesis: 'thesis', mastersthesis: 'thesis', www: 'online'},
+  aliases: {conference: 'inproceedings', techreport: 'report', phdthesis: 'thesis', mastersthesis: 'thesis', www: 'online', electronic: 'online'},
   months: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
   nameFields: ['author', 'editor', 'translator'],
   citationSignatures: {command: '\\\\([A-Za-z]*cite[A-Za-z]*|nocite)\\*?', multi: 'cites$', volume: 'volcites?$'},
   mathPairs: [['$$', '$$'], ['$', '$'], ['\\(', '\\)'], ['\\[', '\\]']],
   visibilityFields: ['doi', 'url', 'isbn'],
+  // Fields where a link prints as plain text, without an access date.
+  urlTextFields: ['howpublished', 'note', 'addendum'],
+  urlText: '\\\\url\\s*{|https?://',
+  // Any of these lets a reader find the source; types that usually have one.
+  identifierFields: ['doi', 'url', 'isbn', 'eprint'],
+  identifierTypes: ['article', 'inproceedings'],
+  // Short language codes from exports print as-is ("en."); biblatex knows
+  // these names and leaves out the document's own language.
+  languageCodes: {en: 'english', eng: 'english', 'en-us': 'american', 'en-gb': 'british', de: 'german', deu: 'german', ger: 'german',
+    fr: 'french', fra: 'french', fre: 'french', es: 'spanish', spa: 'spanish', it: 'italian', ita: 'italian',
+    pt: 'portuguese', por: 'portuguese', nl: 'dutch', nld: 'dutch', ru: 'russian', rus: 'russian'},
+  // A note that only holds export metadata: [label, field it belongs in].
+  exportNotes: {publisher: 'publisher', accessed: 'urldate'},
   titleFields: ['title', 'subtitle', 'booktitle'],
   verbatimFields: ['url', 'doi', 'file', 'eprint', 'crossref', 'xref', 'xdata', 'related', 'entryset', 'ids'],
   ignoredFields: ['abstract', 'keywords', 'file', 'annote'],
@@ -73,12 +88,18 @@ export const RULES = {
     empty: {severity: 'break', guide: 'entry', fix: 'Paste at least one complete entry from references.bib.'},
     duplicate: {severity: 'break', guide: 'keys', fix: 'Give each entry a unique key; another entry already uses this one. Update the citations that mean this entry.'},
     keyCase: {severity: 'wrong', guide: 'keys', fix: 'Use clearly distinct keys; this differs only in capitalization from {detail}.'},
+    keyBreak: {severity: 'break', guide: 'keys', pattern: '[\\s,{}]', fix: 'Biber cannot read a key with a space, comma, or brace: it stops, and no citation in the document resolves. Use letters, digits, and simple punctuation, such as smith2020; update its citations too.'},
     key: {severity: 'advice', guide: 'keys', pattern: '^[A-Za-z0-9][A-Za-z0-9:._/+~-]*$', fix: 'Use a key with letters, digits, and simple punctuation, without spaces; update its citations too.'},
     missing: {severity: 'break', guide: 'keys', fix: 'Add this cited entry to references.bib, or correct its key in {detail}.'},
+    citeCase: {severity: 'break', guide: 'keys', fix: 'Keys are case-sensitive: this citation differs only in capitals from the entry {detail}. Use exactly the same capitals in both.'},
     unused: {severity: 'tidy', guide: 'keys', fix: 'No citation was found in the supplied .tex files. Keep it if another chapter uses it.'},
     required: {severity: 'wrong', guide: 'fields', fix: 'This entry type normally needs {detail}. Check the source and add it if available; missing data can be legitimate.'},
     recommended: {severity: 'advice', guide: 'fields', fix: 'Check the source for {detail}; include it when available for this style.'},
     access: {severity: 'wrong', guide: 'access', fix: 'Add urldate = {YYYY-MM-DD}, the date you read this URL. Check that it prints in the PDF (OGE manual §3.4 p. 34).'},
+    urldate: {severity: 'wrong', guide: 'access', fix: 'Biber ignores an access date it cannot read, such as 2023-02-30, so no access date prints. Use the real date you read the URL, as YYYY-MM-DD.'},
+    urlText: {severity: 'wrong', guide: 'access', fix: 'This link is in {detail}, where it prints as plain text with no access date. Move the address to url = {...} and add urldate = {YYYY-MM-DD}, the date you read it (OGE manual §3.4 p. 34).'},
+    language: {severity: 'wrong', guide: 'exported', pattern: '^\\s*[a-z]{2,3}(?:[-_][a-z]{2})?\\s*$', fix: 'A language code such as en prints as is in the reference list. Write the language name, such as english, which biblatex prints only when it differs from the thesis language.'},
+    exportNote: {severity: 'wrong', guide: 'exported', fix: 'This note holds export data that prints in the reference list as “{detail}”. Move the value into its own field, or delete the note.'},
     date: {severity: 'wrong', guide: 'dates', fix: 'Use a real ISO date: YYYY, YYYY-MM, or YYYY-MM-DD; urldate needs YYYY-MM-DD. Publication dates may use an ISO interval, such as 2020/2021.'},
     year: {severity: 'wrong', guide: 'dates', pattern: '^\\d{4}$', fix: 'Use a four-digit year, or move a fuller ISO date into date.'},
     month: {severity: 'wrong', guide: 'dates', pattern: '^(?:0?[1-9]|1[0-2]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$', fix: 'Use a month number (1–12), a three-letter month macro, or an ISO date in date.'},
@@ -88,11 +109,12 @@ export const RULES = {
     doiUrl: {severity: 'tidy', guide: 'links', pattern: '^https?://(?:dx\\.)?doi\\.org/', fix: 'The URL repeats the DOI. Usually keep the bare doi field and remove this duplicate URL; retain a separate source URL if needed.'},
     http: {severity: 'tidy', guide: 'links', pattern: '^http://', fix: 'Check whether this source offers an https:// address before replacing http://. The checker does not visit links.'},
     url: {severity: 'advice', guide: 'links', pattern: '^https?://[^\\s/]+(?:/[^\\s]*)?$', fix: 'Check the full URL, including https:// and the host, against the source.'},
-    organization: {severity: 'wrong', guide: 'names', pattern: '\\b(?:institute|university|foundation|association|society|department|organization|organisation|corporation|committee|council|agency|inc|ltd)\\b', fix: 'If this is an organization, wrap the whole name in an extra pair of braces: author = {{Example Research Institute}}.'},
+    organization: {severity: 'wrong', guide: 'names', pattern: '\\b(?:institute|university|foundation|association|society|department|organization|organisation|corporation|committee|council|agency|laboratory|center|centre|office|bureau|administration|ministry|commission|consortium|inc|ltd)\\b', fix: 'If this is an organization, wrap the whole name in an extra pair of braces: author = {{Example Research Institute}}.'},
     separators: {severity: 'wrong', guide: 'names', pattern: ';| & |\\\\&', fix: 'Separate people with the literal word and, such as Alice Smith and Bob Jones. Brace an organization containing and.'},
     commas: {severity: 'advice', guide: 'names', fix: 'Check name commas: use Family, Given, or Family, Jr., Given. Separate people with and.'},
     particle: {severity: 'advice', guide: 'names', pattern: '\\b(?:van|von|de|del|der|di|da|du)\\b', fix: 'Check the family-name particle in the PDF; Family, Given form can make the intended family name clearer.'},
     suffix: {severity: 'advice', guide: 'names', pattern: '\\b(?:Jr|Sr)\\.?$|\\b(?:II|III|IV)$', fix: 'For a suffix, use Family, Jr., Given so biblatex separates the suffix from the family name.'},
+    nameTwice: {severity: 'wrong', guide: 'names', fix: '{detail} appears twice in this field. Check the source and remove the repeat if it is the same person.'},
     nameForms: {severity: 'advice', guide: 'names', fix: 'Possibly the same person as {detail}. Compare with the sources and use a consistent form only if they are the same person.'},
     capitals: {severity: 'advice', guide: 'capitals', firstWordPattern: '[A-Z]{2,}|[A-Z][a-z]+[A-Z]', pattern: '\\b(?:[A-Z]{2,}[A-Za-z0-9]*|[A-Z][a-z]+[A-Z][A-Za-z]*|[A-Z][a-z]+)\\b', fix: 'This style may change English title case. Protect only proper names or acronyms that need capitals, for example {NASA} or {Python}; review: {detail}.'},
     special: {severity: 'wrong', guide: 'text', pattern: '[&%_#]', fix: 'Escape literal special characters in text, for example \\&, \\%, \\_, or \\#. URL and DOI fields are handled separately.'},
@@ -102,6 +124,7 @@ export const RULES = {
     miscArticle: {severity: 'advice', guide: 'fields', fix: 'This looks like a journal article. Check whether @article with journaltitle would describe it better than @misc.'},
     type: {severity: 'advice', guide: 'fields', fix: 'No field profile is available for @{detail}. Check its entry-type support in your style manual.'},
     duplicateEntry: {severity: 'tidy', guide: 'output', fix: 'Possibly the same source as {detail} (matching DOI or normalized title). Compare the records before merging them.'},
+    noIdentifier: {severity: 'advice', guide: 'exists', fix: 'No DOI, URL, or ISBN. Check that this reference exists, for example in your library’s search, and take the entry from there or from Zotero. Never copy references from an AI chat.'},
     unsupported: {severity: 'advice', guide: 'output', fix: 'The browser checker does not resolve {detail}. Check inherited fields and citations with Biber and the PDF; this is a partial check.'},
     style: {severity: 'advice', guide: 'style', fix: 'No known style was detected ({detail}). Only general biblatex checks ran. Supply preamble.tex and check the style manual.'}
   }
@@ -440,10 +463,26 @@ function literalText(text) {
   return out;
 }
 
+// Biber's control file (main.bcf) lists every cited key, from every chapter.
+const xmlText = s => s.replace(/&(lt|gt|quot|apos|amp);/g, (m, e) => ({lt: '<', gt: '>', quot: '"', apos: "'", amp: '&'})[e]);
+export const isBcf = text => /<bcf:controlfile\b/.test(text);
+
 export function citedKeys(files = []) {
   const found = new Map();
   let all = false;
+  // A key with # is a macro parameter, such as \cite{#1} in \newcommand.
+  const cite = (key, at) => {
+    if (key === '*' && at.nocite) all = true;
+    else if (key && !key.includes('#') && !found.has(key)) found.set(key, at);
+  };
   for (const file of files) {
+    if (isBcf(file.text)) {
+      const lineAt = lineIndex(file.text);
+      for (const m of file.text.matchAll(/<bcf:citekey\b([^>]*)>([^<]*)<\/bcf:citekey>/g)) {
+        cite(xmlText(m[2]).trim(), {name: file.name || 'main.bcf', line: lineAt(m.index), bcf: true, nocite: /\bnocite="1"/.test(m[1])});
+      }
+      continue;
+    }
     // Code examples are not citations: blank them, keeping line breaks so
     // line numbers still match the file. Inline \\verb and \\lstinline go
     // first, because their text may hold a % sign.
@@ -468,9 +507,8 @@ export function citedKeys(files = []) {
         }
         const group = /^{([^{}]*)}/.exec(rest);
         if (!group) break;
-        for (const key of group[1].split(',').map(k => k.trim()).filter(Boolean)) {
-          if (key === '*' && m[1].toLowerCase() === 'nocite') all = true;
-          else if (!found.has(key)) found.set(key, {name: file.name || '.tex file', line: lineAt(m.index)});
+        for (const key of group[1].split(',')) {
+          cite(key.trim(), {name: file.name || '.tex file', line: lineAt(m.index), nocite: m[1].toLowerCase() === 'nocite'});
         }
         rest = rest.slice(group[0].length);
       } while (multi);
@@ -505,11 +543,56 @@ function fixFor(id, entry, field = id) {
   } else if (id === 'year' && !entry.fields.date && /^\d{4}-\d{2}(?:-\d{2})?$/.test(inner.trim()) && validDate(inner.trim())) {
     // A full ISO date belongs in date; the value is unchanged.
     fix = fixField(span, 'Move this date into the date field', span.raw, 'date');
+  } else if (id === 'language' && RULES.languageCodes[inner.trim().toLowerCase()]) {
+    fix = fixField(span, 'Write the language name', rewrap(span, RULES.languageCodes[inner.trim().toLowerCase()]));
+  } else if (id === 'exportNote') {
+    // Publisher: X becomes publisher = {X}; Accessed: YYYY-MM-DD becomes the
+    // access date of the entry's URL. Only into a field the entry lacks.
+    const [, label, rest] = exportNote(inner) || [];
+    const target = RULES.exportNotes[label];
+    const ok = target === 'publisher' ? !/[{}\\]/.test(rest) : entry.fields.url && validDate(rest, true);
+    if (ok && !entry.fields[target]) fix = fixField(span, 'Move it into ' + target, rewrap(span, rest), target);
   }
   return fix ? {edit: fix} : {};
 }
 
-export function checkReferences({bib = '', preamble = '', tex = [], unused = false} = {}, rules = RULES) {
+const exportNote = text => {
+  const m = /^\s*([A-Za-z]+)\s*:\s*([\s\S]*?)\s*$/.exec(text);
+  return m && Object.hasOwn(RULES.exportNotes, m[1].toLowerCase()) && m[2] ? [m[0], m[1].toLowerCase(), m[2]] : null;
+};
+const bareDoi = doi => doi.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:)\s*/i, '').toLowerCase();
+// Letters in a title or journal name, without commands and braces.
+const plain = text => text.replace(/\\[A-Za-z]+/g, ' ').replace(/[{}]/g, '');
+
+// Findings that say the same thing (same check, field, and advice) about
+// several entries, as one group each, in the order they first appear.
+export function groupFindings(findings) {
+  const groups = new Map();
+  for (const f of findings) {
+    const id = [f.id, f.severity, f.field, f.fix].join('\n');
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(f);
+  }
+  return [...groups.values()];
+}
+
+// Style-independent counts: how consistent the library is, whatever the style.
+function consistency(entries, rules) {
+  const articles = entries.filter(e => (rules.aliases[e.type] || e.type) === 'article');
+  const journals = articles.map(e => plain(e.fields.journaltitle || e.fields.journal || '').trim()).filter(Boolean);
+  const abbreviated = journals.filter(j => /\b[A-Za-z]{2,}\.(?:\s|$)/.test(j)).length;
+  return {
+    titles: entries.filter(e => e.fields.title).length,
+    capsTitles: entries.filter(e => { const t = plain(e.fields.title || ''); return /\p{Lu}{2,}\s+\p{Lu}{2,}/u.test(t) && !/\p{Ll}/u.test(t); }).length,
+    journals: journals.length,
+    lowercaseJournals: journals.filter(j => !/\p{Lu}/u.test(j)).length,
+    abbreviatedJournals: abbreviated, fullJournals: journals.length - abbreviated,
+    articles: articles.length,
+    articlesWithDoi: articles.filter(e => e.fields.doi?.trim()).length
+  };
+}
+
+export function checkReferences({bib = '', preamble = '', tex = [], unused = false, allEntries = false} = {}, rules = RULES) {
   const parsed = parseBib(bib), style = detectStyle(preamble), findings = [];
   // A finding points at the field when the entry has it, else at the entry.
   // Location: line, and start/end offsets in bib (or file and line for .tex).
@@ -529,7 +612,9 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
   if (!parsed.entries.length) add('empty', '(file)', 'entry');
   if (!style.profile) add('style', '(preamble.tex)', 'style', style.style);
   const keys = new Map(), folded = new Map(), sources = new Map(), people = new Map();
-  const citations = citedKeys(tex);
+  const citations = citedKeys(tex), checked = [];
+  const citedFolded = new Set([...citations.found.keys()].map(k => k.toLowerCase()));
+  const citedOnly = !allEntries && !citations.all && citations.found.size > 0;
   for (const entry of parsed.entries) {
     const {key, fields: f} = entry;
     const type = rules.aliases[entry.type] || entry.type;
@@ -542,27 +627,42 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
     const twin = folded.get(key.toLowerCase());
     if (twin && twin.key !== key) note('keyCase', 'key', twin.key, also(twin));
     if (!twin) folded.set(key.toLowerCase(), entry);
-    if (!matches('key', key)) note('key', 'key');
+    if (matches('keyBreak', key)) note('keyBreak', 'key');
+    else if (!matches('key', key)) note('key', 'key');
+    if (unused && tex.length && !citations.all && !citations.found.has(key) && !citedFolded.has(key.toLowerCase())) note('unused', 'key');
+    // With citations supplied, only the cited entries get the field checks.
+    if (citedOnly && !citedFolded.has(key.toLowerCase())) continue;
+    checked.push(entry);
     if (type === 'xdata') { note('unsupported', 'entry', '@xdata inheritance'); continue; }
     const inherited = f.crossref || f.xdata;
     if (inherited) note('unsupported', f.crossref ? 'crossref' : 'xdata', 'inherited fields from ' + inherited);
     const expectations = rules.types[type];
     if (!expectations) note('type', 'entry type', type);
+    // An article with no identifier gets one point about it, not one per field.
+    const unidentified = !inherited && rules.identifierTypes.includes(type) && !rules.identifierFields.some(field => f[field]?.trim());
     // No missing-field claims when inheritance may supply them, or when a
     // syntax error may have hidden fields.
     if (expectations && !inherited && !entry.broken) {
       for (const [kind, groups] of [['required', expectations.required],
         ['recommended', [...expectations.recommended, ...(style.profile?.recommend?.[type] || [])]]]) {
         for (const group of new Set(groups)) {
+          if (unidentified && group.split('|').every(field => rules.identifierFields.includes(field))) continue;
           if (!group.split('|').some(field => f[field]?.trim()) &&
               !(group === 'type' && ['phdthesis', 'mastersthesis'].includes(entry.type))) note(kind, group, group.replaceAll('|', ' or '));
         }
       }
     }
     if (f.url && !f.urldate) note('access', 'urldate');
+    const linked = !f.url && rules.urlTextFields.find(field => f[field] && new RegExp(rules.urlText, 'i').test(f[field]));
+    if (linked) note('urlText', linked, linked);
+    if (f.urldate && !validDate(f.urldate)) note('urldate', 'urldate');
     for (const field of ['date', 'urldate', 'origdate', 'eventdate']) {
-      if (f[field] && !validDate(f[field], field === 'urldate')) note('date', field);
+      if (f[field] && !validDate(f[field], field === 'urldate') && !(field === 'urldate' && !validDate(f.urldate))) note('date', field);
     }
+    if (matches('language', f.language || '')) note('language', 'language', '', fixFor('language', entry));
+    const exported = f.note && exportNote(f.note);
+    if (exported) note('exportNote', 'note', exported[0].trim().split(':')[0] + ': …', fixFor('exportNote', entry, 'note'));
+    if (unidentified) note('noIdentifier', 'doi|url|isbn');
     for (const field of ['year', 'month', 'doi']) {
       if (f[field] && !matches(field, f[field])) note(field, field, '', fixFor(field, entry));
     }
@@ -578,7 +678,11 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
     if (type === 'misc' && (f.journal || f.journaltitle)) note('miscArticle', 'entry type');
     for (const field of rules.nameFields) {
       if (!f[field]) continue;
+      const seen = new Set();
       for (const name of splitTop(f[field], ' and ').map(s => s.trim())) {
+        const same = name.replace(/[.\s{}]/g, '').toLowerCase();
+        if (same && seen.has(same)) note('nameTwice', field, name);
+        seen.add(same);
         if (name.startsWith('{') && name.endsWith('}')) continue;
         for (const id of ['organization', 'separators', 'particle']) if (matches(id, name)) note(id, field);
         const parts = splitTop(name, ',').map(s => s.trim());
@@ -610,15 +714,22 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
         if (chars.some(m => !escaped(literal, m.index))) note('special', field, '', fixFor('special', entry, field));
       }
     }
-    const ids = [f.doi && 'doi:' + f.doi.toLowerCase(), f.title && 'title:' + f.title.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()].filter(Boolean);
+    const ids = [f.doi?.trim() && 'doi:' + bareDoi(f.doi), f.title && 'title:' + f.title.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()].filter(Boolean);
     const duplicate = ids.map(id => sources.get(id)).find(Boolean);
     if (duplicate && duplicate.key !== key) note('duplicateEntry', 'doi/title', duplicate.key, also(duplicate));
     for (const id of ids) sources.set(id, entry);
-    if (unused && tex.length && !citations.all && !citations.found.has(key)) note('unused', 'key');
   }
-  for (const [key, cited] of citations.found) if (!keys.has(key)) add('missing', key, 'citation', cited.name, {file: cited.name, line: cited.line});
+  for (const [key, cited] of citations.found) {
+    if (keys.has(key)) continue;
+    const where = {file: cited.name, line: cited.line}, twin = folded.get(key.toLowerCase());
+    if (twin) add('citeCase', key, 'citation', twin.key, where, {related: place(twin)});
+    else add('missing', key, 'citation', cited.bcf ? 'the chapter that cites it' : cited.name, where);
+  }
   const order = Object.keys(rules.severities);
   findings.sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
-  return {style: style.style, entries: parsed.entries.length, findings,
-    coverage: tex.length ? 'Only the supplied .tex files were checked for citations.' : 'No .tex files supplied; citation coverage was not checked.'};
+  const skipped = parsed.entries.length - checked.length;
+  return {style: style.style, entries: parsed.entries.length, checked: checked.length, skipped, findings,
+    consistency: consistency(checked, rules), citedOnly,
+    coverage: (tex.length ? 'Only the supplied files were checked for citations.' : 'No chapters or main.bcf supplied; citation coverage was not checked.') +
+      (citedOnly && skipped ? ' Fields were checked only in the ' + checked.length + ' cited ' + (checked.length === 1 ? 'entry' : 'entries') + '.' : '')};
 }
