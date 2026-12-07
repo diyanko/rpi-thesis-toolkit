@@ -91,6 +91,18 @@ FIXTURES = {
     "margin-overrun-small": ("pdf", True, {
         "chapters/01-introduction.tex": "\n\\noindent\\hbox to \\dimexpr\\textwidth+0.05in\\relax"
                                         "{A line set a little wider than the text block\\hfil and ending past the margin.}\\par\n"}, {}),
+    # Points OGE would return that the checker looks for in the text:
+    # a label and a citation key LaTeX could not find,
+    "unresolved": ("pdf", True, {
+        "chapters/01-introduction.tex": "See Section~\\ref{sec:no-such-label} and \\parencite{nosuchkey2020}.\n"}, {}),
+    # heading numbers typed into titles that are numbered again,
+    "doubled-numbers": ("pdf", True, {}, {
+        "chapters/01-introduction.tex": [("\\section{Research question}", "\\section{1.1 Research question}")],
+        "chapters/03-conclusion.tex": [("\\chapter{CONCLUSION}", "\\chapter{CHAPTER 3: CONCLUSION}")]}),
+    # a list of tables with no entries,
+    "empty-list": ("pdf", True, {"preamble.tex": "\\captionsetup[table]{list=no}\n"}, {}),
+    # and 1.5 line spacing in the body.
+    "one-half-spacing": ("pdf", True, {"preamble.tex": "\\AtBeginDocument{\\onehalfspacing}\n"}, {}),
     # Long enough to cancel while it is read.
     "many-pages": ("pdf", None, "\\documentclass[letterpaper,12pt]{article}\n\\begin{document}\n"
                    + "\n\n".join([FILLER] * 1500) + "\n\\end{document}\n"),
