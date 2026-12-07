@@ -81,7 +81,7 @@ GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
              "check-pdf": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Start", "get-started", STOPS), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
@@ -89,16 +89,17 @@ HELP = "help"
 MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help"}
 # Guide pages with at least this many ## sections get an "On this page" list.
 TOC_MIN = 5
-# Project pages: source -> (name in project/, footer label or None). Pages
-# with None are built and linked from other pages, but are not in the footer.
+# Project pages: source -> (name in project/, footer label or None), in footer
+# order. Pages with None are built and linked from other pages (the license
+# from the footer's last line), but are not in the footer's Project column.
 # docs/project/ pages are for maintainers and stay out of the starter ZIP.
 PROJECT = {
     "README.md": ("readme", "About"),
-    "CREDITS.md": ("credits", "Credits"),
-    "CONTRIBUTING.md": ("contributing", "Contribute"),
     "CHANGELOG.md": ("changelog", "Changes"),
-    "LICENSE.md": ("license", "License"),
     "docs/project/requirements.md": ("requirements", "Requirements map"),
+    "CONTRIBUTING.md": ("contributing", "Contribute"),
+    "CREDITS.md": ("credits", "Credits"),
+    "LICENSE.md": ("license", None),
     "CODE_OF_CONDUCT.md": ("code-of-conduct", None),
     "docs/project/attribution.md": ("attribution", None),
     "docs/project/components.md": ("components", None),   # design review: every component on one page
@@ -1320,12 +1321,15 @@ class Site:
             "root": self.relative(here, "x")[:-1],
             "search_root": (self.url or "") + "/" if kind == "notfound" else self.relative(here, "x")[:-1],
             "privacy_url": self.relative(here, self.pages["README.md"]) + "#privacy",
+            "license_url": self.relative(here, self.pages["LICENSE.md"]),
             "navgroups": groups,
             "header": header,
             "stops": stops,
-            # Footer columns: the stops (above), the tools, then Help and Learn more.
+            # Footer columns: the stops (above), the tools, then Help and the
+            # Learn more pages a student looks for (the sidebar lists them all).
             "footer_tools": pages(dict(NAV)["Toolbox"][1:]),
-            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
+            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] +
+                                 [e for e in dict(NAV)["Learn more"] if e[0] != "update-your-thesis"]),
             "project": [
                 link(self.pages[path], label)
                 for path, (_, label) in PROJECT.items()
