@@ -545,6 +545,155 @@ def highlight_code(body):
     return re.sub(r'(<pre class="(tex|latex|bibtex)">)<code>(.*?)</code></pre>', paint, body, flags=re.S)
 
 
+# The glossary: one table in docs/glossary.md is the only list of terms. A term
+# in bold links its first use on every other guide page to its row, with the
+# meaning as a native tooltip (title), so it works without JavaScript; on touch
+# screens the link itself is the way in. A term written as code is listed only.
+GLOSSARY = "docs/glossary.md"
+GLOSSARY_HEADING = "Words in this guide"
+GLOSSARY_MAX = 150   # one plain line
+# Never mark a term inside these elements: code, headings, links, controls, bold
+# text (often a button or menu name in another tool), tables (scanned rather
+# than read, and on some pages rows of the requirements map), and the parts of
+# a page that are not prose.
+TERM_SKIP_TAGS = {"a", "abbr", "b", "button", "code", "dfn", "dialog", "fieldset", "h1", "h2", "h3", "h4", "h5",
+                  "h6", "kbd", "label", "legend", "nav", "option", "pre", "script", "select", "style",
+                  "strong", "summary", "svg", "table", "textarea", "title"}
+# ... and inside tool interfaces, the "In short" box (kept quiet; the body
+# marks the term), and page furniture, by class.
+TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-tag|page-toc'
+                             r'|explain-known|class-demo|viewer)(?![\w-])')
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+def glossary_slug(term):
+    return "term-" + re.sub(r"[^a-z0-9]+", "-", term.lower()).strip("-")
+
+
+def read_glossary(text, source=GLOSSARY):
+    """(entries, errors) from the glossary page's Markdown. Each entry is a dict:
+    term, slug, meaning (plain text), and mark (True for a bold term, which the
+    build marks on other pages; False for a term written as code)."""
+    section = re.search(rf"(?m)^## {re.escape(GLOSSARY_HEADING)}\s*$(.*?)(?=^#{{1,2}} |\Z)", text, flags=re.S)
+    rows = re.findall(r"(?m)^\|(.*)\|\s*$", section[1]) if section else []
+    if len(rows) < 3:
+        return [], [f"{source}: keep the table of terms under '## {GLOSSARY_HEADING}', "
+                    "with a | Term | Meaning | header and one row per term."]
+    entries, errors, seen = [], [], {}
+    for row in rows[2:]:
+        cells = [cell.strip() for cell in row.split("|")]
+        if len(cells) != 2:
+            errors.append(f"{source}: this row needs exactly two cells, the term and its meaning: |{row}|")
+            continue
+        cell, meaning = cells
+        bold, code = re.fullmatch(r"\*\*([^*`]+)\*\*", cell), re.fullmatch(r"`([^`]+)`", cell)
+        if not (bold or code):
+            errors.append(f"{source}: write the term {cell!r} in bold (**term**) to mark it on other pages, "
+                          "or as code to list it here only.")
+            continue
+        term = (bold or code)[1].strip()
+        meaning = plain(meaning)
+        if not meaning:
+            errors.append(f"{source}: give {term!r} a meaning.")
+        elif len(meaning) > GLOSSARY_MAX:
+            errors.append(f"{source}: the meaning of {term!r} is {len(meaning)} characters; keep it to one "
+                          f"plain line of at most {GLOSSARY_MAX}.")
+        if term.lower() in seen:
+            errors.append(f"{source}: {term!r} is defined twice; keep one row for it.")
+            continue
+        seen[term.lower()] = term
+        entries.append({"term": term, "slug": glossary_slug(term), "meaning": meaning, "mark": bool(bold)})
+    order = [re.sub(r"^[^a-z0-9]+", "", entry["term"].lower()) for entry in entries]
+    if order != sorted(order):
+        first = next(entry["term"] for entry, key, want in zip(entries, order, sorted(order)) if key != want)
+        errors.append(f"{source}: keep the terms in alphabetical order; {first!r} is out of place.")
+    return entries, errors
+
+
+def term_pattern(entries):
+    """One regex for every marked term, longest first. A lower-case term also
+    matches its plural and -ed and -ing forms (compiles, compiled, compiling)
+    and a capital at the start of a sentence; a name such as Overleaf matches
+    only as written."""
+    alternatives = []
+    for index, entry in sorted(enumerate(entries), key=lambda pair: -len(pair[1]["term"])):
+        if not entry["mark"]:
+            continue
+        term = entry["term"]
+        words = re.escape(term).replace("\\ ", " ").replace(" ", r"\s+")
+        if term != term.lower():
+            body = words
+        else:
+            stem = re.escape(term[:-1] if term.endswith("e") else term).replace("\\ ", " ").replace(" ", r"\s+")
+            body = f"(?i:{words}(?:s|es|d|ed)?|{stem}ing)"
+        alternatives.append(f"(?P<t{index}>{body})")
+    if not alternatives:
+        return None
+    return re.compile(r"(?<![\w./-])(?:" + "|".join(alternatives) + r")(?![\w-]|\.\w)")
+
+
+def mark_terms(body, entries, href, used=None):
+    """Link the first use of each glossary term in a rendered page's prose to its
+    row: <a class="term" href="...#term-x" title="meaning">. Code, headings,
+    links, controls, and tool interfaces are left alone (TERM_SKIP_*). `href`
+    gives the glossary page's address from this page; `used` collects the
+    terms marked."""
+    pattern = term_pattern(entries)
+    if pattern is None:
+        return body
+    done, out, stack = set(), [], []
+
+    def link(match):
+        index = int(match.lastgroup[1:])
+        entry = entries[index]
+        if entry["term"] in done:
+            return match[0]
+        done.add(entry["term"])
+        if used is not None:
+            used.add(entry["term"])
+        return (f'<a class="term" href="{escape(href)}#{entry["slug"]}" title="{escape(entry["meaning"])}">'
+                f'{match[0]}<span class="visually-hidden"> (glossary)</span></a>')
+
+    for token in re.finditer(r"<!--.*?-->|<[^>]*>|[^<]+", body, flags=re.S):
+        piece = token[0]
+        if piece.startswith("<!--"):
+            out.append(piece)
+        elif piece.startswith("</"):
+            name = piece[2:-1].strip().lower()
+            while stack:   # Pandoc's HTML is well formed; close up to the matching tag
+                if stack.pop()[0] == name:
+                    break
+            out.append(piece)
+        elif piece.startswith("<"):
+            name = re.match(r"<([A-Za-z][\w-]*)", piece)
+            name = name[1].lower() if name else ""
+            if name and name not in VOID_TAGS and not piece.endswith("/>"):
+                stack.append((name, name in TERM_SKIP_TAGS or bool(TERM_SKIP_CLASS.search(piece))))
+            out.append(piece)
+        elif any(skip for _, skip in stack):
+            out.append(piece)
+        else:
+            out.append(pattern.sub(link, piece))
+    return "".join(out)
+
+
+def glossary_page(body, entries, source=GLOSSARY):
+    """On the glossary page, give each row an id and mark its term as the
+    defining instance (<dfn>). Returns (body, errors)."""
+    errors = []
+    for entry in entries:
+        shown = (r"<code\b[^>]*>" if not entry["mark"] else "<strong>") + re.escape(escape(entry["term"], quote=False)) \
+            + ("</code>" if not entry["mark"] else "</strong>")
+        row = re.compile(r"<tr>(\s*<td\b[^>]*>)(" + shown + r")</td>")
+        if not row.search(body):
+            errors.append(f"{source}: the row for {entry['term']!r} was not found in the page; "
+                          "check that the table is a plain two-column table.")
+            continue
+        inner = (lambda m: m[2][len("<strong>"):-len("</strong>")]) if entry["mark"] else (lambda m: m[2])
+        body = row.sub(lambda m: f'<tr id="{entry["slug"]}">{m[1]}<dfn>{inner(m)}</dfn></td>', body, count=1)
+    return body, errors
+
+
 class SearchText(HTMLParser):
     """Visible text from a small rendered fragment (never interpret markup)."""
     def __init__(self, html):
@@ -606,6 +755,8 @@ class Site:
         self.meta = {}           # output page -> (title, description), checked after the build
         self.search = []         # guide sections only; never project or local files
         self.search_tasks = []   # task-link labels also describe their destinations
+        # The glossary's terms (read_glossary) and the ones some guide page marked.
+        self.glossary, self.glossary_used = [], set()
         guide = "" if offline else "guide/"
         self.pages = {"site/index.html": "index.html"}
         # A guide page in NAV whose Markdown file is not written yet is left
@@ -619,6 +770,9 @@ class Site:
             else:
                 self.planned.add(f"docs/{name}.md")
                 self.warnings.append(f"docs/{name}.md is in NAV but not written yet; left out of the guide.")
+        if GLOSSARY in self.pages:
+            self.glossary, problems = read_glossary(source_path(GLOSSARY).read_text(encoding="utf-8"))
+            self.errors.extend(problems)
         for source, (name, _) in PROJECT.items():
             if not (offline and source.startswith("docs/project/")):
                 self.pages[source] = f"project/{name}.html"
@@ -1125,6 +1279,9 @@ class Site:
                 body = re.sub(r'(<a\b[^>]*\bdata-form\b[^>]*\bhref=")[^"]*(")|(<a\b[^>]*\bhref=")[^"]*("[^>]*\bdata-form\b)',
                               lambda m: (m[1] or m[3]) + escape(self.form_url, quote=True) + (m[2] or m[4]), body)
             body = self.rewrite(body, source, here, posixpath.dirname(source))
+            if source == GLOSSARY:
+                body, problems = glossary_page(body, self.glossary)
+                self.errors.extend(problems)
             if source == "docs/explain-my-error.md":
                 body = self.explain_page(body)
             if source == "CHANGELOG.md":
@@ -1164,6 +1321,9 @@ class Site:
                 body = search_disclosures(body)
                 self.search.extend(SearchSections(body, here, title).entries)
                 body, toc = self.page_top(body, Path(source).stem)
+                if source != GLOSSARY and self.glossary:   # after the search index, which keeps plain text
+                    body = mark_terms(body, self.glossary, self.relative(here, self.pages[GLOSSARY]),
+                                      self.glossary_used)
             elif kind == "project":   # long reference pages (change log, requirements map) get the same list
                 body, toc = self.page_top(body, Path(source).stem)
             body = heading_links(body)
@@ -1733,6 +1893,11 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
     if not offline:
         for old, new in MOVED.items():
             (destination / f"guide/{old}.html").write_text(moved_page(new), encoding="utf-8")
+    for entry in site.glossary:
+        if entry["mark"] and entry["term"] not in site.glossary_used:
+            site.warnings.append(f"{GLOSSARY}: no guide page uses {entry['term']!r} in its prose (outside code, "
+                                 "headings, links, and bold text); remove the row, or write the term as code "
+                                 "to list it without marking it.")
     by_link = {entry["href"]: entry for entry in site.search}
     for page, anchor, task in site.search_tasks:
         target = by_link.get(page + "#" + anchor) if anchor else next(

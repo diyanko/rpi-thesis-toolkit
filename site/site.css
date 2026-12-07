@@ -1231,6 +1231,20 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-content blockquote > :last-child { margin-bottom: 0; }
 .guide-content hr { border: 0; border-top: 1.5px dashed var(--line-strong); margin: 2.4rem 0; }
 
+/* Glossary terms (mark_terms in scripts/build_site.py): the first use of a term
+   on a page links to its row in the glossary, with the meaning as the native
+   tooltip. Text color and a dotted underline keep it quieter than a link;
+   hover and keyboard focus show it as one. */
+.guide-content a.term {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--muted);
+}
+.guide-content a.term:is(:hover, :focus-visible) { color: var(--link); text-decoration-style: solid; text-decoration-color: currentColor; }
+.guide-content dfn { font-style: normal; font-weight: 700; }
+
 /* Checklists ("- [ ]" in Markdown): a hand-drawn box you can tick while you
    read. Nothing is saved; the ticks clear when you leave the page. The box
    sits on the first line and wrapped lines align with the text. */
