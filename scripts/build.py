@@ -528,6 +528,45 @@ SECTIONS = {
     "rare": "Rare messages",
 }
 SETTINGS = ("going-further", "all-thesis-settings", "All thesis settings")
+EXTRAS = ("going-further", "recipes-for-common-extras", "Recipes for common extras")
+# Commands LaTeX does not know until a package is loaded: (package, commands,
+# fix, guide). Each becomes a known problem, matched when the l. line of an
+# "Undefined control sequence" error ends with one of the commands.
+UNDEFINED_COMMANDS = [
+    ("natbib", ["citep", "citet", "citealp", "citealt"],
+     "This starter cites with biblatex: write \\parencite{key} for \\citep{key} and \\textcite{key} for \\citet{key}.",
+     ("writing", "cite-a-source", "Cite a source")),
+    ("siunitx", ["SI", "si", "num", "qty", "unit", "ang", "SIrange", "numrange", "qtyrange"],
+     "Add \\usepackage{siunitx} to preamble.tex, under Your packages.", None),
+    ("subcaption", ["subcaption", "subcaptionbox", "subref"],
+     "Remove the % in front of \\usepackage{subcaption} in preamble.tex (Optional extras).", EXTRAS),
+    ("algpseudocode", ["State", "Require", "Ensure", "Procedure", "EndProcedure", "EndFor", "EndIf", "EndWhile"],
+     "Remove the % in front of the Algorithms lines in preamble.tex (Optional extras).", EXTRAS),
+    ("listings", ["lstinline", "lstset", "lstinputlisting"],
+     "Remove the % in front of the Code listings lines in preamble.tex (Optional extras).", EXTRAS),
+    ("multirow", ["multirow"], "Add \\usepackage{multirow} to preamble.tex, under Your packages.", None),
+    ("xcolor", ["textcolor", "color", "definecolor", "colorbox"],
+     "The manual asks for black text, so remove the color command; for colors inside a figure,"
+     " add \\usepackage{xcolor} to preamble.tex.", None),
+]
+
+
+def undefined_command(package, commands, fix, guide):
+    names = ", ".join("\\" + name for name in commands[:3])  # three are enough to recognize
+    entry = {
+        "id": "undefined-" + package, "section": "layout-and-the-pdf",
+        "pattern": r"Undefined control sequence[^\n]*\n(?:[^\n]*\n){0,8}?l\.\d+ [^\n]*\\(?:"
+                   + "|".join(commands) + r")[ \t]*(?:\n|$)",
+        "when": "failed",
+        "message": f"Undefined control sequence, at {names}",
+        "means": f"LaTeX knows {names}, and similar commands, only with the {package} package.",
+        "fix": fix,
+    }
+    if guide:
+        entry["guide"] = guide
+    return entry
+
+
 KNOWN_PROBLEMS = [
     # Setup and files
     {
@@ -640,6 +679,18 @@ KNOWN_PROBLEMS = [
                " write it without .tex, with the same capital letters as the file.",
     },
     {
+        "id": "option-clash", "section": "setup-and-files",
+        "pattern": r"Option clash for package (?:geometry|setspace|titlesec|tocloft|caption|hyperref|graphicx"
+                   r"|amsmath|booktabs|url)\b",
+        "when": "failed",
+        "message": "Option clash for package geometry (or setspace, titlesec, caption, hyperref, ...)",
+        "means": "preamble.tex loads a package that rpi-thesis.cls already loads, with other options.",
+        "fix": "Remove that \\usepackage line from preamble.tex. The class sets margins, spacing,"
+               " headings, and links itself; to adjust a package it loads, use that package's"
+               " own command, such as \\captionsetup or \\hypersetup.",
+        "guide": ("going-further", "where-customizations-belong", "Where customizations belong"),
+    },
+    {
         "id": "appendices", "section": "setup-and-files",
         "pattern": "Could not set up appendices", "when": "failed",
         "message": "Could not set up appendices",
@@ -663,6 +714,19 @@ KNOWN_PROBLEMS = [
         "message": "Misplaced alignment tab character &",
         "means": "An & is outside a table; most often a title in the .bib file contains &.",
         "fix": "Write it as \\&.",
+    },
+    {
+        # Biber copies each references.bib field into main.bbl (output.bbl on
+        # Overleaf); a % there hides the field's closing brace.
+        "id": "bib-entry-broken", "section": "citations-and-references",
+        "pattern": r"File ended while scanning use of \\field|\\blx@bbl|\.bbl:\d+: ", "when": "failed",
+        "message": "File ended while scanning use of \\field, or an error in main.bbl",
+        "means": "An entry in references.bib breaks the bibliography file that Biber writes"
+                 " (main.bbl), most often an unescaped % or & in a title or an abstract.",
+        "fix": "Run Check your references on references.bib and correct the entry it names"
+               " (write \\% and \\&, or delete the abstract field), then do a clean recompile so"
+               " the broken main.bbl is written again.",
+        "guide": ("check-references", "read-the-results", "Check your references"),
     },
     {
         "id": "biber-not-run", "section": "citations-and-references",
@@ -709,6 +773,7 @@ KNOWN_PROBLEMS = [
                   "Collect and cite sources with Zotero"),
     },
     # Layout and the PDF
+    *[undefined_command(*row) for row in UNDEFINED_COMMANDS],
     {
         "id": "undefined-command", "section": "layout-and-the-pdf",
         "pattern": "Undefined control sequence", "when": "failed",
