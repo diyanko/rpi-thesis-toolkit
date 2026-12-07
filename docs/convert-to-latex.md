@@ -20,7 +20,8 @@ first pass: read it next to your original, and move one section at a time.
 | Paragraphs | Paragraphs, with a blank line between them |
 | **Bold** and *italics* | `\textbf{...}` and `\emph{...}` |
 | Bulleted and numbered lists | `itemize` and `enumerate`, one `\item` each |
-| Links to web and e-mail addresses | `\url{...}` or `\href{...}{...}` |
+| Links to web and e-mail addresses, and web addresses typed in the text | `\url{...}` or `\href{...}{...}` |
+| Footnotes from Word or Google Docs | `\footnote{...}` at the marker |
 | A table, or cells copied from Excel or Google Sheets | The starter's [table](writing.md#edit-a-table): caption above, a `\label`, and rules from `booktabs` |
 | `%` `&` `_` `#` `$` `{` `}` `~` `^` `\` | `\%` `\&` `\_` `\#` `\$` and so on, so they print as typed |
 | Greek letters and math signs, such as α and ± | `\ensuremath{\alpha}`, `\ensuremath{\pm}` |
@@ -43,14 +44,20 @@ in the LaTeX, or in the preview; press it again for the next place.
 
 - **Pictures:** a `%` line marks where each one was. Save the picture in
   `figures/` and [add a figure](writing.md#add-a-figure).
-- **Footnotes:** each marker stays as text, such as `[1]`. Move the footnote
-  text into `\footnote{...}` at its marker.
+- **Footnotes** whose text was not copied with the marker, and endnotes: the
+  marker stays as text, such as `[1]`. Move the text into `\footnote{...}` at
+  its marker.
+- **Heading numbers** typed in a title, such as "2.1 Data collection" or
+  "Chapter 2: Methods", are removed, because LaTeX numbers headings itself:
+  `\section{Data collection}`. Check each heading's level.
 - **Equations from Word:** each is marked `[equation]`. Write it again in
   LaTeX ([equations](writing.md#equations)).
 - **Comments** from Word or Google Docs are left out.
-- **Citations:** typed citations and citation-manager fields stay as text.
-  Change each one to `\parencite{key}` with the key from `references.bib`
-  ([cite a source](writing.md#cite-a-source)).
+- **Citations:** typed citations, such as (Smith, 2020) or [12, 13], and
+  citation-manager fields stay as text, and the page points to each line.
+  Add each source to `references.bib`, check it with
+  [Check your references](check-references.md), and change each citation to
+  `\parencite{key}` with its key ([cite a source](writing.md#cite-a-source)).
 - **Cross-references:** "see Figure 3" stays as typed; change it to
   `Figure~\ref{fig:...}` ([cross-references](writing.md#cross-references)).
 - **Table captions:** a line such as "Table 2: Visits by site" right above
