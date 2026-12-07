@@ -604,7 +604,8 @@ KNOWN_PROBLEMS = [
         "means": "The seal belongs to RPI, so the starter does not include it; the title page"
                  " keeps a box of the same size in its place.",
         "fix": "Download the seal from RPI's Thesis Preparation page and save it as"
-               " assets/rpi-seal.jpg, then compile again.",
+               " assets/rpi-seal.jpg (or .png), then compile again. Already saved? The"
+               " message names a file such as rpi-seal.jpg.jpg if Windows hid an extension.",
         "overleaf": "Upload the seal into the assets folder in the file list.",
         "guide": ("get-started", "add-the-rpi-seal-one-minute", "Add the RPI seal"),
     },
@@ -657,6 +658,17 @@ KNOWN_PROBLEMS = [
                " path such as C:\\thesis or ~/thesis.",
     },
     # Citations and references
+    {
+        "id": "references-without-biblatex", "section": "citations-and-references",
+        "pattern": r"thesisreferences needs biblatex", "when": "failed",
+        "message": "\\thesisreferences needs biblatex, or your .bib file name for BibTeX",
+        "means": "The biblatex line is missing from preamble.tex, or your own preamble uses"
+                 " BibTeX instead.",
+        "fix": "Keep the biblatex lines in preamble.tex. With BibTeX, write"
+               " \\thesisreferences[references] for references.bib.",
+        "guide": ("bring-your-draft", "already-have-a-latex-thesis-use-just-the-class",
+                  "Use just the class"),
+    },
     {
         "id": "alignment-tab", "section": "citations-and-references",
         "pattern": "Misplaced alignment tab character &", "when": "failed",
@@ -768,6 +780,16 @@ KNOWN_PROBLEMS = [
                " affected math.",
         "overleaf": "Choose the newest TeX Live version in Overleaf's Settings, then do a clean"
                     " recompile.",
+    },
+    {
+        "id": "layout-changed", "section": "layout-and-the-pdf",
+        "pattern": "Page layout changed", "when": "built",
+        "message": "Page layout changed: left margin 0.8 in instead of 1 in",
+        "means": "A line in preamble.tex or a chapter, such as \\geometry, \\newgeometry, or a"
+                 " font size, changed the paper, margins, page-number distance, or text size"
+                 " that the class sets for OGE's rules.",
+        "fix": "Remove that line and compile again; the message names what changed.",
+        "guide": ("going-further", "where-customizations-belong", "Where customizations belong"),
     },
     {
         "id": "overfull-hbox", "section": "layout-and-the-pdf",
