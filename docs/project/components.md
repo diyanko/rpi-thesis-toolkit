@@ -247,9 +247,11 @@ hand-drawn edge and shadow, with a check on the chosen side.
 per way of doing something, its title and one line on the left and one
 button on the right; stacked on phones. The Contribute page uses it.
 
-**Header.** Three links, Start, Toolbox and Help (`HEADER` in
+**Header.** Three links, Guide, Toolbox and Help (`HEADER` in
 `scripts/build_site.py`). The current page, or a page in that part of the
-site (`aria-current="true"`), wears the sage pill. No menus: everything works
+site (`aria-current="true"`), wears the sage pill: the same bold text on
+sage, with hand-drawn corners, as the current stop in the journey strip and
+the current page in the sidebar. No menus: everything works
 without JavaScript.
 
 **Release answer.** On the website's change log, each version's
