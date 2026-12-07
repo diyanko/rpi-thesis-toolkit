@@ -1,24 +1,14 @@
 name: Build thesis, website, and starter ZIP
 
 # Runs the same command a maintainer runs locally: python3 scripts/verify.py.
-# - Pull requests and pushes to main: verify. A push to main also deploys the
-#   website when scripts/release.py gate allows it: the commit is still the tip
-#   of main, its RELEASE_VERSION is the newest published release (by version
-#   number), and the starter ZIP built in this run equals that release's
-#   starter ZIP in every file except the offline guide and cheat sheet. Guide
-#   fixes go live at once; starter changes wait for a release.
-# - A pushed tag vX.Y.Z (made after scripts/bump.py): verify in release mode,
-#   create or resume the GitHub pre-release with both ZIPs and rpi-thesis.cls
-#   (scripts/release.py publish), deploy unless a newer release is published,
-#   and check the live site and downloads (docs/project/maintenance.md, "Make
-#   a release").
-# - Run workflow (workflow_dispatch) on an older vX.Y.Z tag with rollback: true
-#   puts that release's website back on purpose; the next deploy from main
-#   replaces it again. Tags whose workflow lacks this input cannot roll back.
-# Every deploy (main or tag) also refuses when the live site's build.txt names
-# a newer commit than this one (GitHub compare API), unless rollback is set.
-# The deploy job checks the gate again inside the Pages lock, just before
-# publishing, so a delayed or re-run old build never replaces a newer website.
+# - Pull requests: verify full (with its release guard: changed starter files
+#   need scripts/bump.py X.Y.Z in the same pull request), and the browser
+#   tests of the website's tools in a parallel job.
+# - Push to main (or Run workflow on main): the same checks; then, if no tag
+#   v<version> exists yet, the release job creates the tag at this commit and
+#   the GitHub pre-release with the ZIPs this run built and tested and
+#   rpi-thesis.cls (scripts/release.py publish). Then the website deploys from
+#   this commit, after the release, so it never links a missing release.
 # No thesis PDFs are uploaded; the only PDF in the artifacts is the one-page
 # cheat sheet. The repository holds no RPI seal, so CI checks the title page
 # with its placeholder.
@@ -28,14 +18,8 @@ on:
     paths-ignore: ['.github/ISSUE_TEMPLATE/**', '.github/pull_request_template.md']
   push:
     branches: [main]
-    tags: ['v*']
     paths-ignore: ['.github/ISSUE_TEMPLATE/**', '.github/pull_request_template.md']
-  workflow_dispatch:  # on main: same rule as a push; on a tag: resume that release
-    inputs:
-      rollback:
-        description: 'Only on an older vX.Y.Z tag: deploy its website although a newer release exists'
-        type: boolean
-        default: false
+  workflow_dispatch:  # on main: check, release if needed, and redeploy the website
 
 permissions: {}
 
@@ -65,13 +49,11 @@ jobs:
     permissions:
       contents: read
       pages: read
-    outputs:
-      deploy: ${{ steps.gate.outputs.deploy }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0  # full history: each guide page shows when it last changed
+          fetch-depth: 0  # full history and tags: page dates and the release guard
       - name: Install Pandoc, poppler (page previews), and pypdf (PDF checks)
         run: |
           apt-get update
@@ -83,24 +65,14 @@ jobs:
           echo "${PANDOC_SHA256}  /tmp/pandoc.deb" | sha256sum -c -
           dpkg -i /tmp/pandoc.deb
           pandoc --version | head -1
-      - name: Verify (release mode for a tag)
+      - name: Verify
         env:
-          # No browser in this container: the layout sweep and the browser unit tests
-          # skip (labelled in the summary); every other skip fails. The sweep runs
-          # locally before tagging.
+          # No browser in this container: the browser unit tests skip here
+          # (labelled in the summary) and run in the browser job.
           VERIFY_ALLOW_NO_BROWSER: '1'
-        run: python3 scripts/verify.py ${{ github.ref_type == 'tag' && 'release' || 'full' }} --keep-going
-      - name: Decide whether to deploy the website
-        id: gate
-        if: github.event_name != 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback && 'true' || '' }}
-        # Exits 0 with deploy=false and a notice when this run should not
-        # deploy; fails on a conflict, or on a network failure after retries.
-        run: python3 scripts/release.py gate --stage build ${ROLLBACK:+--rollback}
+        run: python3 scripts/verify.py full --keep-going
       - name: Rebuild the website in publish mode (strict checks)
-        if: steps.gate.outputs.deploy == 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python3 scripts/build_site.py --previews --publish
       - name: Keep the verify logs
         if: failure()
@@ -123,17 +95,48 @@ jobs:
           path: dist/site
           if-no-files-found: error
       - name: Configure Pages
-        if: steps.gate.outputs.deploy == 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
       - name: Stage the website for Pages
-        if: steps.gate.outputs.deploy == 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist/site
 
+  browser:
+    # The website's tools (Check your PDF, Explain my error, Check my
+    # bibliography, Convert to LaTeX, settings) in headless Chrome, which the
+    # runner image has. Tests that also need TeX Live skip here; any other
+    # skip fails the job.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Pandoc
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/pandoc.deb" "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
+          echo "${PANDOC_SHA256}  $RUNNER_TEMP/pandoc.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb"
+          pandoc --version | head -1
+          google-chrome --version
+      - name: Unit tests with a browser
+        env:
+          CHROME: google-chrome
+        shell: bash
+        run: |
+          python3 -B -m unittest discover -v -s scripts/tests -p 'test_*.py' 2>&1 | tee "$RUNNER_TEMP/unit.log"
+          if grep -E "\.\.\. skipped '" "$RUNNER_TEMP/unit.log" | grep -v "TeX Live"; then
+            echo "::error::Only tests that need TeX Live may skip here; the tests listed above skipped."
+            exit 1
+          fi
+
   release:
-    if: github.ref_type == 'tag'
-    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [build, browser]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -145,48 +148,35 @@ jobs:
         with:
           name: starter-zip
           path: dist
-      - name: Create or resume the GitHub pre-release (the ZIPs tested above, plus the class alone)
+      - name: Create the tag and pre-release for a new version (the ZIPs tested above, plus the class)
         env:
           GH_TOKEN: ${{ github.token }}
-        # Safe to re-run: an existing release must point at this commit and
-        # hold byte-identical files; only missing files are uploaded.
+        # Does nothing when this version is already released; safe to re-run.
         run: python3 scripts/release.py publish
 
   deploy:
-    needs: [build, release]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.deploy == 'true' && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    needs: release
     runs-on: ubuntu-24.04
     concurrency:
       group: pages
       cancel-in-progress: false
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v8  # the gate compares this run's starter ZIP
-        with:
-          name: starter-zip
-          path: dist
-      - name: Check again, inside the Pages lock, that this build is the newest
-        id: gate
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback && 'true' || '' }}
-        run: python3 scripts/release.py gate --stage deploy ${ROLLBACK:+--rollback}
       - name: Publish the website
         id: deployment
-        if: steps.gate.outputs.deploy == 'true'
         uses: actions/deploy-pages@v5
-      - name: Check the live site and downloads
-        if: steps.gate.outputs.deploy == 'true'
+      - name: Check that the live site serves this build
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          DIST: ${{ github.ref_type == 'tag' && 'dist' || '' }}
-        run: python3 scripts/release.py live ${DIST:+--dist "$DIST"}
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for try in $(seq 30); do
+            curl -fsS "${URL%/}/build.txt?try=$try" | grep -qx "commit=$GITHUB_SHA" && exit 0
+            sleep 20
+          done
+          echo "::error::${URL%/}/build.txt does not name $GITHUB_SHA after 10 minutes"
+          exit 1

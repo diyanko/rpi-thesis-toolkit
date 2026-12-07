@@ -6,7 +6,8 @@
                                          what they say now
 
 1. Every external link in the guide, README, CONTRIBUTING, and home page must
-   answer. Sites that block robots (403, 429) are listed, not failed.
+   answer. A link that fails is tried once more after a short wait. Sites that
+   block robots (403, 429) are listed, not failed.
 2. RPI's thesis pages are compared with scripts/oge-watch.json: the links in
    the page's <main> content (relative links resolved against the page) and a
    fingerprint of its text. A change means: read the page and the manual
@@ -16,7 +17,7 @@
 What this cannot see: a manual or checklist replaced at the same address.
 The documents sit behind Box links that need a browser (Box answers with a
 script-driven page, not the file), so only their links are compared, not their
-contents. The yearly review in docs/project/maintenance.md re-reads them.
+contents. The yearly review (AGENTS.md, "Rule change") re-reads them.
 
 --update records every watched page or nothing: if any page does not answer,
 answers with an error, or has no <main> content, the old oge-watch.json stays
@@ -33,6 +34,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -46,6 +48,7 @@ WATCHED = ["https://graduate.rpi.edu/academic-progress/submit-your-thesis-disser
 SOURCES = ["docs/*.md", "README.md", "CONTRIBUTING.md", "site/index.html"]
 AGENT = "Mozilla/5.0 (compatible; rpi-thesis-toolkit health check)"
 TIMEOUT = 30
+RETRY_WAIT = 30  # seconds before a failed link is tried again
 ACT = ("To act on an RPI page change: read the page and the manual again, update "
        "docs/project/requirements.md if a rule moved, then run "
        "`python3 scripts/health.py --update` and commit scripts/oge-watch.json.")
@@ -72,6 +75,15 @@ def get(url):
         return error.code, ""
     except Exception:  # DNS, TLS, timeout
         return 0, ""
+
+
+def link_status(url, wait=RETRY_WAIT, sleep=time.sleep):
+    """HTTP status of an external link; a failure is tried once more after wait."""
+    status = get(url)[0]
+    if status in (200, 401, 403, 429):
+        return status
+    sleep(wait)
+    return get(url)[0]
 
 
 def links():
@@ -218,7 +230,7 @@ def main(argv=None):
 
     urls = links()
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(lambda u: (u, get(u)[0]), urls))
+        results = list(pool.map(lambda u: (u, link_status(u)), urls))
     blocked = [u for u, s in results if s in (401, 403, 429)]
     broken = [(u, s) for u, s in results if s not in (200, 401, 403, 429)]
     report += [f"- Broken link ({s or 'no answer'}): {u}" for u, s in broken]

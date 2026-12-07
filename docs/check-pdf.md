@@ -25,13 +25,13 @@ Each point gets one result, and the points to look at come first:
 | Result | What it means | What to do |
 | --- | --- | --- |
 | **Looks right** | Measured, and nothing to look at. | Nothing. |
-| **Differs from the manual's wording** | A small difference, such as page numbers a little closer to the edge than 0.75 in. The result gives both values. | Follow the manual where you can; if unsure, ask OGE. It has not passed. |
+| **Differs from the manual's wording** | A small difference, such as page numbers a little closer to the edge than {{measure:page-number-edge}}. The result gives both values. | Follow the manual where you can; if unsure, ask OGE. It has not passed. |
 | **Look at this** | A clear difference from the manual, or a fact worth a look. The details name the PDF page. | Fix it, or check the page by eye. |
 | **Could not tell** | This point could not be measured in this PDF (for example, no contents page found, or a page with no text, such as a scan). It says why. | Check the point by eye. It has not passed. |
 | **Information** | A fact about the file, not a rule. | Nothing, unless it surprises you. |
 
 **Show PDF page** draws the page from your PDF with the checker's lines on
-it: the 1 in margins (dashed), the 0.75 in page-number lines (dotted), and a
+it: the {{measure:margin}} margins (dashed), the {{measure:page-number-edge}} page-number lines (dotted), and a
 box around what the point is about. **Print or save the result**, below the
 results, makes a record with the file name, date, and toolkit version, handy
 when you ask a question. A long PDF takes a while; **Cancel the check** stops
@@ -46,13 +46,13 @@ thesis.
 
 | Point | What the page measures | Manual |
 | --- | --- | --- |
-| Paper size | Every page is US letter, 8.5 × 11 in (upright or sideways). | §2.2 p. 16 |
+| Paper size | Every page is US letter, {{measure:paper-width}} × {{measure:paper-height}} (upright or sideways). | §2.2 p. 16 |
 | Same page size | Every page has the same size. | §2.2 p. 16 |
 | Page numbering | The title page shows no number; the front matter, the contents included, is numbered ii, iii, … in lowercase Roman numerals; the first page of Chapter 1 is page 1, and numbers then run on without gaps. A last page without a number, such as a notice page a library adds, is noted in the details. | §1.1 p. 1; §2.2 p. 16 |
 | Page-number position | Bottom center on front matter and on the first page of each chapter, the references, and each appendix; top right on other pages. | §2.2 pp. 16-17 |
-| Page-number distance | Each number is 0.75 in from the edge. A distance between 0.3 in and 1.2 in is reported as differing from the manual's wording; one closer or farther, as a point to look at. | §2.2 pp. 16-17 |
-| Level-1 headings | A page that starts a chapter, the references, an appendix, or a front-matter section starts its heading at the top margin, not lower. On a PDF made with this toolkit, the heading must sit exactly where the class puts it; on another PDF, a heading a little lower (down to 1.5 in from the top edge) is reported as differing from the manual's wording. | §2.2 |
-| Side margins | No text reaches into the 1 in left or right margin. Text up to 0.125 in into it is reported as differing from the manual's wording. | §2.2 p. 16 |
+| Page-number distance | Each number is {{measure:page-number-edge}} from the edge. A distance between {{measure:page-number-near}} and {{measure:page-number-far}} is reported as differing from the manual's wording; one closer or farther, as a point to look at. | §2.2 pp. 16-17 |
+| Level-1 headings | A page that starts a chapter, the references, an appendix, or a front-matter section starts its heading at the top margin, not lower. On a PDF made with this toolkit, the heading must sit exactly where the class puts it; on another PDF, a heading a little lower (down to {{measure:heading-far}} from the top edge) is reported as differing from the manual's wording. | §2.2 |
+| Side margins | No text reaches into the {{measure:margin}} left or right margin. Text up to {{measure:margin-overrun}} into it is reported as differing from the manual's wording. | §2.2 p. 16 |
 | Contents entries | Each contents entry matches a heading on the page it names, line for line, not words inside a paragraph. A title may wrap at different words, and a "CHAPTER 1" line above the title on the page matches "1. TITLE" in the contents. | §1.3 p. 4 |
 | Headings in the contents | Every level-1 heading after the contents has its own contents entry; an entry for its first section does not count. | §1.3 p. 4 |
 | Fonts | Information: every font is embedded in the PDF, so it looks the same on any computer. | none |

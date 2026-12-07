@@ -4,6 +4,34 @@ How to write anything a student or contributor reads: the guide in `docs/`,
 the front-door pages, the website, LaTeX comments, issue forms, and error
 messages. When in doubt, choose the plainer sentence.
 
+## The promise
+
+**Draft anywhere, format once.** Students write where they and their advisor
+are comfortable (Word, Google Docs, Markdown, LaTeX), bring the words into the
+starter, and the class handles RPI's formatting. Ship the small thing that
+removes a real obstacle; cut anything a student would not miss. Suggest a
+local editor with a LaTeX extension that builds on save (VS Code with LaTeX
+Workshop is the worked example) or Overleaf: edit, save, see the PDF, with no
+student step that needs a terminal or knowing what Biber is. These are
+suggestions, never the only way.
+
+The home page gives the message, one big-picture drawing, six task cards
+("What are you working on?"), and the guide in five stops. The header has
+three doors, **Guide**, **Toolbox**, **Help**, so each visitor reaches their
+next step in one or two clicks:
+
+| Visitor | First click | Then |
+| --- | --- | --- |
+| First-time student | Guide | Overleaf or your computer, first compile |
+| Draft written elsewhere | Toolbox: Convert to LaTeX | Paste, convert, place into the starter |
+| Already uses LaTeX | Home: just the class | Swap the class, compile |
+| Stuck on an error | Help | Explain my error, or Fixing problems |
+| Advisor or OGE reviewer | Toolbox: Check your PDF | Reviewer checklist |
+| Contributor | Footer: Contribute | The form, an issue, or the agent prompt |
+
+For anything people will see, show the maintainer two or three concrete
+options (screenshots or mockups) and pick together.
+
 ## A toolkit, not a course
 
 Students come here to finish a thesis, not to learn LaTeX from scratch. Think

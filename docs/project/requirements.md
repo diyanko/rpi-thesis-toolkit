@@ -259,6 +259,10 @@ from RPI ITS; files dated 2018); it is not part of this project.
 
 ## Needs OGE confirmation
 
+When OGE settles a point, the entry leaves this list: the rule row cites the
+manual, or the entry says "Confirmed (Mon YYYY)" with the outcome, quoting and
+naming no one ([private OGE feedback](../../AGENTS.md#private-oge-feedback)).
+
 - **"CONTENTS" title**: wording from RPI's official template; the manual and
   FC call the page "Table of Contents". Kept (manual not explicit). Question:
   are "CONTENTS" and "TABLE OF CONTENTS" both acceptable?
@@ -327,7 +331,7 @@ from RPI ITS; files dated 2018); it is not part of this project.
 Do not replace working requirements from a search result or an automatically
 scraped excerpt. Read the current primary document, compare with this map,
 record its version and source, change the class/examples where needed, then
-compile and inspect representative PDFs. See [the review process](maintenance.md#review-a-requirement-change).
+compile and inspect representative PDFs. See [the review process](../../AGENTS.md#recipes).
 Keep changing administrative information, contacts, deadlines, plan limits,
 and download URLs linked to official pages instead of freezing them in code.
 Maintainers compare with a local copy of RPI's template in `_local/legacy/`.

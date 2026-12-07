@@ -53,7 +53,7 @@ Not sure LaTeX suits you? Read [why LaTeX](how-it-works.md#why-latex-for-a-thesi
 
 <!-- Maintainer: scripts/bump.py moves the download link in this step and
 the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
-do not match the release (maintenance.md, "Make a release"). The landing
+do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
 <p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.10.3/rpi-thesis-starter-v0.10.3.zip">Download the starter (ZIP)</a></p>
@@ -314,16 +314,9 @@ sketch of the title page.
 *In words:* each setting fills one place on the title page; the class adds
 the fixed wording and the seal.
 
-| Setting | What to write |
-| --- | --- |
-| `title` | Normal capitalization; the title page prints capitals |
-| `author` | Your full name |
-| `degree` | `doctoral`, `masters`, or `engineering-doctorate` |
-| `department` | Your full department name, e.g. `Department of Physics, Applied Physics and Astronomy` |
-| `graduation-month` | `May`, `August`, or `December`: when you graduate, not when you submit |
-| `graduation-year` | Four digits, e.g. `2027` |
-| `copyright-page` | `true` adds the optional copyright page (page ii; {{cite:copyright-page}}); read that part of the current OGE manual before choosing |
-| `list-of-tables`, `list-of-figures` | Keep `auto`: each list appears only if you have tables (or figures) |
+{{settings-table:title,author,degree,department,graduation-month,graduation-year,copyright-page,list-of-tables,list-of-figures}}
+
+The copyright page is optional ({{cite:copyright-page}}).
 
 <!-- TODO(verify): re-read the current manual §1.2, printed p. 3, before describing any connection between the optional copyright page and copyright registration. -->
 

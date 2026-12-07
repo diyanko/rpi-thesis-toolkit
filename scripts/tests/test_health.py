@@ -162,5 +162,27 @@ class WatchTest(unittest.TestCase):
         self.assertIn("removed link: " + self.base + "/files/manual-old.pdf", joined)
 
 
+class LinkRetry(unittest.TestCase):
+    def status(self, answers):
+        calls, waits = [], []
+
+        def fake_get(url):
+            calls.append(url)
+            return answers[len(calls) - 1], ""
+        saved, health.get = health.get, fake_get
+        try:
+            return health.link_status("https://example.org", wait=7, sleep=waits.append), len(calls), waits
+        finally:
+            health.get = saved
+
+    def test_failed_link_is_tried_once_more(self):
+        self.assertEqual(self.status([0, 200]), (200, 2, [7]))
+        self.assertEqual(self.status([503, 404]), (404, 2, [7]))
+
+    def test_working_or_blocked_link_is_not_retried(self):
+        self.assertEqual(self.status([200]), (200, 1, []))
+        self.assertEqual(self.status([403]), (403, 1, []))
+
+
 if __name__ == "__main__":
     unittest.main()
