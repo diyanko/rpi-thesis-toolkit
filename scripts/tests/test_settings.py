@@ -145,6 +145,8 @@ class Browser(unittest.TestCase):
                                      ("graduation-year", "2027 ", "Graduation year must have four digits"),
                                      ("graduation-year", "202", "Graduation year must have four digits"),
                                      ("degree-name", " ", "Missing degree in metadata.tex"),
+                                     ("list-of-tables", "True", 'Unknown list-of-tables choice "True"'),
+                                     ("list-of-figures", "yes", 'Unknown list-of-figures choice "yes"'),
                                      ("Title", "a title", 'Unknown setting "Title"'),
                                      ("toString", "value", 'Unknown setting "toString"')):
             with self.subTest(key=key, value=value):
