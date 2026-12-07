@@ -1,76 +1,36 @@
 # Maintaining the toolkit
 
-Reference for the person who looks after the RPI Thesis Toolkit (an
-unofficial, community-made project) and the AI agents that draft most changes.
-Students never need this page and it is not in the student ZIP. Every step to
-follow (the development cycle, releases, recipes) is in
-[AGENTS.md](../../AGENTS.md), the only process document; this page explains
-how things work and never repeats a step. `CLAUDE.md` only points to
-`AGENTS.md`. The current version and its validation record are in
-[CHANGELOG.md](../../CHANGELOG.md).
+Reference for the maintainer and the AI agents that draft most changes: how
+things work, not what to do. The process is [AGENTS.md](../../AGENTS.md), and
+this page never repeats it. Students never need this page; it is not in the
+student ZIP.
 
-Other pages in this folder: [style-guide.md](style-guide.md) (any text a
-student reads), [requirements.md](requirements.md) (each OGE rule, how the
-class meets it, differences from RPI's official LaTeX template, open
-questions for OGE), [attribution.md](attribution.md) (what is ours and what is
-not), [components.md](components.md) (every website component on one page),
-`sources.json` (OGE documents and helper websites reviewed, with dates), and
-`upstream-files.json` (hashes of RPI's original template, compared by
-`scripts/check.py` when `_local/legacy/` exists).
+Also in this folder: `sources.json` (OGE documents and helper websites
+reviewed, with dates) and `upstream-files.json` (hashes of RPI's original
+template, compared by `scripts/check.py` when `_local/legacy/` holds a copy
+from RPI ITS's [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation)).
 
-## Where things live
+## Layout notes
 
-Everything is in one of three places. If a file fits none of them, ask before
-adding it.
-
-**Public source (tracked):**
-
-| What | Where |
-| --- | --- |
-| Starter thesis files | `main.tex`, `metadata.tex`, `preamble.tex`, `references.bib`, `frontmatter/`, `chapters/`, `appendices/`, `figures/` |
-| Formatting | `rpi-thesis.cls`; `assets/README.md` (how students get the seal; the seal is never committed) |
-| Student guide | `docs/*.md`, `docs/diagrams/`, `cheatsheet/` |
-| Front-door pages | `README.md`, `CONTRIBUTING.md`, `CREDITS.md`, `CHANGELOG.md`, `LICENSE.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff` |
-| Maintainer docs | `docs/project/`, `AGENTS.md`, `CLAUDE.md`, `.github/` templates |
-| Website | `site/` (templates, CSS, fonts, `site.json` settings) |
-| Scripts and CI | `scripts/`, `.github/workflows/` |
-| Outreach print material (handout, poster) | `outreach/` (PDFs built by `scripts/outreach.py` into `build/outreach/`) |
-| Student editor settings | `.vscode/settings.json`, `.vscode/extensions.json` (shipped in the ZIP) |
-
-**How the class is organized.** `rpi-thesis.cls` has numbered sections, one
-per group of rules. Each opens with a banner naming its rule ids
-(`% Rules: ...`) from `docs/project/requirements.md`, whose "cls §N" column
-points back, so a rule can be traced in both directions. Every fixed size says
-whether it comes from RPI's template or is this project's choice. Student
-input enters only through `\thesissetup` and `\committeemember` (section 10)
-and is checked before anything prints. `check.py` covers page structure;
-`regressions.py` covers bibliography styles, AMS symbols, the class-only
-recipe, the contents stress test, and the build helper's messages.
-
-**Generated (never tracked):** every `.html` page, all PDFs, `build/`,
-`dist/site/`, and `dist/*.zip`. Delete stray `.html` files next to Markdown,
-and PDFs or LaTeX working files outside `build/`.
-
-**Local only (ignored, never published):**
-
-| What | Where |
-| --- | --- |
-| Notes, prototypes, agent scratch files | `_local/` |
-| Downloaded OGE manuals and checklists | `_local/oge/` (read them from the official page; never commit or mirror) |
-| RPI's original LaTeX template, for comparison | `_local/legacy/` (from RPI ITS's [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation)) |
-| The RPI seal, to compile the sample | `assets/rpi-seal.jpg` (each student downloads it) |
-| Agent and editor settings | `.claude/`, `.codex/`, `.idea/`, `.venv/`, `__pycache__/` |
-
-Guide stages and page order are defined once, in `NAV` at the top of
-`scripts/build_site.py`. The guide list in `README.md` follows the same stages
-by hand. The home page (`site/index.html`) links pages from its three cards
-(Start, Tools, Help) by hand; its "What's new" line comes from `CHANGELOG.md`.
-
-Help arrives through GitHub Issues (the forms in `.github/ISSUE_TEMPLATE/`)
-and one no-sign-in help and feedback form. The form's URL lives only in the
-"Ask for help" section of `docs/troubleshooting.md`; every other page links to
-that section. The repository is on the owner's personal GitHub account; do not
-hard-code an organization name.
+- **The class** has numbered sections, one per group of rules. Each opens
+  with a banner naming its rule ids (`% Rules: ...`) from the
+  [requirements map](requirements.md), whose "cls §N" column points back.
+  Every fixed size says whether it comes from RPI's template or is this
+  project's choice. Student input enters only through `\thesissetup` and
+  `\committeemember` (section 10) and is checked before anything prints.
+- **Also tracked:** `outreach/` (handout and poster, built by
+  `scripts/outreach.py` into `build/outreach/`), `services/` (the download
+  counter), and `.vscode/` student editor settings (shipped in the ZIP).
+  Stray `.html` files next to Markdown, and PDFs or LaTeX working files
+  outside `build/`, are leftovers: delete them.
+- **Pages:** guide order is `NAV` in `scripts/build_site.py`; the guide list
+  in `README.md` follows it by hand, and the home page (`site/index.html`)
+  links pages from its three cards by hand. Its "What's new" line comes from
+  `CHANGELOG.md`.
+- **Help** arrives through the issue forms in `.github/ISSUE_TEMPLATE/` and
+  one no-sign-in form, whose URL lives only in the "Ask for help" section of
+  `docs/troubleshooting.md`. The repository is on the owner's personal GitHub
+  account; do not hard-code an organization name.
 
 ## RPI materials
 
@@ -89,7 +49,7 @@ redistribute RPI artwork.
 
 ## Verification internals
 
-What to run is in [AGENTS.md](../../AGENTS.md#development-cycle). How it works:
+What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
 
 - **Modes:** `quick` (hygiene and the website without previews), `full`
   (the default, and what CI runs), and `release` (full plus a strict publish
@@ -160,14 +120,6 @@ every `\thesissetup` key and starter command keeps working (a rename keeps the
 old name as an alias that warns); and if an update truly needs a change
 elsewhere, the change-log entry gives the exact edit.
 
-## Review a requirement change
-
-The steps are the "Review a requirement change" recipe in
-[AGENTS.md](../../AGENTS.md#recipes). Reviewed OGE documents are recorded in
-`sources.json` and the [requirements map](requirements.md); the health check
-(below) does not notice a manual replaced at the same address, so the yearly
-review re-reads the documents.
-
 ## The website
 
 Markdown is the only source; HTML is generated and never edited or committed.
@@ -214,7 +166,8 @@ writes the ZIPs to `dist/`.
   `?measurement=off` sets it before the beacon loads, and removes the query
   from the address. Configure this separately in each maintainer browser.
   Global Privacy Control, Do Not Track, browser automation, local previews,
-  and offline builds send no measurements. Clearing browser data clears the
+  and offline builds send no measurements; downloaded thesis files carry no
+  telemetry. Clearing browser data clears the
   opt-out. The Google ownership tag runs no code and appears only on the
   online homepage. Update the privacy notice with any measurement change.
   Cloudflare reports aggregate traffic, countries, referrers and performance;
@@ -364,6 +317,7 @@ Until then, do not call a release compliant, approved, or fully tested.
 
 ## Roadmap and not yet covered
 
+Tracked as [GitHub issues](https://github.com/diyanko/rpi-thesis-toolkit/issues).
 Each item needs source evidence where formatting is involved, a short tested
 example, and focused validation before it reaches students.
 
@@ -388,8 +342,10 @@ system, and toolkit version; keep private research out; offer opt-in credit in
 For OGE: the MS and doctoral sample PDFs, a link to the source, the
 requirements map, source dates, and known gaps. Useful questions: title-page
 details and seal, spacing, font, section order, and common rejection patterns.
-Keep community maintenance independent unless a formal agreement is made, and
-record any feedback with the version it applies to.
+Keep community maintenance independent unless a formal agreement is made.
+What OGE says is handled as in
+[private OGE feedback](../../AGENTS.md#private-oge-feedback), noting
+privately the toolkit version it applies to.
 
 ## Handing over the project
 
@@ -399,7 +355,7 @@ record any feedback with the version it applies to.
   hand, and `CITATION.cff` has its own copy).
 - Hand over the help and feedback form and its response sheet.
 - Confirm no RPI-owned files are tracked and the new maintainer knows
-  [the principles](../../AGENTS.md#principles).
+  [the non-negotiables](../../AGENTS.md#non-negotiables).
 - Run `verify.py` once on their computer; review open issues and every
   `TODO(verify)` marker.
 - Add the outgoing maintainer to [CREDITS.md](../../CREDITS.md#people), with
