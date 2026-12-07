@@ -1732,7 +1732,7 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         write_sitemap(site, destination)
         write_llms(site, destination)
         site.errors.extend(validate_search(destination, site.url, site.meta))
-    if site.build_id:  # read by scripts/release.py live
+    if site.build_id:  # read by the live check in .github/workflows/build.yml
         (destination / BUILD_FILE).write_text(f"commit={site.build_id}\nrelease={RELEASE_TAG}\n", encoding="utf-8")
     elif publish:
         site.errors.append("--publish needs the commit SHA for build.txt: build inside a Git "

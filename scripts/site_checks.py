@@ -22,7 +22,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.png|webp, og-image.png,
                                               # sitemap.xml, robots.txt, llms.txt, build.txt and the named scripts below
 # Online only: "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every online
-# page also carries <meta name="rpi-thesis-build" content="SHA">; release.py reads both.
+# page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
 # The "Check your PDF" page (docs/check-pdf.md) reads a student's PDF in the
 # browser: ui.js (the page), core.js (the checks), and Mozilla's pdf.js, kept
