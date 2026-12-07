@@ -1,10 +1,16 @@
+---
+description: Check a thesis or dissertation PDF, made with any program, against OGE's manual for paper size, page numbers, headings, margins, contents, and fonts.
+---
+
 # Check your PDF
 
-Choose your thesis or dissertation PDF, made with any program. The page
-measures paper size, page numbers, headings, side margins, the contents, and
-fonts against OGE's *Dissertation and Thesis Manual*. It is not an OGE
-review, so use the [final PDF checklist](submission.md#final-pdf-checklist)
-too.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** choose your PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
+- **Checks:** paper size, page numbers, headings, side margins, the contents, and fonts.
+- **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist).
+
+</div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page reads your PDF in your browser, with Mozilla's free pdf.js, served from this website.</p>
 

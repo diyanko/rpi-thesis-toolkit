@@ -1,10 +1,15 @@
+---
+description: Get the newest formatting for a thesis or dissertation by replacing one file, rpi-thesis.cls, without touching your writing.
+---
+
 # Update your thesis
 
-For a thesis or dissertation that already compiles with this toolkit: get
-the newest formatting without touching your writing. Formatting fixes arrive
-in one file, `rpi-thesis.cls` (the *class file*). Your chapters,
-`metadata.tex`, and `references.bib` stay as they are
-([why](how-it-works.md#your-words-and-your-formatting-are-separate)).
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** replace one file, `rpi-thesis.cls`, to get the newest formatting; your chapters, `metadata.tex`, and `references.bib` stay as they are ([why](how-it-works.md#your-words-and-your-formatting-are-separate)).
+- **You need:** a thesis that already compiles with this toolkit, and a few minutes to compare the PDF.
+
+</div>
 
 <p class="tool-actions"><a class="button" data-icon="download" href="https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls">Download the newest rpi-thesis.cls</a></p>
 

@@ -4,10 +4,13 @@ description: Four checks in order before a thesis or dissertation goes to OGE, e
 
 # Before you submit
 
-For master's and doctoral students with a complete draft, before a
-preliminary formatting review or the final upload: four checks, in order.
-Each names the tool that helps; every tool is optional, and the list works
-on paper too. The ticks are not saved.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** run four checks in order, each with the tool that helps.
+- **When:** before OGE's preliminary formatting review, and again before the final upload.
+- **You need:** a complete draft. Every tool is optional, and the ticks are not saved.
+
+</div>
 
 Writing in Word or another app? [Check your PDF](check-pdf.md) reads any
 PDF, so steps 3 and 4 help you too.

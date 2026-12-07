@@ -1,8 +1,15 @@
+---
+description: Fill in your title page details and copy the settings block for metadata.tex, with a sketch of the title page. Nothing is uploaded.
+---
+
 # Settings builder
 
-Fill in your title page details, or start from the `metadata.tex` you have;
-the page writes the settings block. Type plain text: `&` and `%` are handled
-for you.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** fill in your title page details, or start from your `metadata.tex`, and copy the settings block.
+- **Type:** plain text; `&` and `%` are handled for you.
+
+</div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The form and any file you choose stay in your browser and clear when you leave the page.</p>
 
