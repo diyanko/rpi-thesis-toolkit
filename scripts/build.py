@@ -177,7 +177,8 @@ def active_sources(root, main="main.tex"):
                     one = one.strip()
                     if command == "bibliography" and not one.endswith(".bib"):
                         one += ".bib"
-                    if one and "\\" not in one and not re.match(r"[a-z]+://", one):
+                    # A macro parameter (#1, in a class) or a command: not a file name.
+                    if one and "\\" not in one and "#" not in one and not re.match(r"[a-z]+://", one):
                         scan.assets.append((where, one, "bib"))
             else:
                 for one in target.split(","):
