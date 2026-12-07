@@ -95,6 +95,9 @@ $endfor$
 $for(menu_tools)$
         <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.icon$<span><span class="nav-menu-name">$it.label$</span> <span class="nav-menu-blurb">$it.blurb$</span></span></a></li>
 $endfor$
+$if(menu_tools_all)$
+        <li class="nav-menu-all"><a href="$menu_tools_all.href$"$if(menu_tools_all.current)$ aria-current="page"$endif$>$menu_tools_all.label$</a></li>
+$endif$
       </ul>
     </details>
 $if(menu_quick)$

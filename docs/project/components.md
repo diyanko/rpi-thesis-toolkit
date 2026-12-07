@@ -32,7 +32,7 @@ not the one spot where it showed up.
 - **No media queries inside images.** Themed drawings come as fixed light and
   dark copies, chosen by the page.
 
-<p class="page-tag"><span class="tag tag-start">Start here</span> <span class="tag tag-now">Need now</span> <span class="tag tag-draft">If you have a draft</span> <span class="tag tag-stuck">When stuck</span> <span class="tag tag-later">Need later</span> <span class="tag tag-optional">Optional</span></p>
+<p class="page-tag"><span class="tag tag-start">Start here</span> <span class="tag tag-now">Need now</span> <span class="tag tag-draft">If you have a draft</span> <span class="tag tag-stuck">When stuck</span> <span class="tag tag-later">Before you submit</span> <span class="tag tag-optional">Optional</span></p>
 
 ## Headings and text
 

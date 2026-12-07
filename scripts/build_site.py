@@ -61,16 +61,21 @@ NAV = [
         ("writing", "Writing basics", True),
         ("citations", "Citations", True),
         ("troubleshooting", "Fixing problems", True),
+        ("before-you-submit", "Before you submit", False),
         ("submission", "Submitting", True),
     ]),
     ("Go further", [
         ("how-it-works", "How it works", False),
         ("bring-your-draft", "Bring your draft", False),
         ("going-further", "Going further", False),
+        ("update-your-thesis", "Update your thesis", False),
         ("reviewer-checklist", "Reviewer checklist", False),
     ]),
     # Only tools that exist; each is also linked from the page where it helps most.
+    # The first entry (TOOLS_OVERVIEW) lists the others in the order a thesis needs
+    # them; the header's Tools menu shows it as its last line, without a doodle.
     ("Tools", [
+        ("tools", "Tools overview", False),
         ("settings-builder", "Settings builder", False),
         ("convert-to-latex", "Convert to LaTeX", False),
         ("check-references", "Check your references", False),
@@ -93,6 +98,7 @@ TOOL_HOME = {"settings-builder": "get-started", "convert-to-latex": "bring-your-
 # Each becomes a small page that forwards without JavaScript (online site only).
 MOVED = {"bring-your-work-in": "convert-to-latex"}
 QUICK = ("how-do-i", "How do I…?", True)
+TOOLS_OVERVIEW = "tools"
 # When a student needs each page, shown as a small tag under the page title.
 # The sidebar lists pages without tags (SIDEBAR_TAGS is empty): its numbers and
 # stage names already give the order, and tags of different widths made the
@@ -103,8 +109,9 @@ TAGS = {
     "Need now": ("now", ["writing", "citations"]),
     "If you have a draft": ("draft", ["bring-your-draft", "convert-to-latex"]),
     "When stuck": ("stuck", ["troubleshooting", "how-do-i", "explain-my-error"]),
-    "Need later": ("later", ["submission"]),
-    "Optional": ("optional", ["settings-builder", "how-it-works", "going-further", "check-pdf", "check-references", "reviewer-checklist"]),
+    "Before you submit": ("later", ["before-you-submit", "check-references", "check-pdf", "submission"]),
+    "Optional": ("optional", ["tools", "settings-builder", "how-it-works", "going-further", "update-your-thesis",
+                              "reviewer-checklist"]),
 }
 PAGE_TAGS = {page: (tag, css) for tag, (css, pages) in TAGS.items() for page in pages}
 SIDEBAR_TAGS = set()
@@ -1182,9 +1189,12 @@ class Site:
         guide_menu = [entry for entry in (guide_item(name, label) for name, label, _ in
                       groups_by_name["Core path"][1:] + groups_by_name["Go further"]) if entry]
         tools_menu = []
+        tools_all = None
         for name, label, _ in groups_by_name["Tools"]:
             entry = guide_item(name, label)
-            if entry:
+            if entry and name == TOOLS_OVERVIEW:
+                tools_all = {**entry, "label": "All tools, in order"}
+            elif entry:
                 icon, blurb = home_tool(name)
                 tools_menu.append({**entry, "icon": icon, "blurb": blurb})
         values = {
@@ -1203,7 +1213,8 @@ class Site:
             "menu_guide": guide_menu,
             "menu_guide_current": any(entry.get("current") for entry in guide_menu),
             "menu_tools": tools_menu,
-            "menu_tools_current": any(entry.get("current") for entry in tools_menu),
+            "menu_tools_all": tools_all,
+            "menu_tools_current": any(entry.get("current") for entry in tools_menu + [tools_all or {}]),
             "menu_quick": quick,
             "project": [
                 item(self.pages[path], label)

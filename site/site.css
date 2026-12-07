@@ -503,6 +503,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .nav-menu-icon { width: 30px; height: 30px; flex: none; margin-top: 2px; }   /* the tool's doodle from the home page */
 .nav-menu-name { display: block; font-weight: 700; }
 .nav-menu-blurb { display: block; font-size: 0.85rem; color: var(--muted); }
+.nav-menu-all { margin-top: 4px; padding-top: 4px; border-top: 1.5px dashed var(--line); }   /* "All tools, in order": the overview page */
+.site-nav .nav-menu-tools .nav-menu-all a { padding-left: 54px; font-weight: 700; }   /* lines up with the tool names */
 @media (max-width: 700px) {   /* phones: the menu opens across the header, under the links */
   .nav-menu { position: static; }
   .nav-menu-list { left: var(--gutter); right: var(--gutter); top: 100%; width: auto; max-width: none; }

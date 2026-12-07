@@ -65,18 +65,20 @@ The toolkit follows the manual edition recorded in the
 
 ## Final PDF checklist
 
-Check [what OGE commonly flags](#what-oge-commonly-flags), then complete this list. Two optional tools help: [Check your PDF](check-pdf.md) measures a few of these points, and [Check your references](check-references.md) looks through `references.bib`. The ticks are not saved: they reset when you leave the page, so copy the list somewhere if you want to keep your progress.
+Check [what OGE commonly flags](#what-oge-commonly-flags), then complete this list. [Before you submit](before-you-submit.md) puts the tools that help in order: [Check your references](check-references.md) looks through `references.bib`, and [Check your PDF](check-pdf.md) measures a few of these points. The ticks are not saved: they reset when you leave the page, so copy the list somewhere if you want to keep your progress.
 
 - [ ] Every sample paragraph, placeholder, and invented example is gone.
 - [ ] Built with a [clean recompile](troubleshooting.md#clean-recompile), with any `\includeonly` line commented out again.
 - [ ] On Overleaf, the compile mode is back to **Normal** (not **Fast draft**), and every figure and the seal show in the PDF.
 - [ ] If you use the optional build helper, its pre-submission hints are resolved.
 - [ ] No bold citation keys or **??** anywhere; no missing characters.
+- [ ] Ran the final PDF through [Check your PDF](check-pdf.md) and fixed or
+  checked every point it flagged.
 - [ ] Contents and lists include figures and tables in the appendices.
 - [ ] Reviewed newer class changes and applied any formatting fixes your thesis
   needs: [Check your PDF](check-pdf.md) names the version that made your PDF;
   read the [changelog](../CHANGELOG.md) entries since then, starting with
-  **Changes your PDF?** ([update safely](going-further.md#update-the-formatting-safely)).
+  **Changes your PDF?** ([update your thesis](update-your-thesis.md)).
 
 A successful compile proves only that LaTeX made a PDF. Archive the final
 source, the exact PDF you submitted, and your permission documents in two
