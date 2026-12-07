@@ -357,8 +357,10 @@ article alone.
 ## Optional sections
 
 - To drop the acknowledgments or appendices, follow the comments in `main.tex`.
-- If you have no tables (or no figures) anywhere, including appendices, set
-  `list-of-tables` (or `list-of-figures`) to `false` in `metadata.tex`.
+- The list of tables (or figures) appears only if you have a table (or
+  figure) somewhere, appendices included: `list-of-tables = auto` in
+  `metadata.tex`. After you add or remove the first one, compile once more
+  if the contents page numbers look off (Overleaf and latexmk do this for you).
 - Keep the abstract and the contents.
 
 ## Helpers for common tasks

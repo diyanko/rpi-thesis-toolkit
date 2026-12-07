@@ -282,7 +282,7 @@ the fixed wording and the seal.
 | `graduation-month` | `May`, `August`, or `December`: when you graduate, not when you submit |
 | `graduation-year` | Four digits, e.g. `2027` |
 | `copyright-page` | `true` adds the optional copyright page (page ii; {{cite:copyright-page}}); read that part of the current OGE manual before choosing |
-| `list-of-tables`, `list-of-figures` | `true` unless you have no tables (or figures) |
+| `list-of-tables`, `list-of-figures` | Keep `auto`: each list appears only if you have tables (or figures) |
 
 <!-- TODO(verify): re-read the current manual §1.2, printed p. 3, before describing any connection between the optional copyright page and copyright registration. -->
 
