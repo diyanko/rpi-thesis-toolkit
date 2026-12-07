@@ -35,7 +35,8 @@ class Triage(unittest.TestCase):
         for kind, name, where, *_ in items:
             path, number = where.rsplit(":", 1)
             line = (ROOT / path).read_text(encoding="utf-8").splitlines()[int(number) - 1]
-            self.assertTrue(name in line or kind == "guide", where)
+            # A generated known problem ("undefined-" + package) points at the line that makes it.
+            self.assertTrue(name in line or name.rsplit("-", 1)[0] + '-" +' in line or kind == "guide", where)
 
     def test_feedback_reaches_the_right_item(self):
         for feedback, expected in (("page numbers sit too low on chapter pages", "page-number-position"),

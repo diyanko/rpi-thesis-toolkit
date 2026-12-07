@@ -57,7 +57,9 @@ def candidates():
     import build  # the build helper; importing it runs nothing
     source = lines("scripts/build.py")
     for entry in build.KNOWN_PROBLEMS:
-        number = next((n for n, line in enumerate(source, 1) if f'"id": "{entry["id"]}"' in line), 0)
+        # Generated entries ("id": "undefined-" + package) point at the line that makes them.
+        number = next((n for n, line in enumerate(source, 1) if f'"id": "{entry["id"]}"' in line), 0) or next(
+            (n for n, line in enumerate(source, 1) if f'"id": "{entry["id"].rsplit("-", 1)[0]}-" +' in line), 0)
         found.append(("known-problem", entry["id"], f"scripts/build.py:{number}",
                       entry.get("message") or entry.get("symptom", ""),
                       " ".join(str(entry.get(k, "")) for k in ("id", "message", "symptom", "means", "fix")),

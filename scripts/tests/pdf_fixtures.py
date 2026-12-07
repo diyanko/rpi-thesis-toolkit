@@ -100,7 +100,8 @@ FIXTURES = {
         "chapters/01-introduction.tex": [("\\section{Research question}", "\\section{1.1 Research question}")],
         "chapters/03-conclusion.tex": [("\\chapter{CONCLUSION}", "\\chapter{CHAPTER 3: CONCLUSION}")]}),
     # a list of tables with no entries,
-    "empty-list": ("pdf", True, {"preamble.tex": "\\captionsetup[table]{list=no}\n"}, {}),
+    "empty-list": ("pdf", True, {"preamble.tex": "\\captionsetup[table]{list=no}\n"}, {
+        "metadata.tex": [("list-of-tables = auto", "list-of-tables = true")]}),
     # and 1.5 line spacing in the body.
     "one-half-spacing": ("pdf", True, {"preamble.tex": "\\AtBeginDocument{\\onehalfspacing}\n"}, {}),
     # Long enough to cancel while it is read.
