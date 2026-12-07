@@ -46,7 +46,7 @@ this project.
 ## One flow for every visitor
 
 The home page gives the message, one big-picture drawing, six task cards
-("Common tasks"), and the guide in five stops. The
+("What are you working on?"), and the guide in five stops. The
 header has three doors: **Guide**, **Toolbox**, **Help**. Each visitor
 reaches their next step in one or two clicks.
 

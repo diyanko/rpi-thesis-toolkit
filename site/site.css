@@ -678,7 +678,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 
 /* Home page: the message with the two ways to start and one drawing; six
-   task cards ("Common tasks"); the journey map; the Help and Learn more
+   task cards ("What are you working on?"); the journey map; the Help and Learn more
    cards; then feedback, "What's new" and "Share this guide". */
 .home-top { max-width: var(--page-max); margin: 0 auto; padding: clamp(14px, 3vw, 36px) var(--gutter) 0; }
 .home-top h1 { max-width: 20ch; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem); margin-bottom: 0.3em; }
