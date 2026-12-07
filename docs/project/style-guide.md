@@ -142,7 +142,7 @@ the full explanation in one bounded place
   start writing.
 - **Tools by task:** keep the practical helper picker visible in
   [writing basics](../writing.md#helpers-for-common-tasks), with direct links
-  from [How do I…?](../how-do-i.md) and the relevant writing steps. Drafting
+  from [Help](../help.md) and the relevant writing steps. Drafting
   choices stay in How it works; review and sharing help stay in
   [Going further](../going-further.md#common-situations), and conversion help
   in [Bring your draft](../bring-your-draft.md).
@@ -269,8 +269,8 @@ step differs by degree, say so explicitly ("Doctoral students: ...").
 ## Page or section
 
 Add a new page only for a new student task with its own goal; add it to one
-of the two groups in `NAV` in `scripts/build_site.py` (Core path, Go
-further), and to the matching card in `site/index.html` and list in
+group in `NAV` in `scripts/build_site.py` (a journey stop, Toolbox, Help, or
+Learn more), and to the matching card in `site/index.html` and list in
 `README.md`. Otherwise add a section to an existing page. Each topic has
 one canonical page; elsewhere, link to it instead of repeating it.
 

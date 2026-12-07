@@ -32,8 +32,6 @@ not the one spot where it showed up.
 - **No media queries inside images.** Themed drawings come as fixed light and
   dark copies, chosen by the page.
 
-<p class="page-tag"><span class="tag tag-start">Start here</span> <span class="tag tag-now">Need now</span> <span class="tag tag-draft">If you have a draft</span> <span class="tag tag-stuck">When stuck</span> <span class="tag tag-later">Before you submit</span> <span class="tag tag-optional">Optional</span></p>
-
 ## Headings and text
 
 Body text with a [link to another page](../writing.md), an
@@ -249,10 +247,10 @@ hand-drawn edge and shadow, with a check on the chosen side.
 per way of doing something, its title and one line on the left and one
 button on the right; stacked on phones. The Contribute page uses it.
 
-**Header menus.** Guide and Tools in the header are native `<details>` menus
-(they open without JavaScript; `site/theme.js` closes them on Esc or a click
-elsewhere). The Tools menu takes each tool's doodle and one line from the
-home page's list, so the two never disagree.
+**Header.** Three links, Start, Toolbox and Help (`HEADER` in
+`scripts/build_site.py`). The current page, or a page in that part of the
+site (`aria-current="true"`), wears the sage pill. No menus: everything works
+without JavaScript.
 
 **Release answer.** On the website's change log, each version's
 "Changes your PDF?" line becomes a stamp: No in sage, Yes in terra, Some in
@@ -266,6 +264,34 @@ A tertiary text link, used for a secondary route:
 
 Text after a horizontal rule.
 
+
+## Navigation
+
+**Breadcrumb** (`.crumbs`), above the title of every guide page: the page's
+group, then the page.
+
+<nav class="crumbs" aria-label="Breadcrumb example"><ol role="list"><li><a href="../writing.md">Write</a></li><li aria-current="page">Writing basics</li></ol></nav>
+
+**Journey strip** (`.journey-strip`), above the stop pages and the tools of a
+stop: the five stops, the current one (`aria-current="step"`) in sage. One
+compact row at every width.
+
+<nav class="journey-strip" aria-label="Journey strip example"><ol role="list"><li><a href="../get-started.md"><span class="journey-num">1</span><span class="journey-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="journey-num">2</span><span class="journey-name">Write</span></a></li><li><a href="../citations.md"><span class="journey-num">3</span><span class="journey-name">Cite</span></a></li><li><a href="../before-you-submit.md"><span class="journey-num">4</span><span class="journey-name">Check</span></a></li><li><a href="../submission.md"><span class="journey-num">5</span><span class="journey-name">Submit</span></a></li></ol></nav>
+
+**Sidebar.** Every group by name, the stops numbered; the group of the page
+lists its pages, and a stop also its tools. On phones the same list sits in
+the "Guide pages" disclosure.
+
+**Task cards** (`.task-card`, home page): a doodle from `site/doodles.html`,
+the task, one line, and what opens. The whole card is the link.
+
+<ul class="task-grid" role="list"><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Add a <span class="nw">reference</span></span><span class="task-blurb">One short line about the task.</span><span class="task-kind">Guide</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">One short line about the task.</span><span class="task-kind">Tool, in your browser</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Check before <span class="nw">submitting</span></span><span class="task-blurb">A longer line about the task, which wraps onto a second line.</span><span class="task-kind">Guide</span></a></li></ul>
+
+**Journey map** (`.journey-map`, home page): a decorative drawing
+(`site/art/home-journey.svg`, stacked on phones) with the stops' names laid
+over it as links; the positions in `site/site.css` follow the drawing.
+
+<div class="journey-map"><picture><source media="(max-width: 860px)" srcset="../../site/art/home-journey-stack.svg" width="360" height="560"><img src="../../site/art/home-journey.svg" width="1040" height="250" alt=""></picture><ol class="journey-stops" role="list"><li><a href="../get-started.md"><span class="journey-stop-name">Set up</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../writing.md"><span class="journey-stop-name">Write</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../citations.md"><span class="journey-stop-name">Cite</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../before-you-submit.md"><span class="journey-stop-name">Check</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../submission.md"><span class="journey-stop-name">Submit</span> <span class="journey-stop-hint">a short hint</span></a></li></ol></div>
 
 ## Tool pages
 

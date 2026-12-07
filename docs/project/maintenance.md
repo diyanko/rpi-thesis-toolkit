@@ -62,10 +62,14 @@ and PDFs or LaTeX working files outside `build/`.
 | The RPI seal, to compile the sample | `assets/rpi-seal.jpg` (each student downloads it) |
 | Agent and editor settings | `.claude/`, `.codex/`, `.idea/`, `.venv/`, `__pycache__/` |
 
-Guide stages and page order are defined once, in `NAV` at the top of
-`scripts/build_site.py`. The guide list in `README.md` follows the same stages
-by hand. The home page (`site/index.html`) links pages from its three cards
-(Start, Tools, Help) by hand; its "What's new" line comes from `CHANGELOG.md`.
+Guide groups and page order are defined once, in `NAV` at the top of
+`scripts/build_site.py`: the five journey stops (Set up, Write, Cite, Check,
+Submit), then Toolbox, Help and Learn more. The header (`HEADER`), sidebar,
+breadcrumb, journey strip, previous/next links and footer follow it. The
+guide list in `README.md` follows the same groups by hand. The home page
+(`site/index.html`) links pages from its task cards, journey map, and Help
+and Learn more cards by hand; its icons come from `site/doodles.html`, and
+its "What's new" line from `CHANGELOG.md`.
 
 Help arrives through GitHub Issues (the forms in `.github/ISSUE_TEMPLATE/`)
 and one no-sign-in help and feedback form. The form's URL lives only in the
