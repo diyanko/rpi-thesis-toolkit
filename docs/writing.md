@@ -14,7 +14,8 @@ description: Everything you need to write a thesis or dissertation in the starte
 
 ## The 10 commands you'll actually use
 
-A *command* starts with a backslash, `\`.
+A *command* starts with a backslash, `\`. Coming from Word?
+[If you know Word](from-word.md) puts each Word habit beside its command.
 
 | Command | What it does | Example |
 | --- | --- | --- |

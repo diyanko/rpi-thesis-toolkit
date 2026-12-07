@@ -21,6 +21,8 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan has a compile time limit, and your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
 </ul>
 
+Never used LaTeX? Follow the steps below; [if you know Word](from-word.md)
+shows what to type for what you already do there.
 Used LaTeX before? Download the starter in Step 2 and compile `main.tex`
 with pdfLaTeX and Biber. Already have a LaTeX thesis?
 [Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).

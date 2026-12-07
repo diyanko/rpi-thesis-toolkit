@@ -31,6 +31,9 @@ and page numbers are built for you.
 
 ## From Word or Google Docs
 
+New to LaTeX? [If you know Word](from-word.md) shows what to type for each
+thing you do in Word.
+
 1. **Convert one section:** paste it into
    [Convert to LaTeX](convert-to-latex.md). It handles headings, bold and
    italics, lists, links, special characters, and tables, and lists what it

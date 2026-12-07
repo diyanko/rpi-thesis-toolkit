@@ -2,70 +2,39 @@
   <title id="t">Paste words without importing stray formatting</title>
   <desc id="d">Three stacked views show the same teaching text: Research question, Compare the samples., and Describe the result. Copied formatting mixes fonts, sizes and colors. Pasting as plain text keeps the words without those styles. Shared formatting uses one thesis style, with Research question marked as a heading. Keep the words. Leave stray styles behind. Add headings and emphasis in LaTeX.</desc>
   <style>
-    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547;
-      --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --red: #c8102e;
-      --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --blue: #24518c; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d;
-        --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --red: #ff8d98;
-        --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --blue: #a2c8fb; }
     }
     .bg { fill: var(--bg); }
-    .card { fill: var(--card); }
-    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    .thin { stroke-width: 1.6; }
-    .dash { stroke-dasharray: 7 7; }
-    .dot { stroke-dasharray: 1 7; }
-    .terra { stroke: var(--terra); } .sage { stroke: var(--sage); } .plum { stroke: var(--plum); }
-    .blue { stroke: var(--blue); } .red { stroke: var(--red); } .mut { stroke: var(--muted); }
-    .w-terra { fill: var(--terra-w); } .w-sage { fill: var(--sage-w); } .w-plum { fill: var(--plum-w); }
-    .w-blue { fill: var(--blue-w); } .w-butter { fill: var(--butter-w); }
-    .f-terra { fill: var(--terra); } .f-red { fill: var(--red); }
     text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; }
-    .h { font-size: 22px; font-weight: 700; }
-    .s { fill: var(--muted); }
-    .m { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none; font-weight: 700; }
-    .code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none; font-size: 16px; fill: var(--muted); }
-    .n { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 20px; font-weight: 700; }
-    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; font-size: 20px; fill: var(--terra); }
-    .hb { fill: var(--blue); } .hs { fill: var(--sage); } .hp { fill: var(--plum); }
-    .mid { text-anchor: middle; } .end { text-anchor: end; }
-    .paper { fill: var(--card); } .highlight { fill: var(--blue-w); }
+    .paper { fill: var(--card); }
     .line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    .soft { stroke: var(--muted); stroke-width: 1.6; }
     .arrow { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .title { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; fill: var(--terra); }
     .label { font-weight: 700; }
     .plain { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none; font-size: 16px; }
     .thesis { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
     .note { fill: var(--muted); font-size: 16px; }
-    .chapter { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 20px; font-weight: 700; }
-    .selected { fill: var(--blue); font-weight: 700; }
-    .c-tex, .c-bib, .c-md { fill: var(--ink); }
-    .c-cmd { fill: var(--blue); }
-    .c-brace { fill: var(--terra); font-weight: 700; }
-    .c-opt { fill: var(--plum); }
-    .c-math { fill: var(--sage); }
-    .c-com { fill: var(--muted); font-style: italic; }
   </style>
   <rect class="bg" width="360" height="610" rx="18"/>
   <text x="20" y="28" class="title" style="font-size:20px">pasting without stray styles</text>
   <rect class="paper" x="12" y="48" width="336" height="138" rx="9"/>
-  <path class="line" d="M23 48.4 Q173.28 46.9 337 48.5 Q348.6 48 348 60 Q347.2 117.0 348.4 174 Q348.2 186.8 336 186 Q180.0 187.1 23 185.6 Q11.1 186.5 12 174 Q12.8 117.0 11.6 60 Q11.3 47.8 23 48.4 Z"/>
+  <path class="line" d="M23 48.4q150.28-1.5 314 .1 11.6-.5 11 11.5-.8 57 .4 114-.2 12.8-12.4 12-156 1.1-313-.4-11.9.9-11-11.6.8-57-.4-114Q11.3 47.8 23 48.4z"/>
   <text x="28" y="74" class="label" style="font-size:18px">Copied formatting</text>
   <text x="28" y="106" style="font-family:Georgia,serif;font-size:21px;font-style:italic;fill:var(--terra)">Research question</text>
   <text x="28" y="137" style="font-size:17px;font-weight:700;fill:var(--blue)">Compare the samples.</text>
   <text x="28" y="168" class="plain">Describe the result.</text>
-  <path class="arrow" d="M180 193 Q177 203 180 210 M172 202 L180 210 L188 202"/>
+  <path class="arrow" d="M180 193q-3 10 0 17m-8-8 8 8 8-8"/>
   <rect class="paper" x="12" y="218" width="336" height="138" rx="9"/>
-  <path class="line" d="M23 218.4 Q173.28 216.9 337 218.5 Q348.6 218 348 230 Q347.2 287.0 348.4 344 Q348.2 356.8 336 356 Q180.0 357.1 23 355.6 Q11.1 356.5 12 344 Q12.8 287.0 11.6 230 Q11.3 217.8 23 218.4 Z"/>
+  <path class="line" d="M23 218.4q150.28-1.5 314 .1 11.6-.5 11 11.5-.8 57 .4 114-.2 12.8-12.4 12-156 1.1-313-.4-11.9.9-11-11.6.8-57-.4-114-.3-12.2 11.4-11.6z"/>
   <text x="28" y="244" class="label" style="font-size:18px">Paste as plain text</text>
   <text x="28" y="276" class="plain">Research question</text>
   <text x="28" y="307" class="plain">Compare the samples.</text>
   <text x="28" y="338" class="plain">Describe the result.</text>
-  <path class="arrow" d="M180 363 Q177 373 180 380 M172 372 L180 380 L188 372"/>
+  <path class="arrow" d="M180 363q-3 10 0 17m-8-8 8 8 8-8"/>
   <rect class="paper" x="12" y="388" width="336" height="138" rx="9"/>
-  <path class="line" d="M23 388.4 Q173.28 386.9 337 388.5 Q348.6 388 348 400 Q347.2 457.0 348.4 514 Q348.2 526.8 336 526 Q180.0 527.1 23 525.6 Q11.1 526.5 12 514 Q12.8 457.0 11.6 400 Q11.3 387.8 23 388.4 Z"/>
+  <path class="line" d="M23 388.4q150.28-1.5 314 .1 11.6-.5 11 11.5-.8 57 .4 114-.2 12.8-12.4 12-156 1.1-313-.4-11.9.9-11-11.6.8-57-.4-114-.3-12.2 11.4-11.6z"/>
   <text x="28" y="414" class="label" style="font-size:18px">Shared formatting</text>
   <text x="28" y="446" class="thesis" style="font-size:21px;font-weight:700">Research question</text>
   <text x="28" y="477" class="thesis">Compare the samples.</text>

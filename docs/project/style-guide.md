@@ -29,7 +29,10 @@ of the guide as a toolkit: many small things that each help with one task.
   terminal, has never heard of LaTeX, and may not be a native English
   speaker. Short sentences, one idea each. Define a technical word (compile,
   class file, package, preamble, environment, command, repository, ZIP,
-  terminal) the first time a page uses it, in a few plain words.
+  terminal) the first time a page uses it, in a few plain words. Words in
+  the [glossary](../glossary.md) also get a dotted underline and a tooltip on
+  their first use, added by the build; add a word there (one plain line, in
+  alphabetical order) when several pages use it.
 - Mark every terminal command as optional ("Optional:", "If you already use
   LaTeX:"), and give a route without it. Never gatekeep ("for experienced
   users", "for experts").
@@ -139,7 +142,7 @@ the full explanation in one bounded place
   start writing.
 - **Tools by task:** keep the practical helper picker visible in
   [writing basics](../writing.md#helpers-for-common-tasks), with direct links
-  from [How do I…?](../how-do-i.md) and the relevant writing steps. Drafting
+  from [Help](../help.md) and the relevant writing steps. Drafting
   choices stay in How it works; review and sharing help stay in
   [Going further](../going-further.md#common-situations), and conversion help
   in [Bring your draft](../bring-your-draft.md).
@@ -266,8 +269,8 @@ step differs by degree, say so explicitly ("Doctoral students: ...").
 ## Page or section
 
 Add a new page only for a new student task with its own goal; add it to one
-of the two groups in `NAV` in `scripts/build_site.py` (Core path, Go
-further), and to the matching card in `site/index.html` and list in
+group in `NAV` in `scripts/build_site.py` (a journey stop, Toolbox, Help, or
+Learn more), and to the matching card in `site/index.html` and list in
 `README.md`. Otherwise add a section to an existing page. Each topic has
 one canonical page; elsewhere, link to it instead of repeating it.
 

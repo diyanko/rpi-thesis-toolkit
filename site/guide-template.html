@@ -80,32 +80,12 @@ $endif$
     </div>
   </div>
   </div>
-$-- Get started, then two menus (native details: they open without JavaScript;
-$-- theme.js closes them on Esc or a click elsewhere), then How do I...?
+$-- Guide, Toolbox, Help (HEADER in scripts/build_site.py): the current page,
+$-- or a page in that part of the site, wears the sage pill.
   <nav class="site-nav" aria-label="Main">
-$if(menu_start)$
-    <a href="$menu_start.href$"$if(menu_start.current)$ aria-current="page"$endif$>$menu_start.label$</a>
-$endif$
-    <details class="nav-menu"><summary$if(menu_guide_current)$ class="is-current"$endif$>Guide</summary>
-      <ul class="nav-menu-list" role="list">
-$for(menu_guide)$
-        <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.label$</a></li>
+$for(header)$
+    <a href="$it.href$"$if(it.current)$ aria-current="page"$elseif(it.section)$ aria-current="true"$endif$>$it.label$</a>
 $endfor$
-      </ul>
-    </details>
-    <details class="nav-menu nav-menu-tools"><summary$if(menu_tools_current)$ class="is-current"$endif$>Tools</summary>
-      <ul class="nav-menu-list" role="list">
-$for(menu_tools)$
-        <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.icon$<span><span class="nav-menu-name">$it.label$</span> <span class="nav-menu-blurb">$it.blurb$</span></span></a></li>
-$endfor$
-$if(menu_tools_all)$
-        <li class="nav-menu-all"><a href="$menu_tools_all.href$"$if(menu_tools_all.current)$ aria-current="page"$endif$><span class="nav-menu-all-label">$menu_tools_all.label$</span></a></li>
-$endif$
-      </ul>
-    </details>
-$if(menu_quick)$
-    <a href="$menu_quick.href$"$if(menu_quick.current)$ aria-current="page"$endif$>$menu_quick.label$</a>
-$endif$
   </nav>
 </header>
 $if(home)$
@@ -117,41 +97,64 @@ $elseif(notfound)$
 $body$
 </main>
 $else$
-<div class="guide-frame$if(toc)$ has-toc$endif$">
-$-- Wide screens: this sidebar. Narrow screens: the "Guide topics" disclosure below.
-$-- Both lists come from NAV in scripts/build_site.py: quick answers (QUICK),
-$-- then stages and their pages, each with its tag from TAGS.
-  <nav class="guide-sidebar" aria-label="Guide">
-    <p class="guide-sidebar-title">The guide</p>
-$if(quick)$
-    <a class="guide-quick" href="$quick.href$"$if(quick.current)$ aria-current="page"$endif$><span class="guide-quick-mark" aria-hidden="true">?</span><span class="nav-text">$quick.label$$if(quick.tag)$ <span class="tag tag-$quick.tagclass$"><span class="visually-hidden">(</span>$quick.tag$<span class="visually-hidden">)</span></span>$endif$</span></a>
+$if(journey)$
+$-- Journey pages: where this page sits on the way through a thesis.
+<nav class="journey-strip" aria-label="Your thesis, in five stops">
+  <ol role="list">
+$for(journey)$
+    <li><a href="$it.href$"$if(it.current)$ aria-current="step"$endif$><span class="journey-num">$it.number$</span><span class="journey-name">$it.label$</span></a></li>
+$endfor$
+  </ol>
+</nav>
 $endif$
+<div class="guide-frame$if(toc)$ has-toc$endif$">
+$-- Wide screens: this sidebar. Narrow screens: the "Guide pages" disclosure below.
+$-- Both come from NAV in scripts/build_site.py: every group by name, and the
+$-- pages (and a stop's tools) of the group this page is in.
+  <nav class="guide-sidebar" aria-label="Guide">
     <ol class="guide-groups" role="list">
 $for(navgroups)$
-      <li><span class="guide-group">$it.label$</span>
+      <li><a class="guide-group" href="$it.href$"$if(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
+$if(it.pages)$
         <ol class="guide-nav" role="list">
 $for(it.pages)$
-          <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$><span class="nav-text">$it.label$$if(it.tag)$ <span class="tag tag-$it.tagclass$"><span class="visually-hidden">(</span>$it.tag$<span class="visually-hidden">)</span></span>$endif$</span></a></li>
+          <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$><span class="nav-text">$it.label$</span></a></li>
 $endfor$
         </ol>
+$endif$
+$if(it.tools)$
+        <p class="guide-nav-label">Tools</p>
+        <ol class="guide-nav" role="list">
+$for(it.tools)$
+          <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$><span class="nav-text">$it.label$</span></a></li>
+$endfor$
+        </ol>
+$endif$
       </li>
 $endfor$
     </ol>
   </nav>
   <details class="guide-topics">
-    <summary>Guide topics <span class="guide-topics-here">$for(nav)$$if(it.current)$$it.label$$endif$$endfor$</span></summary>
-    <nav aria-label="Guide topics">
-$if(quick)$
-    <a class="guide-quick" href="$quick.href$"$if(quick.current)$ aria-current="page"$endif$><span class="guide-quick-mark" aria-hidden="true">?</span><span class="nav-text">$quick.label$$if(quick.tag)$ <span class="tag tag-$quick.tagclass$"><span class="visually-hidden">(</span>$quick.tag$<span class="visually-hidden">)</span></span>$endif$</span></a>
-$endif$
+    <summary>Guide pages <span class="guide-topics-here">$for(navgroups)$$if(it.current)$$it.label$$endif$$endfor$</span></summary>
+    <nav aria-label="Guide pages">
       <ol class="guide-groups" role="list">
 $for(navgroups)$
-        <li><span class="guide-group">$it.label$</span>
+        <li><a class="guide-group" href="$it.href$"$if(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
+$if(it.pages)$
           <ol class="guide-nav" role="list">
 $for(it.pages)$
-            <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$><span class="nav-text">$it.label$$if(it.tag)$ <span class="tag tag-$it.tagclass$"><span class="visually-hidden">(</span>$it.tag$<span class="visually-hidden">)</span></span>$endif$</span></a></li>
+            <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$><span class="nav-text">$it.label$</span></a></li>
 $endfor$
           </ol>
+$endif$
+$if(it.tools)$
+          <p class="guide-nav-label">Tools</p>
+          <ol class="guide-nav" role="list">
+$for(it.tools)$
+            <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$><span class="nav-text">$it.label$</span></a></li>
+$endfor$
+          </ol>
+$endif$
         </li>
 $endfor$
       </ol>
@@ -169,6 +172,9 @@ $endfor$
   </nav>
 $endif$
   <main class="guide-content" id="main">
+$if(crumb)$
+    <nav class="crumbs" aria-label="Breadcrumb"><ol role="list"><li><a href="$crumb.href$">$crumb.label$</a></li><li aria-current="page">$crumb.page$</li></ol></nav>
+$endif$
 $body$
 $if(page_feedback)$
     <p class="page-feedback">Something wrong or unclear on this page? <a href="$page_feedback$">Tell us</a>, no account needed.</p>
@@ -212,23 +218,25 @@ $endif$
 $if(updated)$
       <p class="updated">This page last updated $updated$</p>
 $endif$
+      <p class="footer-fine"><a href="$license_url$">License</a><span class="sep" aria-hidden="true">·</span><a href="$privacy_url$">Privacy</a>$if(repo_url)$<span class="sep" aria-hidden="true">·</span><a href="$repo_url$">Source files</a>$endif$$if(edit_url)$<span class="sep" aria-hidden="true">·</span><a href="$edit_url$">Edit this page</a>$endif$</p>
     </div>
-$-- Four short columns. Guide: the header's pages (NAV in scripts/build_site.py);
-$-- Tools: "tools" from the build and the cheat sheet; Project: PROJECT; Help:
-$-- the help form first (no account needed), then GitHub.
+$-- Four short columns of at most seven links, as the site is grouped (NAV in
+$-- scripts/build_site.py): the stops, the tools and the cheat sheet, Help and
+$-- Learn more, then the project pages (PROJECT) with the feedback form.
+$-- License, privacy and source sit in the fine print on the left.
     <nav class="footer-cols" aria-label="Footer">
       <div class="footer-col">
         <h2 class="footer-head">Guide</h2>
         <ul role="list">
-$for(header)$
-          <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.label$</a></li>
+$for(stops)$
+          <li><a href="$it.href$">$it.number$ $it.label$</a></li>
 $endfor$
         </ul>
       </div>
       <div class="footer-col">
-        <h2 class="footer-head">Tools</h2>
+        <h2 class="footer-head">Toolbox</h2>
         <ul role="list">
-$for(tools)$
+$for(footer_tools)$
           <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.label$</a></li>
 $endfor$
 $if(cheatsheet_url)$
@@ -237,25 +245,20 @@ $endif$
         </ul>
       </div>
       <div class="footer-col">
+        <h2 class="footer-head">Help and learn more</h2>
+        <ul role="list">
+$for(footer_more)$
+          <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.label$</a></li>
+$endfor$
+        </ul>
+      </div>
+      <div class="footer-col">
         <h2 class="footer-head">Project</h2>
         <ul role="list">
 $for(project)$
           <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.label$</a></li>
 $endfor$
-          <li><a href="$privacy_url$">Privacy</a></li>
-$if(repo_url)$
-          <li><a href="$repo_url$">Source files</a></li>
-$endif$
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h2 class="footer-head">Help and feedback</h2>
-        <ul role="list">
           <li><a href="$form_url$">Share feedback</a> <span class="footer-aside">No account needed</span></li>
-          <li><a href="$feedback_url$">Ask for help</a></li>
-$if(edit_url)$
-          <li><a href="$edit_url$">Edit this page on GitHub</a></li>
-$endif$
         </ul>
       </div>
     </nav>

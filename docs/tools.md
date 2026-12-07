@@ -2,11 +2,11 @@
 description: The toolkit's five browser tools in the order a thesis needs them, from setting up to submitting. Nothing is uploaded.
 ---
 
-# Tools, in the order you need them
+# Toolbox
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** see which of five small tools helps at each step, from the first compile to submission.
+- **You'll:** see which of five small tools helps at each step, in the order you need them, from the first compile to submission.
 - **Privacy:** they run in your browser; nothing you paste or drop is uploaded.
 - **Optional:** every task also works by hand, with the guide.
 
@@ -34,3 +34,6 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 
 The [before you submit](before-you-submit.md) checklist puts the last three
 in order, with the steps between them.
+
+Prefer paper? The [cheat sheet](../cheatsheet/) has the commands you use
+most on one page, ready to print.
