@@ -1,8 +1,16 @@
+---
+description: Paste a section from Word, Google Docs, a spreadsheet, or Markdown, and get LaTeX for the starter, converted in your browser.
+---
+
 # Convert to LaTeX
 
-Paste a section of your draft from Word, Google Docs, a spreadsheet, or a
-Markdown or text file; the page writes it as LaTeX for the starter. It is a
-first pass: read it next to your original, and move one section at a time.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **You'll:** paste a section from Word, Google Docs, a spreadsheet, or a Markdown or text file, and copy the LaTeX.
+- **It is:** a first pass; read it next to your original.
+- **Tip:** move one section at a time.
+
+</div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page converts your text in your browser; nothing you paste is loaded or run, and nothing is saved.</p>
 

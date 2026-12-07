@@ -563,7 +563,7 @@ KNOWN_PROBLEMS = [
         "message": "You have requested ... version ... of document class rpi-thesis",
         "means": "Your rpi-thesis.cls is older than the rest of your starter files.",
         "fix": "Copy rpi-thesis.cls from the newest starter into your thesis folder, replacing the old one.",
-        "guide": ("going-further", "update-the-formatting-safely", "Update the formatting safely"),
+        "guide": ("update-your-thesis", "before-you-update", "Update your thesis"),
     },
     {
         "id": "unknown-setting", "section": "setup-and-files",

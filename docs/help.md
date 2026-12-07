@@ -1,7 +1,23 @@
-# How do I…?
+---
+description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Explain an error, fix a compile that stops, look up a word, or find the answer to a common task.
+---
 
-Find your task, then follow the link to the answer. Tip: press Ctrl+F (Cmd+F
-on a Mac) and type a word.
+# Help
+
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **An error?** Paste it into [Explain my error](explain-my-error.md).
+- **Otherwise:** find your task below and follow the link to the answer.
+- **Tip:** press Ctrl+F (Cmd+F on a Mac) and type a word.
+
+</div>
+
+<ul class="guide-list doors action-rows" role="list">
+<li class="card help-card"><div class="help-text"><h3>Explain my error</h3><p>Paste an error or the whole log; see what it means and what to try.</p></div><p class="help-action"><a class="button button-secondary" href="explain-my-error.md">Explain an error</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Fixing problems</h3><p>When a compile stops: find the first error, and the common messages.</p></div><p class="help-action"><a class="button button-secondary" href="troubleshooting.md">Fix a compile</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Glossary</h3><p>Compile, class, preamble, and other LaTeX words in plain English.</p></div><p class="help-action"><a class="button button-secondary" href="glossary.md">Look up a word</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Ask a person</h3><p>A short form, no account needed; every question is welcome.</p></div><p class="help-action"><a class="button button-secondary" href="troubleshooting.md#ask-for-help">Ask for help</a></p></li>
+</ul>
 
 ## Fix a problem
 
@@ -16,7 +32,7 @@ on a Mac) and type a word.
 ## Set up
 
 - [Decide whether LaTeX suits my thesis](how-it-works.md#why-latex-for-a-thesis)
-- [Choose between my computer and Overleaf](get-started.md#step-1-choose-your-latex-workspace)
+- [Choose between my computer and Overleaf](get-started.md#step-1-choose-your-route)
 - [Download the starter files](get-started.md#step-2-get-the-files)
 - [Set up an editor and LaTeX on my computer](get-started.md#step-3a-your-computer-route)
 - [Set up the starter on Overleaf](get-started.md#step-3b-overleaf-route)
@@ -25,7 +41,7 @@ on a Mac) and type a word.
 - [Add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)
 - [Change the title, my name, degree, or committee](get-started.md#put-your-name-on-it)
 - [Fill in my title page settings with a form](settings-builder.md)
-- [Update to the newest formatting file (`rpi-thesis.cls`)](going-further.md#update-the-formatting-safely)
+- [Update to the newest formatting file (`rpi-thesis.cls`)](update-your-thesis.md)
 - [Find my PDF](how-it-works.md#where-the-pdf-ends-up)
 
 ## Write

@@ -22,8 +22,8 @@ from build import active_sources
 from build_site import OFFLINE_CHEATSHEET, build_site
 from common import ROOT, class_version, site_config
 
-# Everything a student needs, and nothing for maintainers (no AGENTS.md,
-# CLAUDE.md, site tooling, docs/ Markdown, or docs/project/). RPI's seal and
+# Everything a student needs, and nothing for maintainers (not the repository's
+# AGENTS.md or CLAUDE.md, site tooling, docs/ Markdown, or docs/project/). RPI's seal and
 # original template are never included: assets/README.md tells each student
 # where to download the seal.
 FILES = [
@@ -46,8 +46,17 @@ FILES = [
     ".vscode/extensions.json",
     "LICENSE.md",
 ]
+# Student files whose source in the repository has another name: ZIP name ->
+# source. The rules for AI assistants live in starter/ so they never collide
+# with the repository's own AGENTS.md and CLAUDE.md (for maintainers); the
+# Codespaces setup lives there so the repository itself has none.
+STARTER_FILES = {
+    "AGENTS.md": "starter/AGENTS.md",
+    "CLAUDE.md": "starter/CLAUDE.md",
+    ".devcontainer/devcontainer.json": "starter/.devcontainer/devcontainer.json",
+}
 NOT_FOR_STUDENTS = (
-    "AGENTS.md", "CLAUDE.md", "docs/", "site/", "_local/", "build/", "dist/",
+    "starter/", "docs/", "site/", "_local/", "build/", "dist/",
     "assets/rpi-seal",
 )
 # The printable cheat sheet, once build_site.py --previews or --cheatsheet has
@@ -90,8 +99,11 @@ STUDENT_README = """\
 4. Put your details in metadata.tex, then write in chapters/.
 
 Formatting lives in rpi-thesis.cls. To update the formatting later, follow
-"Update the formatting safely" in the guide (Going further page). Before
-version 1.0, anything may change, and the changelog says what to do.
+the guide's "Update your thesis" page. Before version 1.0, anything may
+change, and the changelog says what to do.
+
+Using an AI assistant that can edit files? AGENTS.md (and CLAUDE.md, which
+points to it) tells it which files it may change and how to check its work.
 
 This is an unofficial, community-made starter. It does not include RPI's
 seal or original template. Check the current requirements of RPI's Office of
@@ -147,9 +159,9 @@ OVERLEAF_README = """\
 3. Put your details in metadata.tex, then write in chapters/.
 
 The full guide: {guide_url}
-To update the formatting later, follow "Update the formatting safely" in the
-guide (Going further page). Before version 1.0, anything may change, and
-the changelog says what to do.
+To update the formatting later, follow the guide's "Update your thesis"
+page. Before version 1.0, anything may change, and the changelog says what
+to do.
 This is an unofficial, community-made starter. Check the current requirements
 of RPI's Office of Graduate Education (OGE) before you submit.
 """
@@ -314,10 +326,11 @@ def verify_archive(label, names, skip=()):
 
 def verify_files():
     """Check source files before writing either ZIP, including linked folders."""
-    missing = [name for name in FILES if not (ROOT / name).is_file()]
+    sources = FILES + list(STARTER_FILES.values())
+    missing = [name for name in sources if not (ROOT / name).is_file()]
     if missing:
         raise FileNotFoundError("Starter files missing: " + ", ".join(missing))
-    for name in FILES:
+    for name in sources:
         path = Path(name)
         if any((ROOT / part).is_symlink() for part in (path, *path.parents)):
             raise ValueError("Starter files must not be symlinks or inside linked folders: " + name)
@@ -374,9 +387,11 @@ def package(dev=False):
                            complete=not dev)
         # The archive replaces the old one only after everything is in place.
         with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
-            shipped = set(FILES) | {"README.md", "START-HERE.html", CHEATSHEET_NAME}
+            shipped = set(FILES) | set(STARTER_FILES) | {"README.md", "START-HERE.html", CHEATSHEET_NAME}
             for name in FILES:
                 add_file(archive, ROOT / name, name, shipped, version)
+            for name, source in STARTER_FILES.items():
+                add_file(archive, ROOT / source, name, shipped, version)
             add_text(archive, ".gitignore", STUDENT_GITIGNORE)
             readme = STUDENT_README
             if with_cheatsheet:
@@ -392,6 +407,9 @@ def package(dev=False):
         n for n in names
         if n.startswith(NOT_FOR_STUDENTS) or (n.endswith(".pdf") and n != CHEATSHEET_NAME)
     ]
+    with zipfile.ZipFile(temp) as archive:   # the student rules, never the repository's own
+        leaked += [name for name, source in STARTER_FILES.items()
+                   if archive.read(name) != (ROOT / source).read_bytes()]
     if leaked:
         temp.unlink()
         raise RuntimeError("Not for the student ZIP: " + ", ".join(leaked))

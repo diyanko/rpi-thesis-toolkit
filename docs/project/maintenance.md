@@ -36,6 +36,7 @@ adding it.
 | Scripts and CI | `scripts/`, `.github/workflows/` |
 | Outreach print material (handout, poster) | `outreach/` (PDFs built by `scripts/outreach.py` into `build/outreach/`) |
 | Student editor settings | `.vscode/settings.json`, `.vscode/extensions.json` (shipped in the ZIP) |
+| Student files with a name the repository already uses | `starter/`: `AGENTS.md` and `CLAUDE.md` (rules for a student's AI assistant) and `.devcontainer/devcontainer.json` (Codespaces), copied to the ZIP's root by `STARTER_FILES` in `scripts/package.py` |
 
 **How the class is organized.** `rpi-thesis.cls` has numbered sections, one
 per group of rules. Each opens with a banner naming its rule ids
@@ -61,10 +62,14 @@ and PDFs or LaTeX working files outside `build/`.
 | The RPI seal, to compile the sample | `assets/rpi-seal.jpg` (each student downloads it) |
 | Agent and editor settings | `.claude/`, `.codex/`, `.idea/`, `.venv/`, `__pycache__/` |
 
-Guide stages and page order are defined once, in `NAV` at the top of
-`scripts/build_site.py`. The guide list in `README.md` follows the same stages
-by hand. The home page (`site/index.html`) links pages from its three cards
-(Start, Tools, Help) by hand; its "What's new" line comes from `CHANGELOG.md`.
+Guide groups and page order are defined once, in `NAV` at the top of
+`scripts/build_site.py`: the five journey stops (Set up, Write, Cite, Check,
+Submit), then Toolbox, Help and Learn more. The header (`HEADER`), sidebar,
+breadcrumb, journey strip, previous/next links and footer follow it. The
+guide list in `README.md` follows the same groups by hand. The home page
+(`site/index.html`) links pages from its task cards, journey map, and Help
+and Learn more cards by hand; its icons come from `site/doodles.html`, and
+its "What's new" line from `CHANGELOG.md`.
 
 Help arrives through GitHub Issues (the forms in `.github/ISSUE_TEMPLATE/`)
 and one no-sign-in help and feedback form. The form's URL lives only in the
@@ -115,6 +120,13 @@ What to run is in [AGENTS.md](../../AGENTS.md#development-cycle). How it works:
   design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your PDF
   showing a result. Shared helpers live in `scripts/common.py` (paths, site
   settings, class version) and `scripts/chrome.py` (the headless browser).
+- **Drawings:** after drawing or editing an SVG in `docs/diagrams/` or
+  `site/art/`, run `python3 scripts/drawings.py tidy FILE`: it writes path data
+  with relative coordinates where shorter and drops style rules, colors and
+  arrow markers the drawing does not use (the same shapes; edges may shift by
+  a fraction of a pixel). `python3 scripts/drawings.py journey` redraws the home
+  page's journey map and writes its label positions into the marked block of
+  `site/site.css`. The build fails on a drawing the script would change.
 - **`tidy.py`** removes local branches and worktrees already merged into
   `origin/main`, including rebase merges when every unique commit's patch is
   in `main` and all changed paths still match it, and branches whose pull
@@ -163,7 +175,7 @@ same to it; the change log says which versions work together.
 
 Before 1.0, anything may change (settings, files, pages, addresses), with no
 aliases and no redirects, and the change log says what to do. The guide's
-"Update the formatting safely" section and the README that
+"Update your thesis" page and the README that
 `scripts/package.py` writes into both ZIPs say the same.
 
 From 1.0, students update by replacing `rpi-thesis.cls` alone, often in the
