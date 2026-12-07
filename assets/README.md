@@ -23,7 +23,12 @@ you add the seal.
 Then click **Recompile**.
 
 **If RPI provides a PNG file:** save it as **`rpi-seal.png`** instead. The
-class uses `assets/rpi-seal.png` automatically when `rpi-seal.jpg` is missing.
+class also finds `rpi-seal.jpeg`, and these names in capitals (such as
+`rpi-seal.JPG`), when `rpi-seal.jpg` is missing.
+
+**Still a placeholder?** Windows can hide file extensions, so a file you
+named `rpi-seal.jpg` may really be `rpi-seal.jpg.jpg`. The build's reminder
+then names the file and the name to give it.
 
 <details><summary>Optional: a different file name or folder</summary>
 

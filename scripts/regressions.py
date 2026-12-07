@@ -544,178 +544,6 @@ def make_ams(engine):
     return case
 
 
-# ---- verify.py behaviour (no TeX needed) ---------------------------------------
-
-def _verify_module():
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import verify
-    return verify
-
-
-def case_browser_shutdown(proj, work):
-    """Browser shutdown must finish before deleting a profile, without hiding cleanup errors."""
-    import errno
-    from unittest.mock import Mock, patch
-    from chrome import Chrome
-
-    def browser():
-        instance = Chrome.__new__(Chrome)
-        instance.socket = Mock()
-        instance.process = Mock()
-        instance.process.poll.return_value = None
-        instance.profile = Mock()
-        instance.call = Mock()
-        return instance
-
-    instance = browser()
-    exited = False
-
-    def wait(timeout):
-        nonlocal exited
-        if not instance.process.kill.called:
-            raise subprocess.TimeoutExpired("browser", timeout)
-        exited = True
-
-    def cleanup():
-        check(exited, "profile cleanup ran before the killed browser exited")
-
-    instance.process.wait.side_effect = wait
-    instance.profile.cleanup.side_effect = cleanup
-    instance.close()
-    check(instance.call.call_args == (("Browser.close",), {}),
-          "browser was not asked to close gracefully")
-    check(instance.process.terminate.called and instance.process.kill.called,
-          "unresponsive browser was not stopped")
-    check(exited, "the killed browser was not waited for")
-
-    instance = browser()
-    directory = work / "browser-profile"
-    directory.mkdir()
-    late_write = directory / "late-write"
-    late_write.write_text("browser data", encoding="utf-8")
-    attempts = 0
-
-    def cleanup_race():
-        nonlocal attempts
-        attempts += 1
-        if attempts == 2:
-            late_write.unlink()
-        directory.rmdir()
-
-    instance.profile.cleanup.side_effect = cleanup_race
-    with patch("chrome.time.sleep"):
-        instance.close()
-    check(not directory.exists(), "profile was left behind after its writer stopped")
-
-    for error in (OSError(errno.ENOTEMPTY, "persistent writer"),
-                  PermissionError(errno.EACCES, "profile denied")):
-        instance = browser()
-        instance.profile.cleanup.side_effect = error
-        with patch("chrome.time.sleep"):
-            try:
-                instance.close()
-            except OSError as raised:
-                check(raised is error, "cleanup replaced the original error")
-            else:
-                raise Fail("browser shutdown hid a persistent cleanup error")
-        check(instance.profile.cleanup.call_count <= 20,
-              "profile cleanup did not stop retrying")
-
-
-def case_verify_auto_mode(proj, work):
-    """Audit: auto verify chose quick when git failed, on a clean tree, and could
-    miss staged or renamed files."""
-    verify = _verify_module()
-    repo = work / "repo"
-    (repo / "docs").mkdir(parents=True)
-    (repo / "scripts").mkdir()
-    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
-               GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
-               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
-
-    def git(*args):
-        done = subprocess.run(["git", *args], cwd=repo, env=env, capture_output=True, text=True)
-        check(done.returncode == 0, "fixture git %s failed: %s" % (args[0], done.stderr[-200:]))
-
-    def expect(mode, why):
-        got, reason = verify.auto_mode(repo)
-        check(got == mode, "%s: auto chose %s (%s), expected %s" % (why, got, reason, mode))
-
-    expect("full", "not a git checkout")
-    git("init", "-q", "-b", "trunk")
-    (repo / "docs/page.md").write_text("text\n", encoding="utf-8")
-    (repo / "scripts/tool.py").write_text("x = 1\n", encoding="utf-8")
-    git("add", "-A")
-    git("commit", "-q", "-m", "base")
-    expect("full", "no main branch")
-    git("branch", "-m", "main")
-    expect("full", "clean main")
-    git("checkout", "-q", "-b", "feature")
-    expect("full", "clean feature branch")
-    (repo / "docs/page.md").write_text("changed\n", encoding="utf-8")
-    expect("quick", "unstaged guide change")
-    git("commit", "-q", "-am", "guide")
-    expect("quick", "committed guide change")
-    (repo / "scripts/tool.py").write_text("x = 2\n", encoding="utf-8")
-    expect("full", "unstaged script change")
-    git("add", "scripts/tool.py")
-    expect("full", "staged script change")
-    git("reset", "-q", "--hard")
-    (repo / "scripts/new.py").write_text("", encoding="utf-8")
-    expect("full", "untracked script")
-    git("add", "scripts/new.py")
-    expect("full", "staged new script")
-    git("reset", "-q", "--hard")
-    (repo / "docs/new.md").write_text("new\n", encoding="utf-8")
-    expect("quick", "untracked guide page")
-    (repo / "docs/new.md").unlink()
-    git("mv", "scripts/tool.py", "docs/tool.md")
-    git("commit", "-q", "-m", "rename")
-    expect("full", "script renamed to a guide page")
-    git("reset", "-q", "--hard", "HEAD~1")
-    (repo / "docs/bring-your-draft.md").write_text("recipe\n", encoding="utf-8")
-    expect("full", "guide page that a regression case compiles")
-    (repo / "docs/bring-your-draft.md").unlink()
-    (repo / "docs/page.md").write_text("again\n", encoding="utf-8")
-    real = verify.git
-    for failing in ("diff", "ls-files"):
-        def broken(*args, cwd=verify.ROOT, failing=failing):
-            if args[0] == failing:
-                return subprocess.CompletedProcess(args, 128, "", "simulated failure")
-            return real(*args, cwd=cwd)
-        verify.git = broken
-        try:
-            expect("full", "git %s failing" % failing)
-        finally:
-            verify.git = real
-
-
-def case_verify_exact_zips(proj, work):
-    """Audit: archive checks sorted dist/ by name, so v0.9.0 beat v0.10.0 and an
-    old ZIP could be compiled instead of the one just built."""
-    verify = _verify_module()
-    for current, older in (("0.10.0", "0.9.0"), ("0.5.10", "0.5.9")):
-        root = work / current
-        (root / "dist").mkdir(parents=True)
-        (root / "rpi-thesis.cls").write_text(
-            "\\ProvidesClass{rpi-thesis}[2026/10/16 v%s RPI community thesis starter]\n" % current, encoding="utf-8")
-        for version in (older, current):
-            for kind in ("starter", "overleaf"):
-                (root / ("dist/rpi-thesis-%s-v%s.zip" % (kind, version))).write_bytes(b"")
-        got = {kind: path.name for kind, path in verify.current_zips(root).items()}
-        check(got == {kind: "rpi-thesis-%s-v%s.zip" % (kind, current) for kind in ("starter", "overleaf")},
-              "current_zips picked %s for version %s" % (got, current))
-    # Without a package step in this run there is nothing to test or compare.
-    saved = dict(verify.PACKAGED)
-    verify.PACKAGED.clear()
-    try:
-        for step in (verify.archives, verify.reproducible):
-            ok, note = step()
-            check(ok is False, "%s passed without ZIPs from this run: %s" % (step.__name__, note))
-    finally:
-        verify.PACKAGED.update(saved)
-
-
 # ---- registry -----------------------------------------------------------------
 
 def case_class_alone(proj, work):
@@ -973,6 +801,121 @@ def case_class_alone_order(proj, work):
           "the recipe lists references alphabetically; the starter lists them in citation order")
 
 
+# ---- reference lists without biblatex (audit) --------------------------------
+# BibTeX (natbib with IEEEtran.bst) and a thebibliography list typed by hand
+# must get the biblatex route's layout: single spaced inside entries, one
+# blank line between them (manual 2.1, p. 16), REFERENCES at the top margin,
+# and a contents line with the right page number (manual 1.3, p. 4).
+
+BIBTEX_BIB = r"""
+@article{zkey,
+  author = {Zimmerman, Alicia and Brandt, Carl},
+  title = {Quixotic Zymurgy of Thin Films under Unusually Long Titles That Wrap Twice Over},
+  journal = {Journal of Odd Results}, year = {2019}, volume = {12}, pages = {1--9},
+}
+@book{whit1,
+  author = {Whitfield, Odessa},
+  title = {Wombat Cartography Handbook for Field Surveys in Difficult Terrain and Weather},
+  publisher = {Fictional Press}, address = {Troy}, year = {2017},
+}
+@book{whit2,
+  author = {Whitfield, Odessa},
+  title = {Xylophone Badger Atlas of Northern Regions and Their Many Valleys and Rivers},
+  publisher = {Fictional Press}, address = {Troy}, year = {2021},
+}
+@article{okey,
+  author = {{Vexillology Institute}},
+  title = {Pennant Archive Guidelines for Long-Term Preservation of Flags and Banners},
+  journal = {Journal of Odd Results}, year = {2020}, volume = {4}, pages = {5--8},
+}
+@article{akey,
+  author = {Abbott, Mira},
+  title = {Aardvark Kinematics in Shallow Burrows with Several Exits and Long Tunnels},
+  journal = {Journal of Odd Results}, year = {2015}, volume = {3}, pages = {10--20},
+}
+"""
+
+HAND_BIBLIOGRAPHY = "\\begin{thebibliography}{9}\n" + "".join(
+    "\\bibitem{%s} A. Author, \\emph{%s of a Long Study That Wraps onto a Second Line in "
+    "the Reference List}, Fictional Press, Troy, 2020.\n" % (key, word.capitalize())
+    for key, word in BIBOUT_WORD.items()) + "\\end{thebibliography}\n"
+
+
+def class_recipe():
+    """The first LaTeX block of 'Use just the class' in docs/bring-your-draft.md,
+    and the section's text."""
+    doc = read(ROOT / "docs/bring-your-draft.md")
+    section = doc[doc.index("## Already have a LaTeX thesis? Use just the class"):]
+    section = section[:section.index("\n## ", 10)]
+    begin = section.index("```latex") + 8
+    return section[begin: section.index("```", begin)], section
+
+
+def check_bibtex_layout(folder):
+    """Spacing, heading position, and contents line of a reference list made without biblatex."""
+    pdf = folder / "main.pdf"
+    entries = reference_entries(pdf)
+    check(len(entries) == 5, "expected 5 reference entries, found %d" % len(entries))
+    inside, between = bib_gaps(entries)
+    pitch = sorted(inside)[len(inside) // 2]
+    check(abs(pitch - 14.5) < 0.5, "line pitch inside entries %.2f pt; single spacing at 12 pt "
+          "is 14.5 pt" % pitch)
+    bad = [round(g, 2) for g in between if abs(g - 2 * pitch) > 0.5]
+    check(not bad, "gaps between entries %s pt; expected %.2f (one blank line)" % (bad, 2 * pitch))
+    pages = [" ".join((p.extract_text() or "").split()) for p in PdfReader(str(pdf)).pages]
+    first = next(i for i, t in enumerate(pages) if t.lower().startswith("references"))
+    heading = pdf_lines(pdf, first, first)[0][0]
+    check(abs(heading[0] - (792 - 84)) < 1.5,
+          "REFERENCES baseline %.1f pt from the top, not 84" % (792 - heading[0]))
+    toc = re.findall(r"\\contentsline \{chapter\}\{REFERENCES\}\{(\w+)\}", read(folder / "main.toc"))
+    check(len(toc) == 1, "%d REFERENCES lines in the contents, expected 1" % len(toc))
+    printed = pages[first].split()[-1]   # bottom-center number on an opening page
+    check(toc[0] == printed, "contents says REFERENCES is on page %s; it starts on page %s"
+          % (toc[0], printed))
+    contents = next(t for t in pages if t.lower().startswith("contents"))
+    check("REFERENCES" in contents, "REFERENCES is not on the contents page")
+
+
+def case_bib_bibtex_natbib(proj, work):
+    """Audit: with natbib and BibTeX (IEEEtran.bst), entries were double spaced inside,
+    REFERENCES was missing from the contents, and \\thesisreferences stopped.
+    Uses the BibTeX lines from docs/bring-your-draft.md."""
+    recipe, section = class_recipe()
+    begin = section.index("```latex", section.index("**Using BibTeX**")) + 8
+    bibtex = section[begin: section.index("```", begin)].strip()
+    check("\\thesisreferences[references]" in section, "fixture drift: the guide does not "
+          "show \\thesisreferences[references]")
+    lines = [l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l]
+    recipe = "\n".join(lines).replace("\\documentclass{rpi-thesis}",
+                                      "\\documentclass{rpi-thesis}\n" + bibtex, 1)
+    cites = "".join("Cite \\cite{%s}.\n" % key for key in BIBOUT_CITED)
+    recipe = recipe.replace("\\thesisreferences", cites + "\\thesisreferences[references]", 1)
+    alone = work / "alone"
+    alone.mkdir()
+    (alone / "rpi-thesis.cls").write_bytes((proj / "rpi-thesis.cls").read_bytes())
+    (alone / "references.bib").write_text(BIBTEX_BIB, encoding="utf-8")
+    (alone / "main.tex").write_text(recipe, encoding="utf-8")
+    code, out = latexmk(alone, work)
+    check(code == 0, "natbib and BibTeX recipe does not compile: " + tail(out))
+    check(re.search(r"\\bibstyle\{IEEEtran\}", read(alone / "main.aux")), "IEEEtran.bst not used")
+    check_bibtex_layout(alone)
+
+
+def case_bib_thebibliography(proj, work):
+    """Audit: a thebibliography list typed by hand was double spaced inside and not in the contents."""
+    recipe, _ = class_recipe()
+    lines = [l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l]
+    check("\\thesisreferences" in recipe, "fixture drift: no \\thesisreferences in the recipe")
+    recipe = "\n".join(lines).replace("\\thesisreferences", "See \\cite{zkey}.\n" + HAND_BIBLIOGRAPHY, 1)
+    alone = work / "alone"
+    alone.mkdir()
+    (alone / "rpi-thesis.cls").write_bytes((proj / "rpi-thesis.cls").read_bytes())
+    (alone / "main.tex").write_text(recipe, encoding="utf-8")
+    code, out = latexmk(alone, work)
+    check(code == 0, "thebibliography recipe does not compile: " + tail(out))
+    check_bibtex_layout(alone)
+
+
 CASES = {}
 
 
@@ -986,9 +929,6 @@ for _style in ("numeric", "apa", "mla", "chicago"):  # numeric: the starter's ow
 register("portrait-figure", case_portrait_figure, tools=("pdflatex",))
 for _engine in ("pdflatex", "xelatex", "lualatex"):
     register("ams-symbols:" + _engine, make_ams(_engine), tools=(_engine,), needs_pdf_text=True)
-register("verify-auto-mode", case_verify_auto_mode, tools=("git",))
-register("browser-shutdown", case_browser_shutdown, tools=())
-register("verify-exact-zips", case_verify_exact_zips, tools=())
 register("verbatim-input", case_verbatim_input)
 register("missing-chapter", case_missing_chapter)
 register("missing-unicode-chapter", case_missing_unicode_chapter)
@@ -1002,6 +942,10 @@ for _style in ("numeric", "apa", "mla", "chicago"):
 register("bib-output:chicago-own-setting", make_bib_output("chicago", own_setting=True),
          needs_pdf_text=True)
 register("class-alone-order", case_class_alone_order, needs_pdf_text=True)
+register("bib-bibtex:natbib", case_bib_bibtex_natbib,
+         tools=("latexmk", "pdflatex", "bibtex"), needs_pdf_text=True)
+register("bib-bibtex:thebibliography", case_bib_thebibliography,
+         tools=("latexmk", "pdflatex"), needs_pdf_text=True)
 
 
 # ---- class stress test and build-helper messages ------------------------------
@@ -1134,6 +1078,69 @@ def case_seal_underscore(proj, work):
     check("assets/my_seal.jpg" in text, "the placeholder does not show the seal path")
 
 
+def layout_warnings(proj):
+    """The class's layout warnings in main.log, each on one line."""
+    log = read(proj / "main.log").replace("\n", "")
+    return re.findall(r"Class rpi-thesis Warning: Page layout changed: (.*?)\. The class sets", log)
+
+
+def make_layout_guard(kind):
+    def case(proj, work):
+        """Audit: a margin or font-size line in preamble.tex (often added by an AI
+        helper) changed the layout OGE asks for without any message."""
+        expected = []
+        if kind == "geometry":
+            append(proj / "preamble.tex", "\\geometry{left=0.8in}\n"
+                   "\\renewcommand{\\normalsize}{\\fontsize{11pt}{13.6pt}\\selectfont}\n")
+            expected = ["left margin 0.8 in instead of 1 in", "text size 11 pt instead of 12 pt"]
+        elif kind == "newgeometry":
+            append(proj / "chapters/01-introduction.tex",
+                   "\\newgeometry{margin=0.8in}\nA page with narrow margins.\n\\restoregeometry\n")
+            expected = ["right margin 0.8 in instead of 1 in",
+                        "page number from the bottom edge 0.55 in instead of 0.75 in"]
+        elif kind == "landscape":   # pdflscape swaps the text height for a while: no warning
+            append(proj / "preamble.tex", "\\usepackage{pdflscape}\n")
+            append(proj / "chapters/01-introduction.tex",
+                   "\\begin{landscape}\nA landscape page.\n\\end{landscape}\n")
+        code, out = latex(proj, work)
+        check(code == 0, "the build stopped: " + tail(out))
+        found = layout_warnings(proj)
+        if not expected:
+            check(not found, "unexpected layout warning: " + "; ".join(found))
+            return
+        check(len(found) == 1, "%d layout warnings, expected 1" % len(found))
+        missing = [item for item in expected if item not in found[0]]
+        check(not missing, "the warning does not say %s: %s" % (missing, found[0]))
+    return case
+
+
+def case_seal_names(proj, work):
+    """Audit: a seal saved as rpi-seal.JPG or rpi-seal.jpeg (Overleaf and Linux are
+    case-sensitive) showed the placeholder; rpi-seal.jpg.jpg (Windows hides the
+    extension) gave no hint."""
+    for old in (proj / "assets").glob("rpi-seal.*"):
+        old.unlink()
+    image = subprocess.run(["kpsewhich", "example-image.jpg"], stdout=subprocess.PIPE,
+                           text=True).stdout.strip()
+    if not image:
+        raise Skip("needs example-image.jpg (mwe package)")
+    for name in ("rpi-seal.JPG", "rpi-seal.jpeg"):
+        seal = proj / "assets" / name
+        shutil.copy2(image, seal)
+        code, out = latex(proj, work)
+        check(code == 0, "%s stopped the build: %s" % (name, tail(out)))
+        log = read(proj / "main.log")
+        check("RPI seal not found" not in log, "%s was not used as the seal" % name)
+        check("assets/%s" % name in log.replace("\n", ""), "%s not read" % name)
+        seal.unlink()
+    shutil.copy2(image, proj / "assets/rpi-seal.jpg.jpg")
+    code, out = latex(proj, work)
+    check(code == 0, "rpi-seal.jpg.jpg stopped the build: " + tail(out))
+    log = read(proj / "main.log").replace("\n", "")
+    check("Found assets/rpi-seal.jpg.jpg: rename it to rpi-seal.jpg" in log,
+          "no hint to rename assets/rpi-seal.jpg.jpg")
+
+
 def case_build_first_error(proj, work):
     """Audit: a failed build printed the tail of latexmk's output and a stale
     Biber log instead of the first error and where it is."""
@@ -1192,8 +1199,105 @@ def case_build_biber_error(proj, work):
           "build.py did not show Biber's error: " + tail(out))
 
 
+# ---- lists of tables and figures with list-of-tables = auto ------------------
+
+APPENDIX_TABLE = ("\n\\begin{table}[htbp]\n\\centering\n\\caption{An appendix-only table.}\n"
+                  "\\begin{tabular}{l}APPXROW\\\\\\end{tabular}\n\\end{table}\n")
+
+
+def drop_floats(proj, kind):
+    """Remove every table (or figure) environment from the sample chapter."""
+    path = proj / "chapters/02-research.tex"
+    text, count = re.subn(r"\\begin\{%s\}.*?\\end\{%s\}" % (kind, kind), "", read(path), flags=re.S)
+    check(count, "fixture drift: no %s environment in %s" % (kind, path.name))
+    path.write_text(text, encoding="utf-8")
+
+
+def check_lists(proj, tables, figures, numbers=True):
+    """After a latexmk build: each list is present or absent, as a page and as a
+    contents line, every contents line's page number is the page it names
+    (unless numbers is False), and nothing in main.log asks for another run."""
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    log = read(proj / "main.log")
+    check(not re.search(r"Rerun to get|may have changed|has changed\. Rerun", log),
+          "latexmk stopped before the contents settled: main.log still asks for a rerun")
+    pages = [" ".join((page.extract_text() or "").split()) for page in PdfReader(str(proj / "main.pdf")).pages]
+    toc = re.findall(r"\\contentsline \{chapter\}\{(?:\\numberline \{[^}]*\})?([^{}]+)\}\{(\w+)\}",
+                     read(proj / "main.toc"))
+    names = [name for name, _ in toc]
+    for name, wanted in (("LIST OF TABLES", tables), ("LIST OF FIGURES", figures)):
+        shown = any(text.startswith(name) for text in pages)
+        check(shown == wanted, "%s page %s" % (name, "missing" if wanted else "printed although empty"))
+        check((name in names) == wanted, "%s %s the contents" % (name, "missing from" if wanted else "still in"))
+    for name, number in toc if numbers else ():
+        if name == "APPENDICES":   # a contents line only; it shares page A's number
+            continue
+        opening = [text for text in pages if not text.startswith("CONTENTS") and name.strip() in text[:80]]
+        check(opening, "no page opens with the contents line %r" % name)
+        printed = opening[0].split()[-1]   # bottom-center number on an opening page
+        check(printed == number, "contents says %s is on page %s; it starts on page %s"
+              % (name, number, printed))
+
+
+def make_lists_auto(kind):
+    def case(proj, work):
+        if kind == "no-tables":
+            drop_floats(proj, "table")
+        elif kind == "no-figures":
+            drop_floats(proj, "figure")
+        elif kind == "forced":
+            drop_floats(proj, "table")
+            drop_floats(proj, "figure")
+            replace_once(proj / "metadata.tex", "list-of-tables = auto", "list-of-tables = true")
+            replace_once(proj / "metadata.tex", "list-of-figures = auto", "list-of-figures = false")
+        elif kind in ("appendix-only", "includeonly"):
+            drop_floats(proj, "table")
+            append(proj / "appendices/additional-material.tex", APPENDIX_TABLE)
+        code, out = latexmk(proj, work)
+        check(code == 0, "latexmk failed: " + tail(out))
+        if kind == "no-tables":
+            check_lists(proj, tables=False, figures=True)
+            # The first table makes the list appear, with right page numbers.
+            shutil.copy2(ROOT / "chapters/02-research.tex", proj / "chapters/02-research.tex")
+            code, out = latexmk(proj, work)
+            check(code == 0, "latexmk failed after adding a table back: " + tail(out))
+            check_lists(proj, tables=True, figures=True)
+        elif kind == "no-figures":
+            check_lists(proj, tables=True, figures=False)
+        elif kind == "forced":
+            check_lists(proj, tables=True, figures=False)
+        elif kind == "appendix-only":
+            check_lists(proj, tables=True, figures=True)
+            text = pdf_text(proj / "main.pdf")
+            listed = text[text.index("LIST OF TABLES", text.index("LIST OF FIGURES") + 1):]
+            check(re.match(r"LIST OF TABLES A\.1 An appendix-only table", listed),
+                  "the appendix table is not in the list of tables: " + listed[:80])
+        elif kind == "includeonly":
+            # Drafting with \includeonly: the appendix's table still counts.
+            replace_once(proj / "main.tex", "\\begin{document}",
+                         "\\includeonly{chapters/01-introduction}\n\\begin{document}")
+            code, out = latexmk(proj, work)
+            check(code == 0, "latexmk failed with \\includeonly: " + tail(out))
+            check_lists(proj, tables=True, figures=True, numbers=False)
+    case.__doc__ = {
+        "no-tables": "Review: a thesis with no tables printed an empty LIST OF TABLES page in the "
+                     "contents; adding the first table brings it back with right page numbers.",
+        "no-figures": "Review: a thesis with no figures printed an empty LIST OF FIGURES page.",
+        "forced": "list-of-tables = true prints an empty list; list-of-figures = false leaves one out.",
+        "appendix-only": "A table only in an appendix keeps the list of tables (list-of-tables = auto).",
+        "includeonly": "\\includeonly leaving out the chapter with the only table keeps the list.",
+    }[kind]
+    return case
+
+
 register("contents-stress", case_contents_stress, tools=("pdflatex",), needs_pdf_text=True)
 register("seal-underscore", case_seal_underscore, tools=("pdflatex",), needs_pdf_text=True)
+for _kind in ("starter", "geometry", "newgeometry", "landscape"):
+    register("layout-guard:" + _kind, make_layout_guard(_kind), tools=("pdflatex",))
+register("seal-names", case_seal_names, tools=("pdflatex", "kpsewhich"))
+for _kind in ("no-tables", "no-figures", "forced", "appendix-only", "includeonly"):
+    register("lists-auto:" + _kind, make_lists_auto(_kind), needs_pdf_text=True)
 register("build-first-error", case_build_first_error)
 register("build-missing-figure", case_build_missing_figure)
 register("build-undefined", case_build_undefined)

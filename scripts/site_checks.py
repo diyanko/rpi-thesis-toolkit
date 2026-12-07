@@ -22,7 +22,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.png|webp, og-image.png,
                                               # sitemap.xml, robots.txt, llms.txt, build.txt and the named scripts below
 # Online only: "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every online
-# page also carries <meta name="rpi-thesis-build" content="SHA">; release.py reads both.
+# page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
 # The "Check your PDF" page (docs/check-pdf.md) reads a student's PDF in the
 # browser: ui.js (the page), core.js (the checks), and Mozilla's pdf.js, kept
@@ -43,7 +43,7 @@ BIB_CHECK = ["bibcheck/core.js", "bibcheck/ui.js"]
 # The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
 # (finding the first error). They run in the offline guide too.
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
-SITE_SCRIPTS = {"measurement.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
+SITE_SCRIPTS = {"measurement.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
                 *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js"}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. The offline

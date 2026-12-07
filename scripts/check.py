@@ -457,9 +457,8 @@ def run_pdf_case(tmp, case):
             encoding="utf-8",
         )
     if minimal:
-        text = text.replace(
-            "list-of-tables = true", "list-of-tables = false"
-        ).replace("list-of-figures = true", "list-of-figures = false")
+        # No tables or figures below: list-of-tables = auto (the default)
+        # leaves both lists out.
         (folder / "chapters/02-research.tex").write_text(
             "\\chapter{RESEARCH AND FINDINGS}\n\\label{chap:research}\nText only.\n",
             encoding="utf-8",

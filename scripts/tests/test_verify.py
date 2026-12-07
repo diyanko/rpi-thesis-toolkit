@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for how verify.py reads a unit-test run. Stdlib only.
+"""Tests for how verify.py reads a unit-test run and guards releases. Stdlib only.
 
     python3 scripts/tests/test_verify.py
 """
 import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -78,6 +80,42 @@ class Strict(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertFalse(verify.strict_mode("full"))
             self.assertTrue(verify.strict_mode("release"))
+
+
+class ReleaseGuard(unittest.TestCase):
+    def test_changed_student_file_needs_a_new_version(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                       GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                       GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, env=env, check=True, capture_output=True)
+
+            def write(name, text):
+                (root / name).write_text(text, encoding="utf-8")
+
+            def guard():
+                return verify.release_guard(root, files=["rpi-thesis.cls", "main.tex"])
+
+            write("rpi-thesis.cls", "\\ProvidesClass{rpi-thesis}[2026/10/20 v0.1.0 x]\n")
+            write("main.tex", "a\n")
+            write("guide.md", "a\n")
+            git("init", "-q")
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            self.assertTrue(guard()[0], "no tag yet: a new version")
+            git("tag", "v0.1.0")
+            write("guide.md", "b\n")
+            self.assertTrue(guard()[0], "guide-only change")
+            write("main.tex", "b\n")
+            ok, note = guard()
+            self.assertFalse(ok)
+            self.assertIn("bump.py", note)
+            self.assertIn("main.tex", note)
+            write("rpi-thesis.cls", "\\ProvidesClass{rpi-thesis}[2026/10/21 v0.2.0 x]\n")
+            self.assertTrue(guard()[0], "bumped version")
 
 
 class FindChrome(unittest.TestCase):

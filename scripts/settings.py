@@ -2,10 +2,17 @@
 
 build_site.py calls load() on every build. Unsupported class syntax or a guide
 key/choice/default mismatch stops the build rather than serving stale choices.
-The guide's table also supplies the builder's no-JavaScript reference table.
+The settings table in docs/going-further.md ("All thesis settings") is the one
+place each setting is described. Other guide pages include it instead of
+repeating it; build_site.py fills in, before Pandoc runs:
+
+    {{settings-table}}                    the whole table
+    {{settings-table:title,author}}       its header and only these rows, in this order
 """
 import json
 import re
+
+INCLUDE = re.compile(r"\{\{settings-table(?::(?P<keys>[^{}]*))?\}\}")
 
 from common import ROOT
 
@@ -80,16 +87,21 @@ def load(root=ROOT):
         if key != "degree" and "required" not in rows[key]["values"]:
             raise ValueError(f"settings: {key} is required in the class but not the guide")
     errors = {}
-    messages = cls[start:cls.index(r"\tl_const:Nn \c_rpi_seal_png_tl")]
+    messages = cls[start:cls.index(r"\seq_const_from_clist:Nn \c_rpi_seal_names_seq")]
     for match in re.finditer(r"\\ClassError\{rpi-thesis\}", messages):
         message, _ = group(messages, match.end())
         message = message.replace(r"\tl_to_str:N \l_keys_value_tl", "{value}")
+        message = message.replace(r"\l_keys_key_str \c_space_tl", "{key}~")
         message = message.replace(r"\l_keys_key_str", "{key}").replace("#2", "{key}")
         if message.startswith("Committee~chair"):
             prefix, rest = message.split(r"\tl_if_empty:NF \g_rpi_roles_tl", 1)
             detail, _ = group(rest, rest.index("{"))
             errors["chair"] = plain(prefix)
             errors["roles"] = plain(detail.replace(r"\g_rpi_roles_tl", "{roles}"))
+        elif plain(message).startswith("Unknown {key} choice"):
+            # One message for the list keys: the builder looks errors up by key.
+            for key in ("list-of-tables", "list-of-figures"):
+                errors[key] = plain(message).replace("{key}", key)
         else:
             message = plain(message)
             for label, beginning in (("degree", "Unknown degree"), ("graduation-month", "Unknown graduation"),
@@ -101,7 +113,8 @@ def load(root=ROOT):
                     break
             else:
                 raise ValueError("settings: unhandled class validation message: " + message)
-    expected = {"degree", "graduation-month", "unknown", "blank-member", "required", "year", "committee", "chair", "roles"}
+    expected = {"degree", "graduation-month", "list-of-tables", "list-of-figures", "unknown", "blank-member", "required",
+                "year", "committee", "chair", "roles"}
     if set(errors) != expected:
         raise ValueError("settings: class validation messages changed; update the generator")
     year = re.search(r"\\regex_match:nnF \{([^\n]+)\} \\g_rpi_year_tl", cls)[1]
@@ -120,6 +133,26 @@ def load(root=ROOT):
             raise ValueError(f"settings: the title page no longer says \"{line}\"; update the builder's preview")
     return {"keys": keys, "required": required, "errors": errors, "chairRoles": roles, "titlePage": fixed,
             "table": table}
+
+
+def include(text, table, source):
+    """Fill in {{settings-table}} references in a page's Markdown.
+    Returns (text, problems); an unknown key is a problem naming the page."""
+    lines = table.splitlines()
+    rows = {re.match(r"\| `([^`]+)`", line)[1]: line for line in lines[2:]}
+    problems = []
+
+    def fill(match):
+        if not match["keys"]:
+            return table
+        keys = [key.strip() for key in match["keys"].split(",")]
+        unknown = [key for key in keys if key not in rows]
+        if unknown:
+            problems.append(f"{source}: {match[0]} names no setting ({', '.join(unknown)}); use keys from "
+                            "the table under \"All thesis settings\" in docs/going-further.md.")
+            return match[0]
+        return "\n".join(lines[:2] + [rows[key] for key in keys])
+    return INCLUDE.sub(fill, text), problems
 
 
 def javascript(data):

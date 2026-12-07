@@ -1,6 +1,6 @@
 # How to cite the RPI Thesis Toolkit itself (not RPI's requirements or anyone's
 # thesis). Maintainers: "version" and "date-released" describe the latest
-# published release (see docs/project/maintenance.md, "Make a release").
+# published release; scripts/bump.py updates them (AGENTS.md, "Shipping").
 cff-version: 1.2.0
 message: "If you refer to this toolkit, please cite it using these metadata."
 type: software
@@ -12,8 +12,8 @@ abstract: >-
 authors:
   - given-names: Diyanko
     family-names: Bhowmik
-version: 0.10.3
-date-released: 2026-10-20
+version: 0.11.0
+date-released: 2026-12-07
 license: MIT
 repository-code: "https://github.com/diyanko/rpi-thesis-toolkit"
 url: "https://diyanko.github.io/rpi-thesis-toolkit"

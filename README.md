@@ -28,36 +28,42 @@ layout follow RPI's graduate rules, so check your own program's requirements.
 
 ## Download
 
-**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.10.3/rpi-thesis-starter-v0.10.3.zip)**: the thesis files, the guide for
+**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.11.0/rpi-thesis-starter-v0.11.0.zip)**: the thesis files, the guide for
 offline reading, and the cheat sheet (no account needed). Prefer Overleaf?
-**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.10.3%2Frpi-thesis-overleaf-v0.10.3.zip)**. The
+**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.11.0%2Frpi-thesis-overleaf-v0.11.0.zip)**. The
 [get-started guide](docs/get-started.md) covers both your computer and Overleaf.
 
 ## Guide
 
-Follow the core path in order, or go straight to what you need.
+Take the five stops in order, or go straight to what you need.
 
-- **Core path:** [Get started](docs/get-started.md) (your computer or
-  Overleaf, first compile, your name on the title page) · [Writing basics](docs/writing.md)
-  (headings, figures, tables, equations) · [Citations](docs/citations.md)
-  (Zotero, styles) · [Fixing problems](docs/troubleshooting.md) (errors and
-  getting help) · [Submitting](docs/submission.md) (the path to graduation and
-  final checks)
-- **Go further:** [How it works](docs/how-it-works.md) (why LaTeX, files, and
-  compiling) · [Bring your draft](docs/bring-your-draft.md) (from Markdown,
-  Google Docs, Word, a paper, or RPI's official LaTeX template) ·
-  [Going further](docs/going-further.md) (advisor review, backups, updates, AI
-  help, every setting) · [Reviewer checklist](docs/reviewer-checklist.md) (for
-  advisors, committee members, and OGE reviewers)
-- **Tools** (in your browser; nothing is uploaded):
+- **The way through, in five stops:** 1 Set up: [Get started](docs/get-started.md)
+  (your computer or Overleaf, first compile, your name on the title page) ·
+  [Bring your draft](docs/bring-your-draft.md) (from Markdown, Google Docs,
+  Word, a paper, or RPI's official LaTeX template) · 2 Write:
+  [Writing basics](docs/writing.md) (headings, figures, tables, equations) ·
+  3 Cite: [Citations](docs/citations.md) (Zotero, styles) · 4 Check:
+  [Before you submit](docs/before-you-submit.md) (the checks and tools, in
+  order) · 5 Submit: [Submitting](docs/submission.md) (the path to graduation
+  and final checks)
+- **Toolbox** (in your browser; nothing is uploaded):
+  [All tools](docs/tools.md) ·
   [Settings builder](docs/settings-builder.md) ·
   [Convert to LaTeX](docs/convert-to-latex.md) ·
   [Check your references](docs/check-references.md) ·
   [Explain my error](docs/explain-my-error.md) ·
   [Check your PDF](docs/check-pdf.md)
-
-Looking for one task? [How do I…?](docs/how-do-i.md) links each common task
-to the section that answers it.
+- **Help:** [Quick answers](docs/help.md) (each common task, linked to the
+  section that answers it) · [Fixing problems](docs/troubleshooting.md)
+  (errors and getting help) · [Glossary](docs/glossary.md) (LaTeX words in
+  plain English)
+- **Learn more:** [How it works](docs/how-it-works.md) (why LaTeX, files,
+  and compiling) · [Going further](docs/going-further.md) (advisor review,
+  backups, AI help, every setting) · [If you know Word](docs/from-word.md)
+  (what to type for bold, headings, footnotes, and more) ·
+  [Update your thesis](docs/update-your-thesis.md) (a newer formatting file)
+  · [Reviewer checklist](docs/reviewer-checklist.md) (for advisors,
+  committee members, and OGE reviewers)
 
 ## Feedback and help
 

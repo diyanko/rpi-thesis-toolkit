@@ -67,7 +67,7 @@ def missing(*tools):
 
 def main_checkout(cwd=None):
     """The main checkout (not a worktree) of the repository at cwd, or ROOT.
-    Shared local folders (_local/shots, _local/wt) live there."""
+    Shared local folders (_local/shots) live there."""
     result = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
                             cwd=cwd or ROOT, capture_output=True, text=True)
     if result.returncode:

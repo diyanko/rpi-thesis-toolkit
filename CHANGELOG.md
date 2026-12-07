@@ -9,6 +9,49 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.11.0 (beta), 7 Dec 2026
+
+Published as the pre-release `v0.11.0`.
+
+**Changes your PDF?** Only in these cases; otherwise the starter's PDF is
+the same:
+
+- **List of tables and list of figures** now default to `auto` in
+  `metadata.tex`: each list prints only if you have a table (or figure),
+  appendices included. If you have none, the empty list disappears. `true`
+  and `false` still work. Copy the two lines from the new `metadata.tex`,
+  or keep yours.
+- **BibTeX or natbib reference lists** (not the starter's biblatex) are now
+  single spaced with a blank line between entries, titled REFERENCES, and
+  listed in the contents.
+- **The seal** is also found as `rpi-seal.jpeg`, `.JPG`, `.JPEG`, or `.PNG`,
+  with a warning if the name was doubled (such as `rpi-seal.jpg.jpg`).
+
+Everything else does not change your PDF:
+
+- **Layout warning:** the class warns once if a package or a line in your
+  preamble changes the margins, the page-number distance, or the text size.
+- **Check your references:** catches more problems before you compile
+  (repeated or odd keys, links outside the `url` field, missing access
+  dates, junk from reference managers), can check only what you cite, and
+  groups the results with one fix each.
+- **Check your PDF:** also looks at line spacing, empty lists of tables or
+  figures, leftover sample text, `??` and unresolved citations, and heading
+  numbers typed twice.
+- **Explain my error** and the build helper know more messages, such as a
+  command from a package you have not loaded.
+- **Get started:** two questions route you to Overleaf, your own computer
+  (no Terminal on Mac or Windows), an AI assistant, or GitHub Codespaces.
+  The starter adds `AGENTS.md` and `CLAUDE.md` (rules for an AI assistant)
+  and a Codespaces setup.
+- **Guide:** every page opens with an "In short" box; new pages Before you
+  submit, Update your thesis, If you know Word, and a glossary; How do I is
+  now Help.
+- **Website:** the guide is organized in five stops (Set up, Write, Cite,
+  Check, Submit), plus Toolbox and Help; the home page asks "What are you
+  working on?" with one card per job.
+- **Project:** a release is published when its pull request merges.
+
 ## 0.10.3 (beta), 20 Oct 2026
 
 Published as the pre-release `v0.10.3`.

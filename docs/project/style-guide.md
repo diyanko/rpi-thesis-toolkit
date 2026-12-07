@@ -4,6 +4,51 @@ How to write anything a student or contributor reads: the guide in `docs/`,
 the front-door pages, the website, LaTeX comments, issue forms, and error
 messages. When in doubt, choose the plainer sentence.
 
+## The promise
+
+**Draft anywhere, format once.** Students write where they and their advisor
+are comfortable (Word, Google Docs, Markdown, LaTeX), bring the words into the
+starter, and the class handles RPI's formatting. Ship the small thing that
+removes a real obstacle; cut anything a student would not miss. Suggest a
+local editor with a LaTeX extension that builds on save (VS Code with LaTeX
+Workshop is the worked example) or Overleaf: edit, save, see the PDF, with no
+student step that needs a terminal or knowing what Biber is. These are
+suggestions, never the only way.
+
+The home page gives the message, one big-picture drawing, six task cards
+("What are you working on?"), and the guide in five stops. The header has
+three doors, **Guide**, **Toolbox**, **Help**, so each visitor reaches their
+next step in one or two clicks:
+
+| Visitor | First click | Then |
+| --- | --- | --- |
+| First-time student | Guide | Overleaf or your computer, first compile |
+| Draft written elsewhere | Toolbox: Convert to LaTeX | Paste, convert, place into the starter |
+| Already uses LaTeX | Home: just the class | Swap the class, compile |
+| Stuck on an error | Help | Explain my error, or Fixing problems |
+| Advisor or OGE reviewer | Toolbox: Check your PDF | Reviewer checklist |
+| Contributor | Footer: Contribute | The form, an issue, or the agent prompt |
+
+For anything people will see, show the maintainer two or three concrete
+options (screenshots or mockups) and pick together.
+
+## A toolkit, not a course
+
+Students come here to finish a thesis, not to learn LaTeX from scratch. Think
+of the guide as a toolkit: many small things that each help with one task.
+
+- **Lead with the task and the shortest path:** the steps or the answer
+  first, in as few words as work.
+- **Depth is optional.** Background, edge cases, and alternatives go in a
+  `<details>` with a clear summary, or behind a link to the page that
+  explains them ("Learn more" at the end of a section). A reader who skips
+  every fold still finishes the task.
+- **Every page opens with an "In short" box** under its title: at most three
+  lines, such as what you'll do, how long it takes, and what you need, or
+  the one-sentence answer ([component gallery](components.md#in-short)).
+- **Supportive and practical:** say what to do next, not everything there is
+  to know. Plain words; define a term in passing or leave it out.
+
 ## Audience
 
 - Readers are students at every level, from undergraduates to doctoral
@@ -12,7 +57,10 @@ messages. When in doubt, choose the plainer sentence.
   terminal, has never heard of LaTeX, and may not be a native English
   speaker. Short sentences, one idea each. Define a technical word (compile,
   class file, package, preamble, environment, command, repository, ZIP,
-  terminal) the first time a page uses it, in a few plain words.
+  terminal) the first time a page uses it, in a few plain words. Words in
+  the [glossary](../glossary.md) also get a dotted underline and a tooltip on
+  their first use, added by the build; add a word there (one plain line, in
+  alphabetical order) when several pages use it.
 - Mark every terminal command as optional ("Optional:", "If you already use
   LaTeX:"), and give a route without it. Never gatekeep ("for experienced
   users", "for experts").
@@ -122,7 +170,7 @@ the full explanation in one bounded place
   start writing.
 - **Tools by task:** keep the practical helper picker visible in
   [writing basics](../writing.md#helpers-for-common-tasks), with direct links
-  from [How do I…?](../how-do-i.md) and the relevant writing steps. Drafting
+  from [Help](../help.md) and the relevant writing steps. Drafting
   choices stay in How it works; review and sharing help stay in
   [Going further](../going-further.md#common-situations), and conversion help
   in [Bring your draft](../bring-your-draft.md).
@@ -249,13 +297,14 @@ step differs by degree, say so explicitly ("Doctoral students: ...").
 ## Page or section
 
 Add a new page only for a new student task with its own goal; add it to one
-of the two groups in `NAV` in `scripts/build_site.py` (Core path, Go
-further), and to the matching card in `site/index.html` and list in
+group in `NAV` in `scripts/build_site.py` (a journey stop, Toolbox, Help, or
+Learn more), and to the matching card in `site/index.html` and list in
 `README.md`. Otherwise add a section to an existing page. Each topic has
 one canonical page; elsewhere, link to it instead of repeating it.
 
-Open every page with one sentence saying who it is for and what they need
-first. End it so the next step is obvious: the previous/next links follow
+Open every page with its "In short" box ([above](#a-toolkit-not-a-course)),
+and give it a `description:` line in the front matter for search engines and
+link previews. End it so the next step is obvious: the previous/next links follow
 `NAV`, so add a closing link only when a different page is the better next step.
 Every page stands alone: a student may arrive from a search engine, so link to
 the exact section instead of writing "as described above" or "on the previous

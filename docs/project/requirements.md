@@ -68,16 +68,16 @@ The tables follow the class's structure, one row per rule.
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `page-size` US letter, 1 in margins on every page | §2.2 p. 16; FC | cls §4: `geometry` options | check (paper size); visual |
+| `page-size` US letter, 1 in margins on every page | §2.2 p. 16; FC | cls §4: `geometry` options; layout guard (`\rpi_layout_check:n`) warns once if the paper, a margin, the page-number distance, or the text size differs at `\begin{document}` or on any page (pages in a `landscape` environment are skipped) | check (paper size); regressions `layout-guard` (`\geometry{left=0.8in}` and a smaller `\normalsize` in the preamble, `\newgeometry` in a chapter: one warning naming each change; the starter and a `pdflscape` page: none); visual |
 | `heading-top` Level-1 headings start at the top margin, not lower | §2.2; LT ("known glitch") | cls §5: `\titleformat{\chapter}` | check (heading baseline 84 pt on every opening page) |
-| `double-spacing` Body double spaced (≤ 4 lines/in) | §2.1 p. 16; FC | cls §4: `\doublespacing` at `\begin{document}` | check (line pitch on a body page, `line-pitch`); visual |
-| `single-spacing` Single spaced: captions, footnotes, block quotes, chapter attributions; references single with a blank line between | §2.1 p. 16 | cls §4, §7: `\AtBeginEnvironment` (`\singlespacing`); cls §12: `\chapterattribution`, `\thesisreferences`; cls §4: `\bibitemsep` set once biblatex has loaded, or once a package that loads it (such as `biblatex-chicago`) has finished, so a student's later line still wins | regressions `contents-stress` (measured row pitch in a `longtable` and a rotated table); visual; regressions `bib-output` (measured gap between entries = one line, numeric, APA, MLA, Chicago author-date; a later `\bibitemsep` line still wins) |
+| `double-spacing` Body double spaced (≤ 4 lines/in) | §2.1 p. 16; FC | cls §4: `\doublespacing` at `\begin{document}` | check (line pitch on a body page, `line-pitch`); browser checker (median body line pitch); visual |
+| `single-spacing` Single spaced: captions, footnotes, block quotes, chapter attributions; references single with a blank line between | §2.1 p. 16 | cls §4, §7: `\AtBeginEnvironment` (`\singlespacing`); cls §12: `\chapterattribution`, `\thesisreferences`; cls §4: `\bibitemsep` set once biblatex has loaded, or once a package that loads it (such as `biblatex-chicago`) has finished, so a student's later line still wins; without biblatex, `thebibliography` (BibTeX, natbib's `\bibsep` set once natbib has loaded, or typed by hand) single spaced with `\itemsep` one line | regressions `contents-stress` (measured row pitch in a `longtable` and a rotated table); visual; regressions `bib-output` (measured gap between entries = one line, numeric, APA, MLA, Chicago author-date; a later `\bibitemsep` line still wins); regressions `bib-bibtex` (natbib with IEEEtran.bst, and a list typed by hand: pitch 14.5 pt inside entries, one line between) |
 
 ### Fonts
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `font` Same font for text and page numbers; text ≥ 10 pt (12 pt Times-like) | §2.1 p. 16; FC | cls §2: `newtxtext` (pdfLaTeX), `\setmainfont` (LuaLaTeX, XeLaTeX); cls §8: `\ps@rpibody` | check (every font Times-like, or a typewriter font for code, and embedded; three engines); visual |
+| `font` Same font for text and page numbers; text ≥ 10 pt (12 pt Times-like) | §2.1 p. 16; FC | cls §2: `newtxtext` (pdfLaTeX), `\setmainfont` (LuaLaTeX, XeLaTeX); cls §8: `\ps@rpibody`; cls §4: layout guard warns if `\normalsize` is not 12 pt | regressions `layout-guard`; check (every font Times-like, or a typewriter font for code, and embedded; three engines); visual |
 | `black-text` All text black, including URLs and links | §2.1 p. 16; §1.3 p. 4; FC | cls §13: `hyperref` option `hidelinks` | check (no link has a visible border); visual |
 | `url-font` URLs in the text font | FC ("same font throughout") | cls §4: `\urlstyle{same}` | visual |
 
@@ -87,13 +87,13 @@ The tables follow the class's structure, one row per rule.
 | --- | --- | --- | --- |
 | `front-roman` Front matter lowercase Roman; title is i, unnumbered; next page ii | §1.1 p. 1; FC | cls §8, §12: `\maketitle` (`\pagenumbering{roman}`) | check |
 | `body-arabic` Body Arabic from 1 on the first page of Chapter 1 | §2.2 p. 16 | cls §12: `\thesismainmatter` | check |
-| `page-number-position` Page numbers 0.75 in from the edge; bottom center on front matter and on the first page of each chapter, references, appendix; top right elsewhere | §2.2 pp. 16-17; FC | cls §4: `geometry` options; cls §8: `\ps@rpibody`, `\pagestyle{plain}` | check (position on every page) |
+| `page-number-position` Page numbers 0.75 in from the edge; bottom center on front matter and on the first page of each chapter, references, appendix; top right elsewhere | §2.2 pp. 16-17; FC | cls §4: `geometry` options and layout guard; cls §8: `\ps@rpibody`, `\pagestyle{plain}` | check (position on every page); regressions `layout-guard` |
 
 ### Title page and copyright
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `title-page` Title page: title caps bold; name bold; degree caps italic; "Approved by:"; names single spaced with ", Chair"; department italic; RPI, Troy, New York; [Month Year]; seal | §1.1 pp. 1-2; FC | cls §11: `\maketitle`, seal box `\rpi_seal:` and `\rpi_seal_placeholder:`; `metadata.tex`; seal downloaded by the student (`assets/README.md`) | check (degree, date, placeholder exactly when the seal is absent; rejections for a missing title, author, or department, and for an unknown setting); regressions `seal-underscore` (a missing `seal-file` path with `_` shows the placeholder); visual |
+| `title-page` Title page: title caps bold; name bold; degree caps italic; "Approved by:"; names single spaced with ", Chair"; department italic; RPI, Troy, New York; [Month Year]; seal | §1.1 pp. 1-2; FC | cls §11: `\maketitle`, seal box `\rpi_seal:` and `\rpi_seal_placeholder:`; `metadata.tex`; seal downloaded by the student (`assets/README.md`) | check (degree, date, placeholder exactly when the seal is absent; rejections for a missing title, author, or department, and for an unknown setting); regressions `seal-underscore` (a missing `seal-file` path with `_` shows the placeholder); regressions `seal-names` (`rpi-seal.JPG` and `rpi-seal.jpeg` are used; `rpi-seal.jpg.jpg` is named in the warning); visual |
 | `degree-wording` Degree wording: Master of Science / Doctor of Philosophy / Doctor of Engineering | §1.1 p. 1 | cls §10: `\thesissetup` key `degree` | check (three degree cases) |
 | `graduation-date` Graduation month only May, August, December; four-digit year; chair present | §1.1 p. 1 | cls §10: `\thesissetup` key `graduation-month`; `\rpi_validate:` | check (rejections, including a wrongly capitalized month, degree, or `[Chair]`, each echoed in the message) |
 | `department-name` Full department name | §1.1 p. 1 | `metadata.tex` comment | student |
@@ -104,9 +104,9 @@ The tables follow the class's structure, one row per rule.
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
 | `front-matter-order` Front-matter order: title, copyright, contents, tables, figures, (nomenclature), preface/acknowledgment, abstract | Table 1.1 p. 15; FC | cls §12: `\thesisfrontmatter`; `main.tex` | check (order) |
-| `contents-entries` Contents lists all front matter except title, copyright, itself; all chapters, sections, references, appendices; plain weight; numbers right aligned; text clear of number column | §1.3 p. 4; FC | cls §6 "Contents and lists"; `\frontchapter` | check (entries; the first entry is the page after the contents); regressions `contents-stress` (numbers to 12.10.10.10 at least 3.5 pt from their text, measured; contents over two pages) |
+| `contents-entries` Contents lists all front matter except title, copyright, itself; all chapters, sections, references, appendices; plain weight; numbers right aligned; text clear of number column | §1.3 p. 4; FC | cls §6 "Contents and lists"; `\frontchapter`; cls §4: REFERENCES contents line without biblatex | regressions `bib-bibtex` (one REFERENCES line, page number matches); check (entries; the first entry is the page after the contents); regressions `contents-stress` (numbers to 12.10.10.10 at least 3.5 pt from their text, measured; contents over two pages) |
 | `contents-match` Contents entries identical to body headings | §1.3 p. 4 | cls §6: `\cftchapaftersnum` ("1." and "A.") | check |
-| `lists` Lists of tables/figures when present; full caption; entries separated by a space; appendix objects included | §§1.4-1.5 pp. 7-10; FC | cls §6 "Contents and lists"; cls §12: `\thesisfrontmatter` (`\listoftables`, `\listoffigures`); `build.py` short-caption hint | check (full captions); visual |
+| `lists` Lists of tables/figures when present; full caption; entries separated by a space; appendix objects included | §§1.4-1.5 pp. 7-10; FC | cls §6 "Contents and lists"; cls §10: `list-of-tables`, `list-of-figures` (default `auto`: a list prints only if the previous compile wrote an entry to its `.lot` or `.lof` file, appendices and chapters left out by `\includeonly` included; `true` or `false` forces it); cls §12: `\thesisfrontmatter` (`\rpi_list:nNNN`, `\listoftables`, `\listoffigures`); `build.py` short-caption hint | check (full captions; the `minimal` variant has no tables or figures and no lists); regressions `lists-auto` (no tables, no figures, a table only in an appendix, `\includeonly`, `true` forcing an empty list; after latexmk, no rerun request and every contents page number matches its page); browser checker (a list with no entries); visual |
 | `nomenclature` Nomenclature/list of equations optional, after lists, in contents, formatted like the lists | §1.6 p. 13; FC | `main.tex` comment; cls §12: `\frontchapter`; recipe in `docs/going-further.md` (`longtable`, single spaced by the class, 10 pt between entries like the lists) | visual (recipe, three engines); student |
 | `abstract` Abstract required; no length limit; no figures, references, attributions | §1.8 p. 14 | `frontmatter/abstract.tex` | student |
 
@@ -197,6 +197,8 @@ citation.
 | `line-pitch` Baseline to baseline in double-spaced body text (the class's setting: 14.5 pt × 1.655, setspace's double spacing at 12 pt) | 23.91 | `double-spacing` |
 | `display-skip` Space above and below a displayed equation beyond the line pitch (the class's setting: 12 pt × 1.655, scaled once by the line spacing as RPI's template does) | 19.79 | `equations` |
 | `pitch-tolerance` `line-pitch` and `display-skip` accepted either way of the value above on a PDF this class made (this project's choice) | 0.5 | `double-spacing` |
+| `single-pitch` Two lines of body-size type closer than this count as single spaced (a caption, table, block quote, or reference) and are left out of the browser checker's line-spacing measurement (this project's choice) | 17 | `double-spacing` |
+| `pitch-floor` Lowest median body line pitch the browser checker accepts as double spacing on a PDF from another program or class (1.75 times 12 pt type; this project's choice) | 21 | `double-spacing` |
 
 The browser checker reports a small measured difference on a point listed
 under [Needs OGE confirmation](#needs-oge-confirmation) as **Differs from the
@@ -211,7 +213,7 @@ reference; these bounds say how far a difference may go before it is
 | `margin-overrun` Farthest text may reach into a side margin and be reported as differing rather than to look at (0.125 in; tolerance for PDF measurement, OGE confirmation pending) | 9 | `page-size` |
 | `heading-far` Lowest level-1 heading baseline, on a PDF from another program or class, reported as differing rather than to look at (1.5 in; tolerance for PDF measurement, OGE confirmation pending) | 108 | `heading-top` |
 
-<!-- TODO(verify): the 96 pt limit and the tolerances (paper-tolerance, margin-tolerance, margin-band, page-number-tolerance, page-number-center, heading-tolerance, heading-size-tolerance, contents-column) are this project's choices for the browser PDF checker (site/pdf-check/core.js), not numbers from the manual. -->
+<!-- TODO(verify): the 96 pt limit, single-pitch, pitch-floor, and the tolerances (paper-tolerance, margin-tolerance, margin-band, page-number-tolerance, page-number-center, heading-tolerance, heading-size-tolerance, contents-column) are this project's choices for the browser PDF checker (site/pdf-check/core.js), not numbers from the manual. -->
 <!-- TODO(verify): the bounds of "Differs from the manual's wording" (page-number-near, page-number-far, margin-overrun, heading-far) are this project's choices; OGE has not said how far it accepts these differences. -->
 
 ## Differences from RPI's official LaTeX template
@@ -240,7 +242,7 @@ from RPI ITS; files dated 2018); it is not part of this project.
 | References spacing | Small item gap | One blank line | §2.1 p. 16 |
 | Chapter attributions | Not provided | `\chapterattribution` | §2.8 pp. 27-29 |
 | Separate abstract title page | Provided (`abstitle-*.tex`) | Not provided | Not in the 2026 manual's front-matter list (Table 1.1 p. 15) |
-| Bibliography | Manual `thebibliography` | BibLaTeX/Biber | Same placement and spacing; style chosen per §3.2 |
+| Bibliography | Manual `thebibliography` | BibLaTeX/Biber in the starter; BibTeX, natbib, or a `thebibliography` list also laid out by the class (`\thesisreferences[file]` for BibTeX) | Same placement and spacing (§2.1 p. 16) and a contents line (§1.3 p. 4) on either route; style chosen per §3.2 |
 | `amsthm` with the math font | Loads without conflict (Computer Modern) | Clears `newtxmath`'s `\openbox` just before `amsthm` loads (pdfLaTeX); no effect unless `amsthm` is loaded | Compatibility only, no formatting rule: keeps the Times-like font (§2.1 p. 16) working with the theorem recipe; amsthm then supplies the proof box, as on LuaLaTeX and XeLaTeX |
 | AMS math commands | Available when `amssymb` is loaded; no math font package in the class | `newtxmath` supplies the commands on pdfLaTeX; loads `amssymb` before `unicode-math` on LuaLaTeX and XeLaTeX | Compatibility fix within the font choice above (§2.1 p. 16): preserves conventional commands such as `\square` and `\nleqslant` when switching engines; compared with the current ITS class download on 15 Oct 2026; 210 command names and representative math checked on all three engines; TeX Gyre Termes Math lacks 24 of these symbols (such as `\bigstar`, `\Game`, `\subseteqq`), so the class takes exactly those code points from STIX Two Math, also Times-style, on LuaLaTeX and XeLaTeX; the regression case fails on any missing glyph |
 
@@ -253,11 +255,15 @@ from RPI ITS; files dated 2018); it is not part of this project.
   approval and not permission to redistribute the seal: it is never in the
   repository, the starter ZIP, the website artwork, or this project's license.
   The class reserves the seal's space and prints a framed placeholder box
-  until the student saves `assets/rpi-seal.jpg` (or `.png`; see
-  `assets/README.md`). Source note: the 2026
+  until the student saves `assets/rpi-seal.jpg` (or `.png`, `.jpeg`, or
+  one of these in capitals; see `assets/README.md`). Source note: the 2026
   manual's sample title page (§1.1 p. 2) shows an older design.
 
 ## Needs OGE confirmation
+
+When OGE settles a point, the entry leaves this list: the rule row cites the
+manual, or the entry says "Confirmed (Mon YYYY)" with the outcome, quoting and
+naming no one ([private OGE feedback](../../AGENTS.md#private-oge-feedback)).
 
 - **"CONTENTS" title**: wording from RPI's official template; the manual and
   FC call the page "Table of Contents". Kept (manual not explicit). Question:
@@ -327,7 +333,7 @@ from RPI ITS; files dated 2018); it is not part of this project.
 Do not replace working requirements from a search result or an automatically
 scraped excerpt. Read the current primary document, compare with this map,
 record its version and source, change the class/examples where needed, then
-compile and inspect representative PDFs. See [the review process](maintenance.md#review-a-requirement-change).
+compile and inspect representative PDFs. See [the review process](../../AGENTS.md#recipes).
 Keep changing administrative information, contacts, deadlines, plan limits,
 and download URLs linked to official pages instead of freezing them in code.
 Maintainers compare with a local copy of RPI's template in `_local/legacy/`.

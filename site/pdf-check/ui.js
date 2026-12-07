@@ -39,7 +39,7 @@
     return link ? link.getAttribute("href").split("#")[0] : "";
   }
   var requirements = pageLink("requirements");
-  var updating = pageLink("going-further");
+  var updating = pageLink("update-your-thesis");
 
   // Without these the checker stays hidden and the page's explanation stays.
   // pdf.js needs Promise.withResolvers (Safari 17.4, Firefox 121, Chrome 119).
@@ -138,8 +138,8 @@
     } else {
       node.appendChild(document.createTextNode("Information only; not a rule from the manual. "));
       if (links && f.update && updating) {
-        var update = element("a", "", "Update the formatting safely");
-        update.href = updating + "#update-the-formatting-safely";
+        var update = element("a", "", "Update your thesis");
+        update.href = updating;
         node.appendChild(update);
       }
     }

@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/10/20 v0.10.3 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/07 v0.11.0 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -129,24 +129,114 @@
   \setcounter{biburlnumpenalty}{9000}%
   \setcounter{biburllcpenalty}{9000}%
   \setcounter{biburlucpenalty}{9000}}
-% Called after a package finishes; \@currnamestack starts with the file that
-% loaded it ({name}{ext}{catcode}): another package, or the document itself.
-% If the stack is empty (no file to wait for), apply the defaults at once.
-\def\rpi@bibdefaults@after{%
+% \rpi@after@loader\cmd runs \cmd after a package finishes; \@currnamestack
+% starts with the file that loaded it ({name}{ext}{catcode}): another
+% package, or the document itself. If the stack is empty (no file to wait
+% for), \cmd runs at once.
+\def\rpi@after@loader#1{%
   \ifx\@currnamestack\@empty
-    \rpi@bibdefaults
+    #1%
   \else
-    \expandafter\rpi@bibdefaults@from\@currnamestack\@nil
+    \expandafter\rpi@after@loader@from\@currnamestack\@nil#1%
   \fi}
-\def\rpi@bibdefaults@from#1#2#3#4\@nil{%
+\def\rpi@after@loader@from#1#2#3#4\@nil#5{%
   \def\@tempa{#2}\def\@tempb{sty}%
   \ifx\@tempa\@tempb
-    \AddToHook{package/#1/after}{\rpi@bibdefaults@after}%
+    \AddToHook{package/#1/after}{\rpi@after@loader#5}%
   \else
-    \rpi@bibdefaults
+    #5%
   \fi}
-\AddToHook{package/biblatex/after}{\rpi@bibdefaults@after}
-\AtEndPreamble{\@ifpackageloaded{biblatex}{\appto\bibsetup{\raggedright}}{}}
+\AddToHook{package/biblatex/after}{\rpi@after@loader\rpi@bibdefaults}
+% Without biblatex (BibTeX, with or without natbib, or a thebibliography
+% list typed by hand), the same layout: single spaced, one blank line between
+% entries, titled \referencesname, and listed in the contents like
+% \thesisreferences (manual 1.3, p. 4). natbib's \bibsep is set once natbib
+% has loaded, so a student's own \setlength{\bibsep}{...} on a later line
+% still wins. tocbibind adds its own contents line.
+\AddToHook{package/natbib/after}{\rpi@after@loader\rpi@natbibdefaults}
+\def\rpi@natbibdefaults{\setlength{\bibsep}{\baselineskip}}
+\def\rpi@thebibliography{%
+  \@ifpackageloaded{tocbibind}{}{%
+    \clearpage\phantomsection\addcontentsline{toc}{chapter}{\referencesname}}%
+  \singlespacing\raggedright
+  \appto\@openbib@code{\itemsep\baselineskip\parsep\z@}}% report's own list
+\AtEndPreamble{\@ifpackageloaded{biblatex}{\appto\bibsetup{\raggedright}}
+  {\AtBeginEnvironment{thebibliography}{\rpi@thebibliography}}}
+
+% A change to the paper, margins, page-number distance, or text size (by
+% \geometry, \newgeometry, or a \setlength in preamble.tex or a chapter)
+% gets one warning, at \begin{document} or when the first changed page is
+% finished. The values: US letter and 1 in margins (manual 2.2, p. 16), page
+% numbers 0.75 in from the edge (manual 2.2, p. 17), 12 pt text (manual 2.1,
+% p. 16).
+\ExplSyntaxOn
+\bool_new:N \g_rpi_layout_warned_bool
+\seq_new:N \l_rpi_layout_seq
+\cs_new:Npn \rpi_inches:n #1
+  { \fp_eval:n { round(\dim_to_decimal_in_unit:nn {#1} {1in}, 2) } }
+% #1 what, #2 its value now, #3 the class's value.
+\cs_new_protected:Npn \rpi_layout_compare:nnn #1#2#3
+  {
+    \dim_compare:nNnT { \dim_abs:n { (#2) - (#3) } } > { 0.1pt }
+      {
+        \seq_put_right:Nx \l_rpi_layout_seq
+          { #1~\rpi_inches:n {#2}~in~instead~of~\rpi_inches:n {#3}~in }
+      }
+  }
+% #1: more checks, which add to \l_rpi_layout_seq.
+\cs_new_protected:Npn \rpi_layout_check:n #1
+  {
+    \bool_if:NF \g_rpi_layout_warned_bool
+      {
+        \seq_clear:N \l_rpi_layout_seq
+        \rpi_layout_compare:nnn {paper~width} {\paperwidth} {8.5in}
+        \rpi_layout_compare:nnn {paper~height} {\paperheight} {11in}
+        \rpi_layout_compare:nnn {left~margin} {1in + \hoffset + \oddsidemargin} {1in}
+        \rpi_layout_compare:nnn {right~margin}
+          {\paperwidth - 1in - \hoffset - \oddsidemargin - \textwidth} {1in}
+        \rpi_layout_compare:nnn {top~margin}
+          {1in + \voffset + \topmargin + \headheight + \headsep} {1in}
+        \rpi_layout_compare:nnn {bottom~margin}
+          {\paperheight - 1in - \voffset - \topmargin - \headheight - \headsep
+           - \textheight} {1in}
+        \rpi_layout_compare:nnn {page~number~from~the~top~edge}
+          {1in + \voffset + \topmargin + \headheight} {0.75in}
+        \rpi_layout_compare:nnn {page~number~from~the~bottom~edge}
+          {\paperheight - 1in - \voffset - \topmargin - \headheight - \headsep
+           - \textheight - \footskip} {0.75in}
+        #1
+        \seq_if_empty:NF \l_rpi_layout_seq
+          {
+            \bool_gset_true:N \g_rpi_layout_warned_bool
+            \ClassWarningNoLine{rpi-thesis}{Page~layout~changed:~
+              \seq_use:Nn \l_rpi_layout_seq {;~}.~The~class~sets~US~letter~
+              paper~and~1~in~margins~(manual~2.2,~p.~16),~page~numbers~
+              0.75~in~from~the~edge~(manual~2.2,~p.~17),~and~12~pt~text~
+              (manual~2.1,~p.~16).~Remove~the~line~that~changes~this~
+              (such~as~\token_to_str:N \geometry,~
+              \token_to_str:N \newgeometry,~or~a~font~size)~from~
+              preamble.tex~or~your~chapter,~and~recompile}
+          }
+      }
+  }
+\tl_new:N \g_rpi_text_size_tl
+\AddToHook{begindocument/end}
+  {
+    \rpi_layout_check:n
+      {
+        \group_begin: \normalsize \tl_gset:Nx \g_rpi_text_size_tl {\f@size} \group_end:
+        \dim_compare:nNnF {\g_rpi_text_size_tl pt} = {12pt}
+          { \seq_put_right:Nx \l_rpi_layout_seq
+              { text~size~\g_rpi_text_size_tl\c_space_tl pt~instead~of~12~pt } }
+      }
+  }
+% Pages inside lscape's or pdflscape's landscape environment are skipped:
+% it swaps the text height for the width while they are made.
+\bool_new:N \l_rpi_landscape_bool
+\AtBeginEnvironment{landscape}{\bool_set_true:N \l_rpi_landscape_bool}
+\AddToHook{shipout/before}
+  { \bool_if:NF \l_rpi_landscape_bool { \rpi_layout_check:n {} } }
+\ExplSyntaxOff
 
 % ---------------------------------------------------------------------------
 % 5. Headings (manual 2.3, pp. 17-18), following RPI's original thesis.cls:
@@ -176,11 +266,11 @@
 \renewcommand{\contentsname}{CONTENTS}
 \renewcommand{\listtablename}{LIST OF TABLES}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
-\renewcommand{\bibname}{REFERENCES}
+\newcommand{\referencesname}{REFERENCES}   % used by \thesisreferences
+\renewcommand{\bibname}{\referencesname}   % BibTeX and natbib lists too
 \renewcommand{\appendixname}{APPENDIX}
 \renewcommand{\abstractname}{ABSTRACT}
 \newcommand{\appendicesname}{APPENDICES}
-\newcommand{\referencesname}{REFERENCES}   % used by \thesisreferences
 
 % ---------------------------------------------------------------------------
 % 6. Contents and lists of tables and figures (manual 1.3-1.5, pp. 4-10)
@@ -281,8 +371,8 @@
 \tl_new:N \g_rpi_year_tl
 \tl_new:N \g_rpi_seal_tl
 \bool_new:N \g_rpi_copyright_bool
-\bool_new:N \g_rpi_tables_bool
-\bool_new:N \g_rpi_figures_bool
+\tl_new:N \g_rpi_tables_tl    % auto, true, or false
+\tl_new:N \g_rpi_figures_tl
 \seq_new:N \g_rpi_committee_seq
 \int_new:N \g_rpi_chairs_int
 \tl_new:N \l_rpi_setup_tl
@@ -320,8 +410,17 @@
     graduation-year .tl_gset:N = \g_rpi_year_tl,
     seal-file .tl_gset:N = \g_rpi_seal_tl,
     copyright-page .bool_gset:N = \g_rpi_copyright_bool,
-    list-of-tables .bool_gset:N = \g_rpi_tables_bool,
-    list-of-figures .bool_gset:N = \g_rpi_figures_bool,
+    % auto: the list prints only if the thesis has an entry for it (section 12).
+    list-of-tables .choice:,
+    list-of-tables / auto .code:n = { \tl_gset:Nn \g_rpi_tables_tl {auto} },
+    list-of-tables / true .code:n = { \tl_gset:Nn \g_rpi_tables_tl {true} },
+    list-of-tables / false .code:n = { \tl_gset:Nn \g_rpi_tables_tl {false} },
+    list-of-tables / unknown .code:n = { \rpi_list_unknown: },
+    list-of-figures .choice:,
+    list-of-figures / auto .code:n = { \tl_gset:Nn \g_rpi_figures_tl {auto} },
+    list-of-figures / true .code:n = { \tl_gset:Nn \g_rpi_figures_tl {true} },
+    list-of-figures / false .code:n = { \tl_gset:Nn \g_rpi_figures_tl {false} },
+    list-of-figures / unknown .code:n = { \rpi_list_unknown: },
     unknown .code:n =
       { \ClassError{rpi-thesis}{Unknown~setting~
           "\l_keys_key_str"~in~metadata.tex.~Check~its~spelling~against~
@@ -330,10 +429,16 @@
            Every~setting~is~listed~in~the~guide:~Going~further,~
            "All~thesis~settings".} },
   }
+\cs_new_protected:Npn \rpi_list_unknown:
+  { \ClassError{rpi-thesis}{Unknown~\l_keys_key_str \c_space_tl choice~
+      "\tl_to_str:N \l_keys_value_tl"~in~metadata.tex:~use~auto,~true,~
+      or~false~(lower~case)}
+      {Use~auto~(the~list~prints~only~if~the~thesis~has~an~entry~for~it),~
+       true,~or~false,~in~lower~case.} }
 % Defaults
 \keys_set:nn { rpi/thesis }
   { degree=doctoral, seal-file=assets/rpi-seal.jpg,
-    copyright-page=false, list-of-tables=true, list-of-figures=true }
+    copyright-page=false, list-of-tables=auto, list-of-figures=auto }
 
 % Blank lines may group the settings, and a comma after the last one is fine.
 \NewDocumentCommand \thesissetup { +m }
@@ -396,11 +501,23 @@
 %     Rules: title-page
 % ---------------------------------------------------------------------------
 % The seal belongs to RPI and is not part of this starter: each student
-% downloads it (assets/README.md). If seal-file is missing, a PNG named
-% assets/rpi-seal.png is used instead; failing that, a framed box the size of
-% RPI's current seal (605 x 608 pixels) holds its place, so adding the seal
-% later does not move anything else on the title page.
-\tl_const:Nn \c_rpi_seal_png_tl { assets/rpi-seal.png }
+% downloads it (assets/README.md). If seal-file is missing, the first of
+% the names below that exists is used instead (Overleaf and Linux tell
+% .JPG from .jpg); failing that, a framed box the size of RPI's current seal
+% (605 x 608 pixels) holds its place, so adding the seal later does not move
+% anything else on the title page.
+\seq_const_from_clist:Nn \c_rpi_seal_names_seq
+  { assets/rpi-seal.png, assets/rpi-seal.jpeg, assets/rpi-seal.JPG,
+    assets/rpi-seal.JPEG, assets/rpi-seal.PNG }
+% Names Windows makes when it hides the extension, and the name to use.
+\prop_const_from_keyval:Nn \c_rpi_seal_doubled_prop
+  {
+    assets/rpi-seal.jpg.jpg = rpi-seal.jpg, assets/rpi-seal.jpg.png = rpi-seal.png,
+    assets/rpi-seal.jpg.jpeg = rpi-seal.jpeg, assets/rpi-seal.png.png = rpi-seal.png,
+    assets/rpi-seal.png.jpg = rpi-seal.jpg,
+  }
+\tl_new:N \l_rpi_seal_found_tl
+\tl_new:N \l_rpi_seal_hint_tl
 \dim_new:N \l_rpi_seal_dim
 \cs_new_protected:Npn \rpi_seal_image:n #1
   {
@@ -409,14 +526,24 @@
   }
 \cs_new_protected:Npn \rpi_seal_placeholder:
   {
+    \tl_clear:N \l_rpi_seal_hint_tl
+    \prop_map_inline:Nn \c_rpi_seal_doubled_prop
+      {
+        \file_if_exist:nT {##1}
+          {
+            \tl_set:Nn \l_rpi_seal_hint_tl
+              { ~Found~##1:~rename~it~to~##2~(Windows~can~hide~the~extension). }
+            \prop_map_break:
+          }
+      }
     \ClassWarning{rpi-thesis}{RPI~seal~not~found.~Download~it~from~RPI's~
       Thesis~Preparation~page~and~save~it~as~\tl_to_str:N \g_rpi_seal_tl\space
-      (see~assets/README.md)}
-    % latexmk reads these standard log lines and recompiles once either file
-    % appears: the seal-file setting or the PNG used in its place.
+      (see~assets/README.md).\tl_to_str:N \l_rpi_seal_hint_tl}
+    % latexmk reads these standard log lines and recompiles once any of the
+    % files appears: the seal-file setting or a name used in its place.
     \iow_log:x { No~file~\tl_to_str:N \g_rpi_seal_tl . }
-    \tl_if_eq:NNF \g_rpi_seal_tl \c_rpi_seal_png_tl
-      { \iow_log:x { No~file~\tl_use:N \c_rpi_seal_png_tl . } }
+    \seq_map_inline:Nn \c_rpi_seal_names_seq
+      { \tl_if_eq:NnF \g_rpi_seal_tl {##1} { \iow_log:n { No~file~##1. } } }
     \dim_set:Nn \l_rpi_seal_dim { 0.25\linewidth }
     \group_begin:
       \setlength{\fboxsep}{0pt}
@@ -440,13 +567,19 @@
     \exp_args:NV \file_if_exist:nTF \g_rpi_seal_tl
       { \exp_args:NV \rpi_seal_image:n \g_rpi_seal_tl }
       {
-        \exp_args:NV \file_if_exist:nTF \c_rpi_seal_png_tl
+        \tl_clear:N \l_rpi_seal_found_tl
+        \seq_map_inline:Nn \c_rpi_seal_names_seq
+          {
+            \file_if_exist:nT {##1}
+              { \tl_set:Nn \l_rpi_seal_found_tl {##1} \seq_map_break: }
+          }
+        \tl_if_empty:NTF \l_rpi_seal_found_tl
+          { \rpi_seal_placeholder: }
           {
             % Log the missing seal-file too, so adding it later recompiles.
             \iow_log:x { No~file~\tl_to_str:N \g_rpi_seal_tl . }
-            \exp_args:NV \rpi_seal_image:n \c_rpi_seal_png_tl
+            \exp_args:NV \rpi_seal_image:n \l_rpi_seal_found_tl
           }
-          { \rpi_seal_placeholder: }
       }
   }
 \RenewDocumentCommand \maketitle { }
@@ -485,14 +618,63 @@
 
 % ---------------------------------------------------------------------------
 % 12. Commands for main.tex, in the order they appear there
-%     Rules: copyright-page, front-matter-order, single-spacing, attribution,
-%     appendices
+%     Rules: copyright-page, front-matter-order, lists, single-spacing,
+%     attribution, appendices
 % ---------------------------------------------------------------------------
 % \thesisfrontmatter: copyright page (if set; manual 1.2, p. 3), contents,
 % and the lists.
 % One even gap between list entries: ignore the extra gap report.cls adds at
 % each new chapter, as RPI's original class did.
 \cs_new_protected:Npn \rpi_even_list: { \cs_set_eq:NN \addvspace \use_none:n }
+% The lists of tables and figures are required only when there are tables or
+% figures (manual 1.4-1.5, pp. 7-10). With list-of-tables = auto, the list
+% prints when the previous compile wrote an entry to main.lot (main.lof for
+% figures), including entries from appendices and from chapters left out by
+% \includeonly, or when there is no such file yet (the first compile). The
+% file is rewritten on every compile, even when the list is left out, so a
+% first table makes its list appear on the next compile. When a list appears
+% or disappears, the contents in main.aux change, so latexmk and Overleaf
+% compile again until the page numbers settle.
+\ior_new:N \g_rpi_list_ior
+\bool_new:N \l_rpi_list_bool
+\str_const:Nx \c_rpi_contentsline_str { \c_backslash_str contentsline }
+\cs_new_protected:Npn \rpi_list_entries:n #1
+  {
+    \bool_set_true:N \l_rpi_list_bool
+    \ior_open:NnT \g_rpi_list_ior { \jobname . #1 }
+      {
+        \bool_set_false:N \l_rpi_list_bool
+        \ior_str_map_inline:Nn \g_rpi_list_ior
+          {
+            \exp_args:NnV \str_if_in:nnT {##1} \c_rpi_contentsline_str
+              { \bool_set_true:N \l_rpi_list_bool \ior_map_break: }
+          }
+        \ior_close:N \g_rpi_list_ior
+      }
+  }
+% #1 file extension, #2 setting, #3 list command, #4 list name.
+\cs_new_protected:Npn \rpi_list:nNNN #1#2#3#4
+  {
+    \str_case:VnF #2
+      {
+        {true} { \bool_set_true:N \l_rpi_list_bool }
+        {false} { \bool_set_false:N \l_rpi_list_bool }
+      }
+      { \rpi_list_entries:n {#1} }
+    \bool_if:NTF \l_rpi_list_bool
+      {
+        \phantomsection\addcontentsline{toc}{chapter}{#4}
+        \begin{singlespace}\rpi_even_list: #3 \end{singlespace}\clearpage
+      }
+      {
+        % Open the file as \@starttoc (latex.ltx) does, without printing it.
+        \legacy_if:nT { @filesw }
+          {
+            \exp_args:Nc \newwrite { tf@ #1 }
+            \immediate \openout \cs:w tf@ #1 \cs_end: \jobname . #1 \scan_stop:
+          }
+      }
+  }
 \NewDocumentCommand \thesisfrontmatter { }
   {
     \bool_if:NT \g_rpi_copyright_bool
@@ -508,16 +690,8 @@
         \clearpage
       }
     \begin{singlespace}\tableofcontents\end{singlespace}\clearpage
-    \bool_if:NT \g_rpi_tables_bool
-      {
-        \phantomsection\addcontentsline{toc}{chapter}{\listtablename}
-        \begin{singlespace}\rpi_even_list:\listoftables\end{singlespace}\clearpage
-      }
-    \bool_if:NT \g_rpi_figures_bool
-      {
-        \phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
-        \begin{singlespace}\rpi_even_list:\listoffigures\end{singlespace}\clearpage
-      }
+    \rpi_list:nNNN {lot} \g_rpi_tables_tl \listoftables \listtablename
+    \rpi_list:nNNN {lof} \g_rpi_figures_tl \listoffigures \listfigurename
   }
 % \thesismainmatter: arabic page numbers, top right, from chapter 1.
 \NewDocumentCommand \thesismainmatter { }
@@ -548,12 +722,22 @@
 
 % \thesisreferences: the reference list, single-spaced, titled REFERENCES
 % (to change it: \renewcommand{\referencesname}{...} in preamble.tex),
-% and listed in the contents. It needs biblatex, which preamble.tex loads.
-\NewDocumentCommand{\thesisreferences}{}{%
+% and listed in the contents. With biblatex (preamble.tex loads it) it
+% prints the files named by \addbibresource. With BibTeX, name the .bib
+% files: \thesisreferences[references] is \bibliography{references}, laid
+% out by the thebibliography settings in section 4.
+\NewDocumentCommand{\thesisreferences}{o}{%
   \@ifundefined{printbibliography}
-    {\ClassError{rpi-thesis}{\string\thesisreferences\space needs biblatex}
-      {Keep the biblatex line in preamble.tex, or use your own bibliography commands.}}
-    {\begin{singlespace}\printbibliography[heading=bibintoc,title={\referencesname}]\end{singlespace}}}
+    {\IfNoValueTF{#1}
+      {\ClassError{rpi-thesis}{\string\thesisreferences\space needs biblatex,
+        or your .bib file name for BibTeX}
+        {Keep the biblatex line in preamble.tex. With BibTeX, write
+          \string\thesisreferences[references] for references.bib.}}
+      {\bibliography{#1}}}
+    {\IfValueT{#1}{\ClassWarning{rpi-thesis}{\string\thesisreferences[#1]:
+        biblatex ignores the file name and reads the files named by
+        \string\addbibresource}}%
+     \begin{singlespace}\printbibliography[heading=bibintoc,title={\referencesname}]\end{singlespace}}}
 
 % ---------------------------------------------------------------------------
 % 13. Links and PDF properties. Links stay black in print and on screen

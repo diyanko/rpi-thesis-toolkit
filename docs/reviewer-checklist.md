@@ -1,8 +1,16 @@
+---
+description: For advisors, committee members, and OGE reviewers. What this unofficial toolkit sets in a thesis or dissertation, and what still needs your eye.
+---
+
 # Reviewer checklist
 
-For an advisor, committee member, or Office of Graduate Education (OGE)
-reviewer: what this unofficial, community-made toolkit sets in a thesis or
-dissertation, and what still needs your eye.
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **For:** advisors, committee members, and Office of Graduate Education (OGE) reviewers.
+- **You'll:** see what this unofficial, community-made toolkit sets in a thesis or dissertation, and what still needs your eye.
+- **Start with:** [if you advise students](#if-you-advise-students).
+
+</div>
 
 This is not an OGE checklist: OGE's current manual and checklists on the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation)

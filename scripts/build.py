@@ -177,7 +177,8 @@ def active_sources(root, main="main.tex"):
                     one = one.strip()
                     if command == "bibliography" and not one.endswith(".bib"):
                         one += ".bib"
-                    if one and "\\" not in one and not re.match(r"[a-z]+://", one):
+                    # A macro parameter (#1, in a class) or a command: not a file name.
+                    if one and "\\" not in one and "#" not in one and not re.match(r"[a-z]+://", one):
                         scan.assets.append((where, one, "bib"))
             else:
                 for one in target.split(","):
@@ -528,6 +529,45 @@ SECTIONS = {
     "rare": "Rare messages",
 }
 SETTINGS = ("going-further", "all-thesis-settings", "All thesis settings")
+EXTRAS = ("going-further", "recipes-for-common-extras", "Recipes for common extras")
+# Commands LaTeX does not know until a package is loaded: (package, commands,
+# fix, guide). Each becomes a known problem, matched when the l. line of an
+# "Undefined control sequence" error ends with one of the commands.
+UNDEFINED_COMMANDS = [
+    ("natbib", ["citep", "citet", "citealp", "citealt"],
+     "This starter cites with biblatex: write \\parencite{key} for \\citep{key} and \\textcite{key} for \\citet{key}.",
+     ("writing", "cite-a-source", "Cite a source")),
+    ("siunitx", ["SI", "si", "num", "qty", "unit", "ang", "SIrange", "numrange", "qtyrange"],
+     "Add \\usepackage{siunitx} to preamble.tex, under Your packages.", None),
+    ("subcaption", ["subcaption", "subcaptionbox", "subref"],
+     "Remove the % in front of \\usepackage{subcaption} in preamble.tex (Optional extras).", EXTRAS),
+    ("algpseudocode", ["State", "Require", "Ensure", "Procedure", "EndProcedure", "EndFor", "EndIf", "EndWhile"],
+     "Remove the % in front of the Algorithms lines in preamble.tex (Optional extras).", EXTRAS),
+    ("listings", ["lstinline", "lstset", "lstinputlisting"],
+     "Remove the % in front of the Code listings lines in preamble.tex (Optional extras).", EXTRAS),
+    ("multirow", ["multirow"], "Add \\usepackage{multirow} to preamble.tex, under Your packages.", None),
+    ("xcolor", ["textcolor", "color", "definecolor", "colorbox"],
+     "The manual asks for black text, so remove the color command; for colors inside a figure,"
+     " add \\usepackage{xcolor} to preamble.tex.", None),
+]
+
+
+def undefined_command(package, commands, fix, guide):
+    names = ", ".join("\\" + name for name in commands[:3])  # three are enough to recognize
+    entry = {
+        "id": "undefined-" + package, "section": "layout-and-the-pdf",
+        "pattern": r"Undefined control sequence[^\n]*\n(?:[^\n]*\n){0,8}?l\.\d+ [^\n]*\\(?:"
+                   + "|".join(commands) + r")[ \t]*(?:\n|$)",
+        "when": "failed",
+        "message": f"Undefined control sequence, at {names}",
+        "means": f"LaTeX knows {names}, and similar commands, only with the {package} package.",
+        "fix": fix,
+    }
+    if guide:
+        entry["guide"] = guide
+    return entry
+
+
 KNOWN_PROBLEMS = [
     # Setup and files
     {
@@ -562,7 +602,7 @@ KNOWN_PROBLEMS = [
         "message": "You have requested ... version ... of document class rpi-thesis",
         "means": "Your rpi-thesis.cls is older than the rest of your starter files.",
         "fix": "Copy rpi-thesis.cls from the newest starter into your thesis folder, replacing the old one.",
-        "guide": ("going-further", "update-the-formatting-safely", "Update the formatting safely"),
+        "guide": ("update-your-thesis", "before-you-update", "Update your thesis"),
     },
     {
         "id": "unknown-setting", "section": "setup-and-files",
@@ -604,7 +644,8 @@ KNOWN_PROBLEMS = [
         "means": "The seal belongs to RPI, so the starter does not include it; the title page"
                  " keeps a box of the same size in its place.",
         "fix": "Download the seal from RPI's Thesis Preparation page and save it as"
-               " assets/rpi-seal.jpg, then compile again.",
+               " assets/rpi-seal.jpg (or .png), then compile again. Already saved? The"
+               " message names a file such as rpi-seal.jpg.jpg if Windows hid an extension.",
         "overleaf": "Upload the seal into the assets folder in the file list.",
         "guide": ("get-started", "add-the-rpi-seal-one-minute", "Add the RPI seal"),
     },
@@ -640,6 +681,18 @@ KNOWN_PROBLEMS = [
                " write it without .tex, with the same capital letters as the file.",
     },
     {
+        "id": "option-clash", "section": "setup-and-files",
+        "pattern": r"Option clash for package (?:geometry|setspace|titlesec|tocloft|caption|hyperref|graphicx"
+                   r"|amsmath|booktabs|url)\b",
+        "when": "failed",
+        "message": "Option clash for package geometry (or setspace, titlesec, caption, hyperref, ...)",
+        "means": "preamble.tex loads a package that rpi-thesis.cls already loads, with other options.",
+        "fix": "Remove that \\usepackage line from preamble.tex. The class sets margins, spacing,"
+               " headings, and links itself; to adjust a package it loads, use that package's"
+               " own command, such as \\captionsetup or \\hypersetup.",
+        "guide": ("going-further", "where-customizations-belong", "Where customizations belong"),
+    },
+    {
         "id": "appendices", "section": "setup-and-files",
         "pattern": "Could not set up appendices", "when": "failed",
         "message": "Could not set up appendices",
@@ -658,11 +711,35 @@ KNOWN_PROBLEMS = [
     },
     # Citations and references
     {
+        "id": "references-without-biblatex", "section": "citations-and-references",
+        "pattern": r"thesisreferences needs biblatex", "when": "failed",
+        "message": "\\thesisreferences needs biblatex, or your .bib file name for BibTeX",
+        "means": "The biblatex line is missing from preamble.tex, or your own preamble uses"
+                 " BibTeX instead.",
+        "fix": "Keep the biblatex lines in preamble.tex. With BibTeX, write"
+               " \\thesisreferences[references] for references.bib.",
+        "guide": ("bring-your-draft", "already-have-a-latex-thesis-use-just-the-class",
+                  "Use just the class"),
+    },
+    {
         "id": "alignment-tab", "section": "citations-and-references",
         "pattern": "Misplaced alignment tab character &", "when": "failed",
         "message": "Misplaced alignment tab character &",
         "means": "An & is outside a table; most often a title in the .bib file contains &.",
         "fix": "Write it as \\&.",
+    },
+    {
+        # Biber copies each references.bib field into main.bbl (output.bbl on
+        # Overleaf); a % there hides the field's closing brace.
+        "id": "bib-entry-broken", "section": "citations-and-references",
+        "pattern": r"File ended while scanning use of \\field|\\blx@bbl|\.bbl:\d+: ", "when": "failed",
+        "message": "File ended while scanning use of \\field, or an error in main.bbl",
+        "means": "An entry in references.bib breaks the bibliography file that Biber writes"
+                 " (main.bbl), most often an unescaped % or & in a title or an abstract.",
+        "fix": "Run Check your references on references.bib and correct the entry it names"
+               " (write \\% and \\&, or delete the abstract field), then do a clean recompile so"
+               " the broken main.bbl is written again.",
+        "guide": ("check-references", "read-the-results", "Check your references"),
     },
     {
         "id": "biber-not-run", "section": "citations-and-references",
@@ -709,6 +786,7 @@ KNOWN_PROBLEMS = [
                   "Collect and cite sources with Zotero"),
     },
     # Layout and the PDF
+    *[undefined_command(*row) for row in UNDEFINED_COMMANDS],
     {
         "id": "undefined-command", "section": "layout-and-the-pdf",
         "pattern": "Undefined control sequence", "when": "failed",
@@ -768,6 +846,16 @@ KNOWN_PROBLEMS = [
                " affected math.",
         "overleaf": "Choose the newest TeX Live version in Overleaf's Settings, then do a clean"
                     " recompile.",
+    },
+    {
+        "id": "layout-changed", "section": "layout-and-the-pdf",
+        "pattern": "Page layout changed", "when": "built",
+        "message": "Page layout changed: left margin 0.8 in instead of 1 in",
+        "means": "A line in preamble.tex or a chapter, such as \\geometry, \\newgeometry, or a"
+                 " font size, changed the paper, margins, page-number distance, or text size"
+                 " that the class sets for OGE's rules.",
+        "fix": "Remove that line and compile again; the message names what changed.",
+        "guide": ("going-further", "where-customizations-belong", "Where customizations belong"),
     },
     {
         "id": "overfull-hbox", "section": "layout-and-the-pdf",

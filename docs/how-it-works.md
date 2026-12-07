@@ -1,18 +1,21 @@
+---
+description: Why LaTeX can suit a thesis or dissertation, how your files and the class file fit together, and what happens when you compile.
+---
+
 # How it works
 
-Why LaTeX can suit a thesis, what happens when you press Compile, and how the
-files fit together. You don't need this page to write, but it helps you decide
-whether LaTeX suits you and, when something looks odd, find the next step.
+<div class="in-short"><p class="in-short-title">In short</p>
 
-**Learn a few commands, then let the shared formatting handle the repetition.**
-You type or paste your text, and one file of formatting rules (the *class
-file*, `rpi-thesis.cls`) keeps headings, numbering, and spacing consistent.
-You still check the PDF.
+- **Answer:** your words live in plain files; one class file, `rpi-thesis.cls`, does the formatting; compiling makes the PDF.
+- **Time:** a five-minute read.
+- **You need:** nothing; this page is optional. Read it to decide whether LaTeX suits you, or when something looks odd.
+
+</div>
 
 ## Why LaTeX for a thesis
 
-Keep your attention on the chapter you are writing. Let shared rules handle
-the repetition.
+Keep your attention on the chapter you are writing, and let shared rules
+handle the repetition.
 
 <div class="benefit-cards">
 <a class="benefit-card" id="benefit-chapter" href="diagrams/one-chapter-at-a-time.svg" data-viewer="view-benefit-chapter"><img class="benefit-thumb" src="diagrams/one-chapter-at-a-time.svg" alt="" width="720" height="420" loading="lazy"><strong>One chapter at a time</strong><span>Small files. One connected thesis.</span></a>
@@ -30,48 +33,34 @@ the repetition.
 <dialog class="viewer benefit-preview" id="view-benefit-paste" aria-label="Leave stray styles behind"><a class="viewer-close" href="#benefit-paste">Close<span class="visually-hidden"> the picture</span></a><div class="viewer-pan" role="region" aria-label="Concept picture, scroll if needed"><picture><source media="(max-width: 600px)" srcset="diagrams/plain-text-shared-style-narrow.svg"><img src="diagrams/plain-text-shared-style.svg" alt="Copied text with mixed styles becomes plain chapter text, then takes the shared document formatting." width="720" height="400" loading="lazy"></picture></div></dialog>
 <dialog class="viewer benefit-preview benefit-caption" id="view-benefit-citations" aria-label="Keep citations connected"><a class="viewer-close" href="#benefit-citations">Close<span class="visually-hidden"> the picture</span></a><p class="viewer-hint">Choose your citation style and the matching commands. Zotero is optional.</p><div class="viewer-pan" role="region" aria-label="Concept picture, scroll if needed"><picture><source media="(max-width: 600px)" srcset="diagrams/citation-flow-narrow.svg"><img src="diagrams/citation-flow.svg" alt="Bibliography records and citation keys feed the formatted citations and reference list when you compile." width="720" height="612" loading="lazy"></picture></div></dialog>
 
-Word can automate too. Its
-[styles and fields need to be kept in step](https://support.microsoft.com/en-au/word/update-fields),
-and [pasted text can bring its own formatting](https://support.microsoft.com/en-us/word/control-the-formatting-when-you-paste-text).
-LaTeX was built for mathematics, so displayed equations are laid out and
-numbered for you. It is free, and your files are plain text that
-[back up like any folder](going-further.md#back-up-your-work).
-
-**You only need about 10 commands.** A *command* is a short instruction that
-starts with a backslash, such as `\section{Methods}`. Headings, citations,
-cross-references, figures, tables, and equations cover most of a thesis, and
-they fit in one table at the top of
-[writing basics](writing.md#the-10-commands-youll-actually-use). For references,
-[choose the citation style and matching commands](citations.md#change-the-citation-style).
+LaTeX lays out and numbers equations for you, it is free, and your files are
+plain text that [back up like any folder](going-further.md#back-up-your-work).
+Word can automate too, but its
+[fields need updating](https://support.microsoft.com/en-au/word/update-fields)
+and [pasted text brings its own formatting](https://support.microsoft.com/en-us/word/control-the-formatting-when-you-paste-text).
+You need [about ten commands](writing.md#the-10-commands-youll-actually-use).
 
 <span id="see-it-in-action"></span>
 
 ## Change one word, watch the layout
 
-The same words can look very different under another set of formatting
-rules. This teaching example uses the American Mathematical Society's
-[`amsart` class](https://ctan.org/pkg/amsart) for one column. Change
-`amsart` to [`IEEEtran`](https://ctan.org/pkg/ieeetran) in
-`\documentclass{amsart}`, compile again, and the headings, captions,
-spacing, and columns follow the new class.
+The same words look different under another set of formatting rules. This
+teaching example uses the [`amsart` class](https://ctan.org/pkg/amsart);
+change it to [`IEEEtran`](https://ctan.org/pkg/ieeetran), compile, and the
+headings, captions, spacing, and columns follow.
 
 <!-- class-demo -->
 
 *In words:* one example, two academic layouts. Only the class name changes.
-
-*Note:* this article example does not use the RPI thesis starter. A real
-[chapter-to-paper move](going-further.md#turn-a-chapter-into-a-paper) also means
-adapting thesis-only commands, then checking the PDF.
+It does not use the thesis starter; a real
+[chapter-to-paper move](going-further.md#turn-a-chapter-into-a-paper) also
+means adapting thesis-only commands.
 
 <details><summary>Optional: try the one-word change yourself</summary>
 
-In a separate, empty LaTeX project on your computer or Overleaf, paste this
-example into the main file and compile. Replace `amsart` with `IEEEtran` on
-the first line and compile again. Leave your thesis project as it is. A
-missing `.cls` error means that class is not installed.
-
-The pictures above are compiled from this example and show the first page of
-each version. The counts in the example are invented for teaching.
+In a separate, empty LaTeX project, paste this example and compile. Replace
+`amsart` with `IEEEtran` on the first line and compile again. The counts in
+the example are invented for teaching.
 
 <!-- class-demo-source -->
 ```latex
@@ -190,62 +179,43 @@ it does not remove the need to revise the argument for its audience.
 
 ## The honest costs
 
-- **A first week of getting used to it.** You see the formatted page when you
-  compile, not as you type.
-- **Errors look scary.** They are long, but the useful part names a file and
-  a line ([read an error message](troubleshooting.md#read-an-error-message)).
-- **Advisors who prefer Word.** Send a PDF to comment on, or a Word copy, and
-  apply their edits by hand ([common situations](going-further.md#common-situations)).
-- **Tables take a bit more effort.** Paste spreadsheet cells into
-  [Convert to LaTeX](convert-to-latex.md), or adapt the sample chapters'
-  example.
-- **The Office of Graduate Education (OGE) can't debug LaTeX.** Its staff
-  review your formatting, not your code
-  ([ask for help](troubleshooting.md#ask-for-help)).
+- **A first week of getting used to it:** you see the page when you compile,
+  not as you type.
+- **Errors look scary,** but the useful part names a file and a line
+  ([read an error message](troubleshooting.md#read-an-error-message)).
+- **Advisors who prefer Word:** send a PDF, or a Word copy, and apply their
+  edits by hand ([common situations](going-further.md#common-situations)).
+- **Tables take more effort:** paste cells into [Convert to LaTeX](convert-to-latex.md).
+- **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
+  review formatting, not code ([ask for help](troubleshooting.md#ask-for-help)).
 
 ## When Word might still make sense
 
-- Your thesis is short, with no equations and few figures or tables.
-- Your committee edits only in Word, and you would rather not manage review copies.
-- You must submit within days and have never used LaTeX.
-
-OGE provides its own Word template, available from the
+A short thesis with no equations and few figures, a committee that edits
+only in Word, or a submission within days with no LaTeX experience. OGE
+provides its own Word template on the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
 Either route can lead to a thesis OGE accepts.
 
-An AI chat can help you get unstuck, as one route beside web search and
-[community help](troubleshooting.md#ask-for-help)
-([AI for technical help](going-further.md#use-ai-for-technical-help)).
-
 ## Your words and your formatting are separate
 
-Each chapter is its own file, your sources live in `references.bib`, and your
-images live in `figures/`. One more file, `rpi-thesis.cls`, is the **formatting
-engine**: margins, spacing, page numbers, headings, captions, and the title
-page. Your files hold content and settings, and never say how a page should
-look.
+Each chapter is its own file, your sources live in `references.bib`, and
+your images in `figures/`. One more file, `rpi-thesis.cls`, sets margins,
+spacing, page numbers, headings, captions, and the title page.
 
 ![Swapping the class file. On the left, your files (metadata.tex, frontmatter, chapters, appendices, figures, references.bib, preamble.tex) stay exactly as they are. In the middle, an old rpi-thesis.cls is replaced with a new one, with a note that this is for compatible updates and to see the changelog. On the right, recompiling produces a PDF with the same words in the updated formatting.](diagrams/class-swap.svg)
 
 *In words:* your files + `rpi-thesis.cls` give your PDF. Replace the class
-file, recompile, and the same words come out with the updated formatting
-(check the changelog first: an update may need other edits, see
-[update the formatting safely](going-further.md#update-the-formatting-safely)).
+file, recompile, and the same words come out in the updated formatting
+([update your thesis](update-your-thesis.md)).
 
-So when OGE changes a rule or the toolkit fixes something, you usually replace
-**one file** and your chapters are untouched.
-
-That is also why you normally leave the class file alone: edits there would be
-lost in the next update. (If you know Word, formatting lives with your text
-there; here it lives in one separate file.)
-
-What the class takes care of on every page:
+So leave the class file alone: edits there would be lost in the next update.
 
 ![Two thesis pages. Front matter (ABSTRACT): heading at the top margin, centered, bold; double-spaced text; 1 inch margins on all sides; roman page number (vi) bottom center, 0.75 inch from the edge. Body page: arabic page number top right, 0.75 inch from the edge; bold table caption above the table and bold figure caption below the figure; single-spaced footnotes. Chapter-opening pages put the number at the bottom center. Margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls.](diagrams/page-anatomy.svg)
 
 *In words:* 1-inch margins, page numbers in the right place (roman, then
-arabic), double spacing, bold captions, and single-spaced footnotes. You still
-type your headings and decide where each caption goes.
+arabic), double spacing, bold captions, and single-spaced footnotes. You
+still type your headings and place each caption.
 
 ## What each file does
 
@@ -253,8 +223,7 @@ type your headings and decide where each caption goes.
 
 *In words:* `metadata.tex` fills the title page, `main.tex` sets the
 order, `chapters/` hold your words, `references.bib` and `preamble.tex`
-make the citations and reference list, and `rpi-thesis.cls` formats every
-page.
+make the citations, and `rpi-thesis.cls` formats every page.
 
 | File or folder | What it is | Do you edit it? |
 | --- | --- | --- |
@@ -272,21 +241,18 @@ page.
 
 ## What "compiling" does
 
-**Compiling** turns your plain-text `.tex` files into a PDF. A full compile runs
-several programs in a row, repeated as needed:
+**Compiling** turns your `.tex` files into a PDF, in several passes:
 
 ![Build pipeline. Step 1: pdfLaTeX reads main.tex and writes notes about labels, headings, and the citations it needs. Step 2: Biber reads that citation list and references.bib and writes a formatted reference list. Step 3: pdfLaTeX runs again and places the references. Step 4: pdfLaTeX runs once more so page numbers in the contents and cross-references settle. One Compile runs these steps as often as needed. The result is main.pdf.](diagrams/build-pipeline.svg)
 
-1. **pdfLaTeX** lays out the pages and writes notes to itself: which labels
-   and headings exist, and which citations you used. At this point a citation
-   shows its key in bold, like [**lamport1994**], cross-references show **??**,
-   and the contents page is empty.
+1. **pdfLaTeX** lays out the pages and notes the labels, headings, and
+   citations. A citation shows its key in bold, cross-references show
+   **??**, and the contents are empty.
 2. **The bibliography step** (a program called Biber) reads those notes and
-   `references.bib`, and writes the formatted reference list (`.bbl`). The PDF does not change yet.
-3. **pdfLaTeX** reads the `.bbl`: the citation becomes [1], the **??** become
-   chapter numbers, and the contents fill in.
-4. **pdfLaTeX** once more settles page numbers in the contents and
-   cross-references, which shifted when the references appeared.
+   `references.bib`, and writes the formatted reference list.
+3. **pdfLaTeX** again: the citation becomes [1], **??** becomes a number,
+   and the contents fill in.
+4. **pdfLaTeX** once more, so page numbers settle.
 
 <!-- Each "preview" comment below becomes a picture on the website, made by
 scripts/previews.py. GitHub hides them. If the sample thesis changes, check
@@ -296,17 +262,16 @@ that their alt text still matches the pictures. -->
 
 <!-- preview compile-pass-2-chapter: Chapter 1 after step 3: "a real citation example [1]", then "Chapter 2 contains small examples you can adapt, and Chapter 3 closes the document." -->
 
-Overleaf and VS Code run every step for you each time you compile, repeating
-passes until the output stops changing (via a tool called `latexmk`). The extra
-files (`.aux`, `.bbl`, `.toc`, ...) are scratch notes you never edit; the
-`.log` file holds the full error messages and is worth reading.
+Overleaf and VS Code run every pass for you (with a tool called `latexmk`).
+The extra files (`.aux`, `.bbl`, `.toc`) are scratch notes; the `.log` file
+holds the full error messages.
 
 ## Bold citation keys and question marks
 
-A citation key in **bold**, **??** where a number should be, or an empty
-contents page is LaTeX saying "I haven't finished filling this in yet": the
-notes from one pass are read on the next. Compile again; if it stays, the
-[fixes are in fixing problems](troubleshooting.md#citations-and-references).
+A key in **bold**, **??** instead of a number, or an empty contents page
+means "not filled in yet": each pass reads the notes from the one before.
+Compile again; if it stays, see
+[fixing problems](troubleshooting.md#citations-and-references).
 
 ## Where the PDF ends up
 
@@ -323,98 +288,72 @@ Switched methods? Open the PDF from the method you just used, not an old copy.
 
 ![Your computer compared with Overleaf. Both start from the same project files and run the same compile steps (pdfLaTeX, Biber, then pdfLaTeX again as often as needed), so they produce matching PDFs when both use the same files, engine, packages, and fonts. On your computer the files live in a folder you control, LaTeX is installed locally, and you work offline in an editor. On Overleaf the files and the LaTeX installation live on Overleaf's servers and you work in a browser.](diagrams/overleaf-vs-local.svg)
 
-Same files, same programs; only *where* things live differs. The PDFs match when
-both use matching files, engine, packages, and fonts. Overleaf lets you choose
-the TeX distribution version in its settings.
-To move or use both, see [going further](going-further.md#use-your-computer-and-overleaf).
+Same files, same programs; only *where* things live differs. To move or use
+both, see [going further](going-further.md#use-your-computer-and-overleaf).
 
 ## The suggested workflow, and why
 
-A thesis is not just a document you format at the end. This is one way to
-connect drafting, advisor feedback, sources, and figures. It is a suggestion,
-not a rule; you and your advisor decide how you work.
+One way to connect drafting, advisor feedback, sources, and figures. It is a
+suggestion; you and your advisor decide how you work.
 
 ![Research-writing workflow. Drafting and advisor review feed chapter files, figures, and references collected in a citation manager and exported to references.bib. These come together when you compile into one thesis PDF. After moving a section into LaTeX, revise its .tex file; changes do not flow back to the drafting app.](diagrams/research-workflow.svg)
 
 *In words:* draft and discuss, move stable sections into chapter files, then
-compile and review the thesis. After a section moves, revise its `.tex` file;
-changes do not flow back to the drafting app.
+compile and review. After a section moves, revise its `.tex` file.
 
 **Required versus suggested.** OGE's manual and your degree checklist, on the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation),
-are what count, and they win over anything here ([submitting](submission.md)).
-`rpi-thesis.cls` is the toolkit's reading of those rules, starting from RPI's
-official LaTeX template on RPI ITS's
+win over anything here ([submitting](submission.md)). `rpi-thesis.cls` is
+this toolkit's reading of those rules, starting from RPI's official LaTeX
+template on RPI ITS's
 [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation),
 so you still check the PDF ([what OGE commonly flags](submission.md#what-oge-commonly-flags)).
-Everything else here, from drafting apps and Zotero to
-[optional helpers](writing.md#helpers-for-common-tasks), is a convenience you
-can swap out.
+Everything else, from drafting apps and Zotero to
+[optional helpers](writing.md#helpers-for-common-tasks), is a convenience.
 
-**The short version** (the steps overlap and repeat):
-
-1. **Talk about your research early.** Feedback on your argument is worth more
-   before the layout matters. Already have a stable draft or published papers?
-   [Bring them in](bring-your-draft.md) now.
-2. **Draft where you and your advisor are comfortable** ([below](#draft-where-you-and-your-advisor-can-work-comfortably)).
-   At ease in LaTeX? Drafting in the chapter files skips the move later.
-3. **Keep references and figure sources organized.** Save real source records
-   in a citation manager while you read, and keep each figure's data or
-   editable drawing beside it in `figures/`. With only a few sources,
-   [pasting entries by hand](citations.md#if-you-cant-use-zotero-paste-an-entry-by-hand)
-   is fine.
-4. **Move stable material in gradually,** one section or chapter at a time.
-   Try one small section early, with a figure and a few citations, so any
-   conversion problems show up long before a deadline.
-5. **Compile and look through the whole PDF every so often,** not only at the
-   end. Before you submit, use the [final PDF checklist](submission.md#final-pdf-checklist).
-
-More recipes are in [going further](going-further.md).
+1. **Talk about your research early;** feedback on the argument matters
+   before the layout. Have a stable draft? [Bring it in](bring-your-draft.md).
+2. **Draft where you and your advisor are comfortable** ([below](#draft-where-you-and-your-advisor-can-work-comfortably)),
+   or in the chapter files if you are at ease in LaTeX.
+3. **Keep sources and figure data organized:** a citation manager while you
+   read, and each figure's data or editable drawing in `figures/`.
+4. **Move stable material in one section at a time,** starting early with one
+   that has a figure and a few citations.
+5. **Look through the whole PDF every so often,** and use the
+   [final PDF checklist](submission.md#final-pdf-checklist) before you submit.
 
 ### Draft where you and your advisor can work comfortably
 
-Use what lets you and your advisor read, comment, and revise without
-friction; you don't need a new app to start. If you are choosing, this guide
-suggests a Markdown tool: plain text with a few symbols for structure, such as
-`#` before a heading. You never need to learn it to use this toolkit, but your
-draft stays a readable file in any editor, and free tools such as Pandoc can
-convert it to LaTeX, Word, or slides. Four apps, for different situations:
+Use whatever lets you and your advisor read, comment, and revise; you don't
+need a new app. If you are choosing, this guide suggests a Markdown tool
+(plain text with a few symbols, such as `#` before a heading): the draft
+stays readable anywhere, and free tools such as Pandoc convert it. You never
+need to learn it.
 
-- **[Obsidian](https://obsidian.md/):** Markdown files on your own computer.
-  You can share a vault (a folder of notes), but that is not simultaneous
-  editing of one file
-  ([Obsidian: collaborate on a shared vault](https://help.obsidian.md/sync/collaborate)).
+- **[Obsidian](https://obsidian.md/):** Markdown files on your computer. A
+  shared vault is not simultaneous editing of one file
+  ([shared vaults](https://help.obsidian.md/sync/collaborate)).
 - **[HackMD](https://hackmd.io/):** collaborative Markdown in your browser.
 - **[Google Docs](https://workspace.google.com/products/docs/):** live
   co-writing and comments, familiar to many advisors.
-- **[Notion](https://www.notion.com/):** if you already use it. It is
-  block-based, not a folder of Markdown files, but it can
-  [export your pages as Markdown](https://www.notion.com/help/export-your-content).
+- **[Notion](https://www.notion.com/):** if you already use it; block-based,
+  with [Markdown export](https://www.notion.com/help/export-your-content).
 
-App-specific links, embeds, citations, and math syntax may need cleanup when
-you export. **Word** works too, for an existing draft or an advisor who reviews
-in Word ([from Word or Google Docs](bring-your-draft.md#from-word-or-google-docs),
+**Word** works too, for an existing draft or an advisor who reviews in Word
+([from Word](bring-your-draft.md#from-word-or-google-docs),
 [an advisor wants Word](going-further.md#an-advisor-wants-word-with-track-changes)).
 
 ### Reuse your material elsewhere
 
 ![One source, many destinations. Your content files (chapters, figures, and references.bib) sit in the middle. Arrows lead outward to: the thesis PDF, through rpi-thesis.cls; a journal or conference paper, through the venue's class such as IEEEtran or acmart; slides, through Beamer; a Word copy for reviewers, through Pandoc; and a web page. A caption reads "a world of possibilities, not a to-do list".](diagrams/one-source-many-outputs.svg)
 
-*In words:* your chapters and sources sit in the middle; the thesis PDF is the
-one destination you need, and the others are options.
+*In words:* the thesis PDF is the one destination you need; the others are
+options, each needing its own template, cleanup, and requirements check
+([recipes](going-further.md#turn-a-chapter-into-a-paper)).
 
-Reuse is a head start, not a copy: each output needs its own template, some
-cleanup, and a check against its own requirements, and this toolkit's
-formatting is only for RPI graduate theses.
-[Going further](going-further.md#turn-a-chapter-into-a-paper) has recipes.
-
-One habit pays off everywhere: a citation typed as text, such as "(Lamport,
-1994)", is not a citation key such as `lamport1994`. Only the key, matched to
-an entry in `references.bib`, lets LaTeX build the citation and reference list,
-so [collect real records early](citations.md#step-2-collect-and-cite-sources-with-zotero)
-and keep their keys stable. For a tool for a specific task, try the
-[helper picker](writing.md#helpers-for-common-tasks) or the
-[How do I…? task index](how-do-i.md).
+Collect real source records early and keep their keys stable: only a key
+such as `lamport1994`, not a typed "(Lamport, 1994)", lets LaTeX build the
+citation ([citations](citations.md#step-2-collect-and-cite-sources-with-zotero)).
 
 ## Want to learn more LaTeX?
 

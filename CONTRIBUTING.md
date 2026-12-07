@@ -61,7 +61,7 @@ edge cases and their fixes; corrections to the guide; test reports from
 Windows, Linux, other editors, and Overleaf; and related academic formatting
 (a journal version of a chapter, defense slides, a poster) as short tips.
 Interested in reviewing pull requests or helping maintain? Say so in an issue
-or the form; maintainers start with [maintenance](docs/project/maintenance.md).
+or the form; maintainers start with [AGENTS.md](AGENTS.md).
 
 When your help is used, the maintainer asks whether you would like a credit on
 the [credits page](CREDITS.md#people). Credit is optional. Much of this

@@ -4,7 +4,7 @@
 (async function () {
 const script = document.currentScript;
 if (!script) return;
-const {checkReferences, applyFixes, joinSources, splitSources, sourceLine, RULES} = await import(new URL('core.js', script.src));
+const {checkReferences, applyFixes, groupFindings, joinSources, splitSources, sourceLine, RULES} = await import(new URL('core.js', script.src));
 
 const root = document.querySelector('[data-bibcheck]');
 if (root) {
@@ -16,6 +16,7 @@ if (root) {
   const results = root.querySelector('[data-results]');
   const names = root.querySelector('[data-file-names]');
   const unusedBox = root.querySelector('[data-unused]');
+  const everyBox = root.querySelector('[data-every]');
   // loaded: the .bib files read from disk, for download names. checked: the
   // box text the shown results describe. undo: the text before the first fix.
   let chapters = [], loaded = [], revision = 0, report = null, checked = null;
@@ -44,7 +45,7 @@ if (root) {
     bib.value = ''; preamble.value = ''; tex.value = '';
     files.value = ''; chapters = []; loaded = []; undo = null; fixed = false;
     if (names) names.textContent = '';
-    unusedBox.checked = false;
+    unusedBox.checked = false; everyBox.checked = false;
     say('Cleared. Nothing was saved.');
     clearResults();
     bib.focus();
@@ -59,9 +60,9 @@ if (root) {
       fail('Too much to check at once', 'These files total more than 5 MB. Choose references.bib on its own, or fewer chapter files.');
       return;
     }
-    const other = list.find(file => !/\.(bib|tex)$/i.test(file.name));
+    const other = list.find(file => !/\.(bib|tex|bcf)$/i.test(file.name));
     if (other) {
-      fail('Choose .bib and .tex files', other.name + ' cannot be read here; other file types are not checked. Export your references as a .bib file from your reference manager:',
+      fail('Choose .bib, .tex, or .bcf files', other.name + ' cannot be read here; other file types are not checked. Export your references as a .bib file from your reference manager:',
            ZOTERO, 'Collect and cite sources with Zotero');
       return;
     }
@@ -75,7 +76,7 @@ if (root) {
       if (version !== revision) return;
       const bibs = read.filter(file => /\.bib$/i.test(file.name));
       const setup = read.find(file => /^preamble\.tex$/i.test(file.name));
-      const sources = read.filter(file => /\.tex$/i.test(file.name) && file !== setup);
+      const sources = read.filter(file => /\.(tex|bcf)$/i.test(file.name) && file !== setup);
       // Several .bib files share the box, each after a "% From the file" line.
       if (bibs.length) { bib.value = joinSources(bibs); loaded = bibs; undo = null; fixed = false; }
       if (setup) preamble.value = setup.text;
@@ -106,7 +107,7 @@ if (root) {
   function compute() {
     return checkReferences({bib: bib.value, preamble: preamble.value,
       tex: [...chapters, ...(tex.value.trim() ? [{name: 'pasted chapter text', text: tex.value}] : [])],
-      unused: unusedBox.checked});
+      unused: unusedBox.checked, allEntries: everyBox.checked});
   }
   function summary(prefix = '') {
     const count = report.findings.length;
@@ -189,24 +190,50 @@ if (root) {
       jumpButton(f.related, li);
       li.append('. ');
     }
-    const link = node('a', f.guide, li);
-    link.href = f.href;
-    li.append('.');
-    if (f.edit) {
-      const change = node('div', undefined, li, 'bibcheck-change');
-      const now = node('p', undefined, change);
-      node('span', 'Now', now, 'bibcheck-change-label');
-      node('code', f.edit.before, now);
-      const after = node('p', undefined, change);
-      node('span', 'After the fix', after, 'bibcheck-change-label');
-      node('code', f.edit.after, after);
-      const button = node('button', f.edit.label, change, 'button button-secondary button-small');
-      button.dataset.icon = 'check';
-      button.type = 'button';
-      button.setAttribute('data-fix', '');
-      button.setAttribute('aria-label', f.edit.label + ': ' + f.key + ', ' + f.field);
-      button.addEventListener('click', () => fixOne(f, button));
-    }
+    guideLink(f, li);
+    if (f.edit) changeBox(f, [f], li);
+  }
+  function guideLink(f, parent) {
+    node('a', f.guide, parent).href = f.href;
+    parent.append('.');
+  }
+  // The field now and after the fix, and a button that makes the change(s).
+  function changeBox(f, group, parent) {
+    const edits = group.filter(g => g.edit), many = edits.length > 1;
+    const change = node('div', undefined, parent, 'bibcheck-change');
+    const now = node('p', undefined, change);
+    node('span', many ? 'For example' : 'Now', now, 'bibcheck-change-label');
+    node('code', f.edit.before, now);
+    const after = node('p', undefined, change);
+    node('span', 'After the fix', after, 'bibcheck-change-label');
+    node('code', f.edit.after, after);
+    const label = many ? 'Apply these ' + edits.length + ' fixes' : f.edit.label;
+    const button = node('button', label, change, 'button button-secondary button-small');
+    button.dataset.icon = 'check';
+    button.type = 'button';
+    button.setAttribute('data-fix', '');
+    button.setAttribute('aria-label', label + ': ' + (many ? f.field : f.key + ', ' + f.field));
+    button.addEventListener('click', () => fixOne(edits, (many ? plural(edits.length, 'entry', 'entries') : f.key) + ': ' + f.edit.label.toLowerCase(), button));
+  }
+  // The same point about several entries: one line with a count, the advice
+  // once, and the entries behind a disclosure.
+  function groupItem(group, list) {
+    const f = group[0], li = node('li', undefined, list, 'bibcheck-item');
+    const what = f.field === 'citation' ? ['citation', 'citations'] : ['entry', 'entries'];
+    node('strong', plural(group.length, ...what) + ' — ' + f.field.replaceAll('|', ' or '), li);
+    li.append(': ');
+    node('span', f.fix + ' ', li);
+    guideLink(f, li);
+    const example = group.find(g => g.edit);
+    if (example) changeBox(example, group, li);
+    const more = node('details', undefined, li, 'bibcheck-keys');
+    node('summary', 'Show the ' + plural(group.length, ...what), more);
+    const keys = node('p', undefined, more);
+    group.forEach((g, n) => {
+      keys.append((n ? ', ' : '') + g.key + ' (');
+      if (g.file) keys.append(where(g)); else jumpButton(g, keys);
+      keys.append(')');
+    });
   }
 
   function draw() {
@@ -214,6 +241,7 @@ if (root) {
     const heading = node('h3', 'Reference check results', results);
     heading.tabIndex = -1;
     node('p', plural(report.entries, 'entry', 'entries') + '; style: ' + report.style + '. ' + report.coverage, results);
+    consistency();
     if (!preamble.value.trim()) node('p', 'No preamble.tex supplied. Using the starter’s numeric style for field advice.', results);
     if (!report.findings.length) node('p', 'Looks fine: these checks found no problems. Still compare the references in your PDF with your style guide.', results);
     const fixes = report.findings.filter(f => f.edit);
@@ -299,8 +327,24 @@ if (root) {
       if (!findings.length) continue;
       node('h4', label + ' (' + findings.length + ')', box);
       const list = node('ul', undefined, box);
-      for (const f of findings) item(f, list, false);
+      for (const group of groupFindings(findings)) {
+        if (group.length > 1) groupItem(group, list); else item(group[0], list, false);
+      }
     }
+  }
+  // Counts that matter in any style; shown only when there is something to say.
+  function consistency() {
+    const c = report.consistency;
+    const lines = [
+      c.capsTitles && plural(c.capsTitles, 'title is', 'titles are') + ' in all capitals. Retype each with the capitals the source uses.',
+      c.lowercaseJournals && plural(c.lowercaseJournals, 'journal name is', 'journal names are') + ' all lowercase. Check the capitals against the journal.',
+      c.abbreviatedJournals && c.fullJournals && 'Journal names mix abbreviated (' + c.abbreviatedJournals + ') and full (' + c.fullJournals + ') forms. Use the one form your style asks for.',
+      c.articles && c.articlesWithDoi + ' of ' + plural(c.articles, 'article has', 'articles have') + ' a DOI.'
+    ].filter(Boolean);
+    if (!lines.length) return;
+    node('p', 'Consistency, whatever the style:', results, 'bibcheck-summary-title');
+    const list = node('ul', undefined, results, 'bibcheck-summary');
+    for (const line of lines) node('li', line, list);
   }
 
   // Fixes: apply to the box, then check again, since every later offset moves.
@@ -309,14 +353,14 @@ if (root) {
     say('The text changed. Choose Check references again before applying fixes.');
     return true;
   }
-  function fixOne(f, button) {
+  function fixOne(edits, what, button) {
     if (stale()) return;
     const index = [...results.querySelectorAll('[data-fix]')].indexOf(button);
     if (undo === null) undo = bib.value;
-    bib.value = applyFixes(bib.value, [f.edit]).text;
+    bib.value = applyFixes(bib.value, edits.map(g => g.edit)).text;
     fixed = true;
     // Keep the student's place: the next fix button, else the fix bar.
-    check('Fixed in ' + f.key + ': ' + f.edit.label.toLowerCase() + '. ', () => {
+    check('Fixed in ' + what + '. ', () => {
       const next = results.querySelectorAll('[data-fix]');
       return next[Math.min(index, next.length - 1)] || results.querySelector('[data-download]');
     });
@@ -372,7 +416,7 @@ if (root) {
   else drop.addEventListener('drop', event => { event.preventDefault(); read(event.dataTransfer.files); });
   run_button.addEventListener('click', run);
   root.querySelector('[data-clear]').addEventListener('click', clear);
-  for (const input of [bib, preamble, tex, unusedBox]) {
+  for (const input of [bib, preamble, tex, unusedBox, everyBox]) {
     input.addEventListener('input', () => {
       revision++;
       // Typing makes the undo point stale; the download stays available.

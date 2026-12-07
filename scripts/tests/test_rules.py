@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for scripts/rules.py: rule ids in the requirements map and the
-{{rule:...}} / {{cite:...}} references that guide pages use. Stdlib only.
+"""Tests for scripts/rules.py: rule ids in the requirements map, the
+{{rule:...}} / {{cite:...}} / {{measure:...}} references that guide pages use,
+and the command line (one rule, --checklist, --json). Stdlib only.
 
     python3 scripts/tests/test_rules.py
 """
+import contextlib
+import io
 import json
 import re
 import shutil
@@ -63,10 +66,22 @@ class Parse(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("pandoc"), "Pandoc not installed")
 class Expand(unittest.TestCase):
-    found = rules.parse(MAP)[0]
+    found, measures = rules.parse(MAP)
 
     def expand(self, text):
-        return rules.expand(text, "docs/page.md", self.found)
+        return rules.expand(text, "docs/page.md", self.found, self.measures)
+
+    def test_measure_in_inches_or_points(self):
+        text, problems, used = self.expand("{{measure:edge}}")
+        self.assertEqual((text, problems, used), ("0.75\u00a0in", [], ["number-place"]))
+        for points, shown in ((612, "8.5\u00a0in"), (9, "0.125\u00a0in"), (21.6, "0.3\u00a0in"),
+                              (1.5, "1.5\u00a0pt"), (84, "84\u00a0pt"), (23.91, "23.91\u00a0pt")):
+            self.assertEqual(rules.amount(points), shown)
+        _, problems, _ = self.expand("{{measure:nowhere}} {{measure:edge,edge}} {{rule:edge}}")
+        self.assertEqual(len(problems), 3)
+        self.assertIn("names no measurement (nowhere)", problems[0])
+        self.assertIn("takes exactly one id", problems[1])
+        self.assertIn("names no rule (edge)", problems[2])
 
     def test_rule_and_cite(self):
         text, problems, used = self.expand("{{rule:black-text}} ({{cite:black-text}}).")
@@ -138,12 +153,56 @@ class RealMap(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(site_checks.checker_ids(text=text))
 
+    def test_check_pdf_page_takes_its_numbers_from_the_map(self):
+        # Review: guide pages hand-copied the checker's numbers; they now name measurements.
+        text = (ROOT / "docs/check-pdf.md").read_text(encoding="utf-8")
+        for key in ("page-number-edge", "page-number-near", "page-number-far", "margin-overrun", "heading-far"):
+            self.assertIn("{{measure:%s}}" % key, text)
+        self.assertNotRegex(text, r"\b(0\.75|0\.3|1\.2|0\.125|1\.5) in\b")
+
     def test_embedded_json_is_inert_and_parses(self):
         block = rules.embed()
         self.assertNotIn("</", block[block.index(">") + 1:block.rindex("</script>")])
         payload = json.loads(block[block.index(">") + 1:block.rindex("</script>")])
         self.assertEqual(payload["measures"]["paper-width"]["pt"], 612)
         self.assertEqual(payload["rules"]["page-size"]["cite"], "§2.2 p. 16; FC")
+
+
+class CommandLine(unittest.TestCase):
+    def run_main(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = rules.main(list(args))
+        return status, out.getvalue()
+
+    def test_one_rule_and_one_measurement(self):
+        status, text = self.run_main("page-size")
+        self.assertEqual(status, 0)
+        self.assertIn("page-size: US letter", text)
+        self.assertIn("Manual:     §2.2 p. 16; FC", text)
+        self.assertRegex(text, r"Source: +docs/project/requirements\.md:\d+")
+        _, text = self.run_main("margin")
+        self.assertIn("Value:      1 in (72 pt)", text)
+        with self.assertRaisesRegex(SystemExit, "No rule or measurement `nowhere`"):
+            self.run_main("nowhere")
+
+    def test_checklist_lists_every_rule_once_with_its_columns(self):
+        _, text = self.run_main("--checklist")
+        items = re.findall(r"(?m)^- \[ \] `([a-z0-9-]+)` .*\(.+\)\. Where: .+\. Checked by: .+\.$", text)
+        self.assertEqual(items, list(rules.load()[0]))
+        self.assertIn("## Captions, tables and figures", text)
+
+    def test_json_is_complete_and_points_at_each_row(self):
+        _, text = self.run_main("--json")
+        data = json.loads(text)
+        self.assertEqual([item["id"] for item in data["rules"]], list(rules.load()[0]))
+        self.assertEqual(len(data["measures"]), len(rules.load()[1]))
+        lines = (ROOT / rules.SOURCE).read_text(encoding="utf-8").splitlines()
+        for item in data["rules"] + data["measures"]:
+            number = int(item["source"].rsplit(":", 1)[1])
+            self.assertTrue(lines[number - 1].startswith(f"| `{item['id']}` "), item["id"])
+        _, text = self.run_main("heading-far", "--json")
+        self.assertEqual(json.loads(text)["value"], "1.5 in")
 
 
 if __name__ == "__main__":

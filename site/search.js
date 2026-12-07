@@ -60,6 +60,8 @@
   // error mentioning the same word. These routes boost existing guide text;
   // they never supply answers or manufacture destinations.
   var routes = [
+    [/^((microsoft )?word( users?| equivalents?| phrasebook| styles?)?|(if )?know word|track(ed)? changes?|page breaks?|new page|footnotes?|bullet(ed)?( points?| lists?)?|numbered lists?)$/, ["Word to LaTeX, side by side"]],
+    [/^(jargon|terms?|definitions?|define|meaning|vocabulary|latex (terms|words|jargon|vocabulary))$/, ["Words in this guide"]],
     [/^(paste|convert|converter|word to latex|docs to latex|google docs to latex|markdown to latex|excel to latex|table to latex|bring (my|your) work in)$/, ["What it converts", "Put it in your thesis"]],
     [/^(apa|ieee|mla|chicago)( style)?$/, ["Change the citation style", "Print a full reference in the text"]],
     [/^(title page|committee|committee chair|graduation( month| year| date)?|masters( degree)?|doctoral( degree)?|engineering doctorate)$/, ["Put your name on it", "All thesis settings"]],
@@ -93,7 +95,7 @@
     [/^(symbol|symbols)$/, ["Find a symbol's command", "Add a list of symbols or abbreviations"]],
     [/^(contents|table contents|list figures|list tables)$/, ["All thesis settings", 'What "compiling" does']],
     [/^(margins|font|fonts|double spacing|line spacing)$/, ["Your words and your formatting are separate", "Final PDF checklist"]],
-    [/^(update template|update class|upgrade)$/, ["Update the formatting safely"]],
+    [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]]
   ];
@@ -299,7 +301,7 @@
       results.unknownError = true;
     } else if (!results.length) {
       // Nothing matched: offer the task index and the troubleshooting page.
-      results = ["How do I…?", "Fixing problems"].map(function (page) {
+      results = ["Help", "Fixing problems"].map(function (page) {
         return entries.find(function (entry) { return entry.source.title === page && entry.source.page === page; });
       }).filter(Boolean).map(function (entry) { return {entry: entry.source, score: 0}; });
       results.none = true;
@@ -365,7 +367,7 @@
       if (!query) { status.textContent = ""; return; }
       if (normalize(query).length < 2) { status.textContent = "Type at least two letters or numbers."; return; }
       var results = search(query), shown = results.slice(0, 8);
-      status.textContent = results.length ? (results.length > 8 ? "Showing 8 of " + results.length + " results." : results.length + (results.length === 1 ? " result." : " results.")) : "No matching sections. Try fewer words or a different topic. The task links on How do I…? can also help.";
+      status.textContent = results.length ? (results.length > 8 ? "Showing 8 of " + results.length + " results." : results.length + (results.length === 1 ? " result." : " results.")) : "No matching sections. Try fewer words or a different topic. The task links on the Help page can also help.";
       var isMatch = results.none || results.policy ? function () { return false; } : matcher(query, results.highlight);
       if (results.none) status.textContent = "No matching sections. Try fewer or different words, or start from one of these pages.";
       else if (results.unknownError) status.textContent = "This exact error is not covered in the guide. These sections explain how to read it and get help.";

@@ -73,6 +73,21 @@ class Schema(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     settings.load(folder)
 
+    def test_pages_include_rows_of_the_one_table(self):
+        # Review: three pages kept their own copies of the settings table.
+        table = settings.load()["table"]
+        text, problems = settings.include("{{settings-table:degree,title}}\n\n{{settings-table}}", table, "docs/x.md")
+        self.assertEqual(problems, [])
+        part, whole = text.split("\n\n")
+        self.assertEqual(whole, table)
+        self.assertEqual(part.splitlines()[:2], table.splitlines()[:2])
+        self.assertEqual([line.split("|")[1].strip() for line in part.splitlines()[2:]], ["`degree`", "`title`"])
+        _, problems = settings.include("{{settings-table:title,nowhere}}", table, "docs/x.md")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("docs/x.md: {{settings-table:title,nowhere}} names no setting (nowhere)", problems[0])
+        for page in ("get-started", "settings-builder"):
+            self.assertNotIn("| `title` |", (ROOT / f"docs/{page}.md").read_text(encoding="utf-8"), page)
+
     @unittest.skipUnless(build_site.pandoc_ready(), "no Pandoc 3.11 or newer")
     def test_reference_table_online_and_offline(self):
         for offline in (False, True):
@@ -145,6 +160,8 @@ class Browser(unittest.TestCase):
                                      ("graduation-year", "2027 ", "Graduation year must have four digits"),
                                      ("graduation-year", "202", "Graduation year must have four digits"),
                                      ("degree-name", " ", "Missing degree in metadata.tex"),
+                                     ("list-of-tables", "True", 'Unknown list-of-tables choice "True"'),
+                                     ("list-of-figures", "yes", 'Unknown list-of-figures choice "yes"'),
                                      ("Title", "a title", 'Unknown setting "Title"'),
                                      ("toString", "value", 'Unknown setting "toString"')):
             with self.subTest(key=key, value=value):
@@ -316,6 +333,7 @@ class Browser(unittest.TestCase):
         found = self.browser.evaluate(f"""(async () => (await import('../settings/core.js')).readMetadata(
           {json.dumps(tricky)}, (await import('../settings/data.js')).default))()""")
         self.assertEqual(found["skipped"], ["title"])
+        self.assertEqual(found["kept"], {"title": r"With \texorpdfstring{$\alpha$}{alpha} and 50\%"})
         self.assertEqual(found["unknown"], ["colour"])
         self.assertEqual(found["settings"]["author"], "A. B Doe")
         self.assertEqual(found["committee"], [{"name": "Ann & Co", "role": "Chair"}])
@@ -361,10 +379,24 @@ class Browser(unittest.TestCase):
         self.assertEqual(found["settings"]["title"], VALID["title"])
         self.assertEqual(found["skipped"], [])
 
+    def test_kept_latex_is_copied_unchanged(self):
+        # Review: a title with $\alpha$ was dropped from the copied block.
+        source = (ROOT / "metadata.tex").read_text(encoding="utf-8").replace(
+            "title = {Your thesis title}", "title = {Effects of $\\alpha$ on {Mn} Oxides}") + "\n\\committeemember{Jos\\'{e} X}\n"
+        made = self.browser.evaluate(f"""(async () => {{
+          const core = await import('../settings/core.js'), schema = (await import('../settings/data.js')).default;
+          const found = core.readMetadata({json.dumps(source)}, schema);
+          return core.generate(found.settings, found.committee, schema, found.kept);
+        }})()""")
+        self.assertEqual(made["errors"], [])
+        self.assertIn("  title = {Effects of $\\alpha$ on {Mn} Oxides},\n", made["text"])
+        self.assertIn("\\committeemember{Jos\\'{e} X}\n", made["text"])
+
     def test_load_never_drops_what_it_cannot_read(self):
         self.browser.open(self.server.url + "/guide/settings-builder.html?keep")
         self.wait_for_form()
-        odd = json.dumps("\\thesissetup{ title = {T}, degree-name = {M\\'{a}ster} }"
+        odd = json.dumps((ROOT / "metadata.tex").read_text(encoding="utf-8").split("% Your committee")[0]
+                         + "\\thesissetup{ degree-name = {M\\'{a}ster} }"
                          " \\committeemember[Chair]{Ann} \\committeemember{Jos\\'{e} X}")
         none = json.dumps("\\thesissetup{ title = {T} }")
         result = self.browser.evaluate("""(async () => {
@@ -377,13 +409,25 @@ class Browser(unittest.TestCase):
             for (let i = 0; i < 50 && !note.textContent; i++) await new Promise(r => setTimeout(r, 20));
             const rows = [...document.querySelectorAll('.settings-member [data-member-name]')].map(i => i.value);
             return {rows, copy: document.querySelector('[data-settings-copy]').disabled,
-                    errors: document.querySelector('[data-settings-errors]').textContent};
+                    errors: document.querySelector('[data-settings-errors]').textContent,
+                    block: document.querySelector('[data-settings-output]').textContent,
+                    placeholders: [document.getElementById('setting-degree-name').placeholder,
+                                   (document.querySelectorAll('.settings-member [data-member-name]')[1] || {}).placeholder]};
           };
-          return {odd: await load(ODD), none: await load(NONE)};
+          const odd = await load(ODD);
+          const name = document.getElementById('setting-degree-name');
+          name.value = 'Master'; name.dispatchEvent(new Event('input', {bubbles: true}));
+          const typed = document.querySelector('[data-settings-output]').textContent;
+          return {odd, typed, none: await load(NONE)};
         })()""".replace("ODD", odd).replace("NONE", none))
+        # The fields stay empty and say what is kept; the copied block keeps it as written.
         self.assertEqual(result["odd"]["rows"], ["Ann", ""])
-        self.assertIn("Other degree name (optional): your file uses LaTeX", result["odd"]["errors"])
-        self.assertTrue(result["odd"]["copy"])
+        self.assertEqual(result["odd"]["placeholders"], ["Kept from your file: M\\'{a}ster", "Kept from your file: Jos\\'{e} X"])
+        self.assertFalse(result["odd"]["copy"], result["odd"]["errors"])
+        self.assertIn("  degree-name = {M\\'{a}ster},", result["odd"]["block"])
+        self.assertIn("\\committeemember{Jos\\'{e} X}", result["odd"]["block"])
+        # Typing in the field replaces the kept value.
+        self.assertIn("  degree-name = {Master},", result["typed"])
         self.assertEqual(result["none"]["rows"], [""])
         self.assertTrue(result["none"]["copy"])
 

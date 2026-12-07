@@ -1,9 +1,16 @@
+---
+description: What to do when a LaTeX compile stops. Find the first error, look it up, try a clean recompile, or ask for help.
+---
+
 # Fixing problems
 
-Errors are normal, and most take a minute once you know where to look. The
-fastest route: paste the error into [Explain my error](explain-my-error.md).
-Or find it in [common messages](#common-messages), ask an
-[AI chat](#ask-an-ai-chat-to-explain-it), or [ask for help](#ask-for-help).
+<div class="in-short"><p class="in-short-title">In short</p>
+
+- **Fastest:** paste the error into [Explain my error](explain-my-error.md).
+- **Then:** fix only the **first** error, and compile again.
+- **Still stuck?** [Ask for help](#ask-for-help); every question is welcome.
+
+</div>
 
 ## When a compile stops
 
@@ -15,26 +22,20 @@ left it.
 *In words:* find the **first** error, look at the file and line it names (and
 the line before), check the usual culprits, fix, and compile again.
 
-Where the errors are:
-
-- **VS Code:** **View → Problems** lists each error with its file and line;
-  click one to jump there. The full log is in the **Output** panel, under
-  **LaTeX Compiler**.
-- **Overleaf:** the **Logs and output files** button beside **Recompile**
-  lists the errors; click one to jump there. **Raw logs**, at the bottom of
-  that list, shows the full log.
-- **Another editor:** look for its log or messages panel, or open
-  `main.log` (in `build/` or next to `main.tex`).
+| Where you work | Where the errors are |
+| --- | --- |
+| VS Code | **View → Problems**; click an error to jump to it. Full log: **Output** panel, **LaTeX Compiler** |
+| Overleaf | **Logs and output files**, beside **Recompile**. Full log: **Raw logs**, at the bottom |
+| Another editor | Its log or messages panel, or `main.log` (in `build/` or next to `main.tex`) |
 <!-- TODO(verify): Overleaf's "Logs and output files" and "Raw logs" labels and VS Code's "LaTeX Compiler" output channel name were not rechecked in the current versions. -->
 
-Compile after each small change so you know what caused a problem. A warning
-still produces a PDF, but review warnings before you submit.
+Compile after each small change, so you know what caused a problem. A warning
+still gives you a PDF; look through warnings before you submit.
 
 ## Read an error message
 
-LaTeX errors look long, but the useful part is short. This is the real error
-from the sample thesis after one typo, `\parencit` instead of `\parencite` in
-chapter 1:
+The useful part of an error is short. Here is the sample thesis after one
+typo, `\parencit` instead of `\parencite`:
 
 ```text
 ./chapters/01-introduction.tex:13: Undefined control sequence.
@@ -42,68 +43,64 @@ l.13 example~\parencit
                       {lamport1994}. Replace it with literature relevant to ...
 ```
 
-1. **The file:** `chapters/01-introduction.tex`. Open this file, not `main.tex`.
-2. **The line:** `13`, the number after the file name.
-3. **The message:** "Undefined control sequence" means LaTeX does not know a
-   command, usually because of a typo after a backslash.
-4. **Where it stopped:** the line starting `l.13` ends where LaTeX stopped
-   reading, so the last thing on it, `\parencit`, is the problem.
+1. **File:** `chapters/01-introduction.tex`. Open this file, not `main.tex`.
+2. **Line:** `13`.
+3. **Message:** "Undefined control sequence" means LaTeX does not know a
+   command, usually a typo after a backslash.
+4. **Where it stopped:** the end of the `l.13` line, here `\parencit`.
 
-Fix: write `\parencite{lamport1994}` and compile again. With several errors, fix
-only the first; the later ones are often side effects.
+Fix the typo and compile again. With several errors, fix only the first; the
+rest are often side effects.
 
 ### Ask an AI chat to explain it
 
-An AI chat is a quick way to decode a cryptic error. Paste the first error and
-the few lines around it (or the whole log from your editor or Overleaf), and
-say whether you use Overleaf or your computer.
-Never paste confidential or unpublished material. Try one change, compile,
-and undo it if the PDF gets worse.
+Paste the first error and a few lines around it, and say whether you use
+Overleaf or your computer. Leave out confidential or unpublished material.
+Try one change; undo it if the PDF gets worse.
 
 ```prompt
 Here is the first LaTeX error and a short example. I use Overleaf (or: my computer, with macOS/Windows/Linux). Explain what it means and suggest the smallest fix. Keep my text, data, citations, and template formatting unchanged. Show the lines to change.
 ```
 
-More, including assistants that can edit your files and
-[prompts for setup, errors, and conversions](going-further.md#prompts-to-copy):
-[AI for technical help](going-further.md#use-ai-for-technical-help). A web search
-or [Overleaf Learn](https://www.overleaf.com/learn) works too.
+Learn more: [AI for technical help](going-further.md#use-ai-for-technical-help)
+and [prompts to copy](going-further.md#prompts-to-copy). A web search or
+[Overleaf Learn](https://www.overleaf.com/learn) works too.
 
 ## Clean recompile
 
-A clean recompile throws away LaTeX's scratch files and builds everything
-again. Try it when the PDF will not update, numbers stay as **??**, or an error
-looks impossible. It never changes your writing.
+Throws away LaTeX's scratch files and builds everything again. Try it when
+the PDF will not update, **??** stays, or an error looks impossible. It never
+changes your writing.
 
-- **Overleaf:** open the **Recompile** menu (the small arrow beside the
-  button) and choose **Recompile from scratch**. To change the engine, open
-  **Settings** (the gear icon) and, under **Compiler**, pick pdfLaTeX, XeLaTeX,
-  or LuaLaTeX ([Overleaf: selecting a compiler](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)).
-- **VS Code:** open the Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on
-  macOS), run **LaTeX Workshop: Clean up auxiliary files**, then compile again.
-  To change the engine, run **LaTeX Workshop: Build with recipe** and pick
-  **RPI Thesis Toolkit: XeLaTeX + Biber (Unicode)** or **LuaLaTeX + Biber (Unicode)** (Biber is
-  the bibliography step). Saving keeps using that choice until you close
-  VS Code; after you reopen it, pick it again the same way.
-  <!-- TODO(verify): read from LaTeX Workshop 10.19 source (the last recipe is remembered in memory only); not hand-tested in VS Code. -->
-- **TeXShop, TeXstudio, or TeXworks:** each editor has its own way to remove
-  auxiliary files and to choose an engine, and the steps differ by version.
-  Look in that editor's own documentation
+- **Overleaf:** the small arrow beside **Recompile** → **Recompile from scratch**.
+- **VS Code:** Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on macOS) →
+  **LaTeX Workshop: Clean up auxiliary files**, then save again.
+- **Another editor:** see its own help for removing auxiliary files
   ([TeXShop](https://pages.uoregon.edu/koch/texshop/),
   [TeXstudio](https://texstudio.org/),
-  [TeXworks](https://tug.org/texworks/)). Then run the steps from
-  [Get started](get-started.md#other-editors) again.
+  [TeXworks](https://tug.org/texworks/)), then compile as in
+  [Get started](get-started.md#other-editors).
   <!-- TODO(verify): menu names in current TeXShop, TeXstudio, and TeXworks were not checked, so none are named here. -->
-- **Optional, in a terminal:** see [build commands](going-further.md#build-commands).
+- **In a terminal (optional):** [build commands](going-further.md#build-commands).
 
-Switch engine only to fix characters pdfLaTeX cannot handle, then check
-the whole PDF ([compile engines](going-further.md#choose-a-compile-engine)).
+<details><summary>Optional: switch the engine for characters pdfLaTeX cannot handle</summary>
+
+- **Overleaf:** **Settings** (the gear icon) → **Compiler** → XeLaTeX or
+  LuaLaTeX ([Overleaf: selecting a compiler](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)).
+- **VS Code:** Command Palette → **LaTeX Workshop: Build with recipe** →
+  **RPI Thesis Toolkit: XeLaTeX + Biber (Unicode)** or **LuaLaTeX + Biber (Unicode)**.
+  Saving keeps that choice until you close VS Code; pick it again after you
+  reopen it.
+  <!-- TODO(verify): read from LaTeX Workshop 10.19 source (the last recipe is remembered in memory only); not hand-tested in VS Code. -->
+
+Then check the whole PDF ([compile engines](going-further.md#choose-a-compile-engine)).
+
+</details>
 
 ## Common messages
 
-The same table drives [Explain my error](explain-my-error.md) and the
-optional [build helper](going-further.md#build-commands), so all three give
-the same advice.
+The same list drives [Explain my error](explain-my-error.md) and the optional
+[build helper](going-further.md#build-commands).
 
 ### Setup and files
 
@@ -127,30 +124,27 @@ the same advice.
 
 </details>
 
-Please don't make an error disappear by changing margins, spacing, or the
-class file. Adjust the object instead, or ask for help.
+Never make an error go away by changing margins, spacing, or the class file.
+Adjust the figure, table, or text instead, or ask for help.
 
 ## Ask for help
 
-Stuck on something odd? You are probably not the first, and your question
-helps everyone writing after you. Questions about LaTeX, Zotero, files, or
-"where does this go?" are all welcome.
+You are probably not the first to meet it, and your question helps the next
+person. Questions about LaTeX, Zotero, or "where does this go?" are all
+welcome.
 
-1. **Make it easy to see.** On Overleaf, create a view-only link from the
-   share menu. On your computer, make the smallest made-up example that still
-   shows the problem.
-2. **Copy the first error**, with its file and line number.
-3. **Send it** through either channel:
+1. **Make it easy to see:** an Overleaf view-only link (from the share menu),
+   or the smallest made-up example that shows the problem.
+2. **Copy the first error,** with its file and line.
+3. **Send it:**
    <!-- Maintainer: the form URL below is the ONLY place it appears. README.md,
-   CONTRIBUTING.md, and the website footer link to this section
+   CONTRIBUTING.md, and the website's Help page link to this section
    (#ask-for-help); change the URL here and nowhere else. -->
    - **No account needed:** the
      [help and feedback form](https://forms.gle/fjfiLfkmVhkcyRNCA).
-   - **With a GitHub account:** open an issue with the **LaTeX help or bug**
-     form. Answers stay public and searchable. Never opened one? See
-     [how to open an issue](../CONTRIBUTING.md#three-ways-to-help).
-
-Copy and fill in:
+   - **With a GitHub account:** an issue with the **LaTeX help or bug** form;
+     answers stay public and searchable
+     ([how to open one](../CONTRIBUTING.md#three-ways-to-help)).
 
 ```text
 Where I write:   Overleaf / VS Code / other editor: ...
@@ -162,9 +156,9 @@ View-only link or small example: ...
 ```
 
 > [!WARNING]
-> Remove unpublished research and personal details before sharing. A
-> view-only link shows your whole project, so share it only with someone you
-> trust, then turn link sharing off.
+> Remove unpublished research and personal details first. A view-only link
+> shows your whole project: share it only with someone you trust, then turn
+> link sharing off.
 
-Found a fix or a tip worth passing on? The form takes those too, and
-[ways to contribute](../CONTRIBUTING.md) lists other options.
+Found a fix worth passing on? The form takes those too
+([other ways to contribute](../CONTRIBUTING.md)).

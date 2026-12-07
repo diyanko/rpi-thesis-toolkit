@@ -122,6 +122,9 @@
     picture: ["1 picture was not copied; a % line in the LaTeX marks where it was. Save it in figures/ and add a figure there.",
               "{n} pictures were not copied; a % line in the LaTeX marks where each was. Save each one in figures/ and add a figure there.",
               "writing", "add-a-figure"],
+    numbers: ["1 heading number typed in the title, such as \"2.1\" or \"Chapter 2:\", was removed: LaTeX numbers headings itself. Check the heading's level.",
+              "{n} heading numbers typed in the titles, such as \"2.1\" or \"Chapter 2:\", were removed: LaTeX numbers headings itself. Check each heading's level.",
+              "writing", "paragraphs-and-headings"],
     footnote: ["1 footnote was not converted. Its marker stays as plain text, such as [1], and its text is at the end. Move the text into \\footnote{...} at the marker.",
                "{n} footnotes were not converted. Each marker stays as plain text, such as [1], and the footnote text is at the end. Move each one into \\footnote{...} at its marker.",
                "bring-your-draft", "from-word-or-google-docs"],
@@ -137,6 +140,9 @@
     citation: ["Citation keys such as [@key] were kept as text. Change each one to \\parencite{key}, with the key from references.bib.",
                "Citation keys such as [@key] were kept as text. Change each one to \\parencite{key}, with the key from references.bib.",
                "writing", "cite-a-source"],
+    "cite-text": ["Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your references, and write \\parencite{key} instead.",
+                  "Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your references, and write \\parencite{key} instead.",
+                  "writing", "cite-a-source"],
     comment: ["1 comment was left out.", "{n} comments were left out.", "", ""],
     link: ["1 link was kept as text only: only web and e-mail addresses become links.",
            "{n} links were kept as text only: only web and e-mail addresses become links.", "", ""],
@@ -196,6 +202,35 @@
       return n.type === "picture" || n.type === "equation" || n.type === "math" || n.type === "code" ||
         (n.type === "text" ? /[^\s\u00a0]/.test(n.text) : n.children ? hasContent(n.children) : false);
     });
+  }
+  // A web address in prose, up to a space; a closing period, comma, or
+  // bracket after it is not part of it.
+  var BARE_URL = /(https?:\/\/[^\s<>"{}|\\^`]*[^\s<>"{}|\\^`.,;:!?'")\]])/;
+  // Citations typed as text in a line of the LaTeX: author-year in
+  // parentheses, "(Smith, 2020)", "(Smith and Lee 2019a)", "(Smith et al., 2020)",
+  // or numbers in brackets, "[12]", "[12, 13]", "[3-5]".
+  var CITE_TEXT = /\((?:see\s+)?[A-Z][A-Za-z'\u2019\-]+(?:\s+et\s+al\.?|\s+(?:and|\\&)\s+[A-Z][A-Za-z'\u2019\-]+)?,?\s+(?:19|20)[0-9]{2}[a-z]?[);,]|(?:^|[^{])\[[0-9]{1,3}(?:\s*(?:,|--?|\u2013)\s*[0-9]{1,3})*\]/;
+  // A heading number typed in the title: "2.1 ", "3. ", "A.2 ", "Chapter 2: ",
+  // "Appendix B. ". A plain year ("2020 in review") is not one.
+  var HEADING_NUMBER = /^\s*(?:(?:chapter|appendix|section|part)\s+(?:[0-9]{1,2}(?:\.[0-9]{1,3})*|[A-Z]|[IVXL]{1,5})\b\s*[:.\-\u2013\u2014]?|[0-9]{1,2}(?:\.[0-9]{1,3})*\.?|[A-Z]\.[0-9]{1,3}(?:\.[0-9]{1,3})*\.?)(?:\s+(?=\S)|\s*$)/i;
+  // Removes a typed heading number from the first words of a heading's
+  // pieces; returns whether it did.
+  function unnumber(nodes) {
+    for (var k = 0; k < nodes.length; k++) {
+      var n = nodes[k];
+      if (n.type === "text") {
+        if (!/\S/.test(n.text)) continue;
+        var rest = n.text.replace(HEADING_NUMBER, "");
+        if (rest === n.text) return false;
+        // Only when the title goes on after the number.
+        if (!/\S/.test(rest) && !hasContent(nodes.slice(k + 1))) return false;
+        n.text = rest;
+        return true;
+      }
+      if (n.children) return unnumber(n.children);
+      return false;
+    }
+    return false;
   }
   // Rebuild nesting from a flat run of list items {level, ordered, children}.
   // Returns the top-level lists: a change of list type starts a new list.
@@ -260,6 +295,7 @@
     var body = doc.body;
     var blocks = [];
     var depth = 0;
+    var footnotes = readFootnotes(body);
 
     function marks(el, m) {
       var tag = el.tagName.toLowerCase(), s = style(el);
@@ -296,6 +332,8 @@
       var href = tag === "a" ? node.getAttribute("href") || "" : "";
       if (tag === "a" && /^#(_ftn|_edn|ftnt|cmnt)/i.test(href)) {
         if (/^#cmnt/i.test(href)) { notes.add("comment"); return []; }
+        var text = footnotes && footnotes[href.slice(1).toLowerCase()];
+        if (text) return [{ type: "footnote", children: text }];
         var marker = [txt(node.textContent.replace(/\s+/g, ""))];
         if (/ref/i.test(href)) return marker;  // the link back from the footnote text
         notes.add("footnote");
@@ -307,6 +345,7 @@
       Array.prototype.forEach.call(node.childNodes, function (child) { children = children.concat(inline(child, m2)); });
       depth--;
       if (tag === "code" || tag === "tt" || tag === "kbd" || tag === "samp") return wrap([{ type: "code", text: plain(children) }], m);
+      if ((tag === "sup" || tag === "sub") && children.some(function (n) { return n.type === "footnote"; })) return children;
       if ((tag === "sup" || tag === "sub") && /^\s*\[?\d+\]?\s*$/.test(plain(children)) && /ftn|footnote/i.test(node.innerHTML)) return children;
       if (tag === "sup" || /vertical-align\s*:\s*super/.test(s)) return [{ type: "sup", children: children }];
       if (tag === "sub" || /vertical-align\s*:\s*sub/.test(s)) return [{ type: "sub", children: children }];
@@ -316,6 +355,26 @@
         if (href.charAt(0) !== "#") { notes.add("link"); return [{ type: "mark", note: "link", children: children }]; }
       }
       return children;
+    }
+    // Footnote texts, by the name of the marker that points to them: Word's
+    // footnote "_ftn1" links back to "#_ftnref1", Google Docs' "ftnt1" to
+    // "#ftnt_ref1". Each is taken out of the text, so it is not read twice.
+    function readFootnotes(root) {
+      var found = {};
+      Array.prototype.forEach.call(root.querySelectorAll("a[href]"), function (back) {
+        var m = /^#(_ftnref|ftnt_ref)(\d+)$/i.exec(back.getAttribute("href") || "");
+        if (!m) return;
+        var box = back.closest("[style*='mso-element:footnote' i]:not([style*='footnote-list' i])") || back.closest("p, li, div") || back.parentNode;
+        back.parentNode.removeChild(back);
+        var parts = [];
+        Array.prototype.forEach.call(box.querySelectorAll("p").length ? box.querySelectorAll("p") : [box], function (p) {
+          if (parts.length) parts.push(txt(" "));
+          parts = parts.concat(inlineOf(p));
+        });
+        if (box.parentNode) box.parentNode.removeChild(box);
+        found[(m[1].toLowerCase() === "_ftnref" ? "_ftn" : "ftnt") + m[2]] = parts;
+      });
+      return found;
     }
     function inlineOf(el) {
       var nodes = [];
@@ -748,7 +807,11 @@
           var t = n.text.replace(/[ \t\r\n]*\u00a0[\u00a0 \t\r\n]*/g, function (m) { return m === "\u00a0" ? m : " "; });
           // Chapter titles in CAPITALS; Greek letters keep their case (they are symbols).
           if (ctx.upper) t = t.replace(/[^\u0370-\u03ff]+/g, function (part) { return part.toUpperCase(); });
-          return escapeText(t, state).replace(/\s+/g, " ");
+          // A web address typed in the text becomes a link (\url), not escaped text.
+          return t.split(ctx.link ? /(?!)/ : BARE_URL).map(function (part, k) {
+            return k % 2 ? piece({ type: "link", href: part, children: [txt(part)] }, ctx) : escapeText(part, state).replace(/\s+/g, " ");
+          }).join("");
+        case "footnote": return "\\footnote{" + inlines(n.children, ctx).trim() + "}";
         case "equation": return EQ;
         case "strong": return ctx.heading ? inlines(n.children, ctx) : wrapCmd("\\textbf", inlines(n.children, ctx));
         case "em": return wrapCmd("\\emph", inlines(n.children, ctx));
@@ -760,7 +823,9 @@
         case "math": return "$" + n.text + "$";
         case "picture": ctx.pictures.push(n.alt); return " ";
         case "link":
+          ctx.link = true;
           var text = inlines(n.children, ctx).trim();
+          ctx.link = false;
           if (ctx.heading) return text;
           var bare = n.href.replace(/^mailto:/i, ""), shown = plain(n.children).trim();
           if (!text || shown === n.href || shown === bare) {
@@ -802,11 +867,14 @@
       var deep = depth >= commands.length;
       if (deep) { notes.add("deep"); depth = commands.length - 1; }
       var ctx = { heading: true, upper: chapter && depth === 0, pictures: [] };
+      var numbered = unnumber(b.children);
+      if (numbered) notes.add("numbers");
       var text = line(b.children, ctx) || (depth === 0 && chapter ? "TITLE" : "Heading");
       if (out.length && out[out.length - 1] !== "" && !/^% !TEX/.test(out[out.length - 1])) out.push("");
       out.push("\\" + commands[depth] + "{" + text + "}");
       place(ctx, out.length - 1);
       if (deep) at("deep", out.length - 1);
+      if (numbered) at("numbers", out.length - 1);
       if (chapter && depth === 0 && chapters > 1) at("chapters", out.length - 1);
       if (chapter && depth === 0) out.push("\\label{" + label("chap", plain(b.children)) + "}");
       out.push("");
@@ -925,7 +993,7 @@
       first[k] = Math.min(first[k], lines.length - 1);
       last[k] = lines.length - 1;
     });
-    var places = {};
+    var places = {}, citeLines = 0;
     function put(id, from, to) { (places[id] = places[id] || []).push({ from: from, to: to }); }
     Object.keys(where).forEach(function (id) {
       where[id].forEach(function (r) { put(id, first[r[0]], last[r[1]]); });
@@ -935,6 +1003,7 @@
       if (/^\s*%/.test(l)) return;
       if (l.indexOf("[@") >= 0) put("citation", n, n);
       if (l.indexOf("[\\textasciicircum{}") >= 0) put("footnote_md", n, n);
+      if (CITE_TEXT.test(l) && !/^\s*\\(chapter|section|subsection|subsubsection|caption|label)\{/.test(l)) { put("cite-text", n, n); citeLines++; }
       if (notes.odd.some(function (c) { return l.indexOf(c) >= 0; })) put("odd", n, n);
     });
     Object.keys(places).forEach(function (id) {   // in order, each once
@@ -942,6 +1011,7 @@
         return !k || r.from !== list[k - 1].from || r.to !== list[k - 1].to;
       }).slice(0, MAX_PLACES);
     });
+    if (citeLines) notes.add("cite-text", citeLines);
     var latex = lines.join("\n");
     return { latex: latex ? latex + "\n" : "", escaped: state.escaped, kind: kind, base: base, places: places };
   }
@@ -1040,6 +1110,11 @@
           if (WORDS[name] !== undefined) { if (s.slice(i, i + 2) === "{}") i += 2; buf += WORDS[name]; }
           else if (WRAPS[name] && arg) push({ t: WRAPS[name], children: readTex(group()) });
           else if (name === "texttt" && arg) push({ t: "code", text: flat(readTex(group())) });
+          else if (name === "footnote" && arg) {
+            push({ t: "text", text: " [Footnote: " });
+            Array.prototype.push.apply(out, readTex(group()));
+            buf += "]";
+          }
           else if (name === "ensuremath" && arg) {
             var symbol = group();
             if (UNMATH[symbol]) buf += UNMATH[symbol]; else push({ t: "math", text: symbol });

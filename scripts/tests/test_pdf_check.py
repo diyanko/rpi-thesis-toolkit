@@ -12,6 +12,7 @@ fixture that does not compile is an error. Standard library only.
 """
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -23,9 +24,12 @@ from chrome import Chrome  # noqa: E402
 import pdf_fixtures  # noqa: E402
 
 OK, DIFFERS, CHECK, UNKNOWN, INFO = "ok", "differs", "check", "unknown", "info"
+# The starter keeps its sample title page and text, so "starter-text" flags it.
 STARTER = {"paper": OK, "same-size": OK, "numbering": OK, "position": OK, "distance": OK, "headings": OK, "margins": OK,
-           "contents": OK, "listed": OK, "fonts": OK, "blank": OK, "size": INFO, "version": OK}
-TEXT_CHECKS = ["numbering", "position", "distance", "headings", "margins", "contents", "listed"]
+           "contents": OK, "listed": OK, "spacing": OK, "empty-lists": OK, "starter-text": CHECK, "references": OK,
+           "heading-numbers": OK, "fonts": OK, "blank": OK, "size": INFO, "version": OK}
+TEXT_CHECKS = ["numbering", "position", "distance", "headings", "margins", "contents", "listed",
+               "spacing", "empty-lists", "starter-text", "references", "heading-numbers"]
 
 # fixture -> the result of every check (check ids as in check_pdfs.ORDER).
 EXPECTED = {
@@ -39,10 +43,10 @@ EXPECTED = {
     "unlisted-heading": {**STARTER, "listed": CHECK},
     "blank-page": {**STARTER, "numbering": CHECK, "blank": CHECK},
     "font-not-embedded": {**STARTER, "numbering": CHECK, "position": UNKNOWN, "distance": UNKNOWN,
-                          "headings": UNKNOWN, "contents": UNKNOWN,
+                          "headings": UNKNOWN, "contents": UNKNOWN, "spacing": UNKNOWN, "starter-text": OK,
                           "listed": UNKNOWN, "fonts": CHECK, "version": INFO},
     "report-class": {**STARTER, "numbering": CHECK, "position": CHECK, "distance": DIFFERS, "headings": CHECK,
-                     "version": INFO},
+                     "spacing": CHECK, "starter-text": OK, "version": INFO},
     "no-text": {**STARTER, **{name: UNKNOWN for name in TEXT_CHECKS}, "version": INFO},
     # Audit: a superscript, an accent, and numbers ending the title and its first
     # contents line once hid the chapter and made "2026" a page number.
@@ -57,6 +61,11 @@ EXPECTED = {
     "number-distance": {**STARTER, "distance": DIFFERS},
     "number-far": {**STARTER, "distance": CHECK},
     "margin-overrun-small": {**STARTER, "margins": DIFFERS},
+    # Review: points OGE returns that the checker missed.
+    "unresolved": {**STARTER, "references": CHECK},
+    "doubled-numbers": {**STARTER, "heading-numbers": CHECK},
+    "empty-list": {**STARTER, "empty-lists": CHECK},
+    "one-half-spacing": {**STARTER, "spacing": CHECK},
     # Audit: /UserUnit 2 on half-size pages is US letter in physical size.
     "user-unit": {"paper": OK, "same-size": OK},
     "many-pages": {"paper": OK, "same-size": OK},  # for Upload
@@ -76,6 +85,20 @@ DETAILS = [
     ("number-distance", "distance", "0.58 in from the top edge"),
     ("number-far", "distance", "0.20 in from the bottom edge"),
     ("margin-overrun-small", "margins", "0.05 in into the side margin"),
+    ("starter", "starter-text", "(\"RPI seal: add\")"),
+    ("starter", "starter-text", "\"YOUR THESIS TITLE\""),
+    ("starter", "starter-text", "\"Committee member two\""),
+    ("unresolved", "references", "See Section ?? and [nosuchkey2020]"),
+    ("doubled-numbers", "heading-numbers", "\"1.1 1.1 Research question\""),
+    ("doubled-numbers", "heading-numbers", "\"3. CHAPTER 3: CONCLUSION\""),
+    ("empty-list", "empty-lists", "LIST OF TABLES has no entries"),
+    ("one-half-spacing", "spacing", "lines 17.9 pt apart"),
+]
+# Words a flagged check's summary must use (fixture, check id, text).
+SUMMARIES = [
+    ("narrow-margins", "margins", "margins themselves were probably changed"),
+    ("one-half-spacing", "spacing", "this class's double spacing puts them 23.9 pt apart"),
+    ("report-class", "spacing", "single spaced"),
 ]
 
 
@@ -127,6 +150,11 @@ class CheckPdf(unittest.TestCase):
                 lines = self.found(name)[check]["pages"]
                 self.assertTrue(any(text in line for line in lines), f"{text!r} not in {lines}")
 
+    def test_flags_say_why(self):
+        for name, check, text in SUMMARIES:
+            with self.subTest(fixture=name, check=check):
+                self.assertIn(text, self.found(name)[check]["summary"])
+
     def test_rule_checks_cite_the_manual_and_others_say_information(self):
         for key, f in self.found("starter").items():
             with self.subTest(check=key):
@@ -157,6 +185,12 @@ def body_page(label, text, number=None, extra=()):
     number = (text, x, y) says otherwise."""
     label, x, y = number or (label, 534, 738)
     return page([item(text, 72, 708), item(label, x, y, width=5.98)] + list(extra))
+
+
+def spaced_page(label, pitch, count=12):
+    """A body page printed `label` with `count` lines of text `pitch` pt apart."""
+    return page([item("Line %d of body text on this page." % k, 72, 708 - pitch * k) for k in range(count)]
+                + [item(label, 534, 738, width=5.98)])
 
 
 def document(more, contents=(("1. INTRODUCTION", "1"),), contents_extra=(), chapter_title=None,
@@ -198,10 +232,55 @@ class Measurements(unittest.TestCase):
         self.assertEqual(passed, ["fonts", "blank"])  # nothing to flag: no fonts, no blank pages
 
     def test_the_hand_written_document_passes(self):
-        # The control for the cases below: each changes one thing.
+        # The control for the cases below: each changes one thing. It has
+        # too few lines to measure the line spacing (see spaced_page).
         found = self.analyse(document([body_page("2", "Ordinary body text.")]))
-        states = {key: found[key]["state"] for key in TEXT_CHECKS + ["paper", "version"]}
+        states = {key: found[key]["state"] for key in TEXT_CHECKS + ["paper", "version"] if key != "spacing"}
         self.assertEqual(states, {key: OK for key in states}, found)
+        self.assertEqual(found["spacing"]["state"], UNKNOWN)
+
+    def test_line_spacing(self):
+        # This class: its own double spacing passes, 1.5 spacing does not.
+        # Another program: double spacing passes at any larger pitch; Word's
+        # 1.5 spacing (about 20.7 pt) and single spacing are flagged.
+        cases = [(23.91, None, OK), (18.1, None, CHECK), (27.6, "Word", OK), (20.7, "Word", CHECK), (13.8, "Word", CHECK)]
+        for pitch, creator, state in cases:
+            with self.subTest(pitch=pitch, creator=creator):
+                more = [spaced_page(str(k), pitch) for k in (2, 3)]
+                data = document(more) if creator is None else document(more, creator=creator)
+                self.assertEqual(self.analyse(data)["spacing"]["state"], state)
+        # Single-spaced references and captions among double-spaced text are left out.
+        mixed = document([spaced_page("2", 23.91), spaced_page("3", 14.4), spaced_page("4", 23.91)])
+        self.assertEqual(self.analyse(mixed)["spacing"]["state"], OK)
+
+    def test_text_signs_of_unfinished_work(self):
+        # Each line on a body page, and the check that must flag it (or none).
+        lines = [("A bracketed note [publisher] and a citation [1, 2] and [CO2].", None),
+                 ("As shown in [lamport1994], the result holds.", "references"),
+                 ("Figure ?? shows the result.", "references"),
+                 ("2.1 A table", None), ("A 3.5 kg sample was used in 2020.", None), ("0.5 1.2 3.4", None),
+                 ("3.1 2.1 Data collection", "heading-numbers"), ("3. CHAPTER 2: METHODS", "heading-numbers"),
+                 ("Department of Your Full Department Name", "starter-text"),
+                 ("Replace this paragraph", None), ("with your text.", None)]
+        for text, check in lines:
+            with self.subTest(text=text):
+                found = self.analyse(document([body_page("2", text)]))
+                flagged = sorted(key for key in ("references", "heading-numbers", "starter-text") if found[key]["state"] == CHECK)
+                self.assertEqual(flagged, [check] if check else [], text)
+        # A phrase that wraps onto the next line is still found, on its first line.
+        found = self.analyse(document([page([item("Replace this paragraph", 72, 708), item("with your text.", 72, 684),
+                                             item("2", 534, 738, width=5.98)])]))["starter-text"]
+        self.assertEqual(found["state"], CHECK, found)
+        self.assertEqual([s["page"] for s in found["shows"]], [3])
+        self.assertIn("\"Replace this paragraph\"", found["pages"][0])
+
+    def test_an_empty_list_of_figures(self):
+        listing = page([item("LIST OF FIGURES", 244, 708, size=14.35), item("iii", 301, 54, width=8)])
+        data = document([body_page("2", "Ordinary body text.")])
+        data["pages"].insert(2, listing)
+        found = self.analyse(data)["empty-lists"]
+        self.assertEqual(found["state"], CHECK, found)
+        self.assertIn("PDF page 3", found["pages"][0])
 
     def test_nonpositive_measurement_stops(self):
         # A zero or negative measurement would make every distance pass or fail.
@@ -337,6 +416,20 @@ class Measurements(unittest.TestCase):
 
 
 
+class StarterText(unittest.TestCase):
+    def test_every_phrase_is_still_in_the_starter(self):
+        # core.js's STARTER_TEXT must follow the starter's wording, or the check finds nothing.
+        script = (check_pdfs.ROOT / "site/pdf-check/core.js").read_text(encoding="utf-8")
+        phrases = json.loads(re.search(r"^\s*var STARTER_TEXT = (\[.*\]);$", script, re.M)[1])
+        files = ["metadata.tex", "rpi-thesis.cls"] + sorted(f"frontmatter/{p.name}" for p in (check_pdfs.ROOT / "frontmatter").glob("*.tex"))
+        def plain(text):
+            return re.sub(r"[^0-9a-z]", "", re.sub(r"\\par\b", "", text).lower())
+        starter = plain(" ".join((check_pdfs.ROOT / name).read_text(encoding="utf-8") for name in files))
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIn(plain(phrase), starter)
+
+
 # Page helpers for Upload: choose(n, name) picks PDF n of the server (or broken
 # bytes for n = -1) as the file input does; settle(test) waits for test().
 UI_HELPERS = """
@@ -457,7 +550,8 @@ class Upload(unittest.TestCase):
     def test_points_to_look_at_come_first_with_a_count(self):
         self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
         self.assertEqual(self.run_js("document.querySelector('.pdf-check-item').className"), "pdf-check-item is-check")
-        self.assertIn("1 to look at", self.run_js("document.querySelector('.pdf-check-tally').textContent"))
+        # The page-number distance, and the starter's sample text.
+        self.assertIn("2 to look at", self.run_js("document.querySelector('.pdf-check-tally').textContent"))
         self.released()
 
     def test_the_page_view_draws_the_page_and_releases_the_reader(self):

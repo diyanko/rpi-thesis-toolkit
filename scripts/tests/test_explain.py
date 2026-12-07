@@ -118,6 +118,15 @@ FIXTURES = {
     "no-committee": (
         "./main.tex:14: Class rpi-thesis Error: No committee members in metadata.tex.\n"
         "l.14 \\thesisfrontmatter\n", "committee-chair", "main.tex", "14"),
+    "references-without-biblatex": (wrap(
+        "./main.tex:28: Class rpi-thesis Error: \\thesisreferences needs biblatex, or your .bib"
+        " file name for BibTeX.")
+        + "\nl.28 \\thesisreferences\n", "references-without-biblatex", "main.tex", "28"),
+    "layout-changed": (wrap(
+        "Class rpi-thesis Warning: Page layout changed: left margin 0.8 in instead of 1 in. The"
+        " class sets US letter paper and 1 in margins (manual 2.2, p. 16), page numbers 0.75 in"
+        " from the edge (manual 2.2, p. 17), and 12 pt text (manual 2.1, p. 16).") + "\n",
+        "layout-changed", None, None),
     "class-option": (
         "./rpi-thesis.cls:34: Class rpi-thesis Error: Unsupported class option: 11pt.\n"
         "l.34 \\ProcessOptions\\relax\n", "class-option", "rpi-thesis.cls", "34"),
@@ -179,6 +188,26 @@ FIXTURES = {
                   "underfull", None, None),
     "bbl-not-biblatex": ("! Package biblatex Error: File 'main.bbl' not created by biblatex.\n\n"
                          "l.20 \\begin{document}\n", "bbl-not-biblatex", "", "20"),
+    # A references.bib entry that breaks main.bbl: a % in an abstract hides a closing brace.
+    "bbl-field": ("./main.bbl:57: File ended while scanning use of \\field.\n<inserted text> \n"
+                  "                \\par \n<*> main.tex\n", "bib-entry-broken", "main.bbl", "57"),
+    "bbl-overleaf": ("./output.bbl:12: Undefined control sequence.\nl.12 \\field{title}{The \\Foo\n",
+                     "bib-entry-broken", "output.bbl", "12"),
+    "blx-bbl": ("! Paragraph ended before \\blx@bbl@verbadd@i was complete.\n<to be read again> \n"
+                "                   \\par \nl.30 \n", "bib-entry-broken", "", "30"),
+    # A package the class loads, loaded again with other options; one it does not load is not this problem.
+    "option-clash": ("./preamble.tex:22: LaTeX Error: Option clash for package geometry.\n\n"
+                     "See the LaTeX manual or LaTeX Companion for explanation.\n"
+                     "l.22 \\usepackage[margin=1.5in]{geometry}\n", "option-clash", "preamble.tex", "22"),
+    "option-clash-other": ("./preamble.tex:22: LaTeX Error: Option clash for package geometryx.\n"
+                           "l.22 \\usepackage[x]{geometryx}\n", None, "preamble.tex", "22"),
+    # A command from a package that is not loaded; the same command inside a longer name is a typo.
+    "undefined-prefix": ("./chapters/02-research.tex:30: Undefined control sequence.\nl.30 We used \\SIunits\n",
+                         "undefined-command", "chapters/02-research.tex", "30"),
+    **{"undefined-" + package: (f"./chapters/02-research.tex:30: Undefined control sequence.\n"
+                                f"l.30 As shown by~\\{commands[-1]}\n"
+                                "                  {lamport1994}.\n", "undefined-" + package, "chapters/02-research.tex", "30")
+       for package, commands, _, _ in build.UNDEFINED_COMMANDS},
     # An error nobody listed: the page shows the generic reading steps.
     "unknown-error": ("./main.tex:9: Something nobody has seen before.\nl.9 \\weird\n", None, "main.tex", "9"),
     "only-emergency-stop": ("! Emergency stop.\n<*> main.tex\n*** (job aborted, no legal \\end found)\n",
