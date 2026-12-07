@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """Run every maintainer check in one fixed order and print a short summary.
 
-    python3 scripts/verify.py           auto: quick or full, from the files
-                                        changed since main (see below)
+    python3 scripts/verify.py           same as full
     python3 scripts/verify.py quick     guide or website text (seconds)
     python3 scripts/verify.py full      thesis, PDF checks, regressions, unit
-                                        tests, website, ZIPs, archive compiles
+                                        tests, release guard, website, ZIPs,
+                                        archive compiles (what CI runs)
     python3 scripts/verify.py release   full + strict publish build, browser
                                         layout sweep, reproducible-ZIP check
 
-Auto mode compares this checkout (committed, staged, unstaged, and untracked
-files) with its merge base with origin/main, or main. It picks quick only when
-something changed and every changed file is guide or website text. It picks
-full when anything else changed, when nothing changed (a clean checkout, as on
-a new machine: the run then tests this computer's TeX setup, which quick would
-not), and whenever a git command fails. Name a mode to choose it yourself.
+The release guard fails when a file students download (scripts/package.py
+FILES) differs from the release tag of the class version: run
+python3 scripts/bump.py X.Y.Z in the same pull request.
 
 A step whose tools are missing here (TeX Live, Pandoc, pypdf) is reported as
 SKIP with the reason, not as a failure, so a new contributor without them can
@@ -23,9 +20,10 @@ Release mode, and any run on CI (GITHUB_ACTIONS or CI set to true), instead
 fails when a needed tool is missing or a unit test skips itself. The unit-test
 line counts tests run and skipped apart in every mode. Release mode also fails
 when no Chrome or Chromium is found, because the layout sweep cannot run.
-Where no browser can run (the CI container), set VERIFY_ALLOW_NO_BROWSER=1:
+Where no browser can run (the CI TeX container), set VERIFY_ALLOW_NO_BROWSER=1:
 the sweep is then reported as SKIP, never as passed, and unit tests that need
-a browser may skip, labelled "no browser, allowed in CI".
+a browser may skip, labelled "no browser, allowed in CI" (CI's browser job
+runs them).
 
 Each step's full output goes to build/verify/<step>.log; the screen shows one
 line per step, and the summary line names what passed, what was skipped and
@@ -344,54 +342,38 @@ def unit_tests():
                             os.environ.get("VERIFY_ALLOW_NO_BROWSER") == "1")
 
 
+def release_guard(root=ROOT, files=None):
+    """Files students download must not change under a released version: when
+    the tag v<class version> exists, they must equal it (working tree included)."""
+    if not (root / ".git").exists():
+        return None, "not a git checkout"
+    if git("rev-parse", "--is-shallow-repository", cwd=root).stdout.strip() == "true":
+        return None, "shallow clone; cannot compare with the release tag"
+    if files is None:
+        from package import FILES as files
+    tag = "v" + class_version(root)[0]
+    if git("rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}", cwd=root).returncode:
+        return True, f"no tag {tag} here: a new version, released when merged to main"
+    changed = git("diff", "--name-only", tag, "--", *files, cwd=root)
+    if changed.returncode:
+        return False, "git diff failed: " + changed.stderr.strip()[:120]
+    names = changed.stdout.split()
+    if names:
+        return False, (f"run python3 scripts/bump.py X.Y.Z in this pull request: "
+                       f"{', '.join(names)} changed since {tag}")
+    return True, f"files students download equal {tag}"
+
+
 # A list inside a mode runs its steps at the same time (they use separate folders).
 MODES = {
     "quick": [("hygiene", hygiene), ("site", lambda: site(previews=False))],
     "full": [("hygiene", hygiene), ("thesis", thesis),
              [("pdf checks", pdf_checks), ("regressions", regressions)],
-             ("unit tests", unit_tests),
+             ("unit tests", unit_tests), ("release guard", release_guard),
              ("site", site), ("package", package), ("archives", archives)],
 }
 MODES["release"] = MODES["full"] + [("publish build", lambda: site(publish=True)),
                                     ("reproducible", reproducible), ("ui sweep", ui)]
-
-
-# Changes that only touch these can skip the LaTeX steps ...
-QUICK_ONLY = re.compile(r"(docs/(?!diagrams/).*\.md|[^/]+\.md|site/.*|\.github/(ISSUE_TEMPLATE/.*|pull_request_template\.md))$")
-# ... except guide pages that full-mode steps compile: the class-alone recipe
-# (regressions.py) and the class-swap example (page previews, skipped in quick).
-NEEDS_FULL = {"docs/bring-your-draft.md", "docs/how-it-works.md"}
-
-
-def auto_mode(root=ROOT):
-    """Return (mode, reason): quick only when something changed and all of it is
-    guide or website text; full otherwise, on a clean tree, or when git fails."""
-    def names(*args):
-        result = git(*args, cwd=root)
-        if result.returncode:
-            raise RuntimeError(f"git {args[0]} failed: " + (result.stderr.strip() or "no message")[:100])
-        return {name for name in result.stdout.split("\0") if name}
-
-    for ref in ("origin/main", "main"):
-        base = git("merge-base", "HEAD", ref, cwd=root)
-        if base.returncode == 0:
-            break
-    else:
-        return "full", "git cannot compare with main (no checkout, no main branch, or no git)"
-    try:
-        base = base.stdout.strip()
-        # --no-renames lists both sides of a rename, so a moved script still counts.
-        changed = names("diff", "--name-only", "--no-renames", "-z", base)  # committed + unstaged
-        changed |= names("diff", "--cached", "--name-only", "--no-renames", "-z", base)  # staged
-        changed |= names("ls-files", "--others", "--exclude-standard", "-z")  # untracked
-    except RuntimeError as error:
-        return "full", str(error)
-    if not changed:
-        return "full", "nothing changed since main, so check the whole setup"
-    slow = sorted(f for f in changed if f in NEEDS_FULL or not QUICK_ONLY.match(f))
-    if slow:
-        return "full", f"{len(slow)} changed file(s) need it, e.g. {slow[0]}"
-    return "quick", f"{len(changed)} changed file(s), all guide or website text"
 
 
 def strict_mode(mode):
@@ -409,13 +391,10 @@ def timed(step):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", nargs="?", default="auto", choices=["auto", *MODES])
+    parser.add_argument("mode", nargs="?", default="full", choices=list(MODES))
     parser.add_argument("--keep-going", action="store_true", help="run every step even after a failure")
     args = parser.parse_args()
     LOGS.mkdir(parents=True, exist_ok=True)
-    if args.mode == "auto":
-        args.mode, why = auto_mode()
-        print(f"verify {args.mode}: {why}", flush=True)
     STRICT["on"] = strict_mode(args.mode)
     passed, failed, skipped, start = [], [], {}, time.time()
     steps = [entry if isinstance(entry, list) else [entry] for entry in MODES[args.mode]]
