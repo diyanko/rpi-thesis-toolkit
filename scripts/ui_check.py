@@ -262,8 +262,8 @@ function measure(win, doc, width, opts, add) {
 const STYLE_WIDTH = 1280;
 const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
   ".tool-privacy", ".tool-results", ".tool-hint", ".tool-label", ".tool-switch", ".tool select",
-  ".tool :is(input[type=text], textarea.settings-grow)", ".tool textarea:not(.tool-drop, .settings-grow)", ".tool textarea.tool-drop", ".tool-output", ".tag:not(.tag-optional)", ".tag-optional",
-  ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".nav-menu-list a:not([aria-current])", ".release-pdf", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
+  ".tool :is(input[type=text], textarea.settings-grow)", ".tool textarea:not(.tool-drop, .settings-grow)", ".tool textarea.tool-drop", ".tool-output", ".tag",
+  ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".journey-strip a:not([aria-current])", ".crumbs", ".guide-group:not([aria-current])", ".release-pdf", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
 // Measured on each; height is left out because boxes for text are sized to their purpose.
 const LOOK = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "fontSize", "fontWeight",
   "borderTopWidth", "borderTopStyle", "lineHeight"];
@@ -303,13 +303,6 @@ async function main() {
         if (CONFIG.mode === "full") {
           if (w === STYLE_WIDTH) recordStyles(win, doc, page);
           measure(win, doc, w, { code: true }, add);
-          // The header menus, each opened in turn, must fit the screen too.
-          for (const menu of doc.querySelectorAll(".nav-menu")) {
-            menu.open = true;
-            await sleep(20);
-            measure(win, doc, w, { code: false }, (m) => add("with the " + menu.querySelector("summary").textContent + " menu open: " + m));
-            menu.open = false;
-          }
           if (!dupDone.has(page)) {
             dupDone.add(page);
             const seen = {}, dups = [];
@@ -349,7 +342,9 @@ def discover_pages(site: Path, patterns: list[str] | None) -> list[str]:
         if (site / front).is_file():
             pages.append(front)
     for sub in ("guide", "project"):
-        pages += sorted(p.relative_to(site).as_posix() for p in (site / sub).glob("*.html"))
+        # Pages left at old addresses only forward (MOVED in build_site.py); nothing to see.
+        pages += sorted(p.relative_to(site).as_posix() for p in (site / sub).glob("*.html")
+                        if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8"))
     if patterns:
         pages = [p for p in pages
                  if any(fnmatch.fnmatch(p, pat) or pat in p for pat in patterns)]

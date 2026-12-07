@@ -52,71 +52,41 @@ HOME_DESCRIPTION = (
     "master's theses and doctoral dissertations."
 )
 
-# The guide, in reading order, grouped into stages: (stage, [(file in docs/,
-# label, also in the header?), ...]). The sidebar, header, previous/next links
-# and every page list come from here.
+# The guide, grouped: the five stops of the journey through a thesis (STOPS),
+# then the Toolbox, Help and Learn more. Each page is in one group:
+# (group, [(file in docs/, label), ...]); a group's name links its first page.
+# The header, sidebar, breadcrumb, journey strip, previous/next links and the
+# footer all come from here.
 NAV = [
-    ("Core path", [
-        ("get-started", "Get started", True),
-        ("writing", "Writing basics", True),
-        ("citations", "Citations", True),
-        ("troubleshooting", "Fixing problems", True),
-        ("before-you-submit", "Before you submit", False),
-        ("submission", "Submitting", True),
-    ]),
-    ("Go further", [
-        ("how-it-works", "How it works", False),
-        ("from-word", "If you know Word", False),
-        ("bring-your-draft", "Bring your draft", False),
-        ("going-further", "Going further", False),
-        ("update-your-thesis", "Update your thesis", False),
-        ("reviewer-checklist", "Reviewer checklist", False),
-        ("glossary", "Glossary", False),
-    ]),
-    # Only tools that exist; each is also linked from the page where it helps most.
-    # The first entry (TOOLS_OVERVIEW) lists the others in the order a thesis needs
-    # them; the header's Tools menu shows it as its last line, without a doodle.
-    ("Tools", [
-        ("tools", "Tools overview", False),
-        ("settings-builder", "Settings builder", False),
-        ("convert-to-latex", "Convert to LaTeX", False),
-        ("check-references", "Check your references", False),
-        ("explain-my-error", "Explain my error", False),
-        ("check-pdf", "Check your PDF", False),
-    ]),
+    ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft")]),
+    ("Write", [("writing", "Writing basics")]),
+    ("Cite", [("citations", "Citations")]),
+    ("Check", [("before-you-submit", "Before you submit")]),
+    ("Submit", [("submission", "Submitting")]),
+    # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
+    ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
+                 ("convert-to-latex", "Convert to LaTeX"), ("check-references", "Check your references"),
+                 ("explain-my-error", "Explain my error"), ("check-pdf", "Check your PDF")]),
+    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary")]),
+    ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
+                    ("from-word", "If you know Word"), ("update-your-thesis", "Update your thesis"),
+                    ("reviewer-checklist", "Reviewer checklist")]),
 ]
-# The first stage is the numbered road most visitors follow; the sidebar numbers
-# only its pages (site.css), and the previous/next links follow NAV in order.
+# The journey: numbered in the sidebar and the strip; previous/next run on from one stop to the next.
+STOPS = [group for group, _ in NAV[:5]]
 GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one list
-# Quick answers: a guide page outside the stages and the previous/next chain.
-# It sits above the stages in the sidebar, last in the header, and in the
-# Help card on the landing page.
-GROUP_OF = {name: group for group, pages in NAV for name, _, _ in pages}
-# Tool page -> the guide page that sends students to it (its "Back to" link).
-TOOL_HOME = {"settings-builder": "get-started", "convert-to-latex": "bring-your-draft",
-             "check-references": "citations", "explain-my-error": "troubleshooting",
-             "check-pdf": "submission"}
+GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
+# Tool -> the stop it helps with: its page shows that stop in the journey strip,
+# and the stop's sidebar lists it under Tools.
+TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
+             "check-pdf": "Check"}
+# The header: label, the page it opens, and the groups whose pages light it up.
+HEADER = [("Start", "get-started", STOPS), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+# The task index: its links' labels also describe their destinations in search.
+HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
 # Each becomes a small page that forwards without JavaScript (online site only).
-MOVED = {"bring-your-work-in": "convert-to-latex"}
-QUICK = ("how-do-i", "How do I…?", True)
-TOOLS_OVERVIEW = "tools"
-# When a student needs each page, shown as a small tag under the page title.
-# The sidebar lists pages without tags (SIDEBAR_TAGS is empty): its numbers and
-# stage names already give the order, and tags of different widths made the
-# list re-wrap. The landing-page cards leave tags out for the same reason.
-# Tag -> (CSS class in site.css, pages). Every guide page has exactly one tag.
-TAGS = {
-    "Start here": ("start", ["get-started"]),
-    "Need now": ("now", ["writing", "citations", "from-word"]),
-    "If you have a draft": ("draft", ["bring-your-draft", "convert-to-latex"]),
-    "When stuck": ("stuck", ["troubleshooting", "how-do-i", "explain-my-error", "glossary"]),
-    "Before you submit": ("later", ["before-you-submit", "check-references", "check-pdf", "submission"]),
-    "Optional": ("optional", ["tools", "settings-builder", "how-it-works", "going-further", "update-your-thesis",
-                              "reviewer-checklist"]),
-}
-PAGE_TAGS = {page: (tag, css) for tag, (css, pages) in TAGS.items() for page in pages}
-SIDEBAR_TAGS = set()
+MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help"}
 # Guide pages with at least this many ## sections get an "On this page" list.
 TOC_MIN = 5
 # Project pages: source -> (name in project/, footer label or None). Pages
@@ -514,28 +484,19 @@ def highlight_latex(text, bibtex=False):
     return "".join(out)
 
 
-def home_tool(name):
-    """(doodle, one-line description) of a tool from the home page's list
-    (site/index.html), so the header's Tools menu says what the home page says."""
-    home = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    found = re.search(r'<li>(<svg class="doodle tk-icon"(?:(?!</svg>).)*</svg>)<p><a href="docs/'
-                      + re.escape(name) + r'\.md">[^<]*</a> <span>([^<]*)</span>', home, flags=re.S)
+def doodle(name, size):
+    """A hand-drawn icon from site/doodles.html, named by data-doodle, at a size
+    class of site.css (tk-icon, tool-mark), so each is drawn the same everywhere."""
+    found = re.search(r'<svg data-doodle="' + re.escape(name) + r'" (viewBox="[^"]*")>(.*?)</svg>',
+                      (SITE / "doodles.html").read_text(encoding="utf-8"), flags=re.S)
     if not found:
-        raise SystemExit(f"site/index.html: the toolkit list has no entry for docs/{name}.md; "
-                         "add it there (its doodle and one line), so the header's Tools menu can show it.")
-    return found[1].replace('class="doodle tk-icon"', 'class="doodle nav-menu-icon"', 1), found[2]
+        raise SystemExit(f'site/doodles.html: no <svg data-doodle="{name}">; draw one there for {name}.')
+    return f'<svg class="doodle {size}" {found[1]} aria-hidden="true" focusable="false">{found[2]}</svg>'
 
 
 def tool_mark(body, name):
-    """Put the tool's doodle from the home page's toolkit list (site/index.html)
-    before its title, so each tool is drawn the same way in both places."""
-    home = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    found = re.search(r'<li>(<svg class="doodle tk-icon"(?:(?!</svg>).)*</svg>)<p><a href="docs/'
-                      + re.escape(name) + r'\.md">', home, flags=re.S)
-    if not found:
-        return body
-    mark = found[1].replace('class="doodle tk-icon"', 'class="doodle tool-mark"', 1)
-    return re.sub(r"(<h1\b[^>]*>)", lambda m: m[1] + mark, body, count=1)
+    """Put the tool's doodle before its title."""
+    return re.sub(r"(<h1\b[^>]*>)", lambda m: m[1] + doodle(name, "tool-mark"), body, count=1)
 
 
 def highlight_code(body):
@@ -561,7 +522,7 @@ TERM_SKIP_TAGS = {"a", "abbr", "b", "button", "code", "dfn", "dialog", "fieldset
                   "strong", "summary", "svg", "table", "textarea", "title"}
 # ... and inside tool interfaces, the "In short" box (kept quiet; the body
 # marks the term), and page furniture, by class.
-TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-tag|page-toc'
+TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-toc'
                              r'|explain-known|class-demo|viewer)(?![\w-])')
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -762,9 +723,7 @@ class Site:
         # A guide page in NAV whose Markdown file is not written yet is left
         # out with a warning, and links to it keep only their text.
         self.planned = set()
-        for name, _, _ in GUIDE + [QUICK]:
-            if name not in PAGE_TAGS:
-                self.errors.append(f"docs/{name}.md: give the page a tag in TAGS in scripts/build_site.py.")
+        for name, _ in GUIDE:
             if (ROOT / f"docs/{name}.md").is_file():
                 self.pages[f"docs/{name}.md"] = f"{guide}{name}.html"
             else:
@@ -1043,17 +1002,11 @@ class Site:
                 + '</div></fieldset>')
 
     @staticmethod
-    def page_top(body, name):
-        """Put the page's tag under its title and, on a page with TOC_MIN or more
-        ## sections, an "On this page" list after the opening paragraph and the
-        "In short" box. Returns
+    def page_top(body):
+        """On a page with TOC_MIN or more ## sections, put an "On this page" list
+        after the opening paragraph and the "In short" box. Returns
         (body, [{href, label}]); the template also shows the list beside the
         text on wide screens."""
-        if name in PAGE_TAGS:
-            tag, css = PAGE_TAGS[name]
-            badge = (f'<p class="page-tag"><span class="tag tag-{css}">'
-                     f'<span class="visually-hidden">When you need this page: </span>{escape(tag)}</span></p>')
-            body = re.sub(r"</h1>", lambda m: m[0] + "\n" + badge, body, count=1)
         toc = [
             {"href": "#" + anchor, "label": escape(unescape(re.sub(r"<[^>]+>", "", text)).strip())}
             for anchor, text in re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body, flags=re.S)
@@ -1063,8 +1016,7 @@ class Site:
         links = "".join(f'<li><a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
         box = (f'<details class="page-toc"><summary>On this page</summary>'
                f'<nav aria-label="On this page"><ol role="list">{links}</ol></nav></details>')
-        opening = re.search(r'</h1>\s*(?:<p class="page-tag">.*?</p>\s*)?(?:<p>.*?</p>\s*)?'
-                            r'(?:<div class="in-short">.*?</div>)?', body, flags=re.S)
+        opening = re.search(r'</h1>\s*(?:<p>.*?</p>\s*)?(?:<div class="in-short">.*?</div>)?', body, flags=re.S)
         if opening:
             body = body[: opening.end()] + "\n" + box + body[opening.end() :]
         return body, toc
@@ -1288,7 +1240,7 @@ class Site:
                 body = self.changelog_page(body)
             if source == "docs/troubleshooting.md":
                 body = self.search_messages(body, here, title)
-            if source == f"docs/{QUICK[0]}.md":
+            if source == f"docs/{HELP}.md":
                 for href, label in re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, flags=re.S):
                     address = urlsplit(unescape(href))
                     if not address.scheme and not address.netloc:
@@ -1320,48 +1272,45 @@ class Site:
             if kind == "guide":
                 body = search_disclosures(body)
                 self.search.extend(SearchSections(body, here, title).entries)
-                body, toc = self.page_top(body, Path(source).stem)
+                body, toc = self.page_top(body)
                 if source != GLOSSARY and self.glossary:   # after the search index, which keeps plain text
                     body = mark_terms(body, self.glossary, self.relative(here, self.pages[GLOSSARY]),
                                       self.glossary_used)
             elif kind == "project":   # long reference pages (change log, requirements map) get the same list
-                body, toc = self.page_top(body, Path(source).stem)
+                body, toc = self.page_top(body)
             body = heading_links(body)
 
-        def item(path, label, name=None):
+        stem = Path(source).stem if kind == "guide" else ""
+        group = GROUP_OF.get(stem)
+        stop = TOOL_STOP.get(stem, group if group in STOPS else None)
+
+        def link(path, label):
             entry = {"href": self.relative(here, path), "label": escape(label)}
-            if name in PAGE_TAGS and PAGE_TAGS[name][0] in SIDEBAR_TAGS:
-                entry.update(tag=escape(PAGE_TAGS[name][0]), tagclass=PAGE_TAGS[name][1])
             return {**entry, "current": True} if path == here else entry
 
-        def guide_item(name, label):
-            source = f"docs/{name}.md"
-            return item(self.pages[source], label, name) if source in self.pages else None
+        def pages(entries):
+            """Links to the guide pages already written, in order."""
+            return [link(self.pages[f"docs/{name}.md"], label) for name, label in entries
+                    if f"docs/{name}.md" in self.pages]
 
-        chain = [(name, label, top) for name, label, top in GUIDE if f"docs/{name}.md" in self.pages]
-        nav = [guide_item(name, label) for name, label, _ in chain]
-        quick = guide_item(*QUICK[:2])
+        # The sidebar: every group by name (the stops numbered); the current
+        # group also lists its pages and, for a stop, the tools it uses.
         groups = []
-        for stage, pages in NAV:
-            entries = [entry for entry in (guide_item(name, label) for name, label, _ in pages) if entry]
-            groups.append({"label": escape(stage), "pages": entries})
-        header = [entry for entry, (_, _, top) in zip(nav, chain) if top]
-        if quick and QUICK[2]:
-            header.append(quick)
-        # The header: Get started, a Guide menu, a Tools menu, How do I...?
-        groups_by_name = dict(NAV)
-        start = guide_item(*groups_by_name["Core path"][0][:2])
-        guide_menu = [entry for entry in (guide_item(name, label) for name, label, _ in
-                      groups_by_name["Core path"][1:] + groups_by_name["Go further"]) if entry]
-        tools_menu = []
-        tools_all = None
-        for name, label, _ in groups_by_name["Tools"]:
-            entry = guide_item(name, label)
-            if entry and name == TOOLS_OVERVIEW:
-                tools_all = {**entry, "label": "All tools, in order"}
-            elif entry:
-                icon, blurb = home_tool(name)
-                tools_menu.append({**entry, "icon": icon, "blurb": blurb})
+        for number, (name, entries) in enumerate(NAV, 1):
+            listed = pages(entries)
+            if not listed:
+                continue
+            groups.append({"label": escape(name), "href": listed[0]["href"],
+                           **({"number": number} if name in STOPS else {})})
+            if name == group:
+                groups[-1].update(current=True, pages=listed,
+                                  tools=pages([entry for entry in GUIDE if TOOL_STOP.get(entry[0]) == name]))
+        stops = [{key: entry[key] for key in ("label", "href", "number")} for entry in groups if "number" in entry]
+        header = []
+        for label, name, owns in HEADER:
+            header.append(link(self.pages[f"docs/{name}.md"], label))
+            if group in owns and not header[-1].get("current"):
+                header[-1]["section"] = True   # a page in this part of the site
         values = {
             "lang": "en",
             "kind": kind,
@@ -1371,36 +1320,26 @@ class Site:
             "root": self.relative(here, "x")[:-1],
             "search_root": (self.url or "") + "/" if kind == "notfound" else self.relative(here, "x")[:-1],
             "privacy_url": self.relative(here, self.pages["README.md"]) + "#privacy",
-            "nav": nav + ([quick] if quick else []),
             "navgroups": groups,
             "header": header,
-            "menu_start": start,
-            "menu_guide": guide_menu,
-            "menu_guide_current": any(entry.get("current") for entry in guide_menu),
-            "menu_tools": tools_menu,
-            "menu_tools_all": tools_all,
-            "menu_tools_current": any(entry.get("current") for entry in tools_menu + [tools_all or {}]),
-            "menu_quick": quick,
+            "stops": stops,
+            # Footer columns: the stops (above), the tools, then Help and Learn more.
+            "footer_tools": pages(dict(NAV)["Toolbox"][1:]),
+            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
             "project": [
-                item(self.pages[path], label)
+                link(self.pages[path], label)
                 for path, (_, label) in PROJECT.items()
                 if label and path in self.pages
             ],
-            # Footer "Tools" column: the sidebar's Tools group in its order, then the
-            # reviewer checklist (and the cheat sheet, in the template).
-            "tools": [entry for entry in (guide_item(name, label) for name, label in
-                      [(name, label) for name, label, _ in dict(NAV)["Tools"]]
-                      + [("reviewer-checklist", "Reviewer checklist")]) if entry],
             "edition": self.edition,
-            "feedback_url": self.relative(here, self.feedback),
             # The feedback form, or the Ask for help section when it has none.
             "form_url": escape(self.form_url, quote=True) if self.form_url else self.relative(here, self.feedback),
             "search_field": search_field("dialog-search"),
         }
-        if quick:
-            values["quick"] = quick
         if kind == "home":
             values["home"] = True
+            values["doodle"] = {name.replace("-", "_"): doodle(name, "tk-icon") for name in
+                                re.findall(r'data-doodle="([\w-]+)"', (SITE / "doodles.html").read_text(encoding="utf-8"))}
             news = whats_new()
             if news:
                 values["whats_new"] = news
@@ -1415,26 +1354,23 @@ class Site:
                 values["overleaf_url"] = escape(self.overleaf)
         if kind == "guide" and "data-os-list" in body:
             values["os_first"] = True
+        if group:
+            # Previous and next stay inside one group; along the journey they
+            # run on from the last page of a stop to the next stop.
+            chain = [name for name, _ in GUIDE if f"docs/{name}.md" in self.pages]
+            index, labels = chain.index(stem), dict(GUIDE)
+            for key, other in (("prev", index - 1), ("next", index + 1)):
+                near = GROUP_OF[chain[other]] if 0 <= other < len(chain) else None
+                if near == group or (near in STOPS and group in STOPS):
+                    values[key] = link(self.pages[f"docs/{chain[other]}.md"], labels[chain[other]])
+                    if near != group:
+                        values[key + "_label"] = ("Previous" if key == "prev" else "Next") + " stop: " + escape(near)
+            values["crumb"] = {"href": next(entry["href"] for entry in groups if entry.get("current")),
+                               "label": escape(group), "page": escape(labels[stem])}
+            if stop:
+                values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
+                                     for entry in stops]
         if kind == "guide":
-            names = [name for name, _, _ in chain]
-            if Path(source).stem in names:
-                index = names.index(Path(source).stem)
-                group = GROUP_OF.get(names[index])
-                # Previous and next stay inside one part of the guide; a tool
-                # page links back to the guide page that sends you to it.
-                if names[index] in TOOL_HOME:
-                    values["prev"] = nav[names.index(TOOL_HOME[names[index]])]
-                    values["prev_label"] = "Back to"
-                elif index > 0 and GROUP_OF.get(names[index - 1]) == group:
-                    values["prev"] = nav[index - 1]
-                if names[index] not in TOOL_HOME and index + 1 < len(nav) and GROUP_OF.get(names[index + 1]) == group:
-                    values["next"] = nav[index + 1]
-                    next_tag = PAGE_TAGS[chain[index + 1][0]][0]
-                    if next_tag == "If you have a draft":
-                        values["next_label"] = next_tag
-                    elif next_tag == "Optional":
-                        values["next_label"] = "Optional next page"
-            # Quick answers are a task index, not a step in the linear guide.
             values["pager"] = bool(values.get("prev") or values.get("next"))
             values["updated"] = last_updated(source)
             # Tool pages use a wider column and no "On this page" rail (the box
