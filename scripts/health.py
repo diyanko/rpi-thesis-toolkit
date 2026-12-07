@@ -17,7 +17,7 @@
 What this cannot see: a manual or checklist replaced at the same address.
 The documents sit behind Box links that need a browser (Box answers with a
 script-driven page, not the file), so only their links are compared, not their
-contents. The yearly review in docs/project/maintenance.md re-reads them.
+contents. The yearly review (AGENTS.md, "Rule change") re-reads them.
 
 --update records every watched page or nothing: if any page does not answer,
 answers with an error, or has no <main> content, the old oge-watch.json stays

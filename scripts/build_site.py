@@ -1097,10 +1097,12 @@ class Site:
             title, description, text = read_markdown(source)
             if title == NAME:
                 title = PROJECT[source][1]
-            # {{rule:id}} and {{cite:id}} name a row of the requirements map (scripts/rules.py).
-            text = text.replace("{{settings-table}}", self.settings["table"])
+            # {{settings-table}} includes the settings table of docs/going-further.md (scripts/settings.py).
+            text, problems = settings.include(text, self.settings["table"], source)
+            self.errors.extend(problems)
             if source in ("docs/explain-my-error.md", "docs/troubleshooting.md"):
                 text = self.known_problems(text, source)
+            # {{rule:id}}, {{cite:id}} and {{measure:id}} name a row of the requirements map (scripts/rules.py).
             text, problems, _ = rules.expand(text, source)
             self.errors.extend(problems)
             if source == rules.SOURCE:   # "Last checked" at the top follows sources.json

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """OGE rules, written once in docs/project/requirements.md, for the rest of the toolkit.
 
-    python3 scripts/rules.py     check the map and list each rule id with the
-                                 guide pages that use it
+    python3 scripts/rules.py               check the map and list each rule id with
+                                           the guide pages that use it
+    python3 scripts/rules.py ID            one rule (or measurement) in full
+    python3 scripts/rules.py --checklist   every rule as a Markdown checklist, to
+                                           cross-check a new manual or a batch of
+                                           feedback (fill it in outside the repository)
+    python3 scripts/rules.py --json [ID]   the same data, machine-readable
 
 Every rule row in the requirements map starts its Rule cell with an id in
 code, such as `page-size`. Guide pages refer to a rule instead of restating it, and
@@ -11,6 +16,8 @@ scripts/build_site.py fills the references in before Pandoc runs:
     {{rule:page-size}}           the rest of the row's Rule cell, as written
     {{cite:page-size}}           the row's Manual cell, linked to its section
     {{cite:page-size,lists}}     several rows' citations, each piece once
+    {{measure:page-number-edge}} a Measurements row's value: "0.75 in" when it is
+                                 a round number of inches (to 0.001 in), else "54 pt"
 
 References that Pandoc reads as code (inline code, fenced or indented code
 blocks) are left alone. An unknown id stops the build. The rows of the **Measurements** table give the numbers a PDF
@@ -19,6 +26,7 @@ JSON (see the docstring there). Python standard library, plus Pandoc for
 expand().
 """
 
+import argparse
 from functools import lru_cache
 import json
 import math
@@ -32,7 +40,7 @@ from common import ROOT
 SOURCE = "docs/project/requirements.md"
 LABELLED = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)*)` +(\S.*)")  # `page-size` US letter, ...
 KINDS = {"Rule": "Manual", "Measure": "pt"}  # first column -> the column that marks the table
-REFERENCE = re.compile(r"\{\{(?P<kind>rule|cite):(?P<ids>[^{}]*)\}\}")
+REFERENCE = re.compile(r"\{\{(?P<kind>rule|cite|measure):(?P<ids>[^{}]*)\}\}")
 MARK = "RPIRULEREFERENCE{}X"  # stands in for a reference while Pandoc reads the page
 
 
@@ -127,6 +135,15 @@ def cite(keys, rules, link):
     return "; ".join(f"[{tight('; '.join(pieces))}]({link}#{section})" for section, pieces in groups)
 
 
+def amount(points):
+    """A measurement for a reader: "0.75 in" when the value is a round number of
+    inches (to 0.001 in), otherwise "1.5 pt". The space does not break."""
+    inches = points / 72
+    if abs(round(inches, 3) * 72 - points) < 1e-9:
+        return f"{round(inches, 3):g}\u00a0in"
+    return f"{points:g}\u00a0pt"
+
+
 def in_code(text, matches):
     """The indexes of the matches (of REFERENCE in text) that Pandoc reads as
     code: each is replaced by a mark, and the marks found in Code and
@@ -156,10 +173,12 @@ def in_code(text, matches):
     return found
 
 
-def expand(text, source, rules=None):
-    """Fill in {{rule:...}} and {{cite:...}} in the Markdown of `source` (a path
-    such as docs/reviewer-checklist.md). Returns (text, problems, ids used)."""
+def expand(text, source, rules=None, measures=None):
+    """Fill in {{rule:...}}, {{cite:...}} and {{measure:...}} in the Markdown of
+    `source` (a path such as docs/reviewer-checklist.md). Returns (text,
+    problems, rule ids used); a measurement counts as a use of its rule."""
     rules = load()[0] if rules is None else rules
+    measures = load()[1] if measures is None else measures
     link = posixpath.relpath(SOURCE, posixpath.dirname(source) or ".")
     problems, used = [], []
     matches = list(REFERENCE.finditer(text))
@@ -170,13 +189,18 @@ def expand(text, source, rules=None):
         if order[match.start()] in code:
             return match[0]
         keys = [key.strip() for key in match["ids"].split(",")]
-        unknown = [key for key in keys if key not in rules]
-        if unknown or (match["kind"] == "rule" and len(keys) != 1):
+        known, noun, example = ((measures, "measurement", "page-number-edge") if match["kind"] == "measure"
+                                else (rules, "rule", "page-size"))
+        unknown = [key for key in keys if key not in known]
+        if unknown or (match["kind"] != "cite" and len(keys) != 1):
             problems.append(
-                f"{source}: {match[0]} " + (f"names no rule ({', '.join(unknown)})" if unknown
+                f"{source}: {match[0]} " + (f"names no {noun} ({', '.join(unknown)})" if unknown
                                             else "takes exactly one id")
-                + f"; use a rule id from {SOURCE}, such as {{{{{match['kind']}:page-size}}}}.")
+                + f"; use a {noun} id from {SOURCE}, such as {{{{{match['kind']}:{example}}}}}.")
             return match[0]
+        if match["kind"] == "measure":
+            used.append(measures[keys[0]]["rule"])
+            return amount(measures[keys[0]]["pt"])
         used.extend(keys)
         return rules[keys[0]]["rule"] if match["kind"] == "rule" else cite(keys, rules, link)
 
@@ -204,22 +228,100 @@ def embed():
     return '\n<script type="application/json" id="oge-rules">' + payload.replace("<", "\\u003c") + "</script>\n"
 
 
-def main():
+def usage():
+    """Which guide pages use each rule: {id: {page names}}, and the reference problems."""
     rules, measures = load()
-    pages, failed = {}, False
+    pages, problems = {}, []
     for path in sorted((ROOT / "docs").glob("*.md")):
         source = path.relative_to(ROOT).as_posix()
-        _, problems, used = expand(path.read_text(encoding="utf-8"), source, rules)
-        for problem in problems:
-            print("ERROR: " + problem)
-            failed = True
+        _, found, used = expand(path.read_text(encoding="utf-8"), source, rules, measures)
+        problems.extend(found)
         for key in used:
             pages.setdefault(key, set()).add(path.name)
+    return pages, problems
+
+
+def line_of(key):
+    """The line of the requirements map that holds the row of `key`."""
+    for number, line in enumerate((ROOT / SOURCE).read_text(encoding="utf-8").splitlines(), 1):
+        if line.startswith(f"| `{key}` "):
+            return number
+    return 0
+
+
+def record(key):
+    """One rule or measurement as plain data, with where it is written."""
+    rules, measures = load()
+    if key in rules:
+        row = rules[key]
+        return {"id": key, "kind": "rule", "rule": plain(row["rule"]), "cite": row["cite"],
+                "where": plain(row["where"]), "checked": plain(row["checked"]), "section": row["section"],
+                "measures": [name for name, value in measures.items() if value["rule"] == key],
+                "source": f"{SOURCE}:{line_of(key)}"}
+    if key in measures:
+        row = measures[key]
+        return {"id": key, "kind": "measure", "measure": plain(row["measure"]), "pt": row["pt"],
+                "value": amount(row["pt"]).replace("\u00a0", " "), "rule": row["rule"],
+                "cite": rules[row["rule"]]["cite"], "source": f"{SOURCE}:{line_of(key)}"}
+    raise SystemExit(f"No rule or measurement `{key}` in {SOURCE}; run python3 scripts/rules.py for the ids.")
+
+
+def show(item):
+    """One record as a few labelled lines."""
+    if item["kind"] == "rule":
+        lines = [f"{item['id']}: {item['rule']}", f"  Manual:     {item['cite']}",
+                 f"  Where:      {item['where'] or '-'}", f"  Checked by: {item['checked'] or '-'}"]
+        if item["measures"]:
+            lines.append("  Measures:   " + ", ".join(item["measures"]))
+    else:
+        lines = [f"{item['id']}: {item['measure']}", f"  Value:      {item['value']} ({item['pt']} pt)",
+                 f"  Rule:       {item['rule']} ({item['cite']})"]
+    return "\n".join(lines + [f"  Source:     {item['source']}"])
+
+
+def checklist():
+    """Every rule as a Markdown checklist under its section, for a worksheet."""
+    rules, _ = load()
+    titles = {slug(line.lstrip("#")): line.lstrip("#").strip()
+              for line in (ROOT / SOURCE).read_text(encoding="utf-8").splitlines() if line.startswith("#")}
+    out, section = [f"# Rules worksheet ({len(rules)} rules from {SOURCE})", "",
+                    "Fill this in outside the repository. For each rule: does the new manual or the",
+                    "feedback agree? Note the section and printed page; never names or quotes."], None
+    for key, row in rules.items():
+        if row["section"] != section:
+            section = row["section"]
+            out += ["", f"## {titles.get(section, section)}", ""]
+        out.append(f"- [ ] `{key}` {plain(row['rule'])} ({row['cite']}). "
+                   f"Where: {plain(row['where']) or '-'}. Checked by: {plain(row['checked']) or '-'}.")
+    return "\n".join(out)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Rules of the requirements map (docs/project/requirements.md).")
+    parser.add_argument("id", nargs="?", help="print one rule or measurement")
+    parser.add_argument("--checklist", action="store_true", help="every rule as a Markdown checklist")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    args = parser.parse_args(argv)
+    rules, measures = load()
+    if args.id:
+        item = record(args.id)
+        print(json.dumps(item, ensure_ascii=False, indent=2) if args.json else show(item))
+        return 0
+    if args.json:
+        print(json.dumps({"source": SOURCE, "rules": [record(key) for key in rules],
+                          "measures": [record(key) for key in measures]}, ensure_ascii=False, indent=2))
+        return 0
+    if args.checklist:
+        print(checklist())
+        return 0
+    pages, problems = usage()
+    for problem in problems:
+        print("ERROR: " + problem)
     for key in rules:
         print(f"{key:24} {rules[key]['cite']:28} {', '.join(sorted(pages.get(key, ()))) or '-'}")
     print(f"{len(rules)} rules, {len(measures)} measurements; "
           f"{len(pages)} rules used by guide pages.")
-    return 1 if failed else 0
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

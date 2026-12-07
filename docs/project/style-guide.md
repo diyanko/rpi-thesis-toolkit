@@ -4,6 +4,33 @@ How to write anything a student or contributor reads: the guide in `docs/`,
 the front-door pages, the website, LaTeX comments, issue forms, and error
 messages. When in doubt, choose the plainer sentence.
 
+## The promise
+
+**Draft anywhere, format once.** Students write where they and their advisor
+are comfortable (Word, Google Docs, Markdown, LaTeX), bring the words into the
+starter, and the class handles RPI's formatting. Ship the small thing that
+removes a real obstacle; cut anything a student would not miss. Suggest a
+local editor with a LaTeX extension that builds on save (VS Code with LaTeX
+Workshop is the worked example) or Overleaf: edit, save, see the PDF, with no
+student step that needs a terminal or knowing what Biber is. These are
+suggestions, never the only way.
+
+The home page gives the message, one big-picture drawing, and three doors,
+**Start**, **Tools**, **Help**, so each visitor reaches their next step in one
+or two clicks:
+
+| Visitor | First click | Then |
+| --- | --- | --- |
+| First-time student | Start | Overleaf or your computer, first compile |
+| Draft written elsewhere | Tools: Convert to LaTeX | Paste, convert, place into the starter |
+| Already uses LaTeX | Start: use just the class | Swap the class, compile |
+| Stuck on an error | Help | Explain my error, or Fixing problems |
+| Advisor or OGE reviewer | Tools: Check your PDF | Reviewer checklist |
+| Contributor | Footer: Contribute | The form, an issue, or the agent prompt |
+
+For anything people will see, show the maintainer two or three concrete
+options (screenshots or mockups) and pick together.
+
 ## Audience
 
 - Readers are students at every level, from undergraduates to doctoral
