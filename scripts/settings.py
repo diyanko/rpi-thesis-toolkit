@@ -80,7 +80,7 @@ def load(root=ROOT):
         if key != "degree" and "required" not in rows[key]["values"]:
             raise ValueError(f"settings: {key} is required in the class but not the guide")
     errors = {}
-    messages = cls[start:cls.index(r"\tl_const:Nn \c_rpi_seal_png_tl")]
+    messages = cls[start:cls.index(r"\seq_const_from_clist:Nn \c_rpi_seal_names_seq")]
     for match in re.finditer(r"\\ClassError\{rpi-thesis\}", messages):
         message, _ = group(messages, match.end())
         message = message.replace(r"\tl_to_str:N \l_keys_value_tl", "{value}")

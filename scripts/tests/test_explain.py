@@ -118,6 +118,15 @@ FIXTURES = {
     "no-committee": (
         "./main.tex:14: Class rpi-thesis Error: No committee members in metadata.tex.\n"
         "l.14 \\thesisfrontmatter\n", "committee-chair", "main.tex", "14"),
+    "references-without-biblatex": (wrap(
+        "./main.tex:28: Class rpi-thesis Error: \\thesisreferences needs biblatex, or your .bib"
+        " file name for BibTeX.")
+        + "\nl.28 \\thesisreferences\n", "references-without-biblatex", "main.tex", "28"),
+    "layout-changed": (wrap(
+        "Class rpi-thesis Warning: Page layout changed: left margin 0.8 in instead of 1 in. The"
+        " class sets US letter paper and 1 in margins (manual 2.2, p. 16), page numbers 0.75 in"
+        " from the edge (manual 2.2, p. 17), and 12 pt text (manual 2.1, p. 16).") + "\n",
+        "layout-changed", None, None),
     "class-option": (
         "./rpi-thesis.cls:34: Class rpi-thesis Error: Unsupported class option: 11pt.\n"
         "l.34 \\ProcessOptions\\relax\n", "class-option", "rpi-thesis.cls", "34"),
