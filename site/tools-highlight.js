@@ -71,6 +71,7 @@
   function setState(root, status, state, content, button) {
     status.textContent = "";
     status.setAttribute("data-state", state || "");
+    if (state !== "working") status.style.removeProperty("--done");
     if (state === "working") root.setAttribute("aria-busy", "true");
     else root.removeAttribute("aria-busy");
     Array.prototype.forEach.call(root.querySelectorAll("[data-busy]"), function (node) {

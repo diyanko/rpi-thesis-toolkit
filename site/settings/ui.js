@@ -172,6 +172,8 @@
         node.className = className + (text.trim() ? "" : " is-empty");
       };
       const degree = settings["degree-name"] ?? schema.keys.degree.names[settings.degree] ?? settings.degree;
+      // Lines whose text changed since the last sketch get a brief mark (site.css: .is-changed).
+      const before = sheet.childElementCount ? [...sheet.children].map(node => node.textContent) : null;
       sheet.replaceChildren();
       line(settings.title.toUpperCase(), "tp-large", "YOUR THESIS TITLE");
       line(settings.author, "tp-large tp-gap-20", "Your full name");
@@ -190,6 +192,9 @@
       line(town, "", "");
       const date = [settings["graduation-month"], settings["graduation-year"]].filter(Boolean).join(" ");
       line(date ? `[${date}]` : "", "tp-gap-12", "[Month Year]");
+      if (before && before.length === sheet.childElementCount) [...sheet.children].forEach((node, i) => {
+        if (before[i] !== node.textContent) node.classList.add("is-changed");
+      });
       // A page taller than US letter means the PDF's title page may not fit on one page.
       full.hidden = sheet.scrollHeight <= Math.ceil(sheet.clientWidth * 11 / 8.5) + 2;
       full.textContent = "This much text may not fit on one page. Compile and check the title page; shorten the title or department if it runs over.";
