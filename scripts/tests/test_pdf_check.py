@@ -239,6 +239,23 @@ class Measurements(unittest.TestCase):
         self.assertEqual(states, {key: OK for key in states}, found)
         self.assertEqual(found["spacing"]["state"], UNKNOWN)
 
+    def test_a_chapter_on_the_contents_page_word_processor_style(self):
+        # A word processor without a page break: Chapter 1 follows the contents
+        # on the same page, its justified lines ending at the number column.
+        # "page and" is not page "d", and the entry says what is wrong.
+        body = [item("1. INTRODUCTION", 240, 572, size=12), item("ii", 302, 54, width=5)]
+        body += [item(line, 72, 548 - 24 * k, width=468) for k, line in enumerate(
+            ["Ordinary body text in a word processor fills the page and",
+             "goes on to the right margin, where a contents number would be, and",
+             "ends here."])]
+        toc = page([item("CONTENTS", 266, 708, size=14.35), item("1. INTRODUCTION", 72, 668),
+                    item(". . . . . . . .", 300, 668, width=190), item("ii", 534, 668, width=5.98)] + body[2:] + body[:1])
+        data = document([body_page("2", "Ordinary body text.")])
+        data["pages"][1] = toc
+        contents = self.analyse(data)["contents"]
+        self.assertEqual(contents["pages"], ['"1. INTRODUCTION" (page ii): on that page, but not at its top; '
+                                             'start each chapter on a new page.'], contents)
+
     def test_line_spacing(self):
         # This class: its own double spacing passes, 1.5 spacing does not.
         # Another program: double spacing passes at any larger pitch; Word's
