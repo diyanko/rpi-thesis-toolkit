@@ -250,8 +250,9 @@
 % One number per pair of brackets: [1], [2, p. 5] rather than [1, 2, p. 5]
 % or [1-3]. A note before or after the numbers stays inside the first or last
 % brackets. Applies to \cite, \parencite, \autocite, \textcite and their
-% multi-source forms (\cites, ...), in captions and tables too. Opt out:
-% separate-citation-brackets = false.
+% multi-source forms (\cites, ...), in captions and tables too. A key that
+% is not in the .bib file still prints in brackets, [key], as before. Opt
+% out: separate-citation-brackets = false.
 \def\rpi@cite@separate{%
   \providebool{bbx:subentry}%
   \renewcommand*{\iffinalcitedelim}{\iflastcitekey}%
@@ -267,20 +268,16 @@
     \printdelim{namelabeldelim}\bibopenbracket
     \ifnumequal{\value{citecount}}{1}{\usebibmacro{prenote}}{}%
     \usebibmacro{rpi:cite}}%
-  \DeclareCiteCommand{\cite}
-    {\bibopenbracket\usebibmacro{prenote}}
-    {\usebibmacro{citeindex}%
-     \ifnumgreater{\value{citecount}}{1}{\bibopenbracket}{}%
-     \usebibmacro{rpi:cite}}
-    {\bibclosebracket\multicitedelim}
-    {\usebibmacro{postnote}\bibclosebracket}%
-  \DeclareCiteCommand{\parencite}
-    {\bibopenbracket\usebibmacro{prenote}}
-    {\usebibmacro{citeindex}%
-     \ifnumgreater{\value{citecount}}{1}{\bibopenbracket}{}%
-     \usebibmacro{rpi:cite}}
-    {\bibclosebracket\multicitedelim}
-    {\usebibmacro{postnote}\bibclosebracket}%
+  \DeclareCiteCommand{\cite}[\mkbibbrackets]
+    {\usebibmacro{prenote}}
+    {\usebibmacro{citeindex}\usebibmacro{rpi:cite}}
+    {\bibclosebracket\multicitedelim\bibopenbracket}
+    {\usebibmacro{postnote}}%
+  \DeclareCiteCommand{\parencite}[\mkbibbrackets]
+    {\usebibmacro{prenote}}
+    {\usebibmacro{citeindex}\usebibmacro{rpi:cite}}
+    {\bibclosebracket\multicitedelim\bibopenbracket}
+    {\usebibmacro{postnote}}%
   \DeclareCiteCommand{\textcite}
     {}
     {\usebibmacro{citeindex}%
@@ -290,8 +287,10 @@
      \usebibmacro{rpi:textcite}}
     {\bibclosebracket}
     {\usebibmacro{postnote}\bibclosebracket}%
-  \DeclareMultiCiteCommand{\cites}{\cite}{\multicitedelim}%
-  \DeclareMultiCiteCommand{\parencites}{\parencite}{\multicitedelim}%
+  \DeclareMultiCiteCommand{\cites}[\mkbibbrackets]{\cite}
+    {\bibclosebracket\multicitedelim\bibopenbracket}%
+  \DeclareMultiCiteCommand{\parencites}[\mkbibbrackets]{\parencite}
+    {\bibclosebracket\multicitedelim\bibopenbracket}%
   \DeclareMultiCiteCommand{\textcites}{\textcite}{\multicitedelim}}
 % The styles. csquotes sets the quotation marks biblatex uses in titles.
 \def\rpi@cite@load#1{\RequirePackage{csquotes}\RequirePackage[backend=biber,#1]{biblatex}}
