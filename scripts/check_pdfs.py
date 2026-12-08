@@ -3,7 +3,7 @@
 
     python3 scripts/check_pdfs.py [FOLDER] [--details] [--json FILE]
 
-FOLDER defaults to _local/pdf-samples/ (ignored by Git): put PDFs there that
+FOLDER defaults to _local/oge/sample-theses/ (ignored by Git): put PDFs there that
 OGE accepted or returned, to see how the checker does on them. Never copy
 those PDFs into tracked files; they are someone's thesis. Each PDF is read in
 the browser exactly as the page reads it (site/pdf-check/core.js and the
@@ -29,7 +29,7 @@ from chrome import Chrome, LocalServer
 from common import ROOT, class_version, find_chrome
 import rules
 
-SAMPLES = ROOT / "_local" / "pdf-samples"
+SAMPLES = ROOT / "_local" / "oge" / "sample-theses"
 ORDER = ["paper", "same-size", "numbering", "position", "distance", "headings", "margins", "contents", "listed",
          "spacing", "empty-lists", "starter-text", "references", "heading-numbers",
          "heading-case", "appendices-line", "list-periods", "list-bold", "citations", "access-date", "url-font",
@@ -129,7 +129,7 @@ def table(results, details=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("folder", nargs="?", help="folder of PDFs (default _local/pdf-samples/)")
+    parser.add_argument("folder", nargs="?", help="folder of PDFs (default _local/oge/sample-theses/)")
     parser.add_argument("--details", action="store_true", help="print every flagged point")
     parser.add_argument("--json", metavar="FILE", help="save the full results as JSON")
     args = parser.parse_args()

@@ -269,7 +269,7 @@ headings.
 - Everything above `\endfirsthead` starts the table; the lines between it
   and `\endhead` start each later page. Never put `\caption` there.
 - `\bottomrule` above `\endfoot` closes the table on every page.
-<!-- TODO(verify): the manual (§2.4, p. 18) asks only for one page whenever possible; printing the caption once on a continued table is this project's reading, pending a Needs OGE confirmation entry in the requirements map. -->
+<!-- The manual (§2.4, p. 18) asks only for one page whenever possible; OGE confirmed in Dec 2026 that a continued table does not repeat its caption (requirements map, continued-tables). -->
 
 ### Use one full caption, not a short one
 
