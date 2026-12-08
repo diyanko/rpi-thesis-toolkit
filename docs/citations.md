@@ -133,7 +133,7 @@ style normally leaves it out. Add `urldate` with the date you read it:
 ```bibtex
 @online{rpi-submission,
   author  = {{Rensselaer Polytechnic Institute}},
-  title   = {Submit Your Thesis / Dissertation},
+  title   = {Submit your thesis / dissertation},
   url     = {https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation},
   urldate = {2026-10-14}
 }

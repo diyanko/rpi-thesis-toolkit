@@ -84,10 +84,11 @@ class BibCheck(unittest.TestCase):
     def test_starter_is_clean_with_and_without_preamble(self):
         bib = (ROOT / 'references.bib').read_text()
         preamble = (ROOT / 'preamble.tex').read_text()
+        metadata = (ROOT / 'metadata.tex').read_text()
         chapters = [{'name': str(p.relative_to(ROOT)), 'text': p.read_text()}
                     for folder in ('chapters', 'appendices') for p in (ROOT / folder).glob('*.tex')]
         self.assertEqual(self.check(bib)['findings'], [])
-        self.assertEqual(self.check(bib, preamble=preamble, tex=chapters)['findings'], [])
+        self.assertEqual(self.check(bib, preamble=preamble, metadata=metadata, tex=chapters)['findings'], [])
 
     def test_parser_preserves_nested_protection_quotes_and_escaped_braces(self):
         bib = r'''% @book{ignored, title={Ignore}}
