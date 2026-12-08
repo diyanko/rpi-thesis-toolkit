@@ -946,7 +946,7 @@ KNOWN_PROBLEMS = [
     {
         "id": "brace", "section": "layout-and-the-pdf",
         "pattern": r"Runaway argument|File ended while scanning use of|Paragraph ended before \\\S+ was"
-                   r" complete|Missing \} inserted|Extra \}, or forgotten",
+                   r" complete|Missing [{}] inserted|Extra \}, or forgotten|Too many \}'s",
         "when": "failed",
         "message": "Runaway argument, or a brace error",
         "means": "A { has no matching }, or there is one } too many.",
@@ -962,6 +962,133 @@ KNOWN_PROBLEMS = [
         "fix": "Check that each \\begin{name} has an \\end{name} with the same spelling,"
                " in the right order.",
         "guide": ("troubleshooting", "read-an-error-message", "Read an error message"),
+    },
+    {
+        "id": "extra-alignment-tab", "section": "layout-and-the-pdf",
+        "pattern": r"Extra alignment tab has been changed to \\cr", "when": "failed",
+        "message": "Extra alignment tab has been changed to \\cr",
+        "means": "A table row has more & than the table has columns.",
+        "fix": "Count the column letters in \\begin{tabular}{...}, such as lcr for three columns: each row has"
+               " one & fewer than that. Add a column letter or remove an &.",
+        "guide": ("writing", "edit-a-table", "Edit a table"),
+    },
+    {
+        "id": "missing-number", "section": "layout-and-the-pdf",
+        "pattern": r"Missing number, treated as zero|Illegal unit of measure", "when": "failed",
+        "message": "Missing number, treated as zero, or Illegal unit of measure",
+        "means": "A command expected a length, such as 0.8\\textwidth or 2cm, and found something else:"
+                 " often width=0.8 with no unit, an empty \\vspace{}, or a line that starts with [ right after \\\\.",
+        "fix": "Give the length a unit, such as width=0.8\\textwidth. If a line after \\\\ starts with [, write {[} instead.",
+    },
+    {
+        "id": "floats", "section": "layout-and-the-pdf",
+        "pattern": r"Too many unprocessed floats|Float\(s\) lost", "when": "failed",
+        "message": "Too many unprocessed floats, or Float(s) lost",
+        "means": "Many figures or tables in a row are waiting for a place, or a figure or table sits inside"
+                 " something that cannot hold one, such as a minipage, a box, or a footnote.",
+        "fix": "Spread the figures through the text, or put \\clearpage after a run of them. Move a figure or"
+               " table out of a minipage, box, or footnote.",
+        "guide": ("writing", "add-a-figure", "Add a figure"),
+    },
+    {
+        "id": "not-outer-par", "section": "layout-and-the-pdf",
+        "pattern": r"Not in outer par mode", "when": "failed",
+        "message": "Not in outer par mode",
+        "means": "A figure or table environment is inside another figure, table, box, or minipage.",
+        "fix": "Take the inner figure or table out. For pictures side by side in one figure, use subfigures.",
+        "guide": ("writing", "add-a-figure", "Add a figure"),
+    },
+    {
+        "id": "no-line-to-end", "section": "layout-and-the-pdf",
+        "pattern": r"There's no line here to end", "when": "failed",
+        "message": "There's no line here to end",
+        "means": "A \\\\ (line break) comes where no line has started: after a blank line, at the start of a"
+                 " paragraph, or right after a heading or a list.",
+        "fix": "Delete that \\\\. A blank line already starts a new paragraph.",
+    },
+    {
+        "id": "already-defined", "section": "setup-and-files",
+        "pattern": r"Command \\\S+ already defined", "when": "failed",
+        "message": "Command \\... already defined",
+        "means": "A \\newcommand uses a name that already exists, often from a package or the class, or two"
+                 " packages define the same command.",
+        "fix": "Give your command another name. If preamble.tex loads a package twice, or two packages that"
+               " do the same job, keep one.",
+    },
+    {
+        "id": "preamble-only", "section": "setup-and-files",
+        "pattern": r"Can be used only in preamble|Missing \\begin\{document\}", "when": "failed",
+        "message": "Can be used only in preamble, or Missing \\begin{document}",
+        "means": "A \\usepackage or other setup line is in a chapter file, after the document has started;"
+                 " or text sits in preamble.tex or metadata.tex, before it starts.",
+        "fix": "Move \\usepackage and similar lines to preamble.tex, and text into a chapter file.",
+    },
+    {
+        "id": "double-script", "section": "layout-and-the-pdf",
+        "pattern": r"Double (?:superscript|subscript)", "when": "failed",
+        "message": "Double superscript, or Double subscript",
+        "means": "Two ^ or two _ follow each other in math, such as x^2^3 or a_i_j.",
+        "fix": "Group them with braces: x^{23}, a_{ij}, or {x^2}^3.",
+        "guide": ("writing", "equations", "Equations"),
+    },
+    {
+        "id": "math-delimiter", "section": "layout-and-the-pdf",
+        "pattern": r"Display math should end with \$\$|Bad math environment delimiter", "when": "failed",
+        "message": "Display math should end with $$, or Bad math environment delimiter",
+        "means": "Math opened one way is closed another, such as \\[ ... $$, or one end is missing.",
+        "fix": "Write displayed math as \\[ ... \\] or in an equation environment, with matching ends; avoid $$.",
+        "guide": ("writing", "equations", "Equations"),
+    },
+    {
+        "id": "missing-item", "section": "layout-and-the-pdf",
+        "pattern": r"Something's wrong--perhaps a missing \\item|Lonely \\item", "when": "failed",
+        "message": "Something's wrong--perhaps a missing \\item, or Lonely \\item",
+        "means": "A list has text before its first \\item, or an \\item stands outside a list.",
+        "fix": "Start each entry with \\item, inside \\begin{itemize} ... \\end{itemize} (or enumerate).",
+    },
+    {
+        "id": "caption-outside", "section": "layout-and-the-pdf",
+        "pattern": r"\\caption outside float", "when": "failed",
+        "message": "\\caption outside float",
+        "means": "A \\caption is not inside a figure or table environment.",
+        "fix": "Put the picture or table and its \\caption inside \\begin{figure} ... \\end{figure} or"
+               " \\begin{table} ... \\end{table}.",
+        "guide": ("writing", "add-a-figure", "Add a figure"),
+    },
+    {
+        "id": "graphics-format", "section": "setup-and-files",
+        "pattern": r"Unknown graphics extension|Cannot determine size of graphic", "when": "failed",
+        "message": "Unknown graphics extension: .svg, or Cannot determine size of graphic",
+        "means": "The picture is in a format pdfLaTeX cannot place, such as SVG, TIFF, or WebP, or an EPS"
+                 " file it could not convert.",
+        "fix": "Export the picture as PDF (drawings and plots) or PNG or JPG (photos), and use that file.",
+        "guide": ("writing", "add-a-figure", "Add a figure"),
+    },
+    {
+        "id": "utf8", "section": "setup-and-files",
+        "pattern": r"Invalid UTF-8 byte sequence", "when": "failed",
+        "message": "Invalid UTF-8 byte sequence",
+        "means": "A file is saved in another text encoding than UTF-8, often after copying from an old"
+                 " document.",
+        "fix": "Save the file as UTF-8, then retype any characters that look wrong.",
+        "editor": "Click the encoding at the bottom right of VS Code, choose Save with Encoding, then UTF-8.",
+    },
+    {
+        "id": "label-twice", "section": "layout-and-the-pdf",
+        "pattern": r"Label `[^']*' multiply defined", "when": "built",
+        "message": "Label `...' multiply defined",
+        "means": "Two \\label commands use the same name, so a \\ref can point to the wrong place.",
+        "fix": "Give each \\label its own name. Search your chapters for the name in the message.",
+        "guide": ("writing", "cross-references", "Cross-references"),
+    },
+    {
+        "id": "capacity", "section": "rare",
+        "pattern": r"TeX capacity exceeded", "when": "failed",
+        "message": "TeX capacity exceeded, sorry",
+        "means": "Usually a command that calls itself without end, such as a \\renewcommand that uses its own"
+                 " name.",
+        "fix": "Undo your last change to preamble.tex or the line shown, and compile again. Still there? Ask"
+               " for help with the log.",
     },
     {
         # build.py lists the missing characters itself (presubmission_hints).

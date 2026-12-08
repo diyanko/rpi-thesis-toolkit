@@ -1129,6 +1129,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-content li > p { margin-bottom: 0.4em; }
 .guide-content li > :is(ul, ol) { margin: 0.3em 0 0; }   /* a nested list keeps the items' rhythm */
 .guide-content li::marker { color: var(--terra); }
+.guide-content ul > li::marker { color: var(--muted); }   /* bullets stay quiet; numbered steps keep the accent */
 .guide-content ol > li::marker { font-family: var(--font-display); font-weight: 600; }
 /* An en space after the number, so the bold numeral never touches the text.
    Only on numbered lists: lists styled without markers carry role="list". */
@@ -1525,7 +1526,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content code.keep { white-space: nowrap; }   /* short names stay whole (build_site.py) */
 .guide-content :not(pre) > code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* a wrapped chip keeps its edges */
 .guide-content code.keep-path .nowrap { white-space: nowrap; }   /* a path or long name breaks only after a slash or hyphen */
-.guide-content td code { overflow-wrap: break-word; }   /* "style=numeric,sorting=none" stays whole */
+/* In a table the monospace face marks code; a chip on every name made rows speckled
+   (and a wrapped message a stack of uneven chips), so table code has no box.
+   "style=numeric,sorting=none" stays whole. */
+.guide-content td code { background: none; border: 0; padding: 0; overflow-wrap: break-word; }
 .guide-content td:first-child code:not(.phrase, .long, .keep-path) { white-space: nowrap; }   /* keys and file names; messages wrap */
 .guide-content td code.long { overflow-wrap: anywhere; }
 .page-project .guide-content td code { white-space: normal; overflow-wrap: anywhere; }   /* maintainer tables carry long identifiers */
@@ -1727,7 +1731,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .paper-button-sm { min-height: 36px; }
   .guide-content pre, .guide-content pre code { white-space: pre-wrap; overflow-wrap: anywhere; }   /* phones: wrap, never clip; Copy still copies the original lines */
   .guide-content th, .guide-content td { padding: 9px 11px; }
-  .guide-content td:first-child code { white-space: normal; overflow-wrap: break-word; padding: 0.05em 0.25em; }
+  .guide-content td:first-child code { white-space: normal; overflow-wrap: break-word; }
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager-next { grid-column: 1; }
 }
