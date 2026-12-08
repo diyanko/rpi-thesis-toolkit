@@ -204,7 +204,7 @@ export const RULES = {
     duplicateEntry: {severity: 'tidy', guide: 'output', fix: 'Possibly the same source as {detail} (matching DOI or normalized title). Compare the records before merging them.'},
     noIdentifier: {severity: 'advice', guide: 'exists', fix: 'No DOI, URL, or ISBN. Check that this reference exists, for example in your library’s search, and take the entry from there or from Zotero. Never copy references from an AI chat.'},
     unsupported: {severity: 'advice', guide: 'output', fix: 'The browser checker does not resolve {detail}. Check inherited fields and citations with Biber and the PDF; this is a partial check.'},
-    style: {severity: 'advice', guide: 'style', fix: 'No known style was detected ({detail}). Only general biblatex checks ran. Supply preamble.tex and check the style manual.'},
+    style: {severity: 'advice', guide: 'style', fix: 'No known style was detected ({detail}). Only general biblatex checks ran. Add metadata.tex (its citation-style line) or the preamble.tex that loads your style, and check the style manual.'},
     articleNumber: {severity: 'wrong', guide: 'fields', fix: 'biblatex does not know the field {detail}, so this article number never prints. Rename the field eid.'},
     urldateAlone: {severity: 'wrong', guide: 'access', fix: 'This access date has no url, so it prints on its own or not at all. Remove it, or add the url you read on that date.'},
     others: {severity: 'wrong', guide: 'names', fix: 'This author list ends with and others, so it prints the names given and then et al. {detail} Add every author from the source; the style shortens long lists itself.'},

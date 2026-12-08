@@ -1593,13 +1593,16 @@ URLBODY \url{https://example.org/body}, \href{https://example.org/h}{https://exa
 and \nolinkurl{https://example.org/n}.\footnote{URLFOOT \url{https://example.org/foot}.}
 \begin{figure}[h]\centering\rule{1cm}{1cm}
 \caption{URLCAPTION \url{https://example.org/cap} from \cite{urlweb}.}\end{figure}
-Cited \cite{urlweb}.
+Cited \cite{urlweb} and \cite{urldoi}.
 """
 URL_BIB = r"""
-@article{urlweb,
-  author = {Doe, Jane}, title = {An Article with Links}, journaltitle = {J. Odd},
-  date = {2019}, volume = {1}, pages = {1--2}, doi = {10.1000/xyz123},
+@online{urlweb,
+  author = {Doe, Jane}, title = {A page with links}, date = {2019},
   url = {https://example.org/art}, urldate = {2026-10-14},
+}
+@article{urldoi,
+  author = {Doe, Jane}, title = {An article with a DOI}, journaltitle = {J. Odd},
+  date = {2019}, volume = {1}, pages = {1--2}, doi = {10.1000/xyz123},
 }
 """
 
