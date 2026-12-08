@@ -27,7 +27,7 @@ class HeaderLayout(unittest.TestCase):
                     browser.viewport(width, 823)
                     browser.open(server.url + '/fixture')
                     browser.evaluate('document.fonts.ready')
-                    geometry = "JSON.stringify(['header','.brand','main'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON()))"
+                    geometry = "JSON.stringify(['header','.wordmark','main'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON()))"
                     before = browser.evaluate(geometry)
                     for selector in ('.search-header', '.appearance'):
                         self.assertEqual(browser.evaluate(f"getComputedStyle(document.querySelector('{selector}')).visibility"), 'hidden')

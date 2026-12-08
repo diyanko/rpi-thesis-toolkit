@@ -269,7 +269,7 @@ def journey():
     css = [f".journey-stops {{ margin-top: -{pct(w['h'] - w['y'] - r - 10, w['w'])}; }}   /* names 10 units under the rings; counts the map's width */",
            f".journey-stops a {{ margin-top: -{pct(d, col)}; padding-top: {pct(d, col)}; }}   /* the link reaches up over its ring; counts a column */",
            f".journey-stops a::before {{ width: {pct(2 * r, col)}; }}   /* the ring, lit on hover and focus */"]
-    css += ["@media (max-width: 860px) {   /* the stacked drawing: one row per stop, names right of the rings */",
+    css += ["@media (max-width: 600px) {   /* the stacked drawing: one row per stop, names right of the rings */",
             f"  .journey-stops li:nth-child(n) a {{ left: 0; width: 100%; height: 20%; margin: 0; padding: 0 0 0 {pct(max(s['xs']) + s['r'] + 20, s['w'])}; }}"]
     css += [f"  .journey-stops li:nth-child({i + 1}) a {{ top: {pct(112 * i, s['h'])}; }}" for i in range(5)] + ["}"]
     return {ART / "home-journey.svg": wide, ART / "home-journey-stack.svg": stack}, "\n".join(css)

@@ -111,6 +111,11 @@ FEEDBACK = ("docs/troubleshooting.md", "Ask for help")
 PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
                  "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
                  "explain-my-error": "explain/ui.js"}
+# Pages a phone visitor (a poster's QR code) would rather open on a computer:
+# on a touch phone they show "On a phone?" and a button that shares or copies
+# the page's address (site/share.js; site.css .phone-note). Page -> what to say.
+PHONE_NOTE = {"get-started": "Setting up happens on a computer.",
+              **{name: "This tool works best on a computer." for name in PAGE_SCRIPTS}}
 # Page scripts that also run in the offline guide (file: pages).
 OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 # The release the website links: its version, tag (always "v" + version; beta status is
@@ -500,6 +505,22 @@ def doodle(name, size):
     if not found:
         raise SystemExit(f'site/doodles.html: no <svg data-doodle="{name}">; draw one there for {name}.')
     return f'<svg class="doodle {size}" {found[1]} aria-hidden="true" focusable="false">{found[2]}</svg>'
+
+
+def share_link(url):
+    """The address to share and an e-mail link that carries it (share.js turns it into share or copy)."""
+    mail = "mailto:?subject=" + quote("RPI Thesis Toolkit") + "&body=" + quote(
+        "A free, unofficial LaTeX starter and guide for RPI theses and dissertations: " + url)
+    return escape(url), escape(mail)
+
+
+def phone_note(body, text, url):
+    """Put the "On a phone?" note under the page title (shown on touch phones only)."""
+    link, mail = share_link(url)
+    note = (f'<p class="phone-note"><span>On a phone? {escape(text)}</span> '
+            f'<a class="button button-secondary button-small" href="{mail}" data-share="{link}" data-icon="link">'
+            'Send to your computer</a><span class="share-status" role="status"></span></p>')
+    return re.sub(r"(</h1>)", lambda m: m[1] + "\n" + note, body, count=1)
 
 
 def tool_mark(body, name):
@@ -1418,10 +1439,7 @@ class Site:
             if news:
                 values["whats_new"] = news
             if self.site_url:  # "Share this guide": an e-mail link; share.js adds share or copy, no trackers
-                values["share_link"] = escape(self.site_url + "/")
-                values["share_url"] = escape("mailto:?subject=" + quote("RPI Thesis Toolkit")
-                                             + "&body=" + quote("A free, unofficial LaTeX starter and guide for "
-                                                                "RPI theses and dissertations: " + self.site_url + "/"))
+                values["share_link"], values["share_url"] = share_link(self.site_url + "/")
             if self.starter_zip:
                 values["starter_zip"] = self.starter_zip
             if self.overleaf:
@@ -1446,6 +1464,10 @@ class Site:
             if stop:
                 values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
                                      for entry in stops]
+        if kind == "guide" and stem in PHONE_NOTE and self.site_url and not self.offline:
+            # Visitors from a poster's QR code: send this page to the computer they will use.
+            values["share_url"] = True   # loads share.js
+            body = phone_note(body, PHONE_NOTE[stem], self.site_url + "/" + here)
         if kind == "guide":
             values["pager"] = bool(values.get("prev") or values.get("next"))
             values["updated"] = last_updated(source)

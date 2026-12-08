@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""The website's design system stays one system: site.css uses only its named
+widths and type steps, and the "On a phone?" note lands under the page title."""
+from pathlib import Path
+import re
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build_site
+
+ROOT = Path(__file__).resolve().parents[2]
+CSS = (ROOT / "site/site.css").read_text(encoding="utf-8")
+# The widths listed in section 2 of site.css; very large monitors scale the type.
+WIDTHS = {480, 600, 860, 1000, 1100, 1180, 1440, 2560, 3400, 3800}
+
+
+class SiteCss(unittest.TestCase):
+    def test_media_queries_use_the_named_widths(self):
+        sources = [CSS] + [(ROOT / name).read_text(encoding="utf-8") for name in ("site/index.html", "site/viewer.js")]
+        used = {int(width) for text in sources for width in re.findall(r"\((?:max|min)-width: (\d+)px\)", text)}
+        self.assertLessEqual(used, WIDTHS, "add a width to the list in site.css section 2 and here, or use a listed one")
+
+    def test_font_sizes_come_from_the_type_scale(self):
+        allowed = re.compile(r"var\(--text-(xs|sm|md|lg|xl|2xl)\)|1rem|inherit|1em|0\.8[256]em|1\.08em|11pt|calc\(.*|clamp\(.*|max\(16px, var\(--text-sm\)\)|1[0-9.]*%")
+        for number, line in enumerate(CSS.splitlines(), 1):
+            if line.startswith(("h3 {", "h4 {")) or "font-size: 1.125rem" in line or "font-size: 1.0625rem" in line:
+                continue   # the heading scale and the body size
+            for value in re.findall(r"font-size: ([^;}]+)", line):
+                self.assertRegex(value.strip(), allowed, f"site.css line {number}: use a --text-* step")
+
+    def test_phone_note_goes_under_the_title(self):
+        body = build_site.phone_note("<h1>Check your PDF</h1>\n<p>Intro</p>", "This tool works best on a computer.",
+                                     "https://example.org/guide/check-pdf.html")
+        self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-pdf.html"')
+        self.assertIn("mailto:?subject=", body)
+        self.assertLess(body.index("phone-note"), body.index("Intro"))
+
+
+if __name__ == "__main__":
+    unittest.main()
