@@ -477,8 +477,6 @@ window.statusText = () => document.querySelector(".pdf-check-status").textConten
 true"""
 
 
-@unittest.skipUnless(check_pdfs.find_chrome(), "no Chrome or Chromium found")
-@unittest.skipUnless(pdf_fixtures.tex_available(), "no TeX Live (latexmk, pdflatex, lualatex, biber)")
 def no_text_pdf(path):
     """A one-page US Letter PDF with a drawn box and no text, like a scan."""
     stream = b"72 72 468 648 re S"
@@ -497,6 +495,8 @@ def no_text_pdf(path):
     return path
 
 
+@unittest.skipUnless(check_pdfs.find_chrome(), "no Chrome or Chromium found")
+@unittest.skipUnless(pdf_fixtures.tex_available(), "no TeX Live (latexmk, pdflatex, lualatex, biber)")
 class Upload(unittest.TestCase):
     """The page part (ui.js) with the real pdf.js on real fixtures: each check
     releases its reader, a new choice replaces an old one, and Cancel stops one."""
