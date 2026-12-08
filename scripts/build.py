@@ -390,13 +390,13 @@ def valid_iso_date(value):
 
 
 def biber_warnings(output):
-    """Biber warnings about dates or malformed fields, from main.blg."""
+    """Biber warnings about dates, malformed fields, or duplicate keys, from main.blg."""
     blg = output / "main.blg"
     if not blg.is_file():
         return []
     found = []
     for line in blg.read_text(encoding="utf-8", errors="replace").splitlines():
-        if "WARN" in line and re.search(r"(?i)date|invalid|malformed|ignor", line):
+        if "WARN" in line and re.search(r"(?i)date|invalid|malformed|ignor|duplicate", line):
             text = re.sub(r"^.*?WARN\s*-\s*", "", line).strip()
             if text not in found:
                 found.append(text)
@@ -1450,7 +1450,8 @@ def build(root=ROOT, engine="pdflatex", fresh=False, output=None):
         # A cache path relative to the project keeps those writes permitted.
         environment["TEXMFCACHE"] = cache.relative_to(root).as_posix()
     print(
-        "Building main.tex. References and page numbers may need several passes.",
+        "Building main.tex. References and page numbers may need several passes;"
+        " the first bibliography run (Biber) can take a minute.",
         flush=True,
     )
     with log.open("w", encoding="utf-8") as stream:
@@ -1507,8 +1508,9 @@ def build(root=ROOT, engine="pdflatex", fresh=False, output=None):
                 file=sys.stderr,
             )
             return 1
-        print("\nPDF ready: " + str(output / "main.pdf") + (
-            " (check the layout hints above: a figure or table does not fit)" if layout else ""))
+        print("\nPDF built: " + str(output / "main.pdf") + (
+            " (check the layout hints above: a figure or table does not fit)" if layout else "")
+            + "\nBuilt is not checked: before you submit, run Check your PDF on it.")
     return result.returncode
 
 

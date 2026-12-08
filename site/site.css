@@ -1126,7 +1126,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* ---------- 8. Guide content (what Pandoc makes from Markdown) ----------- */
 .guide-content ul, .guide-content ol { padding-left: 1.4em; margin: 0 0 1.1em; }
 .guide-content ol { padding-left: 1.7em; }   /* room for "10." and its space */
-.guide-content li { margin: 0.3em 0; }
+.guide-content li { margin: 0.4em 0; }
+/* Each main section starts below a light dashed rule, so a long page reads
+   as a few pieces rather than one column of text. */
+.guide-content > h2 { margin-top: 1.5em; padding-top: 0.9em; border-top: 1.5px dashed var(--line); }
 .guide-content li > p { margin-bottom: 0.4em; }
 .guide-content li > :is(ul, ol) { margin: 0.3em 0 0; }   /* a nested list keeps the items' rhythm */
 .guide-content li::marker { color: var(--terra); }

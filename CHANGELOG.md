@@ -9,6 +9,25 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.6 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.6`.
+
+**Changes your PDF?** No. Only the assistant rules, the build helper, the
+guide, and the website changed.
+
+- **AGENTS.md:** an assistant keeps the formatting even for a draft or
+  review copy and when asked, may remove a layout change someone added,
+  falls back to `latexmk` without the build helper, and keeps a paper's
+  title and abstract apart from the thesis's. Tested with more models and
+  eight realistic situations.
+- **The build helper** says "PDF built" and reminds you to run Check your
+  PDF, warns that the first bibliography run can take a minute, and shows
+  Biber's duplicate-key warnings.
+- **Website:** a light rule between sections of long pages, roomier lists,
+  and the Toolbox lists other free tools that help (VS Code, Overleaf,
+  Zotero, Pandoc, Tables Generator, Detexify, latexdiff, GitHub Desktop).
+
 ## 0.12.5 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.5`.
@@ -26,7 +45,6 @@ the cheat sheet, and the website changed.
 - **Code examples** on the website wrap instead of scrolling sideways.
 - **Cheat sheet:** the `40%` trap, `\nocite`, text running into the
   margin, and the citation style's new home in `metadata.tex`.
-
 ## 0.12.4 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.4`.
