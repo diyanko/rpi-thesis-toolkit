@@ -33,7 +33,10 @@ advisor and committee informed.
    you defend.
 3. **Request a preliminary formatting review** from OGE at least a week before
    your defense, with a mostly complete draft and the name of your citation
-   style. It is not available after you defend.
+   style. It is not available after you defend. Run
+   [Check your references](check-references.md) and
+   [Check your PDF](check-pdf.md) first and fix what they flag, so the review
+   finds less.
 4. **Defend,** then make the content revisions your committee asks for.
 5. **Complete signatures and paperwork** from OGE's current checklist for your
    degree. A chapter that reuses a paper written **with co-authors** also needs
@@ -83,7 +86,7 @@ The ticks are not saved.
 - [ ] On Overleaf, the compile mode is back to **Normal** (not **Fast draft**), and every figure and the seal show.
 - [ ] If you use the optional build helper, its pre-submission hints are resolved.
 - [ ] No bold citation keys or **??** anywhere; no missing characters.
-- [ ] [Check your references](check-references.md) and [Check your PDF](check-pdf.md) were run, and every point they flagged is fixed or checked.
+- [ ] [Check your references](check-references.md) (your `.bib` file, or the reference list pasted from your PDF) and [Check your PDF](check-pdf.md) were run, and every point they flagged is fixed or checked.
 - [ ] Contents and lists include figures and tables in the appendices.
 - [ ] Newer class changes are reviewed: Check your PDF names your version; read the [changelog](../CHANGELOG.md) since then, starting with **Changes your PDF?** ([update your thesis](update-your-thesis.md)).
 
