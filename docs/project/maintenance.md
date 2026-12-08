@@ -220,7 +220,11 @@ writes the ZIPs to `dist/`.
 - **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
   pattern Explain my error uses, and offers the tool that reads a paste
   whole: a log, a `.bib` entry, or a draft (`#text=` fills the tool's box).
-  `ui_check.py` asks it the realistic questions, pastes and logs in
+  Rows of the tables in `SEARCH_ROWS` (`build_site.py`: what Check your PDF
+  measures, what OGE commonly flags) are results of their own, so a comment
+  such as "remove bold from the contents" lands on its row. Long sections
+  count their body text for less, so a table of every message does not win.
+  `ui_check.py` asks it the realistic questions, OGE-style comments, pastes and logs in
   `scripts/tests/search_cases.json`, and fails when an expected section is not
   in the top three. Add a case for a search that missed.
 - **Check your PDF** (`site/pdf-check/`) reads a PDF in the browser with
