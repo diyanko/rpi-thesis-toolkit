@@ -33,9 +33,9 @@ instead ([all the commands](#change-the-citation-style)).
 
 ## Step 1: Agree on a style with your advisor
 
-Fields differ: Chicago or MLA in the humanities, APA in the social sciences,
-IEEE in engineering. The sample's numbered style only shows citations
-working; it is **not** a department's style. RPI's citation guidance is under
+Fields differ: Chicago in the humanities, APA in the social sciences,
+IEEE in engineering. The starter is set to IEEE only because it has to start
+somewhere; it is **not** a department's style. RPI's citation guidance is under
 *Additional Resources* on the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
 Use one style throughout ([change the style](#change-the-citation-style)).
@@ -146,32 +146,75 @@ any `url` without one. DOIs need no access date.
 
 ## Change the citation style
 
-In `preamble.tex`, find this line:
+In `metadata.tex`, change the word after `citation-style`:
 
 ```tex
-\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+  citation-style = ieee,
 ```
 
-Replace `style=numeric,sorting=none` with your style. The extra packages are
-included in full TeX Live and on Overleaf. Do not also load `natbib`.
+Compile, and the citations and the reference list change together. The
+styles are included in full TeX Live and on Overleaf.
 
-| Style family | Replace with | Extra package |
+| Your style | Write | In the text |
 | --- | --- | --- |
-| Numbered in order of citation (sample) | `style=numeric,sorting=none` | built in |
-| Generic author–year | `style=authoryear` | built in |
-| IEEE | `style=ieee` | [biblatex-ieee](https://ctan.org/pkg/biblatex-ieee) |
-| ACS (chemistry) | `style=chem-acs` | [biblatex-chem](https://ctan.org/pkg/biblatex-chem) |
-| APA | `style=apa` | [biblatex-apa](https://ctan.org/pkg/biblatex-apa) |
-| MLA | `style=mla` | [biblatex-mla](https://ctan.org/pkg/biblatex-mla) |
-| Chicago | not a one-word swap; replace the whole line ([tested setup](#print-a-full-reference-in-the-text)) | [biblatex-chicago](https://ctan.org/pkg/biblatex-chicago) |
+| IEEE (starter) | `ieee` | [1], [2] |
+| Numbered in order of citation, not tied to a society's guide | `numeric` | [1], [2] |
+| APA | `apa` | (Lamport, 1994) |
+| Chicago author-date | `chicago` | (Lamport 1994) |
+| ACS (chemistry) | `acs` | superscript numbers |
+| MLA | `mla` | (Lamport) |
+| Another style, or your own biblatex or natbib line | `custom` | your choice |
 
-These are starting points, not department presets. Whatever the style, the
+These are starting points, not department presets; OGE expects the current
+official guide of your style, and checks every reference (manual §3.2).
+OGE notes that graduate students rarely use MLA. Whatever the style, the
 class keeps the list single-spaced with one blank line between entries, as
 OGE asks; leave `\bibitemsep` out of `preamble.tex`.
 
-| You want | Type | Numeric sample | APA |
+What the class adds for OGE:
+
+- **Numbered styles** (`ieee`, `numeric`): several sources print each number
+  in its own brackets, [1], [2], [3], as OGE asks, also in captions and
+  tables. To keep the style's own [1, 2], add
+  `separate-citation-brackets = false` to `metadata.tex`.
+- **`ieee`:** more than six authors become the first author and "et al.";
+  a DOI replaces the URL and access date (web pages keep both); no series
+  for books and conference papers, no publisher or sponsor for conference
+  papers; an article number replaces the pages; arXiv preprints print as
+  author, "title," year, *arXiv:number*.
+- **`acs`:** `\parencite` and `\cite` print superscript numbers; the first
+  ten authors, then "et al."; the access date as (accessed 2026-10-14).
+  `\textcite` still prints the number in brackets, so write the name
+  yourself before `\parencite` instead.
+- **`chicago` and `mla`:** `\fullcite` [prints the whole reference](#print-a-full-reference-in-the-text).
+
+<details><summary>Using another style: <code>custom</code></summary>
+
+Write `citation-style = custom` in `metadata.tex`, then load the style
+yourself in `preamble.tex`, above `\addbibresource{references.bib}`, for
+example:
+
+```tex
+\usepackage[backend=biber,style=nature]{biblatex}
+```
+
+Keep the line out of `preamble.tex` while `citation-style` names a style:
+both together stop with "Option clash for package biblatex". Do not also
+load `natbib` with biblatex. With a numbered style in brackets, the class
+still prints separate brackets.
+
+A project made before this setting has a biblatex line in `preamble.tex` and
+no `citation-style`; it keeps working as it is. To switch to the setting,
+delete the `csquotes` and biblatex lines from `preamble.tex` (keep
+`\addbibresource`), add the `citation-style` line, and in `main.tex` put
+`\input{metadata}` above `\input{preamble}`.
+
+</details>
+
+| You want | Type | IEEE | APA |
 | --- | --- | --- | --- |
 | A citation in brackets or parentheses | `\parencite{key}` | [1] | (Lamport, 1994) |
+| Several sources | `\parencite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
 | The author as part of the sentence | `\textcite{key}` | Lamport [1] | Lamport (1994) |
 | A page or section | `\parencite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
 | Whatever the style calls a plain citation | `\cite{key}` | [1] | Lamport, 1994 (no parentheses) |
@@ -188,41 +231,30 @@ need the whole reference, which `\fullcite{key}` prints. Tested with
 pdfLaTeX and Biber on articles, books, and web pages, by people and
 organizations; check your own entries.
 
-| Style | `\fullcite{key}` |
+| `citation-style` | `\fullcite{key}` |
 | --- | --- |
-| numeric, authoryear, IEEE, APA | Prints the full reference |
-| Chicago author-date | **Needs the setup below.** Without it, a source cited earlier prints as "id." or a bare year |
-| ACS (`chem-acs`) | Prints it in ACS form; with many authors it shortens to the first author and "et al." and may omit the DOI. Check that this is enough |
-| MLA (`mla`) | **Prints nothing, then needs the setup below** |
+| `ieee`, `numeric`, `apa` | Prints the full reference |
+| `chicago`, `mla` | Prints the full reference, with the author's name, even for a source cited before (the class adds this) |
+| `acs` | Prints it in ACS form; with many authors it shortens to the first author and "et al." and may omit the DOI. Check that this is enough |
 
 If it does not print right, type the reference by hand, copied from your
 reference list.
 
-<details><summary>If you use Chicago author-date: the setup for <code>\fullcite</code></summary>
+<details><summary>With <code>custom</code> and your own Chicago or MLA line: the setup for <code>\fullcite</code></summary>
 
-In `preamble.tex`, replace the `\usepackage[...]{biblatex}` line with the
-first line below, and put the rest under `\addbibresource{references.bib}`:
+Without this, Chicago author-date can print "id." or a bare year for a
+source cited before, and MLA prints nothing. Put the lines under
+`\addbibresource{references.bib}` in `preamble.tex`. For Chicago
+author-date (loaded with `\usepackage[authordate,backend=biber]{biblatex-chicago}`):
 
 ```tex
-\usepackage[authordate,backend=biber]{biblatex-chicago}
 \DeclareCiteCommand{\fullcite}{\usebibmacro{prenote}}
   {\usedriver{\DeclareNameAlias{sortname}{default}}{\thefield{entrytype}}}
   {\multicitedelim}{\usebibmacro{postnote}}
 ```
 
-Tested in the text, captions, the list of figures, and a chapter
-attribution, including a source already cited. Not tested:
-notes-bibliography, thesis, report, and archival entries.
-`style=chicago-authordate` alone is not the tested route.
-
-</details>
-
-<details><summary>If you use MLA: the setup for <code>\fullcite</code></summary>
-
-Put this under `\addbibresource{references.bib}` in `preamble.tex`. It
-prints the full reference with the author's name every time; the
-`\csgundef` lines stop MLA's repeated-author dash from appearing in captions
-or leaking into the reference list:
+For MLA (`style=mla`); the `\csgundef` lines stop MLA's repeated-author
+dash from appearing in captions or leaking into the reference list:
 
 ```tex
 \DeclareCiteCommand{\fullcite}{\usebibmacro{prenote}}
@@ -232,9 +264,10 @@ or leaking into the reference list:
   {\multicitedelim}{\usebibmacro{postnote}}
 ```
 
-Tested with `style=mla` on articles, books, and web pages by one person, two
-people, and an organization. Not tested: `mla-strict`, `mla7`, other entry
-types.
+Tested in the text, captions, the list of figures, and a chapter
+attribution, including a source already cited, on articles, books, and web
+pages by people and organizations. Not tested: Chicago notes-bibliography,
+`mla-strict`, `mla7`, and thesis, report, and archival entries.
 <!-- TODO(verify): Chicago and MLA overrides were checked on a small fixture with pdfLaTeX and Biber only; entry types beyond article, book, and online, and other biblatex-mla variants, were not tested. -->
 
 </details>
@@ -249,7 +282,7 @@ name, and date problems first; nothing is uploaded.
 
 ### Numbered styles: check delayed figures and tables
 
-In a style numbered by first citation (such as IEEE or the sample), OGE's
+In a style numbered by first citation (such as IEEE, the starter's), OGE's
 formatting checklist expects reference 1 to be the first citation in
 Chapter 1, and a caption's citation numbered where its figure or table
 appears. The abstract has no citations (manual §1.8).

@@ -89,6 +89,6 @@ result. Check the finished PDF as well.
   the file's details, not the file ({{cite:permissions-appendix}}).
 - **Chapter attributions** on each chapter's first page, and the Declaration
   of Co-Contribution for co-authored papers ({{cite:attribution-reuse}}).
-- **`preamble.tex`:** the citation style and extra packages, which can
-  override the class. The PDF's **Creator** property names the class version
+- **`metadata.tex` and `preamble.tex`:** the citation style (`citation-style`)
+  and extra packages, which can override the class. The PDF's **Creator** property names the class version
   ([changelog](../CHANGELOG.md)).

@@ -30,11 +30,11 @@ description: Plain meanings of the LaTeX words this guide uses, such as compile,
 | **front matter** | The pages before Chapter 1, such as the title page, contents, and abstract, numbered in Roman numerals. |
 | **LaTeX Workshop** | The free VS Code extension this guide uses: it compiles when you save and shows the PDF. |
 | **log** | The text file, `main.log`, where LaTeX writes every message as it compiles. The first error in it is the one to fix. |
-| `metadata.tex` | The file with your thesis settings: title, name, degree, department, committee, and dates. |
+| `metadata.tex` | The file with your thesis settings: title, name, degree, department, committee, dates, and citation style. |
 | **Overleaf** | A website for writing and compiling LaTeX in your browser, with nothing to install. |
 | **package** | An add-on that gives LaTeX new commands, loaded with a `\usepackage{...}` line in `preamble.tex`. |
 | **pdfLaTeX** | The engine this starter uses to make the PDF. |
-| `preamble.tex` | The file for extra packages and your citation style. |
+| `preamble.tex` | The file for extra packages and your `.bib` files. |
 | **reference list** | The list of sources at the end of your thesis, built from the sources you cite. |
 | `references.bib` | Your `.bib` file: the sources you can cite, one BibTeX entry each. |
 | **starter** | The thesis files you download from this toolkit: `main.tex`, the chapters, the settings, and the class. |
