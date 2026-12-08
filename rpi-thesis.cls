@@ -309,6 +309,14 @@
 % author, "title," year, arXiv:number in italics, with no URL.
 \def\rpi@cite@ieee{%
   \rpi@cite@load{style=ieee,isbn=false}%
+  % biblatex-ieee before v1.4 (2023 and older TeX Live, such as Linux
+  % distributions' packages) prints web pages without "Accessed:".
+  % biblatex reads the style at the end of the preamble, so check then.
+  \AtBeginDocument{\@ifundefined{ver@ieee.bbx}{}{%
+    \expandafter\@ifl@t@r\csname ver@ieee.bbx\endcsname{2023/01/01}{}{%
+      \ClassWarningNoLine{rpi-thesis}{Your TeX Live's IEEE citation style is
+        older than 2023, so web pages may print without "Accessed:" as OGE
+        expects. Update TeX Live, or compile on Overleaf}}}}%
   \DeclareSourcemap{\maps[datatype=bibtex]{%
     \map{\pernottype{online}\pernottype{www}\pernottype{electronic}%
       \step[fieldsource=doi,final]%
