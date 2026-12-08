@@ -9,6 +9,22 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.7 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.7`.
+
+**Changes your PDF?** No. A `metadata.tex` without a `degree` line now
+stops with "Missing degree" instead of printing Doctor of Philosophy.
+
+- **Degree is required:** leaving out `degree` no longer makes a doctoral
+  title page silently; the Settings builder says so too.
+- **AGENTS.md:** `\hypersetup` is for PDF properties only; links stay
+  black.
+- **The build helper** no longer gives a `\caption[...]` hint for an example
+  shown in a comment or verbatim block, and reads each file once.
+- **Cleanups:** the class shares one DOI rule across citation styles, and
+  `references.bib` says `\autocite`.
+
 ## 0.12.6 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.6`.

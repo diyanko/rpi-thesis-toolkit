@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/08 v0.12.6 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/08 v0.12.7 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -318,16 +318,14 @@
   \rpi@cite@load{style=ieee,isbn=false}%
   % biblatex-ieee before v1.4 (2023 and older TeX Live, such as Linux
   % distributions' packages) prints web pages without "Accessed:".
-  % biblatex reads the style at the end of the preamble, so check then.
+  % Checked at \begin{document}, once every package has loaded.
   \AtBeginDocument{\@ifundefined{ver@ieee.bbx}{}{%
     \expandafter\@ifl@t@r\csname ver@ieee.bbx\endcsname{2023/01/01}{}{%
       \ClassWarningNoLine{rpi-thesis}{Your TeX Live's IEEE citation style is
         older than 2023, so web pages may print without "Accessed:" as OGE
         expects. Update TeX Live, or compile on Overleaf}}}}%
-  \DeclareSourcemap{\maps[datatype=bibtex]{%
-    \map{\pernottype{online}\pernottype{www}\pernottype{electronic}%
-      \step[fieldsource=doi,final]%
-      \step[fieldset=url,null]\step[fieldset=urldate,null]}%
+  \rpi@cite@doionly
+  \DeclareSourcemap{\maps[datatype=bibtex]{%   biblatex adds these after the DOI map
     \map{\pertype{book}\pertype{mvbook}\pertype{proceedings}\pertype{mvproceedings}%
       \pertype{inproceedings}\pertype{conference}%
       \step[fieldset=series,null]}%
@@ -600,13 +598,13 @@
             \regex_extract_once:NnNT \c_rpi_caption_entry_regex {##1}
               \l_rpi_caption_match_seq
               {
-                \tl_set:Ne \l_rpi_caption_name_tl
+                \tl_set:Nx \l_rpi_caption_name_tl
                   {
                     \str_if_eq:eeTF { \seq_item:Nn \l_rpi_caption_match_seq { 2 } }
                       { figure } { \figurename } { \tablename }
                     \c_space_tl \seq_item:Nn \l_rpi_caption_match_seq { 3 }
                   }
-                \tl_set:Ne \l_rpi_caption_text_tl
+                \tl_set:Nx \l_rpi_caption_text_tl
                   { \seq_item:Nn \l_rpi_caption_match_seq { 4 } }
                 \regex_replace_all:NnN \c_rpi_caption_label_regex { }
                   \l_rpi_caption_text_tl
@@ -778,7 +776,7 @@
        true,~or~false,~in~lower~case.} }
 % Defaults
 \keys_set:nn { rpi/thesis }
-  { degree=doctoral, seal-file=assets/rpi-seal.jpg,
+  { seal-file=assets/rpi-seal.jpg,
     copyright-page=false, list-of-tables=auto, list-of-figures=auto,
     separate-citation-brackets=true }
 
@@ -1092,7 +1090,7 @@
 \RequirePackage[hidelinks,unicode]{hyperref}
 % Title, author, and language for screen readers and library catalogs, and
 % the class version (shown as "Creator"). Math in a title needs
-% \texorpdfstring (see the title comment in metadata.tex).
+% \texorpdfstring (see "Math in the title" in the guide's Going further page).
 \ExplSyntaxOn
 \AtBeginDocument
   {
