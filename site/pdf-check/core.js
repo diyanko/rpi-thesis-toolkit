@@ -379,6 +379,12 @@
       });
       line.text = text.replace(/\s+/g, " ").trim();
       line.x = line.runs[0].x;
+      // The widest gap between runs: table columns are set apart by more
+      // than a word space, which in a line of prose stays below the type size.
+      line.gap = line.runs.reduce(function (widest, run, k) {
+        var prev = line.runs[k - 1];
+        return prev ? Math.max(widest, run.x - (prev.x + prev.width)) : widest;
+      }, 0);
       line.right = Math.max.apply(null, line.runs.map(function (r) { return r.x + r.width; }));
       line.size = Math.max.apply(null, line.runs.map(function (r) { return r.size; }));
       line.y = Math.min.apply(null, line.runs.filter(function (r) { return r.size >= 0.9 * line.size; })
@@ -919,6 +925,8 @@
     // Body line spacing: the median baseline-to-baseline distance between
     // lines of body-size type on the pages from Chapter 1 on, leaving out
     // single-spaced lines (captions, tables, block quotes, references).
+    // Table rows (text set apart in columns) are not body text, so a long
+    // single-spaced table does not make the body look single spaced.
     // TODO(verify): single-pitch and pitch-floor are this project's choices.
     var spaced = [], single = 0, spacingPages = {};
     pages.forEach(function (p, index) {
@@ -926,6 +934,7 @@
       p.lines.forEach(function (line, k) {
         var next = p.lines[k + 1];
         if (!next || Math.abs(line.size - bodySize) > limits.headingSize || Math.abs(next.size - bodySize) > limits.headingSize) return;
+        if (line.gap >= line.size || next.gap >= next.size) return;
         var gap = line.y - next.y;
         if (gap <= 0) return;
         if (gap < limits.single) { single++; return; }
@@ -1064,7 +1073,11 @@
     // hyphens, or apostrophes, and short and small words (articles,
     // conjunctions, prepositions), which styles of Title Case treat
     // differently. Proper nouns make some Sentence-case entries look like
-    // Title Case, so a mix is reported only when both kinds are common.
+    // Title Case, so a mix is reported when both kinds are common, or when a
+    // few entries are plainly in the other case: Sentence case among Title
+    // Case, or Title Case with a capitalized verb or small word ("Is",
+    // "That", "With"), which a proper noun does not have.
+    var PLAIN_TITLE = /[^:;\u2013\u2014\s]\s+(?:Is|Are|Was|Were|Be|Has|Have|That|This|These|Those|Too|With|From|Into|For|And|The|Of|To|How|What|Why|When|Can|Does|Do)\b/;
     var SMALL = {};
     ("about above across after against along among around before behind below beneath beside besides between beyond " +
      "down during except from inside into like near onto outside over past since than that through throughout toward " +
@@ -1091,7 +1104,12 @@
     });
     var classified = cased.title.length + cased.sentence.length;
     var fewer = Math.min(cased.title.length, cased.sentence.length);
-    var mixedCase = fewer >= 3 && fewer >= 0.15 * classified;
+    var common = fewer >= 3 && fewer >= 0.15 * classified;
+    var plainTitle = cased.title.filter(function (entry) { return PLAIN_TITLE.test(LOWER_ENTRY.exec(entry.title)[1]); });
+    var fewTitle = !common && cased.sentence.length >= 3 && plainTitle.length > 0 && plainTitle.length < cased.sentence.length;
+    var fewSentence = !common && cased.title.length >= 3 && cased.sentence.length > 0 && cased.sentence.length < cased.title.length;
+    if (fewTitle) cased.title = plainTitle;
+    var mixedCase = common || fewTitle || fewSentence;
     var caseShows = [];
     if (mixedCase) {
       [["title", "Title Case"], ["sentence", "Sentence case"]].forEach(function (kind) {
@@ -1300,10 +1318,11 @@
     // The access date in a reference list numbered in square brackets, as
     // IEEE numbers it: "Accessed: Jan. 1, 2024." with a capital A, not
     // "accessed" or biblatex's default "visited on" (manual §3.4 p. 34: the
-    // access date in the style's own format).
+    // access date in the style's own format). An entry with a web address
+    // (not a DOI link) and no access date in any wording is flagged too.
     var MONTHS = "(?:[Jj]an|[Ff]eb|[Mm]ar|[Aa]pr|[Mm]ay|[Jj]un|[Jj]ul|[Aa]ug|[Ss]ep|[Oo]ct|[Nn]ov|[Dd]ec)";
     var LOWER_ACCESS = new RegExp("\\bvisited on\\b|(?:^|[\\s(,.;])accessed:?\\s+(?:on\\s+)?(?:[0-9]|" + MONTHS + ")");
-    var accessShows = [];
+    var accessShows = [], undatedCount = 0;
     if (numberedList) {
       refPages.forEach(function (index) {
         pages[index].lines.forEach(function (line) {
@@ -1311,15 +1330,32 @@
           if (m) accessShows.push(show(index, where(index) + ": \"" + sample(line.text, m.index, m[0].length) + "\".", line, "text", []));
         });
       });
+      var ref = null, undated = [];
+      var close = function () {
+        var text = ref && ref.text.replace(/https?:\/\/(?:dx\.)?doi\.org\/\S*/gi, "");
+        if (ref && /https?:\/\/|\bwww\./i.test(text) && !/\b(?:accessed|retrieved|visited on|cited)\b/i.test(ref.text)) undated.push(ref);
+      };
+      refPages.forEach(function (index) {
+        pages[index].lines.forEach(function (line) {
+          if (/^\[[0-9]{1,4}\]\s*\S/.test(line.text)) { close(); ref = { index: index, line: line, text: line.text }; }
+          else if (ref) ref.text += " " + line.text;
+        });
+      });
+      close();
+      undatedCount = undated.length;
+      undated.forEach(function (e) {
+        accessShows.push(show(e.index, where(e.index) + ": \"" + e.text.slice(0, 60) + "\" has a web address but no access date.", e.line, "text", []));
+      });
     }
     found.push({
-      id: "access-date", title: "Access dates written as the style writes them", rules: ["access-dates"],
+      id: "access-date", title: "Every web address has an access date, as the style writes it", rules: ["access-dates"],
       state: !anyText ? "unknown" : accessShows.length ? "check" : "ok",
       summary: !anyText ? NO_TEXT
         : !numberedList ? "No reference list numbered in square brackets ([1], [2], ...) was found, so its access dates were not looked at."
-        : accessShows.length ? plural(accessShows.length, "access date") + " written \"accessed\" or \"visited on\" in a reference list numbered in brackets. " +
-          "IEEE writes \"Accessed: Jan. 1, 2024.\" with a capital A; use the wording of your citation style."
-        : "No access date written \"accessed\" or \"visited on\" was found in the reference list.",
+        : accessShows.length ? [accessShows.length - undatedCount ? plural(accessShows.length - undatedCount, "access date") + " written \"accessed\" or \"visited on\"" : "",
+                                undatedCount ? plural(undatedCount, "web address", "web addresses") + " with no access date" : ""].filter(Boolean).join(" and ") +
+          " in the reference list. Every web address (not a DOI link) needs an access date; IEEE writes \"Accessed: Jan. 1, 2024.\" with a capital A. Use the wording of your citation style."
+        : "Every web address in the reference list has an access date, and none is written \"accessed\" or \"visited on\".",
       pages: firstFew(accessShows, 20),
       shows: accessShows.slice(0, 20)
     });
