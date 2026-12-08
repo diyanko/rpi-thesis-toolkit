@@ -1,0 +1,29 @@
+REFERENCES
+[1] A. Kumar, B. Singh, C. Wong, D. Ruiz, E. Okoye, F. Haas, and G. Ivanova, “Deep
+learning for example sensing,” IEEE Transactions on Geoscience and Remote Sensing,
+vol. 58, no. 4, pp. 2101–2115, April 2020.
+[2] J. Smith, K. Lee, et al, “A study of thin-film growth,” Journal of Applied Physics,
+vol. 12, pp. 101–118, 2021, doi: https://doi.org/10.5555/jap.2021.012.
+[3] M. Garcia and J. Lee, “Learning to Grasp Unknown Objects With a Soft Gripper,” in
+Proceedings of the IEEE International Conference on Robotics and Automation, Mon-
+treal, QC, Canada, 2019, pp. 101–108, IEEE.
+[4] National Aeronautics and Space Administration, “Earth observatory data.” [Online].
+Available: https://example.org/earth-observatory/data
+45
+[5] H. Kim, “Graph methods for sparse sensing,” arXiv preprint arXiv:2001.01234, 2020.
+[6] P. Rao, “Sensor arrays,” IEEE Sens. J., vol. 20, no. 1, pp. 112233, Jan. 2020.
+[7] J. Smith, Introduction to Example Systems, 3rd ed. Example Press, 2018.
+[9] R. Lopez, “Wireless links for rural areas,” in Proc. CHI Conf. Human Factors Comput.
+Syst., ser. CHI ’20, New York, NY: Association for Computing Machinery, 2020, pp. 1–12.
+[9] T. Wu, “A survey of sensing,” IEEE Access, vol. 8, pp. 1–9, Dec. 2020, doi:
+10.5555/access.2020.1. [Online]. Available: https://ieeexplore.example.org/document/1
+[10] S. Park, “Water data portal,” Accessed 2024-05-01. [Online]. Available: https://
+example.org/water
+[11] L. Chen, “Signal recovery,” IEEE Trans. Signal Process., vol. 70, pp. 55–60, Dec
+2022. DOI: 10.5555/tsp.2022.55
+[12] J. Smith, K. Lee, et al, “A study of thin-film growth,” Journal of Applied Physics,
+vol. 12, pp. 101–118, 2021.
+[13] Example Organization, “Water quality portal,” accessed: Jan. 5, 2024. [Online].
+Available: https://example.org/water-quality
+[14] P. Novak, “Sparse coding for example signals,” in Proc. Int. Conf. Mach. Learn.,
+2021, pp. 1–9. [Online]. Available: arxiv.org/abs/2101.00001

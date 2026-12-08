@@ -64,7 +64,7 @@ class BibCheck(unittest.TestCase):
     def setUpClass(cls):
         def dynamic(path, query):
             if path == '/test.html':
-                return (b'<script type="module">import * as api from "/bibcheck/core.js"; window.api = api;</script>', 'text/html')
+                return (b'<script type="module">import * as api from "/bibcheck/core.js"; import * as list from "/bibcheck/list.js"; window.list = list; window.api = api;</script>', 'text/html')
         cls.server = LocalServer(ROOT / 'site', dynamic)
         cls.browser = Chrome(find_chrome())
         cls.browser.open(cls.server.url + '/test.html')
@@ -712,6 +712,191 @@ class BibCheck(unittest.TestCase):
         self.assertIn('ghost', {f['key'] for f in self.check(tex=[{'text': '\\cite{ghost} \\verb|x|'}])['findings']})
 
 
+# A pasted reference list (site/bibcheck/list.js): (entry label, finding id)
+# for bibcheck_fixtures/ieee-list-mistakes.txt with the IEEE checks.
+LIST_MISTAKES = {
+    ('[1]', 'listEtAl'), ('[1]', 'listMonth'), ('[1]', 'listJournal'),
+    ('[2]', 'listDoiUrl'), ('[2]', 'listEtAlDot'), ('[2]', 'listEtAlNames'), ('[2]', 'listJournal'), ('[2]', 'listNoMonth'),
+    ('[3]', 'listTitleCase'), ('[3]', 'listConference'), ('[3]', 'listSponsor'),
+    ('[4]', 'listAccess'), ('[5]', 'listPreprint'), ('[6]', 'listArticleNumber'), ('[7]', 'listLocation'),
+    ('[9]', 'listGap'), ('[9]', 'listPublisher'), ('[9]', 'listSeries'), ('[9]', 'listUsa'),
+    ('[9]', 'listRepeatNumber'), ('[9]', 'listUrlDoi'),
+    ('[10]', 'listNumericDate'), ('[11]', 'listDoiCase'), ('[11]', 'listMonth'),
+    ('[12]', 'listRepeat'), ('[12]', 'listEtAlDot'), ('[12]', 'listEtAlNames'), ('[12]', 'listJournal'), ('[12]', 'listNoMonth'),
+    ('[13]', 'listAccessWord'), ('[14]', 'listArxivNote'),
+}
+# One clean IEEE journal article, as biblatex-ieee prints it.
+CLEAN = '[{n}] W. Chen and A. Patel, “Thin-film growth number {n} at low temperature,” IEEE Trans. Antennas Propag., vol. 69, no. 3, pp. 1201–1215, Mar. 2021. doi: 10.5555/tap.2021.{n}.'
+
+
+@unittest.skipUnless(find_chrome(), 'no Chrome or Chromium')
+class PastedList(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        def dynamic(path, query):
+            if path == '/test.html':
+                return (b'<script type="module">import * as list from "/bibcheck/list.js"; window.list = list;</script>', 'text/html')
+        cls.server = LocalServer(ROOT / 'site', dynamic)
+        cls.browser = Chrome(find_chrome())
+        cls.browser.open(cls.server.url + '/test.html')
+        cls.browser.evaluate("new Promise((resolve, reject) => { let n = 0; const poll = () => window.list ? resolve(true) : ++n > 100 ? reject(Error('module did not load')) : setTimeout(poll, 20); poll(); })")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.server.close()
+
+    def report(self, text, style='ieee'):
+        return self.browser.evaluate('list.checkList(' + json.dumps(text) + ', {style: ' + json.dumps(style) + '})')
+
+    def found(self, text, style='ieee'):
+        report = self.report(text, style)
+        return {(e['label'], f['id']) for e in report['entries'] for f in e['findings']} | \
+               {('list', f['id']) for f in report['findings'] if f['entry'] is None}
+
+    def ids(self, text, style='ieee'):
+        return {pair[1] for pair in self.found(text, style)}
+
+    def split(self, text):
+        return self.browser.evaluate('list.splitList(' + json.dumps(text) + ')')
+
+    def test_the_toolkits_own_ieee_list_has_no_findings(self):
+        for name in ('ieee-list-pdftotext.txt', 'ieee-list-layout.txt'):
+            with self.subTest(name=name):
+                text = (FIXTURE_DIR / name).read_text()
+                report = self.report(text)
+                self.assertEqual(report['findings'], [])
+                self.assertEqual([e['label'] for e in report['entries']], ['[' + str(n) + ']' for n in range(1, 15)])
+                self.assertEqual([e['type'] for e in report['entries']],
+                                 ['book', 'website', 'journal', 'journal', 'conference', 'book', 'website', 'preprint',
+                                  'other', 'unknown', 'chapter', 'journal', 'conference', 'journal'])
+                # Page numbers and the heading are left out; wrapped lines join.
+                self.assertTrue(report['entries'][11]['text'].endswith('Dec. 2020. doi: 10.5555/jap.2020.124301.'))
+                self.assertIn('Available: https://example.org/earth-observatory/data-and-images/long-path-to-wrap', report['entries'][6]['text'])
+                self.assertEqual(self.report(text, 'other')['findings'], [])
+
+    def test_each_ieee_mistake_is_found_under_its_entry(self):
+        text = (FIXTURE_DIR / 'ieee-list-mistakes.txt').read_text()
+        self.assertEqual(self.found(text), LIST_MISTAKES)
+        # Every list check is covered here or in the numbering test.
+        rules = self.browser.evaluate('import("/bibcheck/core.js").then(m => Object.keys(m.RULES.checks).filter(id => id.startsWith("list")))')
+        covered = {pair[1] for pair in LIST_MISTAKES} | {'listOrder', 'listNumberForm', 'listUnnumbered'}
+        self.assertEqual(set(rules), covered)
+        # Only the checks for every style with another style.
+        self.assertEqual({pair[1] for pair in self.found(text, 'other')}, {'listAccess', 'listGap', 'listRepeatNumber', 'listRepeat'})
+
+    def test_safe_suggestions(self):
+        report = self.report((FIXTURE_DIR / 'ieee-list-mistakes.txt').read_text())
+        suggested = {(e['label'], f['id']): (f.get('before'), f.get('after')) for e in report['entries'] for f in e['findings']}
+        self.assertEqual(suggested[('[1]', 'listJournal')], ('IEEE Transactions on Geoscience and Remote Sensing', 'IEEE Trans. Geosci. Remote Sens.'))
+        self.assertEqual(suggested[('[1]', 'listMonth')], ('April', 'Apr.'))
+        self.assertEqual(suggested[('[1]', 'listEtAl')][1], 'A. Kumar et al.')
+        self.assertEqual(suggested[('[2]', 'listDoiUrl')], ('doi: https://doi.org/10.5555/jap.2021.012', 'doi: 10.5555/jap.2021.012'))
+        self.assertEqual(suggested[('[3]', 'listConference')][1], 'Proc. IEEE Int. Conf. Robot. Automat.')
+        self.assertEqual(suggested[('[5]', 'listPreprint')], ('arXiv preprint arXiv:2001.01234, 2020', '2020, arXiv:2001.01234'))
+        self.assertEqual(suggested[('[6]', 'listArticleNumber')][1], 'Art. no. 112233')
+        self.assertEqual(suggested[('[9]', 'listUsa')], ('New York, NY', 'New York, NY, USA'))
+        self.assertEqual(suggested[('[10]', 'listNumericDate')], ('2024-05-01', 'May 1, 2024'))
+        self.assertEqual(suggested[('[11]', 'listMonth')], ('Dec', 'Dec.'))
+        self.assertEqual(suggested[('[13]', 'listAccessWord')], ('accessed:', 'Accessed:'))
+        for f in report['findings']:
+            self.assertTrue(f['title'] and f['fix'] and f['many'])
+            self.assertRegex(f['href'], r'^check-references\.html#checklist-pasted-list$')
+
+    def test_summary_counts_and_checklist(self):
+        report = self.report((FIXTURE_DIR / 'ieee-list-mistakes.txt').read_text())
+        self.assertEqual((report['flagged'], len(report['entries'])), (14, 14))
+        self.assertEqual(report['common'][0], {'many': 'journal names not abbreviated', 'count': 3})
+        text = self.browser.evaluate('list.checklist(list.checkList(' + json.dumps((FIXTURE_DIR / 'ieee-list-mistakes.txt').read_text()) + '))')
+        lines = text.splitlines()
+        self.assertEqual(len(lines), len(report['findings']))
+        self.assertIn('[1] Abbreviate the journal name: IEEE Trans. Geosci. Remote Sens.', lines)
+        self.assertIn('[7] Add the publisher’s city', lines)
+        self.assertIn('Whole list: Number the references [1], [2], [3]', self.browser.evaluate(
+            'list.checklist(list.checkList("1. A. B, “A title,” X, 2020.\\n2. C. D, “Other,” Y, 2021."))'))
+
+    def test_wrapped_lines_hyphens_and_page_numbers(self):
+        text = ('References\n[1] A. B, “A study of infor­\nmation,” Example, 2020.\n\f12\n'
+                '[2] C. D, “Other,” IEEE Trans-\nactions on Communi-\ncations, vol. 1, pp. 1–\n9, Jan. 2020.\nREFERENCES\n'
+                '[3] E. F, “A state-\nof-the-art review,” in Proc. Int. Conf. Mach. Learn., 2020, pp. 3–4.\n'
+                '[4] G. H. “Data.” Accessed: Jan. 5, 2024. [Online]. Available: https://example.org/a/\nlong-path?x=1\n'
+                '[5]\nI. J, “Label on its own line,” Example, 2021.\r\n[6] K. L, “The ﬁrst eﬀect,” Example, 2021.')
+        entries = [e['text'] for e in self.split(text)['entries']]
+        self.assertEqual(entries[0], 'A. B, “A study of information,” Example, 2020.')
+        self.assertEqual(entries[1], 'C. D, “Other,” IEEE Transactions on Communications, vol. 1, pp. 1–9, Jan. 2020.')
+        self.assertEqual(entries[2], 'E. F, “A state-of-the-art review,” in Proc. Int. Conf. Mach. Learn., 2020, pp. 3–4.')
+        self.assertTrue(entries[3].endswith('Available: https://example.org/a/long-path?x=1'))
+        self.assertEqual(entries[4], 'I. J, “Label on its own line,” Example, 2021.')
+        self.assertEqual(entries[5], 'K. L, “The first effect,” Example, 2021.')
+        self.assertEqual(self.split('[1] A. B, “Infor\u00ad  \nmation,” X, 2020.\nxii\n[2] C. D, “Civil works,” Y,\ncivil\n2021.')['entries'][1]['text'],
+                         'C. D, “Civil works,” Y, civil 2021.')
+        self.assertEqual(self.split('[1] A. B, “Infor\u00ad  \nmation,” X, 2020.')['entries'][0]['text'], 'A. B, “Information,” X, 2020.')
+        # Part of a list: the first number may be any number.
+        self.assertEqual([e['label'] for e in self.split('7. A. B, “T,” X, 2020.\n8. C. D, “U,” Y, 2021.')['entries']], ['7.', '8.'])
+        self.assertEqual(self.split('Chapter 7 text\n[1] A. B, “T,” X, 2020.\n[2] C. D, “U,” Y, 2021.')['skipped'], ['Chapter 7 text'])
+        # The start of each entry, for the jump in the box.
+        split = self.split(text)
+        self.assertTrue(text[split['entries'][1]['start']:].startswith('[2] C. D'))
+
+    def test_other_number_forms_and_unnumbered_lists(self):
+        dots = ('1. A. B, “First title,” Example, 2020.\n2. C. D, “Second title,” Example, vol. 3, Dec.\n2019. [Online]. Available: x\n'
+                '3) not a label\n3. E. F, “Third title,” Example, 2021.')
+        split = self.split(dots)
+        self.assertEqual((split['form'], [e['label'] for e in split['entries']]), ('dot', ['1.', '2.', '3.']))
+        self.assertIn('2019. [Online]', split['entries'][1]['text'])
+        parens = self.split('1) A. B, “First,” X, 2020.\n2) C. D, “Second,” Y, 2021.')
+        self.assertEqual((parens['form'], len(parens['entries'])), ('paren', 2))
+        word = self.split('[1]\tA. B, “First,” X, 2020.\n[2]\tC. D, “Second,” Y, 2021.')
+        self.assertEqual(word['entries'][0]['text'], 'A. B, “First,” X, 2020.')
+        lines = self.split('Smith, J. (2020). A title. Journal, 1, 1-2.\nJones, K. (2021). Web page. https://example.org/a\n')
+        self.assertEqual((lines['form'], lines['paragraphs'], len(lines['entries'])), (None, False, 2))
+        paragraphs = self.split('Smith, J. (2020). A long title\nthat wraps. Journal, 1, 1-2.\n\nJones, K. (2021). Web page.\nhttps://example.org/a\n')
+        self.assertEqual((paragraphs['paragraphs'], len(paragraphs['entries'])), (True, 2))
+        self.assertEqual(self.found('Jones, K. (2021). Web page. https://example.org/a\nLee, P. (2020). Other.', 'other'), {('#1', 'listAccess')})
+        self.assertIn(('list', 'listUnnumbered'), self.found('Jones, K. (2021). Web page.\nLee, P. (2020). Other.'))
+        self.assertIn(('list', 'listNumberForm'), self.found(dots))
+        self.assertNotIn(('list', 'listNumberForm'), self.found(dots, 'other'))
+
+    def test_numbering_gaps_repeats_and_order(self):
+        clean = '\n'.join(CLEAN.format(n=n) for n in (1, 2, 4, 4, 3))
+        self.assertEqual(self.found(clean), {('[4]', 'listGap'), ('[4]', 'listRepeatNumber'), ('[4]', 'listRepeat'), ('[3]', 'listOrder')})
+        gap = next(f for f in self.report(clean)['findings'] if f['id'] == 'listGap')
+        self.assertEqual(gap['title'], 'Check the numbering: [3] is missing before this entry')
+        self.assertEqual(self.found('\n'.join(CLEAN.format(n=n) for n in (5, 6, 7))), set())   # part of a list
+
+    def test_no_false_positives_on_correct_ieee_forms(self):
+        ok = [
+            'J. K. Author, “Name of paper,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, May 2020.',
+            'J. K. Author, “Paper in June,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, June 2020.',   # TODO(verify) in RULES.list
+            'J. K. Author, “Name of paper,” IEEE Access, vol. 8, Sept. 2020, Art. no. 123456.',
+            'J. K. Author, “A survey of Bayesian methods for Gaussian processes in New York City,” Nature, vol. 1, pp. 1–9, Jan. 2020.',
+            'J. K. Author, “Name of paper,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), Las Vegas, NV, USA, Jun. 2016, pp. 770–778.',
+            'J. K. Author, “Name of paper,” J. Appl. Phys., vol. 127, no. 12, pp. 124 301–124 312, Dec. 2020.',
+            'J. K. Author et al., “Name of paper,” J. Appl. Phys., vol. 1, no. 2, pp. 3–9, Mar. 2020, doi: 10.5555/x.1.',
+            'A. One, B. Two, C. Three, D. Four, E. Five, and F. Six, “Six authors,” Nature, vol. 1, pp. 1–2, Feb. 2021.',
+            'J. K. Author, “The March of progress in 2020,” Nature, vol. 1, pp. 1–2, Feb. 2021.',
+            'J. K. Author, “LoRa and IoT for LaTeX users with GPU clusters,” Nature, vol. 1, pp. 1–2, Feb. 2021.',
+            'J. K. Author, Title of His Published Book, xth ed. City of Publisher, ST, USA: Abbrev. of Publisher, year.',
+            'J. K. Author, Title of Book. London, U.K.: Example Press, 2020, ser. Lecture Notes in Example Science.',
+            'J. K. Author, “Title of chapter in the book,” in Title of His Published Book, X. Editor, Ed. City of Publisher, Country: Abbrev. of Publisher, 2020, ch. 2, pp. 1–9.',
+            'J. K. Author, “Name of paper,” presented at the Annu. Meeting Example Soc., Troy, NY, USA, Oct. 2019.',
+            'J. K. Author. “Name of page.” Example Site. Accessed: Jan. 1, 2024. [Online]. Available: https://example.org/page',
+            'J. K. Author, “Name of paper,” 2020, arXiv:2001.01234.',
+            'J. K. Author, “Preprint servers and first published results,” Nature, vol. 1, pp. 1–2, Feb. 2021.',
+            'J. K. Author, “Name of paper,” Nature, vol. 1, pp. 1–2, Feb. 2021. [Online]. Available: https://doi.org/10.5555/abc',
+        ]
+        text = '\n'.join('[' + str(n) + '] ' + line for n, line in enumerate(ok, 1))
+        found = self.found(text)
+        # The doi.org link is the one IEEE point here; no access date is asked for a DOI.
+        self.assertEqual(found, {('[18]', 'listDoiUrl')})
+
+    def test_unclear_entries_get_only_generic_checks(self):
+        found = self.ids('[1] Something without a clear form, Example Society Proceedings of Things and Stuff, 2020.\n'
+                         '[2] Another one, https://example.org/x, 2020.')
+        self.assertEqual(found, {'listAccess'})
+        self.assertEqual(self.report('')['entries'], [])
+
+
 @unittest.skipUnless(find_chrome(), 'no Chrome or Chromium')
 class PageControls(unittest.TestCase):
     @classmethod
@@ -950,6 +1135,85 @@ class PageControls(unittest.TestCase):
         self.assertTrue(self.js("document.activeElement === document.querySelector('[data-bib]')"))
         self.assertEqual(self.js("(b => b.selectionEnd - b.selectionStart)(document.querySelector('[data-bib]'))"),
                          len(self.js("document.querySelector('[data-bib]').value")))
+
+    def list_mode(self):
+        self.js("(r => { r.checked = true; r.dispatchEvent(new Event('change')); })(document.querySelector('input[name=bibcheck-mode][value=list]')); true")
+
+    def run_list(self, text):
+        self.js("document.querySelector('[data-list]').value = " + json.dumps(text) + "; document.querySelector('[data-list-run]').click(); true")
+        self.wait("document.querySelector('[role=status]').getAttribute('data-state') !== 'working'")
+
+    def test_paste_mode_lists_points_by_entry_and_copies_a_checklist(self):
+        self.paste(BOOK.replace('An example', 'A & B'))
+        self.run_check()
+        self.list_mode()
+        self.assertTrue(self.js("document.querySelector('[data-bib-input]').hidden"))
+        self.assertFalse(self.js("document.querySelector('[data-list-input]').hidden"))
+        self.assertEqual(self.text(), '')
+        text = ('REFERENCES\n[1] A. Kumar, “Deep learning for sensing,” IEEE Transactions on Geoscience and Remote\nSensing, vol. 58, no. 4, pp. 1–9, April 2020.\n'
+                '45\n[2] W. Chen, “Thin-film growth,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, Mar. 2021.\n'
+                '[3] J. Lee, “Ocean data,” IEEE Trans. Geoscience and Remote Sensing, vol. 3, no. 1, pp. 5–8, Jan. 2019.')
+        self.run_list(text)
+        self.assertEqual(self.js("document.querySelector('[role=status]').getAttribute('data-state')"), 'done')
+        self.assertIn('2 of 3 references need a look; most common: journal names not abbreviated (2).', self.status())
+        self.assertTrue(self.js("document.activeElement === document.querySelector('[data-results] h2')"))
+        headings = self.js("[...document.querySelectorAll('[data-results] h3')].map(h => h.textContent)")
+        self.assertEqual(len(headings), 2)
+        self.assertTrue(headings[0].startswith('[1] A. Kumar, “Deep learning for sensing,”'))
+        self.assertTrue(headings[1].startswith('[3] J. Lee'))
+        self.assertIn('IEEE Trans. Geosci. Remote Sens.', self.text())
+        self.assertIn('Not checked:', self.text())
+        self.assertTrue(self.js("document.querySelector('[data-results] a[href*=\"ieeeauthorcenter\"]') !== null"))
+        # The entry number selects the entry in the box.
+        self.js("document.querySelector('[data-results] h3 .bibcheck-line').click(); true")
+        start, end = self.js("(b => [b.selectionStart, b.selectionEnd])(document.querySelector('[data-list]'))")
+        self.assertTrue(text[start:end].startswith('[1] A. Kumar'))
+        self.assertTrue(text[start:end].endswith('April 2020.'))
+        copied = self.js("""new Promise(resolve => {
+            Object.defineProperty(navigator, 'clipboard', {value: {writeText: text => { resolve(text); return Promise.resolve(); }}, configurable: true});
+            document.querySelector('[data-list-copy]').click();
+        })""")
+        self.assertEqual(copied.splitlines(), ['[1] Abbreviate the journal name: IEEE Trans. Geosci. Remote Sens.', '[1] Abbreviate the month: Apr.',
+                                               '[3] Abbreviate the journal name: IEEE Trans. Geosci. Remote Sens.'])
+        self.wait("/Copied a checklist of 3 points/.test(document.querySelector('[role=status]').textContent)")
+        # New text or style makes the results stale; Clear empties the box.
+        self.js("document.querySelector('[data-list]').dispatchEvent(new Event('input')); true")
+        self.assertEqual(self.text(), '')
+        self.assertIn('Check the list again', self.status())
+        self.js("document.querySelector('[data-list-clear]').click(); true")
+        self.assertEqual(self.js("document.querySelector('[data-list]').value"), '')
+        self.assertTrue(self.js("document.activeElement === document.querySelector('[data-list]')"))
+
+    def test_paste_mode_other_style_clean_empty_and_fallback_copy(self):
+        self.list_mode()
+        self.js("document.querySelector('[data-list-run]').click(); true")
+        self.assertIn('Paste your reference list', self.status())
+        self.run_list('REFERENCES\n12\n')
+        self.assertIn('No references found', self.status())
+        self.run_list(CLEAN.format(n=1) + '\n' + CLEAN.format(n=2))
+        self.assertIn('Looks fine', self.text())
+        self.assertIn('No problems found in 2 references', self.status())
+        self.js("document.querySelector('input[name=bibcheck-list-style][value=other]').click(); true")
+        self.run_list('Smith, J. (2020). A title. Journal, 1, 1-2.\nJones, K. (2021). Web page. https://example.org/a')
+        self.assertIn('each line counts as one reference', self.text())
+        self.assertIn('Only the checks for every style ran', self.text())
+        self.assertIn('#2 Jones, K.', self.text())
+        self.js("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); document.querySelector('[data-list-copy]').click(); true")
+        self.wait("/is selected below/.test(document.querySelector('[role=status]').textContent)")
+        self.assertEqual(self.js("getSelection().toString()").strip(), '#2 Add the date you accessed this URL')
+        self.js("(r => { r.checked = true; r.dispatchEvent(new Event('change')); })(document.querySelector('input[name=bibcheck-mode][value=bib]')); true")
+        self.assertEqual(self.text(), '')
+        self.assertFalse(self.js("document.querySelector('[data-bib-input]').hidden"))
+
+    def test_paste_example_and_link_to_the_paste_mode(self):
+        self.browser.open(self.server.url + '/test.html?from=toolbox#paste')
+        self.wait("!document.querySelector('[data-bibcheck]').hidden")
+        self.assertFalse(self.js("document.querySelector('[data-list-input]').hidden"))
+        self.js("document.querySelector('[data-list-example]').click(); true")
+        self.wait("document.querySelector('[role=status]').getAttribute('data-state') === 'done'")
+        for expected in ('List only the first author', 'Write the DOI without the link', 'Add the date you accessed this URL',
+                         'Write the preprint as year, arXiv:number', 'Add the publisher’s city', 'Add USA after the state'):
+            self.assertIn(expected, self.text())
 
     def test_javascript_disabled_leaves_checklist_route(self):
         self.browser.call('Emulation.setScriptExecutionDisabled', value=True)

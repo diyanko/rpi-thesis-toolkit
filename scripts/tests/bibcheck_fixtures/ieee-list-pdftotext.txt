@@ -1,0 +1,40 @@
+REFERENCES
+[1] L. Lamport, LaTeX: A Document Preparation System, 2nd ed. Reading, MA, USA:
+Addison-Wesley, 1994.
+[2] Rensselaer Polytechnic Institute. “Submit your thesis / dissertation,” Accessed: Oct. 14,
+2026. [Online]. Available:
+https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation
+[3] W. Chen, A. Patel, and C. Okafor, “Thin-film growth of gallium nitride at low
+temperature,” IEEE Trans. Antennas Propag., vol. 69, no. 3, pp. 1201–1215, Mar. 2021.
+doi: 10.5555/tap.2021.0012.
+[4] A. Alpha et al., “A survey of sensor networks for bayesian inference in monte carlo
+methods,” IEEE Access, vol. 10, Sep. 2022, Art. no. 123456. doi:
+10.5555/access.2022.123456.
+[5] M. Garcia and J. Lee, “Learning to grasp unknown objects with a soft gripper,” in Proc.
+IEEE Int. Conf. Robot. Automat. (ICRA), Montreal, QC, Canada, May 2019, pp. 101–108.
+doi: 10.5555/icra.2019.101.
+[6] J. Smith and K. Brown, Introduction to Example Systems, 3rd ed. Troy, NY, USA: Example
+Press, 2018.
+[7] National Aeronautics and Space Administration. “Earth observatory data,” Accessed:
+Dec. 5, 2024. [Online]. Available:
+https://example.org/earth-observatory/data-and-images/long-path-to-wrap
+[8] H. Kim, “Graph methods for sparse sensing,” 2020, arXiv:2001.01234.
+[9] R. Jones, “Studies of example materials,” Ph.D. dissertation, Rensselaer Polytechnic
+Institute, Troy, NY, USA, 2017.
+[10] T. Nguyen, “A test report on wave propagation,” Example Laboratory, Boston, MA, USA,
+EX-15-3, Jun. 2015.
+[11] L. Wu, “Sensors in practice,” in Handbook of Example Sensing, M. Park, Ed., London,
+U.K.: Example Press, 2016, pp. 45–67.
+[12] S. O’Neil and J. Müller, “Measuring the thermal-conductivity of nanostructured silicon
+membranes under cryogenic conditions for quantum devices,” J. Appl. Phys., vol. 127,
+no. 12, pp. 124 301–124 312, Dec. 2020. doi: 10.5555/jap.2020.124301.
+
+5
+
+6
+[13] K. Ito, P. Rao, A. Silva, P. Novak, O. Haddad, and F. Larsen, “Low-power LoRa links for
+IoT sensing in rural areas,” in Proc. Int. Conf. Embedded Wireless Syst. Netw. (EWSN),
+Rennes, France, Sep. 2023, pp. 12–19.
+[14] J. Park, “Signal recovery with Fourier methods,” Nature, vol. 601, pp. 55–60, Jan. 2024.
+doi: 10.5555/nature.2024.55.
+
