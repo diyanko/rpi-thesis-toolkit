@@ -169,6 +169,26 @@
       return n ? { state: state, text: n + " " + TALLY[state][n === 1 ? 0 : 1] } : null;
     }).filter(Boolean);
   }
+  // One reason, said once: when three or more points could not be told for the
+  // same reason (a scanned PDF has no text for any of them), they show as one
+  // point listing their titles, in the page, the summary and the printout.
+  // The counts still count each point.
+  var SAME_REASON = 3;
+  function collapse(found) {
+    var by = {};
+    found.forEach(function (f) { if (f.state === "unknown") (by[f.summary] = by[f.summary] || []).push(f); });
+    var done = {};
+    return found.reduce(function (out, f) {
+      var same = f.state === "unknown" ? by[f.summary] : null;
+      if (!same || same.length < SAME_REASON) { out.push(f); return out; }
+      if (done[f.summary]) return out;
+      done[f.summary] = true;
+      out.push({ state: "unknown", merged: true, title: same.length + " points, for one reason", summary: f.summary,
+                 pages: same.map(function (g) { return g.title + (g.rules && g.rules.length ? " (Manual " + citation(g.rules) + ")" : ""); }),
+                 rules: [], shows: [] });
+      return out;
+    }, []);
+  }
   function item(f) {
     var node = element("li", "pdf-check-item is-" + f.state);
     var head = element("p", "pdf-check-head");
@@ -179,7 +199,8 @@
     if (f.coverage) node.appendChild(element("p", "pdf-check-coverage", f.coverage));
     if (f.pages.length) {
       var details = element("details");
-      details.appendChild(element("summary", "", "Details (" + f.pages.length + ")"));
+      if (f.merged) details.open = true;   // the list is the point
+      details.appendChild(element("summary", "", (f.merged ? "Points (" : "Details (") + f.pages.length + ")"));
       var pagesList = element("ul");
       f.pages.slice(0, 50).forEach(function (text) { pagesList.appendChild(element("li", "", text)); });
       if (f.pages.length > 50) pagesList.appendChild(element("li", "", "and " + (f.pages.length - 50) + " more (all are in the printout)"));
@@ -201,7 +222,7 @@
       row.appendChild(open);
       node.appendChild(row);
     }
-    node.appendChild(source(f, true));
+    if (!f.merged) node.appendChild(source(f, true));
     return node;
   }
   function showResults(found, name) {
@@ -232,9 +253,10 @@
     overview.appendChild(actions);
     results.appendChild(overview);
     GROUPS.forEach(function (group) {
-      var these = ordered(found).filter(function (f) { return group.states.indexOf(f.state) >= 0; });
+      var count = found.filter(function (f) { return group.states.indexOf(f.state) >= 0; }).length;
+      var these = ordered(collapse(found)).filter(function (f) { return group.states.indexOf(f.state) >= 0; });
       if (!these.length) return;
-      results.appendChild(element("h3", "", group.title + " (" + these.length + ")"));
+      results.appendChild(element("h3", "", group.title + " (" + count + ")"));
       var list = element("ul", "pdf-check-list");
       list.setAttribute("role", "list");
       these.forEach(function (f) { list.appendChild(item(f)); });
@@ -516,10 +538,11 @@
       ", an unofficial, community-made tool.";
   }
   function summary(found) {
-    var points = ordered(found).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).map(function (f) {
+    var points = ordered(collapse(found)).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).map(function (f) {
+      var keep = f.merged ? f.pages.length : PLACES;   // a merged point lists every title
       return { head: STATES[f.state] + ": " + f.title + ". " + f.summary +
                      (f.rules && f.rules.length ? " (Manual " + citation(f.rules) + ")" : ""),
-               places: f.pages.slice(0, PLACES).concat(f.pages.length > PLACES ? ["and " + (f.pages.length - PLACES) + " more"] : []) };
+               places: f.pages.slice(0, keep).concat(f.pages.length > keep ? ["and " + (f.pages.length - keep) + " more"] : []) };
     });
     var fine = found.filter(function (f) { return f.state === "ok"; }).map(function (f) { return f.title; });
     return { points: points, fine: fine };
@@ -570,7 +593,7 @@
       sheet.appendChild(lead);
     }
     // In full: what to look at, then what looks right or informs, one line each.
-    ordered(found).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).forEach(function (f) {
+    ordered(collapse(found)).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).forEach(function (f) {
       var part = element("section");
       part.appendChild(element("h2", "", STATES[f.state] + ": " + f.title));
       part.appendChild(element("p", "", f.summary));
@@ -580,7 +603,7 @@
         f.pages.forEach(function (text) { list.appendChild(element("li", "", text)); });
         part.appendChild(list);
       }
-      part.appendChild(source(f, false));
+      if (!f.merged) part.appendChild(source(f, false));
       sheet.appendChild(part);
     });
     ["ok", "info"].forEach(function (state) {

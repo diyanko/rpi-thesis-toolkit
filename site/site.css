@@ -668,7 +668,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    stacked on phones (Get started, Toolbox, Help, Contribute). */
 .guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 1.6rem 0 2.2rem; padding: 0; }
 .guide-content .action-rows .help-card { display: flex; align-items: center; gap: 20px; padding: 12px 18px; }
-.action-rows .help-card h3 { margin: 0 0 2px; font-size: 1.15rem; }
+.action-rows .help-text > :is(h2, h3, h4) { margin: 0 0 2px; font-size: 1.15rem; }   /* the build sets the level */
 .action-rows .help-text { flex: 1 1 auto; min-width: 0; }
 .action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
 .action-rows .help-action { flex: none; min-width: 14rem; }   /* one button column on every page (ui_check) */
@@ -1797,7 +1797,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 @keyframes loop-in-early { 0%, 15%, 96%, 100% { opacity: 0; } 25%, 95% { opacity: 1; } }
 @keyframes loop-out-late { 0%, 50%, 96%, 100% { opacity: 1; } 60%, 95% { opacity: 0; } }
 @keyframes loop-in-late { 0%, 50%, 96%, 100% { opacity: 0; } 60%, 95% { opacity: 1; } }
-@keyframes loop-go { 0%, 28%, 48%, 100% { transform: none; opacity: 0.6; } 34%, 42% { transform: translateX(6px); opacity: 1; } }
+@keyframes loop-go { 0%, 28%, 48%, 100% { transform: none; } 34%, 42% { transform: translateX(6px); } }   /* moves only: fading text would drop below AA */
 @keyframes loop-down-early { 0%, 15%, 96%, 100% { transform: none; } 25%, 95% { transform: translateY(var(--row)); } }
 @keyframes loop-up-early { 0%, 15%, 96%, 100% { transform: none; } 25%, 95% { transform: translateY(calc(-1 * var(--row))); } }
 @keyframes loop-down-late { 0%, 50%, 96%, 100% { transform: none; } 60%, 95% { transform: translateY(var(--row)); } }
@@ -2262,8 +2262,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .settings-page .tp-seal {   /* a circle 0.25 of the text width (468pt); pushed down like \vfill */
   display: grid; place-items: center; flex: none;
   width: calc(100cqw * 117 / 612); height: calc(100cqw * 117 / 612); margin-top: auto;
-  border: 1px dashed var(--line-strong); border-radius: 50%;
-  color: var(--muted); font-size: calc(100cqw * 8 / 612);
+  border: 1px dashed var(--page-muted); border-radius: 50%;
+  color: var(--page-muted); font-size: calc(100cqw * 8 / 612);   /* page-* colors: the paper stays light in dark mode */
 }
 .settings-page .tp-seal + p { margin-top: calc(100cqw * 20 / 612); }
 .settings-page[hidden], .settings-page-full[hidden] { display: none; }   /* the sketch switch hides it */

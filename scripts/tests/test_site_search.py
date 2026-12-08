@@ -7,8 +7,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import PAGE_BUDGET, page_weight, validate_search
-from build_site import write_llms
+from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate_search
+from build_site import Site, write_llms
 from types import SimpleNamespace
 
 
@@ -92,6 +92,31 @@ class PageWeight(unittest.TestCase):
             page = root / "guide/a.html"
             page.write_text('<link rel="stylesheet" href="../site.css"><script src="../search.js" defer></script>')
             self.assertEqual(page_weight(page), len(page.read_bytes()) + 1500)
+
+
+class HeadingOutline(unittest.TestCase):
+    def skips(self, html):
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "page.html"
+            page.write_text(html)
+            return PageLinks(page).skips
+
+    def test_a_skipped_level_fails_and_a_step_back_up_is_fine(self):
+        self.assertEqual(self.skips("<h1>T</h1><h3>Card</h3>"), ["h1 to h3"])
+        self.assertEqual(self.skips("<h1>T</h1><h2>A</h2><h3>B</h3><h2>C</h2>"), [])
+
+    def test_scroll_regions_on_the_page_need_their_own_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "page.html"
+            region = '<div role="region" aria-label="Wide table">x</div>'
+            page.write_text(region + region + "<dialog>" + region + "</dialog>")
+            self.assertEqual(PageLinks(page).regions, ['"Wide table"', '"Wide table"'])
+
+    def test_card_titles_take_the_level_under_the_heading_above(self):
+        card = '<div class="help-text"><h3>Card</h3></div>'
+        html = Site.card_headings(card + "<h2>Section</h2>" + card + "<h3>Part</h3>" + card)
+        self.assertEqual(re.findall(r"<h(\d)>", html), ["2", "2", "3", "3", "4"])
+        self.assertEqual(self.skips("<h1>T</h1>" + html), [])
 
 
 class ExampleLinks(unittest.TestCase):

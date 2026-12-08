@@ -911,6 +911,23 @@ class Site:
         return html
 
     @staticmethod
+    def card_headings(html):
+        """A card's title (`<div class="help-text"><h3>`) takes the level under the
+        heading above its cards, so a list of cards right under the page title has
+        h2 titles and the outline never skips a level (site_checks fails a skip)."""
+        level = 1   # the page title, in the template
+
+        def fix(match):
+            nonlocal level
+            if match["plain"]:
+                level = int(match["plain"])
+                return match[0]
+            depth = min(level + 1, 6)
+            return f'<div class="help-text"><h{depth}>{match["title"]}</h{depth}>'
+
+        return re.sub(r'<div class="help-text"><h3>(?P<title>.*?)</h3>|<h(?P<plain>[1-6])[\s>]', fix, html, flags=re.S)
+
+    @staticmethod
     def diagrams(html):
         """Each diagram from docs/diagrams/ becomes a figure with a "View larger"
         link under it that shows the drawing large on the same page (viewer_dialog).
@@ -959,9 +976,10 @@ class Site:
             # The alt text's first clause ("Chapter 1 after step 1") is also the
             # visible caption, so similar pictures side by side can be told apart.
             caption = re.match(r"(.+?)[.:](?:\s|$)", alt)
+            label = f"PDF example: {caption[1] if caption else name}, scroll sideways if needed"   # unique per page
             caption = f"<figcaption>{escape(caption[1])}</figcaption>" if caption else ""
             return (f'<figure class="shot"><div class="shot-scroll" tabindex="0" role="region" '
-                    f'aria-label="PDF example, scroll sideways if needed"><img src="{src}" alt="{escape(alt)}" '
+                    f'aria-label="{escape(label)}"><img src="{src}" alt="{escape(alt)}" '
                     f'width="{size["width"]}" height="{size["height"]}" loading="lazy"></div>{caption}</figure>')
 
         def looks_like(match):
@@ -1269,6 +1287,7 @@ class Site:
                     if not address.scheme and not address.netloc:
                         target = posixpath.normpath(posixpath.join(posixpath.dirname(here), address.path))
                         self.search_tasks.append((target, address.fragment, SearchText(label).text))
+            body = self.card_headings(body)
             body = self.diagrams(body)
             body = self.pictures(body, source, here)
             body = responsive_tables(body)

@@ -162,11 +162,26 @@ class PageLinks(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.links, self.ids, self.duplicates = [], set(), set()
-        self.canonicals, self.robots = [], []
+        self.canonicals, self.robots, self.skips, self.regions = [], [], [], []
+        self.level = 0   # the last heading level seen; each heading goes at most one deeper
+        self.in_dialog = False
         self.feed(path.read_text(encoding="utf-8"))
+
+    def handle_endtag(self, tag):
+        if tag == "dialog":
+            self.in_dialog = False
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
+        if re.fullmatch(r"h[1-6]", tag):
+            level = int(tag[1])
+            if level > self.level + 1:
+                self.skips.append(f"h{self.level} to h{level}" if self.level else f"starts at h{level}")
+            self.level = level
+        if tag == "dialog":
+            self.in_dialog = True
+        if attributes.get("role") == "region" and not self.in_dialog:   # page scroll boxes; a dialog shows alone
+            self.regions.append(f'"{attributes.get("aria-label", "")}"')
         if tag == "link" and "canonical" in attributes.get("rel", "").split():
             self.canonicals.append(attributes.get("href", ""))
         if tag == "meta" and attributes.get("name", "").lower() in {"robots", "googlebot"}:
@@ -245,6 +260,12 @@ def validate(destination, beside=(), search=()):
             errors.append(f"{name}: loads {weight // 1024} KB of HTML, scripts and styles before it is "
                           f"usable, over the {PAGE_BUDGET // 1024} KB budget (PAGE_BUDGET in "
                           "scripts/site_checks.py); load the extra only when it is used")
+        for skip in parse(page).skips[:3]:   # screen readers list headings as an outline: no level is skipped
+            errors.append(f"{name}: a heading jumps from {skip}; use the next level down "
+                          "(a card heading follows the heading above its cards)")
+        for region in sorted({r for r in parse(page).regions if parse(page).regions.count(r) > 1})[:3]:
+            errors.append(f"{name}: two scroll regions share the name {region}; screen readers list "
+                          "them by name, so give each its own aria-label")
         for duplicate in sorted(parse(page).duplicates):
             errors.append(f"{name}: the id {duplicate!r} is used more than once")
         for link in parse(page).links:
