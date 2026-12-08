@@ -13,6 +13,10 @@ description: Get the newest formatting for a thesis or dissertation by replacing
 
 <p class="tool-actions"><a class="button" data-icon="download" href="https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls">Download the newest rpi-thesis.cls</a></p>
 
+<p class="release-meta" data-newest-version>The newest version and what changed are in the <a href="../CHANGELOG.md">changelog</a>.</p>
+
+<figure class="loop" id="loop-class"><input class="loop-pause visually-hidden" type="checkbox" id="loop-class-pause" aria-label="Pause the animation"><div class="loop-bar"><label class="loop-play paper-button paper-button-sm" for="loop-class-pause" aria-hidden="true"><span>Pause</span><span>Play</span></label></div><div class="loop-stage" aria-hidden="true"><div class="loop-file"><span class="loop-name">rpi-thesis.cls</span><code>version <span class="loop-swap"><span>0.10.3</span><span>0.11.0</span></span></code><i></i><i></i></div><span class="loop-arrow">compile</span><div class="loop-page"><span class="loop-name">main.pdf</span><span class="loop-head">1. INTRODUCTION</span><i></i><i></i><span class="loop-name loop-swap"><span>made with 0.10.3</span><span>made with 0.11.0</span></span></div></div><figcaption><em>In words:</em> replace one file and compile; your words stay the same, and the formatting comes from the new class.</figcaption></figure>
+
 ## Before you update
 
 1. **Find your version.** Drop your PDF into [Check your PDF](check-pdf.md):
@@ -41,7 +45,7 @@ Close to a deadline? Update only if a change fixes something that affects you.
    ([Overleaf: downloading a project](https://docs.overleaf.com/managing-projects-and-files/downloading-a-project)).
    Overleaf's **History** keeps older versions too, but only recent ones on
    the free plan.
-2. Click **Upload**, choose the new `rpi-thesis.cls`, and confirm that it
+2. Click **Upload** ([where it is](get-started.md#where-things-are-in-overleaf)), choose the new `rpi-thesis.cls`, and confirm that it
    replaces the old one. Make any other edit the changelog named.
 3. Open **Settings** (the gear icon) and check that the **TeX Live version**
    is the newest. A project made long ago can keep an old one, and a new
