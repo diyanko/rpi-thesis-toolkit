@@ -21,19 +21,32 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
 </ul>
 
-![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; one collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
+![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
 
-<!-- Checked 8 Dec 2026: Overleaf's plan limits page gives the free plan a
-10-second compile timeout (premium: 240 seconds); the plans page lists 1
-collaborator per project, 24 hours of history, and no Git, GitHub, or
-Dropbox sync on the free plan. RPI is not on Overleaf's institution list.
+<!-- Checked 8 Dec 2026 on Overleaf's own pages. Plans page: free plan has
+1 collaborator per project, 24 hours of history, 2 minutes of offline
+editing, no track changes, and no Git, GitHub, Dropbox, Zotero, or Mendeley
+sync. Plan limits page: free compile timeout 10 seconds (premium 240).
+Blog: 60 to 20 seconds (18 Sep 2023), then 10 seconds (rolled out Sep 2025).
+Status page: 12 Jun 2025, about an hour, "Some Overleaf projects are
+currently inaccessible". RPI is not on Overleaf's institution list.
+https://www.overleaf.com/plans
 https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits
-https://www.overleaf.com/plans -->
+https://www.overleaf.com/blog/changes-to-free-compile-timeout
+https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 
 *In words:* an hour once on your computer buys a setup with no limits for
 the rest of your degree. Overleaf is quicker to start and easier to share,
-and you can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
+but it sets the limits, and has
+[shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
+twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
 with the same files.
+
+![Your thesis folder in the middle, linked to six things: any editor, such as VS Code, TeXShop, or Vim; AI assistants that edit files; Git and GitHub, with full history; Zotero, for your references; the backups you already use, such as OneDrive or Time Machine; and papers, slides, and posters in the same LaTeX.](diagrams/your-folder-your-tools.svg)
+
+*In words:* on your computer the thesis is an ordinary folder, so every
+tool you choose can work with it, and the LaTeX you learn also makes papers,
+slides, and posters.
 
 Never used LaTeX? Follow the steps below; [if you know Word](from-word.md)
 shows what to type for what you already do there.
@@ -53,8 +66,10 @@ or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
 | **Internet** | Works offline | Needed |
 | **Your files** | On your machine | On Overleaf's servers |
 | **History** | Any backup you use, or Git | Free plan: the last 24 hours |
-| **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project |
+| **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
+| **References** | Zotero or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
 | **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
+| **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 June 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
 
 With the same files, engine, packages, and fonts, both make the same PDF.
 It is your choice, not an OGE requirement, and you can
