@@ -2,25 +2,23 @@ name: Fresh-machine test
 
 # Check that brand-new computers can follow docs/get-started.md: install TeX
 # the way the guide says, then compile the unchanged starter. Runs on pull
-# requests that change files students download (and this workflow), once a
-# month, and on demand (about an hour; the Windows TeX Live install is the
-# slow part). It is not a required check; a failure on main means a fix.
+# requests that change what a fresh install must provide (the class, the
+# preamble, the build files, pictures, the citation style in metadata.tex,
+# and this workflow), once a month, and on demand. Each install takes 20
+# minutes to over an hour (Windows TeX Live and macOS MacTeX downloads); the
+# monthly run covers changes to the sample chapters and references. It is not a required check; a failure on main means a fix.
 # GitHub's hosted Windows image is Windows Server, not Windows 11 itself; it
 # stands in for a Windows computer. Runner images are named explicitly so a
 # retiring image is noticed here, not silently changed.
 
 on:
   pull_request:
-    paths:  # the files scripts/package.py ships that a compile reads
+    paths:  # shipped files that decide which TeX packages and tools a compile needs
       - main.tex
       - metadata.tex
       - preamble.tex
       - rpi-thesis.cls
-      - references.bib
       - latexmkrc
-      - frontmatter/**
-      - chapters/**
-      - appendices/**
       - figures/**
       - assets/**
       - scripts/build.py

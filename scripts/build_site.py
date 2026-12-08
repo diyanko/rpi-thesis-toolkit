@@ -949,6 +949,8 @@ class Site:
             wide = svg_size(ROOT / f"docs/diagrams/{name}.svg")
             if wide and not re.search(r"\swidth=", tag):  # reserve the space before the drawing loads
                 tag = tag[:-1].rstrip("/").rstrip() + size_attrs(wide) + ">"
+            if not re.search(r"\sloading=", tag):  # drawings further down load as the reader nears them
+                tag = tag[:-1].rstrip("/").rstrip() + ' loading="lazy">'
             big = f'<img src="{src}" alt="{alt[1] if alt else ""}"{size_attrs(wide)} loading="lazy">'
             narrow_path = ROOT / f"docs/diagrams/{name}-narrow.svg"
             narrow_file = narrow_path.is_file()
@@ -1435,6 +1437,8 @@ class Site:
                 values["overleaf_url"] = escape(self.overleaf)
         if kind == "guide" and "data-os-list" in body:
             values["os_first"] = True
+        if 'class="viewer"' in body:   # viewer.js only where a picture opens full size
+            values["viewer"] = True
         if group:
             # Previous and next stay inside one group; along the journey they
             # run on from the last page of a stop to the next stop.
@@ -1795,6 +1799,18 @@ def drawing_code(text, bibtex=False):
     return highlight_latex(text, bibtex).replace('<span class="tok-', '<tspan class="c-').replace("</span>", "</tspan>")
 
 
+def css_without_comments(css):
+    """The stylesheet as served: comments and the blank lines they leave go;
+    every rule stays as written, so a line in DevTools still reads like the source."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return re.sub(r"[ \t]+\n", "\n", re.sub(r"\n\s*\n+", "\n", css)).lstrip()
+
+
+# A CSS rule or style attribute in a drawing that sets a code font. The lookbehind
+# starts a rule only after a brace or at the start, so the search stays linear.
+MONO_RULE = re.compile(r"(?<![^{}])[^{}]*\{[^{}]*monospace[^{}]*\}|style=\"[^\"]*monospace[^\"]*\"")
+
+
 def drawing_code_colors():
     """Code in the drawings is colored as on the website. A line or bit of code
     is a <text> or <tspan> with class c-tex (LaTeX), c-bib (BibTeX) or c-md
@@ -1830,7 +1846,7 @@ def drawing_code_colors():
         if style not in svg and re.search(r'class="[^"]*\bc-(tex|bib|md)\b', svg):
             errors.append(f"{name}: its <style> lacks the code classes; paste these lines before </style> "
                           f"(made from the LaTeX colors in site/site.css):\n{style}")
-        for rule in re.findall(r"[^{}]*\{[^{}]*monospace[^{}]*\}|style=\"[^\"]*monospace[^\"]*\"", svg):
+        for rule in MONO_RULE.findall(svg):
             if "font-variant-ligatures: none" not in rule:
                 errors.append(f"{name}: {rule.strip()[:60]}... sets a code font; add font-variant-ligatures: none "
                               "so code shows the characters typed, as on the website.")
@@ -1918,7 +1934,11 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
     for source, output in site.assets.items():
         source_path(source)
         (destination / output).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / source, destination / output)
+        if output.endswith(".css"):   # comments are for editors: a third of the file, sent on every first visit
+            (destination / output).write_text(css_without_comments((ROOT / source).read_text(encoding="utf-8")),
+                                              encoding="utf-8")
+        else:
+            shutil.copyfile(ROOT / source, destination / output)
         if output in site.theme_assets:
             text = (destination / output).read_text(encoding="utf-8")
             for theme in ("light", "dark"):

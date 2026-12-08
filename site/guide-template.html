@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf5ea" media="(prefers-color-scheme: light)" data-theme-color="light">
+<meta name="theme-color" content="#181614" media="(prefers-color-scheme: dark)" data-theme-color="dark">
 <script src="${root}theme.js"></script>
 <title>$pagetitle$</title>
 <meta name="description" content="$description$">
@@ -33,8 +35,11 @@ $if(og_image)$
 $endif$
 <link rel="icon" href="${root}logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${root}site.css">
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*.html"}, {"not": {"selector_matches": "[download], [target]"}}]}, "eagerness": "moderate"}]}</script>
 <script src="${root}copy.js" defer></script>
+$if(viewer)$
 <script src="${root}viewer.js" defer></script>
+$endif$
 <script src="${root}search.js" defer></script>
 <script src="${root}dates.js" defer></script>
 $if(tool)$

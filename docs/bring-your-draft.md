@@ -215,7 +215,7 @@ over. Copy each old chapter into its own file in `chapters/`, include it from
 | `thebibliography` with `\bibitem{key}` | One entry per source in `references.bib`, same keys |
 | `\caption[short]{long}` | `\caption{long}` only ([why](writing.md#use-one-full-caption-not-a-short-one)) |
 | ALL-CAPS chapter titles | Keep them |
-| `rpi_seal.png` | Copy it to `assets/rpi-seal.png`, or [download the current seal](get-started.md#add-the-rpi-seal-one-minute) |
+| `rpi_seal.png` | Leave it: OGE returns theses with older seals, so [download the current seal](get-started.md#add-the-rpi-seal-one-minute) |
 
 Already have a `.bib` file? Copy it in as `references.bib` and
 [choose your style](citations.md#change-the-citation-style).

@@ -71,9 +71,6 @@ jobs:
           # (labelled in the summary) and run in the browser job.
           VERIFY_ALLOW_NO_BROWSER: '1'
         run: python3 scripts/verify.py full --keep-going
-      - name: Rebuild the website in publish mode (strict checks)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: python3 scripts/build_site.py --previews --publish
       - name: Keep the verify logs
         if: failure()
         uses: actions/upload-artifact@v7

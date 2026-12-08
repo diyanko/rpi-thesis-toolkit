@@ -219,8 +219,7 @@ still prints separate brackets.
 | The full reference in the text | `\fullcite{key}` | see below | see below |
 
 `\autocite` leaves the form to the `citation-style` setting, so switching
-styles needs no other change; `\parencite` prints the same in every style
-here except `acs`. Check what your style prints. Papers that use `natbib` have `\citep` and
+styles needs no other change. Check what your style prints. Papers that use `natbib` have `\citep` and
 `\citet` instead ([turn a chapter into a paper](going-further.md#turn-a-chapter-into-a-paper)).
 
 ### Print a full reference in the text

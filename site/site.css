@@ -5,7 +5,9 @@
 
    Sections:  1 Fonts  2 Colors and sizes  3 Base  4 Header  5 Shared pieces
               6 Landing page  7 Guide layout  8 Guide content  9 Footer
-              10 Small screens  11 Motion and print
+              10 Small screens  11 Motion and print  12 Tools
+
+   The website serves this file without its comments (build_site.py).
 
    To change a color, edit the light tokens or --dark-* values in section 2.
    Everything else reads those tokens.
@@ -264,6 +266,18 @@
   }
 }
 
+/* More contrast, when the system asks for it (macOS, iOS, Windows "Increase
+   contrast"): secondary text as dark as body text, firmer lines and edges.
+   After the theme blocks, with their specificity, so it holds in both themes. */
+@media (prefers-contrast: more) {
+  :root:is([data-theme], :not([data-theme])) {
+    --muted: var(--ink-soft);
+    --line: color-mix(in srgb, var(--ink) 45%, var(--paper));
+    --line-strong: color-mix(in srgb, var(--ink) 70%, var(--paper));
+    --control-edge: var(--ink);
+  }
+}
+
 /* ---------- 3. Base ------------------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; }
 picture.theme-pick { display: contents; }   /* a drawing's light and dark copies: lays out as its <img> */
@@ -285,6 +299,8 @@ body {
 }
 
 img, svg { max-width: 100%; height: auto; }
+input, select, textarea, progress { accent-color: var(--sage); }   /* native boxes and bars in the theme */
+:is(.button, .pager a, .task-card, .paper-button) { -webkit-tap-highlight-color: transparent; }   /* they press in on :active */
 
 a {
   color: var(--link);
@@ -329,7 +345,8 @@ h1 { font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3rem); margin: 0 0 0.4em; }
 h2 { font-size: clamp(1.45rem, 1.3rem + 0.7vw, 1.8rem); margin: 1.9em 0 0.5em; }
 h3 { font-size: 1.2rem; margin: 1.6em 0 0.35em; }
 h4 { font-size: 1.05rem; margin: 1.4em 0 0.3em; }
-p { margin: 0 0 1.1em; text-wrap: pretty; }
+p, li, dd, figcaption, summary, td { text-wrap: pretty; }   /* no single word alone on a last line */
+p { margin: 0 0 1.1em; }
 strong, b { font-weight: 700; }
 
 code, kbd, pre { font-family: var(--font-mono); font-variant-ligatures: none; }   /* -- stays two hyphens */
@@ -564,7 +581,6 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .text-link:active { transform: translateY(1px); }
 .text-link .arrow { display: inline-block; margin-left: 0.4em; transition: transform .15s ease; }
 .text-link:is(:hover, :focus-visible) .arrow { transform: translateX(3px); }
-.text-link[aria-disabled="true"] { color: var(--muted); text-decoration-style: dashed; cursor: not-allowed; }
 
 /* Inline doodles, drawn like docs/diagrams/: an ink line (the text color, so
    it keeps its contrast in both themes) over a color wash that sits a little
@@ -983,8 +999,13 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-topics { display: none; }
 
 /* Reading column */
-.guide-content { min-width: 0; max-width: 68ch; padding-bottom: 8px; }   /* one reading width: text, boxes, tables and drawings share both edges (ui_check) */
-.page-tool .guide-content { max-width: none; }   /* a tool page: the tool takes the whole column, and the text goes with it */
+/* The reading measure, in the text's own ch, worked out once here so every
+   block that uses it (tool pages below) ends at the same place. */
+@property --measure { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.guide-content { --measure: 68ch; min-width: 0; max-width: var(--measure); padding-bottom: 8px; }   /* one reading width: text, boxes, tables and drawings share both edges (ui_check) */
+.page-tool .guide-content { max-width: none; }   /* a tool page: the tool and wide tables take the whole column */
+/* ...and its text keeps the reading measure, so a line stays about 70 characters. */
+.page-tool .guide-content > :is(p, ul, ol, h2, h3, details, .in-short, .note, .tip, .warning, .important, .tool-privacy) { max-width: var(--measure); }
 .guide-content > h1 { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
 .guide-content > h1 + p { font-size: 1.2rem; color: var(--ink-soft); line-height: 1.6; }
 /* Breadcrumb above the title: the page's group, then the page. */
@@ -1746,6 +1767,12 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 /* ---------- 11. Motion and print ---------------------------------------- */
+/* Moving between pages: a short cross-fade instead of a blink (browsers that
+   support it; the guide prefetches a page when the pointer rests on its link). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: .15s; }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
@@ -2084,6 +2111,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   background: var(--card) var(--chevron) no-repeat right 14px center / 16px 16px;
 }
 .tool :where(textarea) { padding: 14px 16px; font: 0.88rem/1.6 var(--font-mono); tab-size: 2; resize: vertical; }
+@media (pointer: coarse) { .tool :where(textarea) { font-size: max(16px, 0.88rem); } }   /* under 16px, phones zoom in on tap */
 .tool ::placeholder { color: var(--muted); opacity: 1; font-family: var(--font-body); }
 .tool :where(input, select, textarea):focus-visible, .guide-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 

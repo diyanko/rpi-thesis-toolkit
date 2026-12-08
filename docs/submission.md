@@ -87,15 +87,14 @@ guide for each comment.
 
 ## Final PDF checklist
 
-[Before you submit](before-you-submit.md) puts the helpful tools in order.
-The ticks are not saved.
+First do the [before you submit](before-you-submit.md) steps: a clean
+compile, Check your references, and Check your PDF. Then tick what no tool
+covers. The ticks are not saved.
 
 - [ ] Every sample paragraph, placeholder, and invented example is gone.
-- [ ] Built with a [clean recompile](troubleshooting.md#clean-recompile), with any `\includeonly` line commented out again.
 - [ ] On Overleaf, the compile mode is back to **Normal** (not **Fast draft**), and every figure and the seal show.
 - [ ] If you use the optional build helper, its pre-submission hints are resolved.
-- [ ] No bold citation keys or **??** anywhere; no missing characters.
-- [ ] [Check your references](check-references.md) (your `.bib` file, or the reference list pasted from your PDF) and [Check your PDF](check-pdf.md) were run, and every point they flagged is fixed or checked.
+- [ ] No missing characters (an empty box or a gap where a symbol should be).
 - [ ] Contents and lists include figures and tables in the appendices.
 - [ ] Newer class changes are reviewed: Check your PDF names your version; read the [changelog](../CHANGELOG.md) since then, starting with **Changes your PDF?** ([update your thesis](update-your-thesis.md)).
 

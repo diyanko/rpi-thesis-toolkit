@@ -184,7 +184,7 @@ it does not remove the need to revise the argument for its audience.
 - **Errors look scary,** but the useful part names a file and a line
   ([read an error message](troubleshooting.md#read-an-error-message)).
 - **Advisors who prefer Word:** send a PDF, or a Word copy, and apply their
-  edits by hand ([common situations](going-further.md#common-situations)).
+  edits by hand ([share drafts](share-drafts.md#your-advisor-wants-word)).
 - **Tables take more effort:** paste cells into [Convert to LaTeX](convert-to-latex.md).
 - **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
   review formatting, not code ([ask for help](troubleshooting.md#ask-for-help)).

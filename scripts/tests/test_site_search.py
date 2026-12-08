@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate_search
-from build_site import Site, keep_short_code, write_llms
+from build_site import MONO_RULE, Site, css_without_comments, keep_short_code, write_llms
 from types import SimpleNamespace
 
 
@@ -146,6 +146,17 @@ class CodeBreaks(unittest.TestCase):
                          '<code class="keep-path"><span class="nowrap">separate</span>-<wbr>'
                          '<span class="nowrap">citation</span>-<wbr><span class="nowrap">brackets</span></code>')
 
+
+
+class ServedFiles(unittest.TestCase):
+    def test_stylesheet_ships_without_comments(self):
+        css = "/* tokens */\n:root { --a: 1; }\n\n/* a note\n   on two lines */\na { b: url(\"x.svg\"); }\n"
+        self.assertEqual(css_without_comments(css), ":root { --a: 1; }\na { b: url(\"x.svg\"); }\n")
+
+    def test_drawing_code_font_rule_is_found_quickly(self):
+        svg = "<style>.a { fill: red; } .code { font-family: monospace; }</style>" + "x" * 200000
+        self.assertEqual([r.strip() for r in MONO_RULE.findall(svg)], [".code { font-family: monospace; }"])
+        self.assertEqual(MONO_RULE.findall('<text style="font-family: monospace">'), ['style="font-family: monospace"'])
 
 if __name__ == "__main__":
     unittest.main()

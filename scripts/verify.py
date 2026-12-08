@@ -174,7 +174,10 @@ def regressions():
     return run("regressions", [pypdf_python() or PY, "scripts/regressions.py"])
 
 
-def site(previews=True, publish=False):
+def site(previews=True, publish=None):
+    """The website; in CI and release mode with --publish's strict checks, so a
+    problem that would stop the deploy fails the pull request, not main."""
+    publish = STRICT["on"] if publish is None else publish
     reason = unavailable("pandoc")
     if reason:
         return skip(reason)
@@ -372,8 +375,7 @@ MODES = {
              ("unit tests", unit_tests), ("release guard", release_guard),
              ("site", site), ("package", package), ("archives", archives)],
 }
-MODES["release"] = MODES["full"] + [("publish build", lambda: site(publish=True)),
-                                    ("reproducible", reproducible), ("ui sweep", ui)]
+MODES["release"] = MODES["full"] + [("reproducible", reproducible), ("ui sweep", ui)]
 
 
 def strict_mode(mode):

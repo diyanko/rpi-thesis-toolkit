@@ -218,17 +218,21 @@ function details(win, doc, add) {
     const theme = (img.currentSrc.match(/\/themes\/(light|dark)\//) || [])[1];
     if (theme && theme !== (dark ? "dark" : "light")) note("drawing in the " + theme + " theme on a " + (dark ? "dark" : "light") + " page: " + describe(img));
   }
-  // One reading width: every block in the guide column spans it, or is centered in it
+  // One reading width: every block in the guide column spans it, or is centered in it,
+  // or (tool pages) ends at the reading measure
   // (captions, drawings that bleed a little), so boxes, tables, code and drawings
   // never end at three different places.
   for (const col of doc.querySelectorAll(".guide-content")) {
     const cr = col.getBoundingClientRect(), cs = win.getComputedStyle(col);
     const left = cr.left + parseFloat(cs.paddingLeft), right = cr.right - parseFloat(cs.paddingRight);
+    const measure = col.closest(".page-tool") ? parseFloat(cs.getPropertyValue("--measure")) || 0 : 0;
     for (const el of col.children) {
       if (el.matches(COLUMN_SHORT)) continue;
       const ecs = win.getComputedStyle(el), r = el.getBoundingClientRect();
       if (!shown(el, ecs) || !r.width || ecs.display.startsWith("inline") || ecs.position === "absolute") continue;
       const gapL = r.left - left, gapR = right - r.right;
+      // On a tool page the tool spans the column and text keeps the reading measure (--measure).
+      if (measure && Math.abs(r.right - (left + measure)) <= 1) continue;
       if (Math.abs(gapR) > 1 && Math.abs(gapL - gapR) > 1) note("block ends " + Math.round(gapR) + " px short of the reading column: " + describe(el));
     }
   }
