@@ -89,5 +89,57 @@ class BiberErrors(unittest.TestCase):
         self.assertEqual(build.biber_errors(self.output, time.time(), text), [])
 
 
+class SourceHints(unittest.TestCase):
+    """Pre-submission hints for common revision comments, read from the source."""
+
+    def test_typewriter_url(self):
+        text = ("See \\url{https://example.org}.\n"
+                "See \\texttt{https://example.org}.\n"
+                "See {\\ttfamily www.example.org}.\n"
+                "Code: \\texttt{main.tex}.\n")
+        self.assertEqual(build.typewriter_url_lines(text), [2, 3])
+
+    def numbers(self, body, env="align"):
+        return build.equation_number_lines("x\n\\begin{%s}\n%s\n\\end{%s}\n" % (env, body, env))
+
+    def test_split_and_every_line_numbered_are_fine(self):
+        self.assertEqual(build.equation_number_lines(
+            "\\begin{equation}\\begin{split}a &= b \\\\ &= c\\end{split}\\end{equation}"), [])
+        self.assertEqual(self.numbers("a &= b \\\\ c &= d"), [])
+        self.assertEqual(self.numbers("a &= b"), [])
+
+    def test_one_number_on_the_middle_line_is_fine(self):
+        self.assertEqual(self.numbers("a &= b \\notag \\\\ &= c \\\\ &= d \\notag"), [])
+
+    def test_one_number_off_the_middle(self):
+        found = self.numbers("a &= b \\notag \\\\ &= c \\nonumber \\\\ &= d")
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0][0], 2)
+        self.assertIn("line 3 of 3", found[0][1])
+        self.assertIn("line 2 of 2", self.numbers("a &= b \\notag \\\\ &= c \\\\")[0][1])
+        self.assertIn("eqnarray", self.numbers("a &=& b \\nonumber \\\\ &=& c", "eqnarray")[0][1])
+
+    def test_rows_inside_nested_environments_and_braces_do_not_count(self):
+        body = ("f(x) &= \\begin{cases} 1 \\\\ 0 \\end{cases} \\notag \\\\\n"
+                "&= \\substack{a \\\\ b} \\\\\n&= 0 \\notag")
+        self.assertEqual(self.numbers(body), [])
+
+    def test_multline_and_unnumbered_forms(self):
+        self.assertIn("last line", self.numbers("a + b \\\\ = c", "multline")[0][1])
+        self.assertEqual(self.numbers("a + b \\\\ = c", "multline*"), [])
+        self.assertEqual(self.numbers("a &= b \\notag \\\\ &= c", "align*"), [])
+
+    def test_longtable_caption_repeated(self):
+        once = ("\\begin{longtable}{l}\n\\caption{A.}\\\\\nH\\\\\n\\endfirsthead\nH\\\\\n"
+                "\\endhead\nx\\\\\n\\end{longtable}\n")
+        self.assertEqual(build.longtable_caption_lines(once), [])
+        again = once.replace("\\endfirsthead\n", "\\endfirsthead\n\\caption[]{A (continued).}\\\\\n")
+        self.assertEqual(build.longtable_caption_lines(again), [1])
+        head_only = "x\n\\begin{longtable}{l}\n\\caption{A.}\\\\\nH\\\\\n\\endhead\n\\end{longtable}"
+        self.assertEqual(build.longtable_caption_lines(head_only), [2])
+        no_head = "\\begin{longtable}{l}\n\\caption{A.}\\\\\nx\\\\\n\\end{longtable}"
+        self.assertEqual(build.longtable_caption_lines(no_head), [])
+
+
 if __name__ == "__main__":
     unittest.main()

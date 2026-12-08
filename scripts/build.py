@@ -391,6 +391,98 @@ def biber_warnings(output):
     return ["Biber warning (see build/main.blg): " + text for text in found[:10]]
 
 
+TYPEWRITER_URL = re.compile(
+    r"\\texttt\s*\{\s*(?:https?://|www\.|doi\.org/)|\{\s*\\ttfamily\s*(?:https?://|www\.)")
+
+
+def typewriter_url_lines(text):
+    """Line numbers where a web address is typed in the typewriter font."""
+    return [n for n, line in enumerate(text.splitlines(), 1) if TYPEWRITER_URL.search(line)]
+
+
+def top_level_rows(body):
+    """The rows of an alignment body: split at \\\\ outside braces and nested
+    environments (cases, matrices, aligned, split), whose \\\\ end their own rows."""
+    previous = None
+    while previous != body:  # drop innermost nested environments first
+        previous = body
+        body = re.sub(r"\\begin\{([^{}]+)\}(?:(?!\\begin\{).)*?\\end\{\1\}", " ", body, flags=re.S)
+    rows, depth, start, index = [], 0, 0, 0
+    while index < len(body):
+        char = body[index]
+        if char == "\\" and body.startswith("\\\\", index) and depth == 0:
+            rows.append(body[start:index])
+            index += 2
+            start = index
+            continue
+        if char == "\\":
+            index += 2  # \{ and \} are not groups
+            continue
+        depth += {"{": 1, "}": -1}.get(char, 0)
+        index += 1
+    rows.append(body[start:])
+    if len(rows) > 1 and not re.sub(r"^\*?(\[[^\]]*\])?", "", rows[-1].strip()).strip():
+        rows.pop()  # a \\ after the last line starts no new line
+    return rows
+
+
+def equation_number_lines(text):
+    """(line, message) for displays whose one equation number is not across
+    from the middle of the equation (manual 2.7, p. 27)."""
+    found = []
+    for match in re.finditer(r"\\begin\{(multline|align|flalign|alignat|gather|eqnarray)\}"
+                             r"(.*?)\\end\{\1\}", text, flags=re.S):
+        line = text.count("\n", 0, match.start()) + 1
+        name, body = match[1], match[2]
+        if name == "multline":
+            found.append((line, "multline puts the equation number on the last line."))
+            continue
+        if name == "alignat":
+            body = re.sub(r"^\s*\{[^{}]*\}", "", body)
+        rows = top_level_rows(body)
+        numbered = [i for i, row in enumerate(rows) if not re.search(r"\\(?:notag|nonumber)\b", row)]
+        middle = len(rows) % 2 == 1 and numbered == [len(rows) // 2]
+        if len(rows) > 1 and len(numbered) == 1 and not middle:
+            found.append((line, f"the one equation number of this {name} is on line"
+                                f" {numbered[0] + 1} of {len(rows)}, not across from the middle."))
+    return found
+
+
+def longtable_caption_lines(text):
+    """Line numbers of longtables that print their caption again on each new page."""
+    found = []
+    for match in re.finditer(r"\\begin\{longtable\}(.*?)\\end\{longtable\}", text, flags=re.S):
+        body = match[1]
+        first, head = body.find("\\endfirsthead"), body.find("\\endhead")
+        if head < 0:
+            continue
+        repeated = body[first:head] if first >= 0 else body[:head]
+        if re.search(r"\\caption\b", repeated):
+            found.append(text.count("\n", 0, match.start()) + 1)
+    return found
+
+
+def source_hints(root, tex, text):
+    """Pre-submission hints from one source file (comments and verbatim blanked)."""
+    where = tex.relative_to(root)
+    hints = [
+        f"{where}, line {n}: a web address in \\texttt prints in the typewriter font, but"
+        " the text should be in one font (manual 2.1, p. 16). Write \\url{...}: the class"
+        " prints it in the text font."
+        for n in typewriter_url_lines(text)]
+    hints += [
+        f"{where}, line {n}: {message} For a multi-line equation, the number goes across from"
+        " its middle (manual 2.7, p. 27): use one equation with split inside, as in"
+        " chapters/02-research.tex; see " + guide(root, "writing") + " (Equations)."
+        for n, message in equation_number_lines(text)]
+    hints += [
+        f"{where}, line {n}: this longtable repeats its caption on every page. Keep \\caption"
+        " in the first heading (before \\endfirsthead) and repeat only the column headings"
+        " (before \\endhead); see " + guide(root, "writing") + " (Tables longer than a page)."
+        for n in longtable_caption_lines(text)]
+    return hints
+
+
 def presubmission_hints(root, output, sources=None, warnings=()):
     """Warn about common revision comments. Advice only; never fails a build.
     Returns the number of layout warnings (figures or tables that do not fit)."""
@@ -443,7 +535,16 @@ def presubmission_hints(root, output, sources=None, warnings=()):
                     "example  urldate = {2026-10-15},  (not a month name); otherwise "
                     "biblatex cannot read it and the date is left out."
                 )
+        for number in typewriter_url_lines(text):
+            hints.append(
+                f"{bib.relative_to(root)}, line {number}: a web address in \\texttt prints in"
+                " the typewriter font, but the text should be in one font (manual 2.1,"
+                " p. 16). Put it in the url field (or \\url{...}): the class prints it in"
+                " the text font."
+            )
     for tex in sources if sources is not None else student_files(root, "*.tex"):
+        if tex.suffix == ".tex":
+            hints += source_hints(root, tex, clean_tex(read_source(tex)))
         lines = read_source(tex).splitlines()
         for number, line in enumerate(lines, 1):
             if re.search(r"\\caption\s*\[", re.sub(r"(?<!\\)%.*", "", line)):
