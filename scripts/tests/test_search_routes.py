@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for which guide row site/search.js offers for a pasted log line. Stdlib only.
+"""Tests for which guide row site/search-engine.js offers for a pasted log line. Stdlib only.
 
 The patterns in `logRoutes` use only syntax that JavaScript and Python read
 the same way, so they are run here with Python's re module.
@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import unittest
 
-SCRIPT = (Path(__file__).resolve().parents[2] / "site/search.js").read_text(encoding="utf-8")
+SCRIPT = (Path(__file__).resolve().parents[2] / "site/search-engine.js").read_text(encoding="utf-8")
 BLOCK = re.search(r"var logRoutes = \[(.*?)\n\s*\];", SCRIPT, flags=re.S).group(1)
 ROUTES = [(re.compile(m.group(1), re.I), m.group(2))
           for m in re.finditer(r'\[/(.+?)/i,\s*\["([^"]+)"', BLOCK)]

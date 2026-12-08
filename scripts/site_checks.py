@@ -3,7 +3,7 @@
 What the website may hold (the allowed file types and the named scripts and
 downloads), offline checks of every local link, anchor, and referenced file
 (validate), the guide sections the search index is made from
-(SearchSections), the section titles site/search.js names, and the rule and
+(SearchSections), the section titles the search scripts name, and the rule and
 measurement ids the PDF checker uses. Python standard library only.
 """
 from html import unescape
@@ -63,9 +63,9 @@ SEARCH_STRING = r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'"
 
 
 def search_route_problems(search):
-    """Section titles that site/search.js names (routes, answers for pasted
+    """Section titles that site/search-engine.js names (routes, answers for pasted
     log lines, fallbacks) must still exist, or those searches quietly degrade."""
-    script = (ROOT / "site/search.js").read_text(encoding="utf-8")
+    script = "".join((ROOT / name).read_text(encoding="utf-8") for name in ("site/search.js", "site/search-engine.js"))
     named = []
     for block in re.findall(r"var (?:routes|logRoutes) = \[(.*?)\n\s*\];", script, flags=re.S):
         for array in re.findall(rf"\[\s*((?:{SEARCH_STRING})(?:\s*,\s*(?:{SEARCH_STRING}))*)\s*\]", block):
@@ -75,7 +75,7 @@ def search_route_problems(search):
                             r"\.(?:includes\(entry\.source\.title\)|map\(function \(page\))", script):
         named += re.findall(SEARCH_STRING, array)
     titles = {entry["title"] for entry in search}
-    return [f"site/search.js names the section {title!r}, which no guide page has; "
+    return [f"site/search-engine.js names the section {title!r}, which no guide page has; "
             "update the title there to match the renamed heading"
             for title in sorted({re.sub(r"\\(.)", r"\1", literal[1:-1]) for literal in named} - titles)]
 

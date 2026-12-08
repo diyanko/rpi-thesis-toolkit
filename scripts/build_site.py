@@ -1987,7 +1987,9 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
     site.warnings.extend(search_route_problems(site.search))
     # A classic script also loads from file: URLs, with no fetch or server.
     index = json.dumps(site.search, ensure_ascii=True, separators=(",", ":"))
-    (destination / "search-index.js").write_text("window.GUIDE_SEARCH = " + index + ";\n", encoding="utf-8")
+    # The index and the search itself travel together, fetched when a reader is about to search.
+    engine = source_path("site/search-engine.js").read_text(encoding="utf-8")
+    (destination / "search-index.js").write_text("window.GUIDE_SEARCH = " + index + ";\n" + engine, encoding="utf-8")
     for position, label in ((0, "title"), (1, "description")):
         seen = {}
         for page, meta in site.meta.items():
