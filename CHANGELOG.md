@@ -26,6 +26,9 @@ at your reference list.
 - **Check your references** also reads a reference list copied from a PDF
   or Word document, with no `.bib` file: IEEE problems by entry number,
   access dates and numbering in any style, and a checklist you can copy.
+- **Check your references** (pasted list, IEEE): a written-out June or
+  July, and Sept., are flagged as Jun., Jul., and Sep., as in the IEEE
+  Reference Guide's examples.
 
 ## 0.12.0 (beta), 8 Dec 2026
 
