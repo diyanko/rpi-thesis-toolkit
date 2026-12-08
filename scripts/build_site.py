@@ -1100,7 +1100,7 @@ class Site:
         def row(match):
             nonlocal context
             html = match[0]
-            if html.startswith("<h"):
+            if html.startswith(("<h", "<summary")):   # a closed group of messages names its rows too
                 context = SearchText(html).text
                 return html
             cells = re.findall(r"<td\b[^>]*>(.*?)</td>", html, flags=re.S)
@@ -1125,7 +1125,8 @@ class Site:
                                 "text": " ".join(SearchText(cell).text for cell in cells[1:])})
             return re.sub(r'\sdata-problem="[^"]*"', "", html.replace("<tr", f'<tr id="{anchor}"', 1), count=1)
 
-        return re.sub(r"<h[1-6]\b[^>]*>.*?</h[1-6]>|<tr\b[^>]*>.*?</tr>", row, body, flags=re.S)
+        groups = r"|<summary\b[^>]*>.*?</summary>" if kind == "message" else ""
+        return re.sub(r"<h[1-6]\b[^>]*>.*?</h[1-6]>" + groups + r"|<tr\b[^>]*>.*?</tr>", row, body, flags=re.S)
 
     def known_problems(self, text, source):
         """Put the known problems (KNOWN_PROBLEMS in scripts/build.py) into the
@@ -1196,6 +1197,8 @@ class Site:
         note = ('<p>This offline copy includes the checklist below. For the interactive check, '
                 f'open <a href="{link}">Check your references on the toolkit website</a>. '
                 'Your files stay in your browser; nothing is uploaded.</p>')
+        # Offline, the checks by hand are the check: shown open.
+        body = body.replace('<details id="checklist-without-javascript">', '<details id="checklist-without-javascript" open>', 1)
         return interactive.sub(lambda _: note, body, count=1)
 
     def offline_settings(self, body, source):

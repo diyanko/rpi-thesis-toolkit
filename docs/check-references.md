@@ -44,7 +44,7 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 <div class="tool-results tool-card" data-results></div>
 </div>
 
-<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use the checklist below with your .bib file or reference list and your PDF.</p>
+<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use the checklist under Read the results (If the check does not run) with your .bib file or reference list and your PDF.</p>
 
 <!-- bibcheck-interactive-end -->
 
@@ -54,6 +54,8 @@ No `.bib` file? If you write in Word, use another template, or have your
 own Overleaf setup, choose **A reference list from a PDF or Word document**.
 Open your PDF or document, select the whole reference list, copy it, and
 paste it in the box. Choose your citation style, then **Check the list**.
+
+<details id="what-the-list-check-looks-for"><summary>Optional: what the list check looks for, and what it misses</summary>
 
 The page splits the text at the numbers [1], [2], ... (or 1. and 1)),
 joins lines that the PDF broke, and leaves out page numbers and a
@@ -82,6 +84,8 @@ check abbreviations outside IEEE's list of common abbreviations, author
 name forms, italics, the order of the parts of a reference, or whether the
 details match the source. With **Another style**, only the checks for every
 style run. Compare a few references with your style's official guide.
+
+</details>
 
 ## Read the results
 
@@ -115,7 +119,7 @@ Above the points, a short consistency summary counts what matters in any
 style: titles in all capitals, journal names in lowercase, a mix of
 abbreviated and full journal names, and how many articles have a DOI.
 
-### Check only what you cite
+<details id="check-only-what-you-cite"><summary>Optional: check only the entries you cite</summary>
 
 A library exported from Zotero can hold thousands of entries you never
 cite. When you add your chapters or `main.bcf`, the page checks the fields
@@ -130,7 +134,9 @@ the logs and output files next to **Recompile**, then **Other logs and
 files**, and download `main.bcf`.
 <!-- TODO(verify): the Overleaf menu names for downloading main.bcf; checked only from the task description, not in Overleaf. -->
 
-### IEEE references
+</details>
+
+<details id="ieee-references"><summary>If you use IEEE: the extra checks, from problems OGE has returned</summary>
 
 OGE checks every reference against the official guide of your citation
 style. For IEEE, that is the
@@ -163,7 +169,9 @@ few references in your PDF with the examples in the IEEE Reference Guide.
 OGE's own notes on author counts for ACS and APA are checked too, from
 [Common STEM and Non-STEM Citation Styles](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
 
-### Safe fixes
+</details>
+
+<details id="safe-fixes"><summary>Optional: the fixes the page can make for you</summary>
 
 A few points have a fix the page can make for you. Each one shows the field
 now and after the fix; nothing changes until you choose the button, one fix
@@ -210,7 +218,9 @@ your old file. **Undo the fixes** restores the text from before them. If Zotero 
 record in Zotero as well and export again, or the next export replaces your
 changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
-## Checklist without JavaScript
+</details>
+
+<details id="checklist-without-javascript"><summary>If the check does not run: the same checks by hand</summary>
 
 - [ ] Every entry comes from Zotero, a library database, or the DOI, and
   you have seen the source. Never use a reference that an AI chat wrote or
@@ -264,7 +274,9 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
   keywords, or attachment path normally does not appear in the reference
   list. `doi=false` or `url=false` in the style options can hide fields.
 
-## Styles and limits
+</details>
+
+<details id="styles-and-limits"><summary>Optional: the styles it knows, and its limits</summary>
 
 Without `preamble.tex` or `metadata.tex`, the page uses the starter's
 `numeric` style for field advice. A biblatex `style=` in `preamble.tex` comes
@@ -294,6 +306,8 @@ inside `\verb`, `\lstinline`, and verbatim or listing environments. Inherited fi
 for review rather than treated as missing. Advanced date notation, custom
 name formats, and custom data models may need manual review. Files are
 limited to 5 MB per selection; split larger libraries before checking.
+
+</details>
 
 A clean result means these checks found nothing to flag. Follow
 [Check the output yourself](citations.md#check-the-output-yourself) for the

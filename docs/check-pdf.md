@@ -18,6 +18,23 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 
 <p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The checker needs JavaScript, which is off or not available in this browser. Everything it looks at is listed below; check those points by eye, then use the <a href="submission.md#final-pdf-checklist">final PDF checklist</a>.</p>
 
+## Check by eye
+
+<div class="pdf-check-eye" data-pdf-check-eye>
+
+OGE often returns a thesis for these, and no checker can measure them:
+
+- **The current RPI seal on the title page.** OGE returns theses with the
+  older seal; [download the current one](get-started.md#add-the-rpi-seal-one-minute)
+  rather than reusing one from an old template.
+- **Figures and wide tables inside the margins.** Only text is measured, so
+  look at each figure, wide table, and landscape page.
+- **Every reference in your citation style.** OGE checks every reference
+  against the style's guide; run [Check your references](check-references.md)
+  first.
+
+</div>
+
 ## Reading the results
 
 The points to look at come first, one card each, most important first: an
@@ -27,6 +44,8 @@ numbers, headings, the contents, and citations. Then come the
 points to [check by eye](#check-by-eye). Tick **Done** on a card when you have
 fixed or checked it; it folds away, and the count at the top goes up. What
 looks right, and facts about the file, are folded at the end.
+
+<details id="what-each-result-means"><summary>Optional: what each result means, and how to take the results with you</summary>
 
 Each point gets one result:
 
@@ -52,22 +71,7 @@ box around what the point is about. To take the result with you:
 Each includes your Done ticks. Nothing is kept after you leave the page. A
 long PDF takes a while; **Cancel the check** stops it.
 
-## Check by eye
-
-<div class="pdf-check-eye" data-pdf-check-eye>
-
-OGE often returns a thesis for these, and no checker can measure them:
-
-- **The current RPI seal on the title page.** OGE returns theses with the
-  older seal; [download the current one](get-started.md#add-the-rpi-seal-one-minute)
-  rather than reusing one from an old template.
-- **Figures and wide tables inside the margins.** Only text is measured, so
-  look at each figure, wide table, and landscape page.
-- **Every reference in your citation style.** OGE checks every reference
-  against the style's guide; run [Check your references](check-references.md)
-  first.
-
-</div>
+</details>
 
 ## What it looks at
 
@@ -75,6 +79,8 @@ Each rule names the manual section and printed page it comes from; the
 [requirements map](project/requirements.md) has the details. The
 measurements are the same ones the toolkit's own tests use on the sample
 thesis.
+
+<details id="all-the-checks"><summary>Optional: every check, with the manual section it comes from</summary>
 
 | Point | What the page measures | Manual |
 | --- | --- | --- |
@@ -103,6 +109,8 @@ thesis.
 | Blank pages | Information: pages with no text and nothing drawn on them. | none |
 | File size | Information: the size of the file. The requirements map lists no size limit. | none |
 | Toolkit version | Information: if the PDF was made with this toolkit, which version made it, so you can [update the formatting](update-your-thesis.md) before you submit. | none |
+
+</details>
 
 <!-- TODO(verify): no row of the requirements map makes embedded fonts or a file-size limit an OGE rule; both stay information only until the manual or OGE's submission page says otherwise. -->
 
