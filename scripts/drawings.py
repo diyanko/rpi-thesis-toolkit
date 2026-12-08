@@ -109,8 +109,24 @@ def keep_selector(selector, classes):
 MEDIA = re.compile(r"(@media[^{]*)\{\s*svg\s*\{([^}]*)\}\s*\}")
 
 
+def motion(css):
+    """The optional @media (prefers-reduced-motion: no-preference) block, kept as
+    written (it nests @keyframes), and the rest of the CSS."""
+    start = css.find("@media (prefers-reduced-motion: no-preference)")
+    if start < 0:
+        return "", css
+    depth, end = 0, start
+    for end in range(css.index("{", start), len(css)):
+        depth += {"{": 1, "}": -1}.get(css[end], 0)
+        if not depth:
+            break
+    return css[start:end + 1], css[:start] + css[end + 1:]
+
+
 def style(css, svg):
-    """The drawing's <style> with only the rules, variables and code colors it uses, one rule a line."""
+    """The drawing's <style> with only the rules, variables and code colors it uses,
+    one rule a line, then its motion block as written."""
+    moving, css = motion(css)
     classes = used_classes(svg)
     code = bool({"c-tex", "c-bib", "c-md"} & classes)
     rules = []
@@ -136,6 +152,8 @@ def style(css, svg):
                 lines += [f"    {query.strip()} {{\n      svg {{ {only(dark)}; }}\n    }}" for query, dark in media if only(dark)]
         else:
             lines.append(f"    {selector} {{ {body} }}")
+    if moving:
+        lines.append("    " + moving.strip())
     return "\n" + "\n".join(lines) + "\n  "
 
 
