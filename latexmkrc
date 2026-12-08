@@ -6,14 +6,14 @@
 # Those folders do not exist on the first compile, so the first run would
 # stop with "I can't write on file chapters/....aux". This file creates the
 # folders before each LaTeX run, however deeply the chapters are nested
-# (hidden folders, symbolic links, build, dist and _local are skipped).
-# It changes nothing else.
+# (hidden folders, symbolic links, build, dist and _local are skipped). It
+# also keeps LaTeX from stopping to wait for input after an error.
 use File::Path qw(make_path);
 use File::Glob qw(bsd_glob);
 
-$pdflatex = 'internal rpi_mirror_dirs pdflatex %O %S';
-$xelatex  = 'internal rpi_mirror_dirs xelatex %O %S';
-$lualatex = 'internal rpi_mirror_dirs lualatex %O %S';
+$pdflatex = 'internal rpi_mirror_dirs pdflatex -interaction=nonstopmode %O %S';
+$xelatex  = 'internal rpi_mirror_dirs xelatex -interaction=nonstopmode %O %S';
+$lualatex = 'internal rpi_mirror_dirs lualatex -interaction=nonstopmode %O %S';
 
 sub rpi_mirror_dirs {
     my $out = $aux_dir ne '' ? $aux_dir : $out_dir;

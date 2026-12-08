@@ -79,6 +79,8 @@ class SearchDiscovery(unittest.TestCase):
         self.assertIn("/commits/main/)", text)
         self.assertNotIn("404.html", text)
         self.assertIn("superseded advice", text)
+        self.assertLess(text.index("## For AI assistants: start here"), text.index("## Current pages"))
+        self.assertIn("python3 scripts/build.py", text)
 
 
 class PageWeight(unittest.TestCase):

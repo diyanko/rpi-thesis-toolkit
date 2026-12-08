@@ -141,5 +141,47 @@ class SourceHints(unittest.TestCase):
         self.assertEqual(build.longtable_caption_lines(no_head), [])
 
 
+class NamedHints(unittest.TestCase):
+    """Pre-submission hints name the file, line, key, or label to fix."""
+
+    def test_overfull_hbox_names_file_and_lines(self):
+        log = ("(./chapters/02-research.tex\n"
+               "Overfull \\hbox (301.00513pt too wide) in paragraph at lines 42--51\n"
+               " [][]\n)\n"
+               "(./chapters/03-conclusion.tex\n"
+               "Overfull \\hbox (2.5pt too wide) in alignment at lines 7--7\n)\n")
+        found = build.layout_warnings(log)
+        self.assertIn("chapters/02-research.tex, lines 42-51: something is 301.0pt too wide", found[0])
+        self.assertIn("chapters/03-conclusion.tex, line 7: something is 2.5pt too wide", found[1])
+
+    def test_unknown_keys_and_repeated_labels_are_named(self):
+        log = ("LaTeX Warning: Citation `lamport1995' on page 2 undefined on input line 24.\n"
+               "LaTeX Warning: Reference `fig:plot' on page 3 undefined on input line 9.\n"
+               "LaTeX Warning: Citation `lamport1995' on page 2 undefined on input line 30.\n"
+               "LaTeX Warning: Label `fig:example' multiply defined.\n")
+        found = " ".join(build.known_problem(log, "built"))
+        self.assertIn("Named in the log: lamport1995, fig:plot.", found)
+        self.assertIn("Named in the log: fig:example.", found)
+
+    def test_percent_after_a_number_hides_text(self):
+        lines = ["Growth was 40% faster than before.",
+                 "Growth was 40\\% faster.",
+                 "% 40% in a comment",
+                 "\\includegraphics{a}%",
+                 "Text then 12%",
+                 "A \\textbf{b} at 5%   of the time"]
+        self.assertEqual(build.percent_comment_lines(lines),
+                         [(1, "faster than before."), (6, "of the time")])
+
+    def test_guide_link_falls_back_to_the_website(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.assertTrue(build.guide(root, "writing").startswith("https://"))
+            (root / "guide").mkdir()
+            (root / "guide" / "writing.html").write_text("x")
+            self.assertEqual(build.guide(root, "writing"),
+                             "guide/writing.html (open START-HERE.html)")
+
+
 if __name__ == "__main__":
     unittest.main()
