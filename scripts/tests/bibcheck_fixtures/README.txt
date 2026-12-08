@@ -15,5 +15,19 @@ acm.bib            ACM Digital Library's BibTeX: DOI keys, a DOI link in
                    url, publisher and address on a conference paper, the
                    conference's short name in series, articleno, numpages.
 
+Pasted reference lists (site/bibcheck/list.js), as text copied from a PDF:
+
+ieee-list.bib            Made-up entries compiled with the starter's IEEE
+                         setup (citation-style = ieee and \nocite{*}),
+                         after its own two references.
+ieee-list-pdftotext.txt  That reference list as pdftotext copies it:
+                         wrapped lines, page numbers between entries.
+ieee-list-layout.txt     The same with pdftotext -layout: indented lines,
+                         right-aligned labels, page numbers far right.
+                         Both must give no findings.
+ieee-list-mistakes.txt   A list with common IEEE problems, at least
+                         one in each entry, wrapped and hyphenated
+                         the way a PDF copy breaks lines.
+
 The expected finding ids for each file are in test_bibcheck.py (FIXTURES,
 and IEEE_FIXTURES for what style=ieee adds).
