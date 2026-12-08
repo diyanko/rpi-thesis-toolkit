@@ -21,14 +21,21 @@ not the one spot where it showed up.
   `--control-h-lg` (48 px). Borders and padding fit inside that height
   (`box-sizing: border-box`, one line of text at `line-height: 1.4`).
 - **One field style.** Tool fields and the search field share one rule:
-  2 px edge, hand-drawn corners, offset shadow, the site focus ring.
+  2 px edge, hand-drawn corners, `--lift`, the site focus ring.
 - **One small button.** `.paper-button` (Copy, Back to top, Close) with an
   icon from the `data-icon` set; `.paper-button-sm` only in code-block corners.
 - **Paired panes line up.** Side-by-side input and result panes share their
   rows (CSS subgrid), so their boxes start and end on the same lines whatever
   sits above them. `ui_check.py` fails when they do not.
-- **Shadows stay inside.** A control at a container's edge leaves room for
-  its offset shadow.
+- **Only what you press lifts.** Buttons, cards that are links, and fields
+  cast a hard offset shadow (`--lift`, `--lift-btn`; one pixel more on
+  hover). Boxes that only hold text (In short, side cards, results) sit flat;
+  `ui_check.py` fails one that casts a shadow. A control at a container's
+  edge leaves room for its shadow.
+- **A calm type scale.** `h1` to `h4` step down evenly from the base rules;
+  headings carry no decoration, and a component never sets its own heading
+  size except a card title. Use `##` for sections and `###` for parts of one;
+  a bold line labels a list or prompt, never a section.
 - **Cards in a row match.** A task card's name fits one line and its blurb
   two (`.task-blurb` reserves two lines); Help and Learn more hold the same
   number of links with short hints. `ui_check.py` fails a row whose cards
@@ -356,7 +363,7 @@ doodle from the home page before the title. The classes live in section 12 of `s
 
 1. **In short:** the [In short](#in-short) box under the title: what to paste or choose, what comes back, and any caveat.
 2. **Privacy:** `<p class="tool-privacy"><strong>Nothing is uploaded.</strong> ...</p>`,
-   one sentence on what stays in the browser, drawn like a tip.
+   one sentence on what stays in the browser: a quiet line with a drawn check.
 3. **Steps** (optional): three short numbered steps.
 4. **Tool:** `<div class="tool NAME" data-NAME hidden>`; the script removes
    `hidden`. Inside: labels above fields; `.tool-drop` on the main paste area

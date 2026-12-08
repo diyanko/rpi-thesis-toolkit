@@ -289,7 +289,7 @@ function measure(win, doc, width, opts, add) {
     add("horizontal document overflow (scrollWidth " + de.scrollWidth + " > " + vw + ")");
   }
   let n = 0;
-  const bad = [];
+  const bad = [], flat = [];
   for (const el of doc.body.querySelectorAll("*")) {
     if (el.closest(EXEMPT)) continue;
     if (el.closest("details:not([open])") && !el.closest("summary")) continue;   // hidden until opened
@@ -297,6 +297,7 @@ function measure(win, doc, width, opts, add) {
     if (cs.display === "none" || cs.position === "fixed") continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
+    if (cs.boxShadow !== "none" && !el.closest(PRESSABLE) && hardShadow(cs.boxShadow) && flat.length < 3) flat.push(describe(el));
     if (r.right > vw + 1.5 || r.left < -1.5) {
       // Skip if a clipping ancestor (overflow other than visible) contains it.
       let p = el.parentElement, clipped = false;
@@ -311,6 +312,7 @@ function measure(win, doc, width, opts, add) {
     }
   }
   if (n) add(n + " element(s) past viewport " + vw + ": " + bad.join("; "));
+  if (flat.length) add("a box that only holds text casts a shadow (only what you press or type in lifts; drop it): " + flat.join("; "));
   details(win, doc, add);
   if (width >= 1024) {
     doc.querySelectorAll(".table-wrap").forEach((w) => {
@@ -325,6 +327,15 @@ function measure(win, doc, width, opts, add) {
       }
     });
   }
+}
+// Lift: a hard offset shadow (no blur) marks what you can press or type in, never a box of text.
+const PRESSABLE = "a, button, label, summary, input, select, textarea, fieldset.convert-view";
+function hardShadow(value) {
+  return value.split(/,(?![^(]*\))/).some((part) => {
+    if (/inset/.test(part)) return false;
+    const [x = 0, y = 0, blur = 0] = (part.replace(/rgba?\([^)]*\)|#[0-9a-f]+|[a-z-]+\([^)]*\)/gi, "").match(/-?[\d.]+px/g) || []).map(parseFloat);
+    return blur === 0 && (x !== 0 || y !== 0);
+  });
 }
 // Guide-column blocks meant to be narrower than the reading width.
 const COLUMN_SHORT = ".crumbs, .page-feedback, .journey-map";   // the stacked journey map keeps its drawing's width

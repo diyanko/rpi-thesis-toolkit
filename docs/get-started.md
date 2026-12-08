@@ -14,8 +14,6 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 ## Step 1: Choose your route
 
-**Where do you want to work?**
-
 <ul class="guide-list doors action-rows" role="list">
 <li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it just works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-on-your-computer">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
