@@ -106,7 +106,10 @@ be unnumbered. Equation~\ref{eq:multiline} spans two lines and has one centered 
   \label{eq:multiline}
 \end{equation}
 % If a number drops BELOW its equation, the line is too long. Break it with
-% split as above (\\ ends a line, & aligns the lines) so the number stays on
-% the same line, centered vertically. Use align for several numbered lines.
+% split as above (\\ ends a line, & aligns the lines): the one number then
+% sits across from the middle of the lines (OGE manual, section 2.7). Avoid
+% multline, and align with \notag on all lines but one: they put the number
+% on the last or the chosen line. Use align only when every line gets its own
+% number.
 Use dollar signs for short mathematical expressions inside a sentence, such as
 $x = 2$. Reference labels instead of typing page or equation numbers by hand.
