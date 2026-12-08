@@ -27,6 +27,10 @@ $else$
 $endif$
   </div>
   <p class="home-more">New to LaTeX? <a href="docs/get-started.md">Step-by-step setup</a><span class="sep" aria-hidden="true">·</span>Already use it? <a href="docs/bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class">Just the class</a><span class="sep" aria-hidden="true">·</span>Staying with Word? <a href="docs/how-it-works.md#when-word-might-still-make-sense">When Word fits</a><span class="sep" aria-hidden="true">·</span>Advising? <a href="docs/reviewer-checklist.md#if-you-advise-students">For advisors</a></p>
+$if(share_url)$
+$-- Posters and handouts send people here on a phone; setup and the tools work best on a computer.
+  <p class="home-phone">On a phone? Setting up and the tools work best on a computer. <a class="text-link" href="$share_url$" data-share="$share_link$">Send yourself the link</a><span class="share-status" role="status"></span></p>
+$endif$
   <p class="home-note">Unofficial and community-made. Always check the <a href="docs/submission.md#official-resources">current OGE requirements</a>.</p>
 </section>
 
@@ -37,10 +41,16 @@ $-- Phones get the stacked version of the same drawing.
     <source media="(max-width: 600px)" srcset="${root}art/home-equation-stack.svg" width="420" height="540">
     <img src="${root}art/home-equation.svg" width="1040" height="306" alt="Your words, drafted anywhere, plus the starter's LaTeX files compile, in your editor or on Overleaf, into a formatted PDF: headings, margins, spacing and page numbers set the way RPI's thesis manual describes.">
   </picture>
-$if(sample_pdf)$
-  <figcaption class="home-figure-link"><a href="$sample_pdf$">See a sample PDF</a>, made from the starter as it comes.</figcaption>
-$endif$
 </figure>
+$-- Real pages of the sample thesis, from previews.py (website builds with LaTeX only).
+$if(sample_pdf)$
+<div class="home-sample">
+$if(sample_strip)$
+  <p class="sample-pages">$sample_strip$</p>
+$endif$
+  <p class="home-figure-link"><a href="$sample_pdf$">See the whole sample PDF</a>, made from the starter as it comes.</p>
+</div>
+$endif$
 
 <div class="wrap">
 $-- ============ Tasks: one card per thing a student comes to do ============

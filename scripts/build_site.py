@@ -122,6 +122,9 @@ OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 RELEASE_VERSION = "0.11.0"
 RELEASE_TAG = "v" + RELEASE_VERSION
 # Pictures the guide pages ask for; --publish fails without them.
+# The home page's "What you get" pages: previews.py picture name -> label.
+SAMPLE_PAGES = [("contents", "Contents"), ("chapter", "Chapter 1"), ("figure-table", "Tables and figures"),
+                ("references", "References")]
 REQUIRED_PREVIEWS = ["compile-pass-1-chapter", "compile-pass-2-chapter", "class-demo-ams", "class-demo-ieee"]
 OFFLINE_CHEATSHEET = "rpi-thesis-cheatsheet.pdf"
 CHEATSHEET_SOURCES = {"cheatsheet", "cheatsheet/cheatsheet.tex", "cheatsheet/README.md"}
@@ -1266,6 +1269,13 @@ class Site:
                 body = self.offline_bibcheck(body, source)
             if Path(source).stem == "settings-builder" and self.offline:
                 body = self.offline_settings(body, source)
+            # Update your thesis names the newest release, from CHANGELOG.md.
+            news = whats_new() if 'data-newest-version' in body else None
+            if news:
+                body = re.sub(r'(<p class="release-meta" data-newest-version>).*?</p>', lambda m: m[1] +
+                              f'Newest: <strong>v{news["version"]}</strong>, {news["date"]}. ' +
+                              re.search(r'<a href="[^"]*changelog[^"]*">', body, re.I)[0] + "What changed</a>.</p>",
+                              body, count=1, flags=re.S)
             # The PDF checker compares a PDF's class version with the release the website links.
             body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}"'
                                 + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
@@ -1420,7 +1430,16 @@ class Site:
         if kind == "home" and self.google_verification:
             values["google_verification"] = escape(self.google_verification, quote=True)
         if self.sample_pdf:
-            values["sample_pdf"] = self.relative(here, self.sample_pdf)
+            pdf = self.relative(here, self.sample_pdf)
+            values["sample_pdf"] = pdf
+            pages = [(name, label, self.previews[f"anatomy-{name}"]) for name, label in SAMPLE_PAGES
+                     if f"anatomy-{name}" in self.previews]
+            if kind == "home" and pages:   # "What you get": each picture opens its page of the PDF
+                values["sample_strip"] = "".join(
+                    f'<a class="sample-page" href="{pdf}#page={size["page"]}"><img src="'
+                    f'{self.relative(here, f"previews/anatomy-{name}.png")}" width="{size["width"]}" '
+                    f'height="{size["height"]}" alt="{escape(size.get("alt", label), quote=True)}" loading="lazy">'
+                    f'<span>{label}</span></a>' for name, label, size in pages)
         if self.cheatsheet:
             values.update(cheatsheet_url=self.relative(here, self.cheatsheet), cheatsheet_pdf=True)
         elif self.repo:
