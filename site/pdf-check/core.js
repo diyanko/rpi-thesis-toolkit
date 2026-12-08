@@ -418,7 +418,14 @@
 
   // ---------- Headings and the contents ---------------------------------------
   var LEADERS = /(?:\s*\.){3,}/;
-  var ENTRY = /^(.*?)(?:\s*\.)*\s*([0-9]+|[ivxlcdm]+)$/;
+  // A contents line ending in its page number: Arabic, or a front-matter
+  // roman numeral (i to l) that stands alone, after a space or dot leaders,
+  // so "page and" in a paragraph is not read as page "d".
+  var ENTRY = /^(.*?)(?:(?:\s*\.)*\s*([0-9]+)|(?:(?:\s*\.)+\s*|\s+)([ivxl]+))$/;
+  function entry(text) {
+    var match = ENTRY.exec(text);
+    return match && { title: match[1], label: match[2] || match[3] };
+  }
   // A level-1 heading in capitals, such as "1. INTRODUCTION", "A. DATA", or
   // "REFERENCES": no dot leaders, and not a
   // numbered lower level such as "1.1 METHODS" or "A.2 DATA".
@@ -431,8 +438,7 @@
   }
   function top(page) { return page.lines.length ? page.lines[0].text : ""; }
   function entryLike(text) {
-    var match = ENTRY.exec(text);
-    return Boolean(match && (LEADERS.test(text) || /[0-9]$/.test(text)));
+    return Boolean(entry(text) && (LEADERS.test(text) || /[0-9]$/.test(text)));
   }
   // The right end of a contents page's page-number column: the farthest
   // right of its lines that end in a number.
@@ -664,10 +670,10 @@
         p.lines.forEach(function (line, k) {
           if (i === tocStart && k === 0) return;
           if (/^page$/i.test(line.text)) return;
-          var match = ENTRY.exec(line.text);
+          var match = entry(line.text);
           if (match && (LEADERS.test(line.text) || atColumn(line))) {
-            var title = (pending + match[1]).trim();
-            if (title) entries.push({ title: title, label: match[2] });  // a lone number names no heading
+            var title = (pending + match.title).trim();
+            if (title) entries.push({ title: title, label: match.label });  // a lone number names no heading
             pending = "";
           } else if (!pending && /^[0-9]+$/.test(line.text)) {
             // A number alone (a stray superscript, say) starts no entry.
@@ -842,8 +848,12 @@
       // heading of that name.
       var ok = /^APPENDI(CES|X)$/.test(entry.title) ? isHeading(text[0]) : sameLines(want, text, entry.level1);
       if (!ok) {
+        // A level-1 heading lower on its page (a chapter that does not start a
+        // new page, common in a word processor) says so.
+        var lower = entry.level1 && sameLines(want, text, false);
         mismatch.push("\"" + entry.title + "\" (page " + entry.label + "): " +
-          (entry.level1 ? "that page starts with \"" + (text[0] || "").slice(0, 60) + "\"." : "not found on that page."));
+          (lower ? "on that page, but not at its top; start each chapter on a new page."
+            : entry.level1 ? "that page starts with \"" + (text[0] || "").slice(0, 60) + "\"." : "not found on that page."));
         contentShows.push(show(entry.target, "Contents entry " + mismatch[mismatch.length - 1],
           entry.level1 ? p.lines[0] : null, "heading", ["margin"]));
       }

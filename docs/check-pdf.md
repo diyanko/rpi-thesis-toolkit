@@ -83,9 +83,9 @@ thesis.
   results may be wrong.
 - **PDFs from other programs:** every point is measured on the page, so a PDF
   from Word, Google Docs, or another LaTeX template can be checked too. It has
-  been tried on PDFs from LaTeX only; expect more "Look at this" results to
-  check by eye.
-  <!-- TODO(verify): the checker has been tried on PDFs from this class and other LaTeX classes only; Word and Google Docs PDFs are untested. -->
+  been tried on LaTeX PDFs and on word-processor PDFs made with LibreOffice;
+  expect more "Look at this" results to check by eye.
+  <!-- TODO(verify): tried on 8 Dec 2026 with LibreOffice Writer PDFs (double, 1.5 and 1.15 spacing, A4, chapters without page breaks); paper size, numbering, number position, spacing and contents were read correctly. PDFs saved from Microsoft Word and Google Docs themselves are still untested. -->
 
 The offline guide in the starter ZIP does not include the checker, because
 some browsers, such as Chrome, do not let a page opened from a file start the
