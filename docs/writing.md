@@ -232,20 +232,64 @@ columns, shorten headings, drop columns, or split it in two; keep the text
 size the same as other tables. An `Overfull \hbox` message points to
 anything still too wide.
 
-<details><summary>Optional: landscape pages and tables longer than a page</summary>
+<details><summary>Optional: landscape pages</summary>
 
 As a last resort, add `\usepackage{rotating}` to `preamble.tex` and use
-`sidewaystable` or `sidewaysfigure` for a landscape page. For a table longer
-than a page, uncomment the `longtable` line in `preamble.tex` and put
-`\caption` in its first row. Check the page numbers and captions afterwards.
+`sidewaystable` or `sidewaysfigure` for a landscape page. Check the page
+numbers and captions afterwards.
 
 </details>
+
+### Tables longer than a page
+
+Keep a table on one page whenever you can (manual §2.4, p. 18). If it must
+continue, uncomment the `longtable` line in `preamble.tex` and use this
+layout: the caption prints once, and each new page repeats only the column
+headings.
+
+```tex
+\begin{longtable}{lr}
+  \caption{Your full caption, ending with a period.}
+  \label{tab:my-long-table} \\
+  \toprule
+  Group & Value \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Group & Value \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  A & 12 \\
+  B & 18 \\
+\end{longtable}
+```
+
+- Everything above `\endfirsthead` starts the table; the lines between it
+  and `\endhead` start each later page. Never put `\caption` there.
+- `\bottomrule` above `\endfoot` closes the table on every page.
+<!-- TODO(verify): the manual (§2.4, p. 18) asks only for one page whenever possible; printing the caption once on a continued table is this project's reading, pending a Needs OGE confirmation entry in the requirements map. -->
 
 ### Use one full caption, not a short one
 
 Write `\caption{Your full caption.}`, never `\caption[Short]{Long}`: OGE
 expects the lists to repeat the captions word for word. Long captions are
 fine.
+
+### One caption style
+
+Write all table and figure captions in one style (manual §2.4, p. 18):
+
+- **Sentence case** (only the first word and names capitalized): every
+  caption ends with a period. Best for long captions.
+- **Title Case**: you may leave out the final period, but then in every
+  caption.
+
+When some captions end with a period and others do not, the compile log
+says so and names the ones that differ (`Captions end in two ways`). Bold
+you add inside a caption prints plain in the list of tables or figures;
+bold math stays bold.
 
 ### Reproduced figures and permissions
 
@@ -295,9 +339,12 @@ theorems, proofs, and algorithms may stay unnumbered.
 ```
 <!-- looks-like split-equation: A two-line equation lined up at the equals signs, with one number, (1.2), at the right margin. -->
 
-`\\` ends a line, and `&` marks where the lines line up. Matrices
-(`pmatrix`, `bmatrix`) and cases (`cases`) work too; the class loads
-`amsmath`.
+`\\` ends a line, and `&` marks where the lines line up. The number sits
+across from the middle of the lines, as OGE asks (manual §2.7, p. 27). For
+lines centered instead of lined up, use `gathered` in place of `split`.
+Avoid `multline`, and `align` with `\notag` on all lines but one: they put
+the number on the last or the chosen line. Matrices (`pmatrix`, `bmatrix`)
+and cases (`cases`) work too; the class loads `amsmath`.
 
 </details>
 

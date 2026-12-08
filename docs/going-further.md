@@ -289,7 +289,7 @@ I am setting up the RPI Thesis Toolkit, an unofficial, community-made LaTeX star
 **Convert a section:**
 
 ```prompt
-I am using the RPI Thesis Toolkit, an unofficial LaTeX starter for RPI theses. Convert this [Word section / Markdown text / table / equation] into LaTeX for a chapter file of that starter: [paste it or attach the file]. Preserve every word, value, and symbol, and flag anything unclear instead of guessing. Use plain LaTeX commands, add no formatting packages, leave rpi-thesis.cls untouched, and do not invent OGE rules.
+I am using the RPI Thesis Toolkit, an unofficial LaTeX starter for RPI theses. Convert this [Word section / Markdown text / table / equation] into LaTeX for a chapter file of that starter: [paste it or attach the file]. Preserve every word, value, and symbol, and flag anything unclear instead of guessing. Number every displayed equation with the equation environment (a multi-line one with split inside it, never multline or align with \notag) and write web addresses with \url. Use plain LaTeX commands, add no formatting packages, leave rpi-thesis.cls untouched, and do not invent OGE rules.
 ```
 
 For **an error**, see [fixing problems](troubleshooting.md#ask-an-ai-chat-to-explain-it);
