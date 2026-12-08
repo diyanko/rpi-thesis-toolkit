@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img" aria-labelledby="t d">
+  <title id="t">Where things are in Overleaf</title>
+  <desc id="d">A sketch of the Overleaf editor with seven numbered spots. 1: Upload, at the top of the file list. 2: Recompile, above the PDF. 3: the logs icon beside Recompile, with errors and the files a compile makes. 4: the download icon beside it, for the PDF. 5: History, top right. 6: Settings, the gear at the bottom left. 7: the File menu, top left, which also downloads the source as a ZIP.</desc>
+  <style>
+    svg { --bg: #faf5ea; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #181614; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+    }
+    .bg { fill: var(--bg); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    .w-butter { fill: var(--butter-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; }
+    .s { fill: var(--muted); }
+    .m { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none; font-weight: 700; }
+    .n { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 20px; font-weight: 700; }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; font-size: 20px; fill: var(--terra); }
+    .mid { text-anchor: middle; }
+  </style>
+  <rect class="bg" width="720" height="440" rx="18"/>
+  <text class="hand" x="36" y="34" style="font-size:18px">where things are in Overleaf</text>
+  <rect class="ln" x="30" y="52" width="660" height="350" rx="12"/>
+  <path class="ln thin" d="M30 94H690"/>
+  <text x="74" y="80" style="font-size:16px">File</text><text x="116" y="80" style="font-size:16px">Edit</text><text x="158" y="80" style="font-size:16px">View</text>
+  <text class="s" x="300" y="80" style="font-size:15px">My thesis</text>
+  <rect class="ln thin" x="534" y="64" width="72" height="22" rx="11"/><text class="mid" x="570" y="80" style="font-size:14px">History</text>
+  <rect class="ln thin" x="614" y="64" width="62" height="22" rx="11"/><text class="mid" x="645" y="80" style="font-size:14px">Share</text>
+  <path class="ln thin" d="M74 94V402"/>
+  <rect class="ln thin" x="42" y="112" width="20" height="20" rx="4"/>
+  <rect class="ln thin" x="42" y="146" width="20" height="20" rx="4"/>
+  <rect class="ln thin" x="42" y="180" width="20" height="20" rx="4"/>
+  <circle class="ln thin" cx="52" cy="380" r="9"/><circle class="ln thin" cx="52" cy="380" r="3"/>
+  <path class="ln thin" d="M226 94V402"/>
+  <rect class="w-blue" x="172" y="104" width="46" height="22" rx="6"/><text class="mid" x="195" y="120" style="font-size:13px">Upload</text>
+  <text class="m" x="88" y="152" style="font-size:13px">main.tex</text>
+  <text class="m" x="88" y="178" style="font-size:13px">metadata.tex</text>
+  <text class="m" x="88" y="204" style="font-size:13px">preamble.tex</text>
+  <text class="m" x="88" y="230" style="font-size:13px">rpi-thesis.cls</text>
+  <text class="m" x="88" y="256" style="font-size:13px">references.bib</text>
+  <text class="m" x="88" y="282" style="font-size:13px">chapters/</text>
+  <text class="m" x="88" y="308" style="font-size:13px">assets/</text>
+  <path class="ln thin" d="M452 94V402"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 124H394"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 154H430"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 184H364"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 214H414"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 244h96"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 274H404"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 304H384"/>
+  <path class="ln thin s" style="stroke:var(--muted)" d="M244 334H354"/>
+  <rect class="w-sage" x="466" y="104" width="94" height="26" rx="8"/><text class="mid" x="513" y="122" style="font-size:14px">Recompile</text>
+  <rect class="ln thin" x="570" y="107" width="20" height="20" rx="4"/><path class="ln thin" d="M575 113h10m-10 4h10m-10 4h6"/>
+  <rect class="ln thin" x="600" y="107" width="20" height="20" rx="4"/><path class="ln thin" d="M610 111v10m-5-4 5 5 5-5"/>
+  <rect class="ln thin" x="510" y="146" width="136" height="236" rx="4"/>
+  <text class="mid" x="578" y="176" style="font-size:12px;font-weight:700">1. INTRODUCTION</text>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 200H628"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 222H628"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 244H628"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 266H628"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 288H628"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 310H628"/>
+  <circle class="w-butter" cx="195" cy="142" r="13"/><circle class="ln thin" cx="195" cy="142" r="13"/><text class="n mid" x="195" y="148" style="font-size:16px">1</text>
+  <circle class="w-butter" cx="492" cy="148" r="13"/><circle class="ln thin" cx="492" cy="148" r="13"/><text class="n mid" x="492" y="154" style="font-size:16px">2</text>
+  <circle class="w-butter" cx="578" cy="146" r="13"/><circle class="ln thin" cx="578" cy="146" r="13"/><text class="n mid" x="578" y="152" style="font-size:16px">3</text>
+  <circle class="w-butter" cx="614" cy="146" r="13"/><circle class="ln thin" cx="614" cy="146" r="13"/><text class="n mid" x="614" y="152" style="font-size:16px">4</text>
+  <circle class="w-butter" cx="512" cy="75" r="13"/><circle class="ln thin" cx="512" cy="75" r="13"/><text class="n mid" x="512" y="81" style="font-size:16px">5</text>
+  <circle class="w-butter" cx="52" cy="356" r="13"/><circle class="ln thin" cx="52" cy="356" r="13"/><text class="n mid" x="52" y="362" style="font-size:16px">6</text>
+  <circle class="w-butter" cx="53" cy="74" r="13"/><circle class="ln thin" cx="53" cy="74" r="13"/><text class="n mid" x="53" y="80" style="font-size:16px">7</text>
+</svg>

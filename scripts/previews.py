@@ -11,11 +11,8 @@ It saves:
 - compile-pass-1-chapter.png and compile-pass-2-chapter.png: crops of the
   chapter 1 paragraph with a citation, before and after the reference
   resolves (shown in docs/how-it-works.md);
-- for each page in PAGES, from the finished PDF, three pictures for "Anatomy of
-  your thesis" on the landing page: anatomy-NAME.png (the whole page, small),
-  anatomy-NAME-lens.png (a close-up of the part LENSES picks, sharp enough to
-  read) and anatomy-NAME-full.png (the whole page, large, opened from the card).
-
+- anatomy-NAME.png for each page in PAGES: the whole page, small, for "What
+  you get" on the home page;
 - sample-thesis.pdf: the finished sample itself, unless assets/ holds the
   seal (then none), for the home page and the PDF checker's example;
 - class-demo-ams.png and class-demo-ieee.png: the first page of the same
@@ -48,10 +45,8 @@ from common import ROOT
 GENERATED = (".aux", ".bbl", ".bcf", ".blg", ".toc", ".lof", ".lot", ".out", ".run.xml",
              ".fls", ".fdb_latexmk", ".synctex.gz", ".log")
 CROP_DPI = 192   # about 1250 pixels across the text column: sharp at 2x on screen
-THUMB_DPI = 40   # anatomy-NAME.png: whole page, 340 pixels wide (shown about 90 wide)
-LENS_DPI = 200   # anatomy-NAME-lens.png: 12 pt text stays sharp at 2x on screen
-FULL_DPI = 180   # anatomy-NAME-full.png: whole page, 1530 pixels wide, sharp when opened large
-LENS_PAD = 7     # points of white above and below a close-up
+THUMB_DPI = 40   # anatomy-NAME.png: whole page, 340 pixels wide (shown about 120 wide)
+FULL_DPI = 180   # class-demo pictures: a whole page, 1530 pixels wide, sharp when opened large
 META = b"rpi-thesis-preview"   # PNG text chunk keyword for the picture's details
 
 
@@ -59,101 +54,21 @@ def first_line(lines):
     return lines[0].text if lines else ""
 
 
-# Landing-page pictures: name -> test on the lines of one page (top to bottom).
+# Home-page pictures: name -> test on the lines of one page (top to bottom).
 PAGES = {
     "contents": lambda lines: norm(first_line(lines)) in {"contents", "tableofcontents"},
     "chapter": lambda lines: re.match(r"(CHAPTER\s+)?1\.?\s+[A-Za-z]", first_line(lines)),
     "figure-table": lambda lines: sum(
         bool(re.match(r"(Table|Figure)\s*\d+\.\d+:", line.text)) for line in lines) >= 2,
     "references": lambda lines: norm(first_line(lines)) in {"references", "bibliography"},
-    "appendix": lambda lines: re.match(r"(APPENDIX\s+)?[A-Z]\.\s+[A-Za-z]", first_line(lines)),
 }
 
 
-def first_sentence(lines):
-    text = re.sub(r"(\w)- (\w)", r"\1\2", " ".join(line.text for line in lines))
-    found = re.match(r".+?[.!?](?=\s|$)", text)
-    return found[0] if found else text
-
-
-def heading_lens(lines, count=2):
-    """The heading and the first `count` lines under it."""
-    if len(lines) < count + 1:
-        return None
-    heading = lines[0].text
-    return (lines[0], lines[count],
-            f'the heading {heading}, then the paragraph that begins "{first_sentence(lines[1:6])}"')
-
-
-def contents_lens(lines):
-    """Two entries before the first chapter, the chapter, and its first section:
-    roman and arabic page numbers, dot leaders, and the indent of a section."""
-    entries = [line for line in lines[1:] if re.search(r"(\.\s*){4,}", line.text)]
-    first = next((i for i, line in enumerate(entries) if re.match(r"1\.?\s", line.text)), None)
-    if first is None:
-        return None
-    shown = entries[max(first - 2, 0):first + 2]
-    parts = []
-    for line in shown:
-        found = re.match(r"(.*?)\s*(?:\.\s*){4,}\s*(\S*)$", line.text)
-        title, number = (found[1], found[2]) if found else (line.text, "")
-        parts.append(f"{title} ({number})" if number else title)
-    listed = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
-    return shown[0], shown[-1], f"the entries {listed}, each with dot leaders out to its page number"
-
-
-def table_lens(lines):
-    """The first table caption and the table under it."""
-    start = next((i for i, line in enumerate(lines) if re.match(r"Table\s*\d+(\.\d+)*:", line.text)), None)
-    if start is None:
-        return None
-    end = start
-    while end + 1 < len(lines) and lines[end + 1].top - lines[end].bottom < 24:
-        end += 1
-    if end == start:
-        return None
-    rows = end - start - 1
-    return (lines[start], lines[end],
-            f'the caption "{lines[start].text}" above the table it describes: '
-            f'a header row and {rows} row{"s" if rows != 1 else ""} of values')
-
-
-def references_lens(lines):
-    """The first two entries. An entry starts at the left edge; the lines after
-    its first one are indented."""
-    body = [line for line in lines[1:] if not re.fullmatch(r"[ivxlc]+|\d+", line.text)]
-    if not body:
-        return None
-    edge = min(line.left for line in body)
-    starts = [i for i, line in enumerate(body) if line.left - edge < 2]
-    if len(starts) < 2:
-        return None
-    end = (starts[2] if len(starts) > 2 else len(body)) - 1
-    while end > starts[1] and body[end].top - body[end - 1].bottom > 30:   # stop at a big gap
-        end -= 1
-
-    def opening(line):
-        return re.sub(r"\s+(url|doi|isbn|issn):?$", "", line.text, flags=re.I)
-
-    return (body[0], body[end],
-            f'the first two entries, "{opening(body[starts[0]])}" and "{opening(body[starts[1]])}"')
-
-
-# Close-up of each landing-page picture: name -> lines of the page -> (first
-# line, last line, what it shows) or None. The close-up spans the text block.
-LENSES = {
-    "contents": contents_lens,
-    "chapter": heading_lens,
-    "figure-table": table_lens,
-    "references": references_lens,
-    "appendix": heading_lens,
-}
 WHAT = {   # how the alt text names each page
     "contents": "the Contents page",
     "chapter": "the opening page of Chapter 1",
     "figure-table": "a page with a table",
     "references": "the References page",
-    "appendix": "the first page of Appendix A",
 }
 
 
@@ -405,13 +320,9 @@ def crops(pages):
 
 
 def anatomy(pdf, folder, temp):
-    """The three pictures of each page in PAGES (see the top of this file)."""
+    """A small picture of each page in PAGES (see the top of this file)."""
     made = {}
     pages = text_lines(pdf)
-    # Every close-up spans the same text block, so its text shows at one size.
-    chapter = find_page(pages, PAGES["chapter"])
-    body = [line for line in pages[chapter or 0] if len(line.text) > 40] or [Line(0, 0, 72, 540, "")]
-    left, right = min(line.left for line in body) - 8, max(line.right for line in body) + 8
     for name, test in PAGES.items():
         index = find_page(pages, test)
         if index is None:
@@ -419,26 +330,11 @@ def anatomy(pdf, folder, temp):
             continue
         lines = pages[index]
         printed = lines[-1].text if lines and re.fullmatch(r"[ivxlc]+|\d+", lines[-1].text) else str(index + 1)
-        lens = LENSES[name](lines)
-        if lens is None:
-            print(f"SKIP preview '{name}': the part to show close up was not found.")
-            continue
-        first, last, shows = lens
-        width, height, rgb = render(pdf, index + 1, LENS_DPI, temp)
-        page_w, page_h = width * 72 / LENS_DPI, height * 72 / LENS_DPI
-        box = (left, first.top - LENS_PAD, right, last.bottom + LENS_PAD)
-        spot = [round(100 * n, 2) for n in (box[0] / page_w, box[1] / page_h,
-                                              (box[2] - box[0]) / page_w, (box[3] - box[1]) / page_h)]
-        details = {"page": index + 1, "printed": printed}
-        pictures = {
-            f"anatomy-{name}-lens": (width, height, rgb, [n * LENS_DPI / 72 for n in box],
-                                     {**details, "spot": spot, "alt": f"Close-up of {WHAT[name]}: {shows}"}),
-            f"anatomy-{name}": (*render(pdf, index + 1, THUMB_DPI, temp), None, details),
-            f"anatomy-{name}-full": (*render(pdf, index + 1, FULL_DPI, temp), None, details),
-        }
-        for picture, (w, h, pixels, crop, meta) in pictures.items():
-            w, h = save_png(folder / f"{picture}.png", w, h, pixels, crop, shades=16, meta=meta)
-            made[picture] = {"width": w, "height": h, **meta}
+        meta = {"page": index + 1, "printed": printed,
+                "alt": f"{WHAT[name][0].upper()}{WHAT[name][1:]} of the sample thesis, page {printed}"}
+        width, height, rgb = render(pdf, index + 1, THUMB_DPI, temp)
+        width, height = save_png(folder / f"anatomy-{name}.png", width, height, rgb, None, shades=16, meta=meta)
+        made[f"anatomy-{name}"] = {"width": width, "height": height, **meta}
     return made
 
 

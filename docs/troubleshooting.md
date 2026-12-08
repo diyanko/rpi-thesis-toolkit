@@ -25,9 +25,9 @@ the line before), check the usual culprits, fix, and compile again.
 | Where you work | Where the errors are |
 | --- | --- |
 | VS Code | **View → Problems**; click an error to jump to it. Full log: **Output** panel, **LaTeX Compiler** |
-| Overleaf | **Logs and output files**, beside **Recompile**. Full log: **Raw logs**, at the bottom |
+| Overleaf | The logs icon beside **Recompile** ([where it is](get-started.md#where-things-are-in-overleaf)). Full log: **Raw logs**, at the bottom |
 | Another editor | Its log or messages panel, or `main.log` (in `build/` or next to `main.tex`) |
-<!-- TODO(verify): Overleaf's "Logs and output files" and "Raw logs" labels and VS Code's "LaTeX Compiler" output channel name were not rechecked in the current versions. -->
+<!-- TODO(verify): Overleaf's logs icon tooltip and "Raw logs" label and VS Code's "LaTeX Compiler" output channel name were not rechecked in the current versions. -->
 
 Compile after each small change, so you know what caused a problem. A warning
 still gives you a PDF; look through warnings before you submit.
