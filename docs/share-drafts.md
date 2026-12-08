@@ -133,7 +133,7 @@ with this starter.
 3. Prefer comments for suggestions; it is your thesis. Word users can still
    [share sources](citations.md#if-co-authors-use-word).
 
-## Your committee
+## Share with your committee
 
 - Ask each member how they like to read a draft (on paper, a PDF, or a link)
   and how much time they want before a meeting or defense; your department

@@ -378,7 +378,7 @@ needs an attribution on its first page, even if you wrote it alone.
    `frontmatter/abstract.tex` covers the whole thesis. Whether the paper's
    abstract opens the chapter is your and your advisor's choice.
 
-## Optional sections
+## Leave out optional parts
 
 - Drop the acknowledgments or appendices by following the comments in `main.tex`.
 - The list of tables (or figures) appears only when you have a table (or

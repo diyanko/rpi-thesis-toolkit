@@ -59,7 +59,7 @@ Take the five stops in order, or go straight to what you need.
   (errors and getting help) · [Glossary](docs/glossary.md) (LaTeX words in
   plain English)
 - **Learn more:** [How it works](docs/how-it-works.md) (why LaTeX, files,
-  and compiling) · [Going further](docs/going-further.md) (advisor review,
+  and compiling) · [Going further](docs/going-further.md) (moving to your computer,
   backups, AI help, every setting) · [If you know Word](docs/from-word.md)
   (what to type for bold, headings, footnotes, and more) ·
   [Update your thesis](docs/update-your-thesis.md) (a newer formatting file)

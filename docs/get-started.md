@@ -16,7 +16,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 <ul class="guide-list doors action-rows" role="list">
 <li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it just works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
 ![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
@@ -40,13 +40,6 @@ but it sets the limits, and has
 twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
 with the same files.
 
-![Your thesis folder in the middle, linked to six things: any editor, such as VS Code, TeXShop, or Vim; AI assistants that edit files; Git and GitHub, with full history; Zotero, for your references; the backups you already use, such as OneDrive or Time Machine; and papers, slides, and posters in the same LaTeX.](diagrams/your-folder-your-tools.svg)
-
-*In words:* on your computer the thesis is an ordinary folder, so every
-tool you choose can work with it, and the LaTeX you learn also makes papers,
-slides, and posters. Plots from your scripts land in the thesis without an
-upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
-
 - **Never used LaTeX?** Follow the steps below;
   [if you know Word](from-word.md) shows what to type for what you already
   do there.
@@ -58,6 +51,13 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
   or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
 
 <details><summary>Compare the two, and questions before you install</summary>
+
+![Your thesis folder in the middle, linked to six things: any editor, such as VS Code, TeXShop, or Vim; AI assistants that edit files; Git and GitHub, with full history; Zotero, for your references; the backups you already use, such as OneDrive or Time Machine; and papers, slides, and posters in the same LaTeX.](diagrams/your-folder-your-tools.svg)
+
+*In words:* on your computer the thesis is an ordinary folder, so every
+tool you choose can work with it, and the LaTeX you learn also makes papers,
+slides, and posters. Plots from your scripts land in the thesis without an
+upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ and hides LaTeX's scratch files. Happy with another editor? Keep it
    <div class="os-item" data-os="linux">
 
    **Linux:** the install needs a terminal; see [the Linux steps](#linux-steps)
-   below, or use [Overleaf](#step-3b-overleaf-route).
+   below, or use [Overleaf](#step-3b-on-overleaf).
 
    </div>
    </div>
@@ -202,7 +202,7 @@ sudo dnf install texlive-scheme-full latexmk biber
 Check with `latexmk -v`. If the compile later says LaTeX is too old, install
 the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
 and add its `bin` folder to your `PATH` as its guide describes, or use
-[Overleaf](#step-3b-overleaf-route). For VS Code, use the `.deb` or `.rpm`,
+[Overleaf](#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
 not the Flatpak, which
 [can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code).
 
@@ -271,7 +271,7 @@ the folder; it tells assistants which files they may change.
 
 </details>
 
-## Step 3b: Overleaf route
+## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
 2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.7%2Frpi-thesis-overleaf-v0.12.7.zip)**.

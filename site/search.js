@@ -122,8 +122,8 @@
       [/^signatures?( page| pages| form| forms)?$/, ["The path to graduation", "Official resources"]],
       [/^(mendeley|endnote|jabref|reference manager)( export)?$/, ["If you can't use Zotero: paste an entry by hand", "Step 2: Collect and cite sources with Zotero"]],
       [/^(bibliography|references|reference list|bib|refs) (missing|empty)$/, ["The reference list is empty", "Citation `...' undefined, or Reference `...' undefined, or ?? or a bold citation key in the PDF"], "troubleshooting"],
-      [/^(abstract|acknowledg[em]+ents?|front matter)$/, ["What each file does", "Optional sections"]],
-      [/^appendi(x|ces)$/, ["What each file does", "Optional sections"]],
+      [/^(abstract|acknowledg[em]+ents?|front matter)$/, ["What each file does", "Leave out optional parts"]],
+      [/^appendi(x|ces)$/, ["What each file does", "Leave out optional parts"]],
       [/^(main tex|file structure|files)$/, ["What each file does"]],
       [/^(preamble( tex)?|packages)$/, ["Where customizations belong"]],
       [/^(cls|rpi thesis cls|class file)$/, ["What each file does", "Your words and your formatting are separate"]],
@@ -131,7 +131,7 @@
       [/^biber$/, ['What "compiling" does', "Bold citation keys and question marks"]],
       [/^biber error$/, ["Citations and references", "Clean recompile"], "troubleshooting"],
       [/^(tex live|mac|windows|linux)( install| setup)?$/, ["Step 3a: On your computer"]],
-      [/^overleaf( install| setup)?$/, ["Step 3b: Overleaf route"]],
+      [/^overleaf( install| setup)?$/, ["Step 3b: On Overleaf"]],
       [/^vs code( install| setup)?$/, ["Step 3a: On your computer", "Clean recompile"]],
       [/^(symbol|symbols)$/, ["Find a symbol's command", "Add a list of symbols or abbreviations"]],
       [/^(contents|table contents|list figures|list tables)$/, ["All thesis settings", 'What "compiling" does']],
@@ -142,7 +142,7 @@
       [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Help"]],
       [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Help"]],
       [/^(compile|compiling|compiled|compilation) (mean|means|meaning)$|^compilation$/, ['What "compiling" does']],
-      [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Optional sections", "What each file does"]],
+      [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Leave out optional parts", "What each file does"]],
       // What OGE looks at, and why a PDF came back.
       [/\boge\b.*\b(flag|flags|flagged|check|checks|checking|look|looks|review|reviews|want|wants)\b|\b(flag|flags|flagged)\b.*\boge\b/, ["What OGE commonly flags", "Final PDF checklist"]],
       // Where to write: moving between Overleaf and a computer, or choosing.

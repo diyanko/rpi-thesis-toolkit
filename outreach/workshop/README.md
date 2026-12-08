@@ -278,7 +278,7 @@ and in Explain my error, which give the same advice.
 | Snag | What to do |
 | --- | --- |
 | Overleaf asks you to sign in and opens no project | Sign in, then go back to the website and click **Open in Overleaf** again. |
-| ``File `rpi-thesis.cls' not found`` | `main.tex` and `rpi-thesis.cls` must be at the top of the file list, not inside a folder ([Overleaf route](../../docs/get-started.md#step-3b-overleaf-route)). |
+| ``File `rpi-thesis.cls' not found`` | `main.tex` and `rpi-thesis.cls` must be at the top of the file list, not inside a folder ([Overleaf route](../../docs/get-started.md#step-3b-on-overleaf)). |
 | Odd errors on a fresh project | Open **Settings** (the gear icon): under **Compiler**, the main document is `main.tex`, the compiler is **pdfLaTeX**, and the TeX Live version is the newest. |
 | A box where the seal should be | Expected: the seal is not included. Download it from RPI ITS's Thesis Preparation page and save it as `assets/rpi-seal.jpg` ([add the seal](../../docs/get-started.md#add-the-rpi-seal-one-minute)). |
 | **Copy settings** stays greyed out | The form is not complete yet; read the list under the form. At least one committee member must be Chair or Co-Chair. |

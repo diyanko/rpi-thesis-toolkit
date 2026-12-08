@@ -43,7 +43,7 @@ optional, and the guide explains how it fits.
 | For | Tool | How it fits |
 | --- | --- | --- |
 | Writing and compiling | [VS Code](https://code.visualstudio.com/) with LaTeX Workshop | [Step 3a: On your computer](get-started.md#step-3a-on-your-computer) |
-| Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-3b-overleaf-route) |
+| Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-3b-on-overleaf) |
 | Collecting sources | [Zotero](https://www.zotero.org/) and Better BibTeX | [Collect and cite with Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero) |
 | Converting Word or Markdown files | [Pandoc](https://pandoc.org/) | [Convert a long draft](bring-your-draft.md#convert-a-draft-with-pandoc-optional) |
 | Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](writing.md#make-a-table-from-a-spreadsheet) |
