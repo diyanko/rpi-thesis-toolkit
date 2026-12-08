@@ -106,7 +106,7 @@
 
   // ---------- Showing results ---------------------------------------------
   var STATES = { ok: "Looks right", differs: "Differs from the manual's wording", check: "Look at this",
-                 unknown: "Could not tell", info: "Information" };
+                 unknown: "Could not tell", info: "Information", eye: "Check by eye" };
   function element(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -150,16 +150,36 @@
   }
   // Points that need a look come first, so the one that matters is not
   // the tenth of thirteen cards: look at this, differs, could not tell; then
-  // looks right; then information. Within a group, the order of core.js.
+  // looks right; then information. Within a state, an out-of-date class
+  // first, then unfinished text, then the areas of "What OGE commonly flags"
+  // (submission.md): margins and page numbers, headings and contents,
+  // citations. A project choice, not a rule.
   var ORDER = ["check", "differs", "unknown", "ok", "info"];
-  var GROUPS = [{ title: "To look at first", states: ["check", "differs", "unknown"] },
-                { title: "Looks right", states: ["ok"] },
-                { title: "Information", states: ["info"] }];
+  var FIRST = ["version", "starter-text", "margins", "numbering", "position", "distance", "headings",
+               "contents", "listed", "list-bold", "appendices-line", "citations", "access-date",
+               "heading-case", "list-periods", "empty-lists", "spacing", "url-font", "paper", "same-size"];
+  function rank(f) { var k = FIRST.indexOf(f.id); return k < 0 ? FIRST.length : k; }
   function ordered(found) {
     return found.slice().sort(function (a, b) {
-      return ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || found.indexOf(a) - found.indexOf(b);
+      return ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || rank(a) - rank(b) || found.indexOf(a) - found.indexOf(b);
     });
   }
+  // What OGE often returns and no checker measures: the "Check by eye" list
+  // of the page itself, so its words and links live in docs/check-pdf.md.
+  var EYE = Array.prototype.map.call(document.querySelectorAll("[data-pdf-check-eye] li"), function (li, k) {
+    var copy = li.cloneNode(true), strong = copy.querySelector("strong");
+    var title = strong ? strong.textContent.replace(/\.\s*$/, "") : "";
+    if (strong) strong.remove();
+    return { id: "eye-" + k, state: "eye", title: title, summary: copy.textContent.replace(/\s+/g, " ").trim(),
+             body: copy, pages: [], shows: [], rules: [] };
+  }).filter(function (f) { return f.title; });
+  // The points to work through, in order: those to look at, then by eye.
+  var LOOK = ["check", "differs", "unknown"];
+  function todo(found) {
+    return ordered(collapse(found)).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).concat(EYE);
+  }
+  var ticked = {};   // key -> true: ticked as fixed or checked, for this result only
+  function key(f) { return f.id || f.title; }
   // "1 to look at", "9 look right", ...: one count per state that occurs.
   var TALLY = { check: ["to look at", "to look at"], differs: ["differs from the manual's wording", "differ from the manual's wording"],
                 unknown: ["could not be told", "could not be told"], ok: ["looks right", "look right"], info: ["information", "information"] };
@@ -189,14 +209,43 @@
       return out;
     }, []);
   }
-  function item(f) {
+  function item(f, progress) {
     var node = element("li", "pdf-check-item is-" + f.state);
-    var head = element("p", "pdf-check-head");
-    head.appendChild(element("span", "pdf-check-state", STATES[f.state]));
-    head.appendChild(element("strong", "", f.title));
+    var head = element("div", "pdf-check-head");
+    var label = element("p", "pdf-check-label");
+    label.appendChild(element("span", "pdf-check-state", STATES[f.state]));
+    label.appendChild(element("strong", "", f.title));
+    head.appendChild(label);
+    // Done: fixed, or checked by eye. The card folds to its title line.
+    var tick = element("label", "pdf-check-done");
+    var box = element("input");
+    box.type = "checkbox";
+    box.checked = Boolean(ticked[key(f)]);
+    box.setAttribute("aria-label", "Done: " + f.title);
+    tick.appendChild(box);
+    tick.appendChild(document.createTextNode(" Done"));
+    head.appendChild(tick);
     node.appendChild(head);
-    node.appendChild(element("p", "", f.summary));
-    if (f.coverage) node.appendChild(element("p", "pdf-check-coverage", f.coverage));
+    var body = element("div", "pdf-check-body");
+    node.appendChild(body);
+    function fold() {
+      node.classList.toggle("is-done", box.checked);
+      body.hidden = box.checked;
+      if (box.checked && viewer.node && body.contains(viewer.node)) closeViewer(false);
+    }
+    box.addEventListener("change", function () {
+      if (box.checked) ticked[key(f)] = true; else delete ticked[key(f)];
+      fold();
+      progress();
+    });
+    fold();
+    var text = body.appendChild(element("p", ""));
+    if (f.body) {   // a point to check by eye: the page's own words and links
+      Array.prototype.slice.call(f.body.cloneNode(true).childNodes).forEach(function (part) { text.appendChild(part); });
+      return node;
+    }
+    text.textContent = f.summary;
+    if (f.coverage) body.appendChild(element("p", "pdf-check-coverage", f.coverage));
     if (f.pages.length) {
       var details = element("details");
       if (f.merged) details.open = true;   // the list is the point
@@ -205,7 +254,7 @@
       f.pages.slice(0, 50).forEach(function (text) { pagesList.appendChild(element("li", "", text)); });
       if (f.pages.length > 50) pagesList.appendChild(element("li", "", "and " + (f.pages.length - 50) + " more (all are in the printout)"));
       details.appendChild(pagesList);
-      node.appendChild(details);
+      body.appendChild(details);
     }
     if (f.shows && f.shows.length) {
       var row = element("p", "pdf-check-show");
@@ -217,51 +266,81 @@
       open.setAttribute("aria-expanded", "false");
       open.addEventListener("click", function () {
         if (viewer.button === open) closeViewer(true);
-        else openViewer(node, open, f);
+        else openViewer(body, open, f);
       });
       row.appendChild(open);
-      node.appendChild(row);
+      body.appendChild(row);
     }
-    if (!f.merged) node.appendChild(source(f, true));
+    if (!f.merged) body.appendChild(source(f, true));
     return node;
+  }
+  // What looks right, and facts about the file: folded, one line each.
+  function folded(these, title) {
+    var part = element("details", "pdf-check-fine");
+    part.appendChild(element("summary", "", title));
+    var list = element("ul");
+    these.forEach(function (f) {
+      var row = element("li");
+      row.appendChild(element("strong", "", f.title + "."));
+      row.appendChild(document.createTextNode(" " + f.summary + (f.coverage ? " " + f.coverage : "")));
+      if (f.update && updating) {
+        row.appendChild(document.createTextNode(" "));
+        var link = element("a", "", "Update your thesis");
+        link.href = updating;
+        row.appendChild(link);
+      }
+      list.appendChild(row);
+    });
+    part.appendChild(list);
+    return part;
   }
   function showResults(found, name) {
     clearResults();
+    ticked = {};
     var heading = element("h2", "", "Results for " + name);
     heading.tabIndex = -1;
     results.appendChild(heading);
+    var points = todo(found), look = points.length - EYE.length;
     var overview = element("div", "pdf-check-overview tool-card");
-    var counts = element("p", "pdf-check-tally");
-    tally(found).forEach(function (t, k) {
-      if (k) counts.appendChild(document.createTextNode(" "));
-      counts.appendChild(element("span", "pdf-check-state is-" + t.state, t.text));
-    });
-    overview.appendChild(counts);
-    overview.appendChild(element("p", "pdf-check-summary", NOT_REVIEW));
+    var verdict = element("p", "pdf-check-verdict");
+    var progress = element("p", "pdf-check-progress");
+    progress.setAttribute("aria-live", "polite");
+    function count() {
+      var n = points.filter(function (f) { return ticked[key(f)]; }).length;
+      progress.textContent = n === points.length ? "All " + n + " done. Check again after your last changes."
+        : n + " of " + points.length + " done.";
+    }
+    verdict.textContent = (look ? look + (look === 1 ? " point" : " points") + " to look at"
+      : "Nothing to look at") + (EYE.length ? ", then " + EYE.length + " to check by eye." : ".");
+    overview.appendChild(verdict);
+    overview.appendChild(progress);
     var actions = element("p", "tool-actions");
-    var print = element("button", "button button-secondary pdf-check-print-button", "Print or save the result");
-    print.type = "button";
-    print.setAttribute("data-icon", "print");
-    print.addEventListener("click", function () { printReport(found, name); });
-    actions.appendChild(print);
-    actions.appendChild(document.createTextNode(" "));
-    var copy = element("button", "button button-secondary pdf-check-copy-button", "Copy a summary");
-    copy.type = "button";
-    copy.setAttribute("data-icon", "copy");
-    copy.addEventListener("click", function () { copySummary(found, name, actions); });
-    actions.appendChild(copy);
+    [["Download the checklist", "download", function () { download(found, name); }],
+     ["Print or save as PDF", "print", function () { printReport(found, name); }],
+     ["Copy a summary", "copy", function () { copySummary(found, name, actions); }]].forEach(function (a, k) {
+      var b = element("button", "button button-secondary pdf-check-" + a[1] + "-button", a[0]);
+      b.type = "button";
+      b.setAttribute("data-icon", a[1]);
+      b.addEventListener("click", a[2]);
+      if (k) actions.appendChild(document.createTextNode(" "));
+      actions.appendChild(b);
+    });
     overview.appendChild(actions);
+    overview.appendChild(element("p", "pdf-check-summary", NOT_REVIEW));
     results.appendChild(overview);
-    GROUPS.forEach(function (group) {
-      var count = found.filter(function (f) { return group.states.indexOf(f.state) >= 0; }).length;
-      var these = ordered(collapse(found)).filter(function (f) { return group.states.indexOf(f.state) >= 0; });
-      if (!these.length) return;
-      results.appendChild(element("h3", "", group.title + " (" + count + ")"));
+    [["To look at", points.slice(0, look)], ["Check by eye", EYE]].forEach(function (group) {
+      if (!group[1].length) return;
+      results.appendChild(element("h3", "", group[0] + " (" + group[1].length + ")"));
       var list = element("ul", "pdf-check-list");
       list.setAttribute("role", "list");
-      these.forEach(function (f) { list.appendChild(item(f)); });
+      group[1].forEach(function (f) { list.appendChild(item(f, count)); });
       results.appendChild(list);
     });
+    var fine = found.filter(function (f) { return f.state === "ok"; });
+    var info = found.filter(function (f) { return f.state === "info"; });
+    if (fine.length) results.appendChild(folded(fine, fine.length + (fine.length === 1 ? " point looks right" : " points look right")));
+    if (info.length) results.appendChild(folded(info, "About the file (" + info.length + ")"));
+    count();
     heading.focus();
   }
   function clearResults() {
@@ -525,11 +604,10 @@
     if (old) old.remove();
     document.documentElement.classList.remove("pdf-check-printing");
   }
-  // ---------- A summary to send ---------------------------------------------
+  // ---------- A summary to send, a checklist to keep ----------------------
   // What a reviewer pastes into an email, and what leads the printout: each
   // point to look at with its first places and the manual's section, then one
-  // line naming what looks right.
-  var LOOK = ["check", "differs", "unknown"];
+  // line naming what looks right. Each says which points are ticked Done.
   var PLACES = 3;   // detail lines per point; the printout has them all
   function checkedOn(name) {
     var today = new Date();
@@ -538,10 +616,11 @@
       ", an unofficial, community-made tool.";
   }
   function summary(found) {
-    var points = ordered(collapse(found)).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).map(function (f) {
+    var points = todo(found).map(function (f) {
       var keep = f.merged ? f.pages.length : PLACES;   // a merged point lists every title
       return { head: STATES[f.state] + ": " + f.title + ". " + f.summary +
-                     (f.rules && f.rules.length ? " (Manual " + citation(f.rules) + ")" : ""),
+                     (f.rules && f.rules.length ? " (Manual " + citation(f.rules) + ")" : "") +
+                     (ticked[key(f)] ? " Done." : ""),
                places: f.pages.slice(0, keep).concat(f.pages.length > keep ? ["and " + (f.pages.length - keep) + " more"] : []) };
     });
     var fine = found.filter(function (f) { return f.state === "ok"; }).map(function (f) { return f.title; });
@@ -576,6 +655,44 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
   }
+  // A Markdown checklist: a box per point, ticked when Done, so it can be
+  // kept next to main.tex and ticked off in any text editor.
+  function markdown(found, name) {
+    var lines = ["# PDF check: " + name, "", checkedOn("The PDF"), ""];
+    function point(f, box) {
+      lines.push("- [" + (box ? "x" : " ") + "] **" + f.title + "**" + (f.state === "eye" ? "" : " (" + STATES[f.state] + ")") +
+                 ". " + f.summary + (f.coverage ? " " + f.coverage : "") +
+                 (f.rules && f.rules.length ? " Manual " + citation(f.rules) + "." : ""));
+      f.pages.forEach(function (text) { lines.push("  - " + text); });
+    }
+    var points = todo(found), look = points.length - EYE.length;
+    [["To look at", points.slice(0, look)], ["Check by eye", EYE]].forEach(function (group) {
+      if (!group[1].length) return;
+      lines.push("## " + group[0] + " (" + group[1].length + ")", "");
+      group[1].forEach(function (f) { point(f, ticked[key(f)]); });
+      lines.push("");
+    });
+    [["Looks right", "ok"], ["About the file", "info"]].forEach(function (group) {
+      var these = found.filter(function (f) { return f.state === group[1]; });
+      if (!these.length) return;
+      lines.push("## " + group[0] + " (" + these.length + ")", "");
+      these.forEach(function (f) { point(f, group[1] === "ok"); });
+      lines.push("");
+    });
+    lines.push(NOT_REVIEW, "");
+    return lines.join("\n");
+  }
+  function download(found, name) {
+    var file = name.replace(/\.pdf$/i, "") + "-pdf-check.md";
+    var link = element("a");
+    link.href = URL.createObjectURL(new Blob([markdown(found, name)], { type: "text/markdown;charset=utf-8" }));
+    link.download = file;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    say("Your browser is saving " + file + ", usually to Downloads. Open it in any text editor.", "done");
+  }
   function printReport(found, name) {
     printStyle();
     removePrintout();
@@ -586,16 +703,16 @@
     var brief = summary(found);
     if (brief.points.length) {
       var lead = element("section");
-      lead.appendChild(element("h2", "", "To look at"));
+      lead.appendChild(element("h2", "", "To look at and check by eye"));
       var points = element("ol");
       brief.points.forEach(function (p) { points.appendChild(element("li", "", p.head)); });
       lead.appendChild(points);
       sheet.appendChild(lead);
     }
     // In full: what to look at, then what looks right or informs, one line each.
-    ordered(collapse(found)).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).forEach(function (f) {
+    todo(found).forEach(function (f) {
       var part = element("section");
-      part.appendChild(element("h2", "", STATES[f.state] + ": " + f.title));
+      part.appendChild(element("h2", "", STATES[f.state] + ": " + f.title + (ticked[key(f)] ? " (done)" : "")));
       part.appendChild(element("p", "", f.summary));
       if (f.coverage) part.appendChild(element("p", "", f.coverage));
       if (f.pages.length) {
@@ -603,7 +720,7 @@
         f.pages.forEach(function (text) { list.appendChild(element("li", "", text)); });
         part.appendChild(list);
       }
-      if (!f.merged) part.appendChild(source(f, false));
+      if (!f.merged && f.state !== "eye") part.appendChild(source(f, false));
       sheet.appendChild(part);
     });
     ["ok", "info"].forEach(function (state) {
@@ -684,7 +801,7 @@
     }).then(function (data) {
       latest();
       var found = tools.checks.analyse(data, { current: current, rules: oge });
-      say("Checked " + name + ": " + counts(found), "done");
+      say("Checked " + name + ".", "done");
       checked = { file: file, size: data.fileSize };
       showResults(found, name);
     }).catch(function (error) {

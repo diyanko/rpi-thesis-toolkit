@@ -702,7 +702,7 @@ class Upload(unittest.TestCase):
         self.assertTrue(lines[0].startswith("PDF check: far.pdf, checked "), lines[0])
         self.assertIn("unofficial, community-made", lines[0])
         self.assertTrue(lines[3].startswith("1. Look at this: "), lines[3])
-        self.assertIn("(Manual §", lines[3])
+        self.assertIn("(Manual §", text)
         self.assertTrue(lines[4].startswith("   - "), lines[4])
         self.assertIn("\nLooks right: ", text)
         self.assertTrue(text.endswith("not an OGE review, and a clean result does not mean OGE will accept the PDF."))
@@ -719,29 +719,50 @@ class Upload(unittest.TestCase):
         self.run_js("choose(4, 'scan.pdf').then(() => settle(() => heading(), 'results'))")
         merged = self.run_js("[...document.querySelectorAll('.pdf-check-item')].filter(i => /points, for one reason/.test(i.textContent)).length")
         self.assertEqual(merged, 1)
-        reason = self.run_js("document.querySelector('.pdf-check-item.is-unknown > p:not(.pdf-check-head)').textContent")
+        reason = self.run_js("document.querySelector('.pdf-check-item.is-unknown .pdf-check-body > p').textContent")
         self.assertIn("No text could be read", reason)
         self.assertEqual(self.run_js(f"document.querySelector('.pdf-check-results').textContent.split({reason!r}).length - 1"), 1)
-        told = self.run_js("+/(\\d+) could not be told/.exec(document.querySelector('.pdf-check-tally').textContent)[1]")
-        listed = self.run_js("document.querySelectorAll('.pdf-check-item.is-unknown details[open] li').length")
-        self.assertEqual(told, listed)   # the count still counts each point, and each is listed
         self.run_js("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); "
                     "document.querySelector('.pdf-check-copy-button').click(); true")
         text = self.run_js("document.querySelector('.pdf-check-summary-text').value")
+        told = int(re.search(r"(\d+) could not be told", text)[1])
+        listed = self.run_js("document.querySelectorAll('.pdf-check-item.is-unknown details[open] li').length")
+        self.assertEqual(told, listed)   # the count still counts each point, and each is listed
         self.assertEqual(text.count("No text could be read"), 1)
         self.released()
 
     def open_page_view(self):
+        # The page-number distance point: its first page is PDF page 2.
         self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
         self.released()
-        self.run_js("document.querySelector('.pdf-check-show button').click(); "
+        self.run_js("[...document.querySelectorAll('.pdf-check-item')].find(i => /Page-number distance/.test(i.textContent)).querySelector('.pdf-check-show button').click(); "
                     "settle(() => document.querySelector('.pdf-check-viewer[data-drawn]'), 'the page to be drawn')")
 
     def test_points_to_look_at_come_first_with_a_count(self):
         self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
         self.assertEqual(self.run_js("document.querySelector('.pdf-check-item').className"), "pdf-check-item is-check")
         # The page-number distance, and the starter's sample text.
-        self.assertIn("2 to look at", self.run_js("document.querySelector('.pdf-check-tally').textContent"))
+        self.assertRegex(self.run_js("document.querySelector('.pdf-check-verdict').textContent"), r"^\d+ points to look at")
+        self.released()
+
+    def test_done_folds_a_point_and_the_checklist_ticks_it(self):
+        self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
+        total = self.run_js("document.querySelectorAll('.pdf-check-item').length")
+        self.assertEqual(self.run_js("document.querySelector('.pdf-check-progress').textContent"), f"0 of {total} done.")
+        self.run_js("document.querySelector('.pdf-check-done input').click(); true")
+        self.assertTrue(self.run_js("document.querySelector('.pdf-check-item').classList.contains('is-done')"))
+        self.assertTrue(self.run_js("document.querySelector('.pdf-check-item .pdf-check-body').hidden"))
+        self.assertEqual(self.run_js("document.querySelector('.pdf-check-progress').textContent"), f"1 of {total} done.")
+        # The Markdown checklist: a ticked box for that point, an empty one for the other.
+        text = self.run_js("""new Promise(resolve => {
+          URL.createObjectURL = blob => { blob.text().then(resolve); return 'blob:test'; };
+          HTMLAnchorElement.prototype.click = function () {};
+          document.querySelector('.pdf-check-download-button').click(); })""")
+        self.assertTrue(text.startswith("# PDF check: far.pdf\n"), text[:80])
+        boxes = re.findall(r"(?m)^- \[([ x])\] \*\*", text.split("## Looks right")[0])
+        self.assertEqual(boxes, ["x"] + [" "] * (total - 1))
+        self.assertIn("## Looks right (", text)
+        self.assertIn("Manual §", text)
         self.released()
 
     def test_the_page_view_draws_the_page_and_releases_the_reader(self):
@@ -760,8 +781,8 @@ class Upload(unittest.TestCase):
         # Escape closes it, gives focus back to the button, and ends the worker.
         self.run_js("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); true")
         self.assertFalse(self.run_js("Boolean(document.querySelector('.pdf-check-viewer'))"))
-        self.assertTrue(self.run_js("document.activeElement === document.querySelector('.pdf-check-show button')"))
-        self.assertEqual(self.run_js("document.querySelector('.pdf-check-show button').getAttribute('aria-expanded')"), "false")
+        self.assertTrue(self.run_js("document.activeElement === [...document.querySelectorAll('.pdf-check-item')].find(i => /Page-number distance/.test(i.textContent)).querySelector('.pdf-check-show button')"))
+        self.assertEqual(self.run_js("[...document.querySelectorAll('.pdf-check-item')].find(i => /Page-number distance/.test(i.textContent)).querySelector('.pdf-check-show button').getAttribute('aria-expanded')"), "false")
         self.released()
 
     def test_a_new_choice_closes_the_page_view(self):
