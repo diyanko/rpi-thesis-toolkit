@@ -511,6 +511,13 @@ if (root) {
     run();
   });
   if (location.hash === '#example') root.querySelector('[data-example]').click();   // from the Toolbox page
+  // From guide search: #text=... carries a pasted entry in the address's
+  // fragment, which the browser never sends. Read it once, then drop it.
+  if (/^#text=/.test(location.hash)) {
+    try { bib.value = decodeURIComponent(location.hash.slice(6)); } catch { bib.value = ''; }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (bib.value) run();
+  }
   for (const input of [bib, preamble, tex, unusedBox, everyBox]) {
     input.addEventListener('input', () => {
       revision++;

@@ -504,6 +504,52 @@ def run_sweep(chrome: str, url: str, mode: str, dark: bool, timeout: int = 300) 
     return data
 
 
+# Guide search, asked the way people ask: plain questions, typos, pasted
+# errors, whole logs, .bib entries and drafts (scripts/tests/search_cases.json:
+# query, titles of which one must be in the top three, the tool it offers).
+# "file:NAME" pastes scripts/tests/NAME. Typed into the search box; anything
+# with a line break is pasted, as a person would.
+SEARCH_CASES = ROOT / "scripts" / "tests" / "search_cases.json"
+SEARCH_RUN = """(async cases => {
+  document.querySelector("[data-search-open]").click();
+  for (let i = 0; i < 100 && !window.GUIDE_SEARCH; i++) await new Promise(r => setTimeout(r, 100));
+  const box = document.querySelector("dialog [data-search]"), input = box.querySelector("input");
+  return cases.map(([query]) => {
+    input.value = "";
+    if (/\\n/.test(query)) {
+      const data = new DataTransfer();
+      data.setData("text/plain", query);
+      input.dispatchEvent(new ClipboardEvent("paste", {clipboardData: data, bubbles: true, cancelable: true}));
+    } else {
+      input.value = query;
+      input.dispatchEvent(new Event("search"));
+    }
+    const titles = [...box.querySelectorAll(".search-result:not(.search-result-tool) .search-result-title")];
+    const tool = box.querySelector(".search-result-tool .search-result-title");
+    return {titles: titles.slice(0, 3).map(t => t.textContent), tool: tool ? tool.textContent : null};
+  });
+})(%s)"""
+
+
+def search_quality(chrome: str, url: str) -> list[str]:
+    """Each case's answer in the top three, and the right tool offered."""
+    cases = json.loads(SEARCH_CASES.read_text(encoding="utf-8"))
+    for case in cases:
+        if case[0].startswith("file:"):
+            case[0] = (SEARCH_CASES.parent / case[0][5:]).read_text(encoding="utf-8", errors="replace")
+    with Chrome(chrome) as browser:
+        browser.open(f"{url}/index.html")
+        found = browser.evaluate(SEARCH_RUN % json.dumps(cases))
+    misses = []
+    for case, got in zip(cases, found):
+        query = " ".join(case[0].split())[:60]
+        if not set(case[1]) & set(got["titles"]):
+            misses.append(f"search {query!r}: none of {case[1]} in the top three, got {got['titles']}")
+        if got["tool"] != (case[2] if len(case) > 2 else got["tool"]):
+            misses.append(f"search {query!r}: offers the tool {got['tool']!r}, not {case[2]!r}")
+    return misses
+
+
 # The component gallery (docs/project/components.md) is shot at full length,
 # so one light/dark pair per width reviews every component; other pages show
 # their first screen only.
@@ -703,6 +749,8 @@ def main() -> int:
                 if "error" in data:
                     errors.append(f"{label} run: {data['error']}")
                 problems += data.get("problems", [])
+        if not args.pages:
+            errors += search_quality(chrome, server.url)
 
         if args.shots:
             shot_dir = SHOTS / f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"   # unique per run
