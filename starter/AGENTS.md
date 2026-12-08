@@ -10,9 +10,10 @@ for that edit. Ask before you install anything.
 
 - `chapters/`, `appendices/`, `frontmatter/`: the student's text.
 - `metadata.tex`: only the values after each `=` and the `\committeemember`
-  lines. Keep the setting names, braces, and commas.
-- `preamble.tex`: add packages under `% ---- Your packages ----`, or change
-  the citation style on the `biblatex` line.
+  lines. Keep the setting names, braces, and commas. The citation style is
+  the `citation-style` setting.
+- `preamble.tex`: add packages under `% ---- Your packages ----`. Do not add
+  a `biblatex` line unless `citation-style = custom`.
 - `main.tex`: add or remove `\include` lines. Keep the order: front matter,
   chapters, `\thesisreferences`, appendices.
 - `references.bib`: only entries taken from a real source the student gives
