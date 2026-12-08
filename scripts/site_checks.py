@@ -165,6 +165,7 @@ class PageLinks(HTMLParser):
         self.canonicals, self.robots, self.skips, self.regions = [], [], [], []
         self.level = 0   # the last heading level seen; each heading goes at most one deeper
         self.in_dialog = False
+        self.hidden_tools = self.nojs_notes = 0   # a tool hidden until its script runs needs a no-JS note
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_endtag(self, tag):
@@ -180,6 +181,9 @@ class PageLinks(HTMLParser):
             self.level = level
         if tag == "dialog":
             self.in_dialog = True
+        classes = attributes.get("class", "").split()
+        self.hidden_tools += "tool" in classes and "hidden" in attributes
+        self.nojs_notes += "tool-nojs" in classes
         if attributes.get("role") == "region" and not self.in_dialog:   # page scroll boxes; a dialog shows alone
             self.regions.append(f'"{attributes.get("aria-label", "")}"')
         if tag == "link" and "canonical" in attributes.get("rel", "").split():
@@ -266,6 +270,9 @@ def validate(destination, beside=(), search=()):
         for region in sorted({r for r in parse(page).regions if parse(page).regions.count(r) > 1})[:3]:
             errors.append(f"{name}: two scroll regions share the name {region}; screen readers list "
                           "them by name, so give each its own aria-label")
+        if parse(page).hidden_tools > parse(page).nojs_notes:
+            errors.append(f"{name}: a tool is hidden until its script runs but has no "
+                          '<p class="tool-nojs"> note saying what to do without JavaScript')
         for duplicate in sorted(parse(page).duplicates):
             errors.append(f"{name}: the id {duplicate!r} is used more than once")
         for link in parse(page).links:

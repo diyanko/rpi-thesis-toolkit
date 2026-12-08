@@ -68,6 +68,7 @@
         && !/^(dear|hi|hello|thanks?|thank you|best|regards|sincerely|cheers|kind regards|warm regards)\b/i.test(item);
     }).slice(0, 60);
   }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-search-list-nojs]"), function (note) { note.hidden = true; });
   Array.prototype.forEach.call(document.querySelectorAll("[data-search-list]"), function (box) {
     var area = box.querySelector("textarea"), out = box.querySelector(".search-list-results");
     var status = box.querySelector('[role="status"]'), made = null;
