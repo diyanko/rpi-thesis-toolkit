@@ -78,11 +78,15 @@ instead of `\thesisreferences`, and replace `\textcite` with `\citet`
 
 </details>
 
-<details id="make-slides"><summary>Make slides</summary>
+<details id="make-slides"><summary>Make slides, posters, and reports</summary>
 
-Reuse the images in `figures/` in any slide or poster tool, or start from a
-**Beamer** or poster template (Overleaf's gallery has many). Optional: turn
-Markdown slides into PowerPoint with
+Reuse the images in `figures/` in any slide or poster tool: drag them from
+the folder, so the talk shows the same plots as the thesis. Or keep the talk
+in LaTeX too: start from a **Beamer** or poster template (Overleaf's gallery
+has many) in a folder beside the thesis, and paste equations, tables, and
+citation keys across. A progress report or a paper draft can start the same
+way, [from a chapter](#turn-a-chapter-into-a-paper). Optional: turn Markdown
+slides into PowerPoint with
 `pandoc talk.md --slide-level=1 --output=talk.pptx`.
 
 </details>
@@ -114,6 +118,37 @@ replace `\maketitle` with a title page of your own:
 Delete the front-matter lines you do not need.
 
 </details>
+
+## Work faster on your computer
+
+Your thesis is an ordinary folder, so the tools you already use work on it,
+with nothing to upload or download in between.
+
+![A script, analysis.py, ends with plt.savefig("figures/yield.pdf"). Running it saves the plot into the thesis folder's figures folder. The thesis already includes figures/yield, so the next compile shows the new plot as Figure 2.1. Change the data and run the script again; nothing is uploaded or downloaded.](diagrams/figures-from-scripts.svg)
+
+*In words:* a script saves its plot into `figures/`, and the next compile
+shows it.
+
+- **Figures from your scripts.** Save plots as PDF straight into `figures/`,
+  such as `plt.savefig("figures/yield.pdf")` in Python or
+  `ggsave("figures/yield.pdf")` in R, run from the thesis folder. Make them
+  6.5 in wide, the text width, so labels print at the size you chose. Rerun
+  the script and the thesis has the new plot; with the starter's VS Code
+  settings it recompiles by itself.
+  <!-- TODO(verify): LaTeX Workshop's wiki says autoBuild "onFileChange" watches every file in latexmk's .fls list, which includes graphics; not yet tried with the starter's build/ output folder. -->
+- **Find and rename.** Search every chapter at once (in VS Code,
+  **Edit → Find in Files**), and rename or move files in your file manager;
+  then update the matching `\include` or `\includegraphics` line.
+- **References that keep themselves current.** Zotero with Better BibTeX
+  can [rewrite `references.bib`](citations.md#set-it-and-forget-it) whenever your library
+  changes.
+- **History and backups.** Your usual backup, or Git, keeps every version
+  ([back up your work](#back-up-your-work)).
+- **AI assistants and other tools.** An assistant that edits files can work
+  in the folder, guided by the starter's `AGENTS.md`
+  ([AI for technical help](#use-ai-for-technical-help)).
+- **Beyond the thesis.** The same LaTeX makes papers, slides, posters, and
+  reports ([slides and posters](#make-slides)).
 
 ## Back up your work
 

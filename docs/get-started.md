@@ -46,7 +46,8 @@ with the same files.
 
 *In words:* on your computer the thesis is an ordinary folder, so every
 tool you choose can work with it, and the LaTeX you learn also makes papers,
-slides, and posters.
+slides, and posters. Plots from your scripts land in the thesis without an
+upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
 Never used LaTeX? Follow the steps below; [if you know Word](from-word.md)
 shows what to type for what you already do there.
