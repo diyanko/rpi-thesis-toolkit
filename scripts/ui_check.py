@@ -227,6 +227,12 @@ function details(win, doc, add) {
     if (ls.cssFloat !== "left") continue;   // stacked on phones
     if (label.getBoundingClientRect().height > parseFloat(ls.lineHeight) * 1.5) note("In short label wraps (shorten it): " + describe(label));
   }
+  // A concept loop moves for several seconds, so it needs a Pause control and a caption in words.
+  for (const loop of doc.querySelectorAll(".loop")) {
+    if (!loop.querySelector(":scope > input.loop-pause[type=checkbox]") || !loop.querySelector(".loop-play") || !loop.querySelector("figcaption")) {
+      note("concept loop without Pause or caption: " + describe(loop));
+    }
+  }
   // A drawing has one outline: a pseudo-element with an edge must not sit over a picture,
   // or hover and focus draw a second ring over the drawn one. Light it with a wash instead.
   const pictures = Array.from(doc.querySelectorAll("img, svg")).map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width > 40);

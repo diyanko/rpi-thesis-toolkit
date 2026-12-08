@@ -1745,7 +1745,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   html { scroll-behavior: smooth; }
 }
 
-/* ===== Optional motion: five small touches, each under 1 s; only the tool ring loops, while it works.
+/* ===== Optional motion: small touches, each under 1 s; the tool ring (while it works) and the concept loops (with Pause) repeat.
    Delete this whole block for a fully still site; nothing else depends on it.
    Off for anyone who asks for reduced motion.
      1. the home page message's underline draws itself once on load
@@ -1753,7 +1753,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
      3. Optional details boxes ease open
      4. a tool's results and errors fade in when they first appear, and its
         working ring turns while it works (the one loop; it stops when done)
-     5. a switch's knob slides */
+     5. a switch's knob slides
+     6. a journey stop's wash fades in on hover
+     7. concept loops (.loop) play their scene, with a Pause button */
 @media (prefers-reduced-motion: no-preference) {
   .home-top .squiggle::after { animation: draw-in .8s .35s ease-out both; }
 
@@ -1775,14 +1777,42 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .tool-results:not(:empty), .tool-error { animation: rise-in .3s ease-out both; }
   .tool-status[data-state="working"]::before { animation: turn 1.1s linear infinite; }   /* only while working */
   .tool-switch input::before { transition: left .15s ease, border-color .15s ease; }
+
+  .journey-stops a::before { transition: opacity .18s ease; }
+
+  /* Concept loops: about 7 s, then again; Pause holds the frame. */
+  .loop-stage, .loop-stage * { animation-duration: 7s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .loop-pause:checked ~ .loop-stage, .loop-pause:checked ~ .loop-stage * { animation-play-state: paused; }
+  .loop-stage { animation-name: loop-blink; }
+  .loop-file .loop-swap > span:first-child { animation-name: loop-out-early; }
+  .loop-file .loop-swap > span + span { animation-name: loop-in-early; }
+  .loop-page .loop-swap > span:first-child { animation-name: loop-out-late; }
+  .loop-page .loop-swap > span + span { animation-name: loop-in-late; }
+  .loop-arrow { animation-name: loop-go; }
+  .loop-chapters .loop-file .loop-a { animation-name: loop-down-early; }
+  .loop-chapters .loop-file .loop-b { animation-name: loop-up-early; }
+  .loop-chapters .loop-page .loop-a { animation-name: loop-down-late; }
+  .loop-chapters .loop-page .loop-b { animation-name: loop-up-late; }
 }
 @keyframes draw-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes turn { to { transform: rotate(360deg); } }
+/* Concept loops: before (0-15%), the edit (15-25%), compile (30-45%), the PDF follows (50-60%), hold, then fade back. */
+@keyframes loop-blink { 0%, 90%, 100% { opacity: 1; } 95% { opacity: 0.2; } }
+@keyframes loop-out-early { 0%, 15%, 96%, 100% { opacity: 1; } 25%, 95% { opacity: 0; } }
+@keyframes loop-in-early { 0%, 15%, 96%, 100% { opacity: 0; } 25%, 95% { opacity: 1; } }
+@keyframes loop-out-late { 0%, 50%, 96%, 100% { opacity: 1; } 60%, 95% { opacity: 0; } }
+@keyframes loop-in-late { 0%, 50%, 96%, 100% { opacity: 0; } 60%, 95% { opacity: 1; } }
+@keyframes loop-go { 0%, 28%, 48%, 100% { transform: none; opacity: 0.6; } 34%, 42% { transform: translateX(6px); opacity: 1; } }
+@keyframes loop-down-early { 0%, 15%, 96%, 100% { transform: none; } 25%, 95% { transform: translateY(var(--row)); } }
+@keyframes loop-up-early { 0%, 15%, 96%, 100% { transform: none; } 25%, 95% { transform: translateY(calc(-1 * var(--row))); } }
+@keyframes loop-down-late { 0%, 50%, 96%, 100% { transform: none; } 60%, 95% { transform: translateY(var(--row)); } }
+@keyframes loop-up-late { 0%, 50%, 96%, 100% { transform: none; } 60%, 95% { transform: translateY(calc(-1 * var(--row))); } }
 /* ===== End of optional motion ===== */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  .loop .loop-bar { display: none; }   /* a still scene needs no Pause */
   .button:is(:hover, :focus-visible, :active), .pager a:is(:hover, :focus-visible, :active),
   .text-link:active, .text-link:is(:hover, :focus-visible) .arrow { transform: none; }
 }
@@ -1921,6 +1951,51 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 @media print {
   .benefit-cards { display: block; }
   .benefit-card { margin-bottom: 12px; }
+}
+
+/* Concept loops (.loop): a small drawn scene that plays one cause and effect,
+   such as "change a word, compile, the PDF follows". HTML and CSS only, in the
+   page's colors, so it follows the theme. Without motion (or with reduced
+   motion) it shows its last frame, which says the same thing; the caption says
+   it in words. Pause stops it; the frames live in the optional motion block. */
+.loop { margin: 1.5rem 0 1.8rem; }
+.loop-stage {
+  --row: 1.9em;
+  display: grid; grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
+  padding: 16px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+}
+.loop-file, .loop-page {
+  display: flex; flex-direction: column; min-width: 0; padding: 10px 14px 14px;
+  border: 1.5px solid var(--ink); border-radius: 7px 10px 8px 9px; background: var(--paper-2);
+}
+.loop-file { text-align: left; }
+.loop-page { background: var(--page-paper); color: var(--page-ink); align-items: center; text-align: center; box-shadow: var(--offset-sm) var(--offset-sm) 0 var(--butter-wash); }
+.loop-name { margin-bottom: 6px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.loop-page .loop-name { color: var(--page-muted); }
+.loop-file code { display: block; height: var(--row); padding: 0; border: 0; background: none; font-size: 0.78rem; line-height: var(--row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loop-stage i { display: block; width: 88%; height: 6px; margin-top: 9px; border-radius: 3px; background: var(--line); }
+.loop-stage i + i { width: 72%; }
+.loop-page .loop-row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); width: 100%; height: var(--row); line-height: var(--row); font-size: 0.85rem; text-align: left; }
+.loop-row > b { font-weight: 400; }
+.loop-swap { display: inline-grid; }
+.loop-swap > span { grid-area: 1 / 1; }
+.loop-swap > span:first-child { opacity: 0; }   /* still frame: the change already made */
+.loop-head { margin: 4px 0 2px; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; }
+.loop-arrow { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--terra); white-space: nowrap; }
+.loop-arrow::after { content: " \2192" / ""; }
+/* Swap two chapters: the last frame has them swapped; the contents' numbers never move. */
+.loop-chapters .loop-a { transform: translateY(var(--row)); }
+.loop-chapters .loop-b { transform: translateY(calc(-1 * var(--row))); }
+.loop-row .loop-a, .loop-row .loop-b { display: block; }
+.loop-bar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.loop-play > span + span, .loop-pause:checked ~ .loop-bar .loop-play > span:first-child { display: none; }
+.loop-pause:checked ~ .loop-bar .loop-play > span + span { display: inline; }
+.loop-pause:focus-visible ~ .loop-bar .loop-play { outline: 3px solid var(--focus); outline-offset: 2px; }
+.loop figcaption { margin: 10px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+@media (max-width: 600px) {
+  .loop-stage { grid-template-columns: minmax(0, 1fr); }
+  .loop-arrow { justify-self: center; }
+  .loop-arrow::after { content: " \2193" / ""; }
 }
 
 /* These concept previews fit the phone drawing instead of requiring sideways pan. */
