@@ -9,6 +9,54 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.0 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.0`.
+
+Built from the formatting comments OGE returned on real theses in December
+2026, generalized; see the [requirements map](docs/project/requirements.md).
+
+**Changes your PDF?** Yes, for citations, and in a few other cases:
+
+- **Numbered citations** (IEEE, numeric, or your own biblatex numeric line)
+  now print each number in its own brackets, `[1], [2], [3]`, as OGE asks,
+  also in captions and tables. A page number stays inside: `[1, p. 23]`.
+  To keep `[1, 2]`, add `separate-citation-brackets = false` to
+  `metadata.tex`. Recompile and look at every citation.
+- **New setting `citation-style`** in `metadata.tex`: `ieee`, `numeric`,
+  `apa`, `chicago`, `acs`, `mla`, or `custom`. The class loads that style
+  set up as OGE checks it. The new starter uses `ieee`: no URL next to a
+  DOI, "Accessed:" dates, abbreviated months, "Art. no." for article
+  numbers, no series or publisher for conference papers, the first author
+  and et al. after six. Existing projects that load biblatex in
+  `preamble.tex` keep working and need no edit; to switch, see the guide
+  (Citations, "Change the citation style").
+- **Bold typed into a caption or heading** now prints plain in the contents
+  and the lists of tables and figures; bold math is unchanged.
+- **URLs** stay in the text font even if `preamble.tex` or a package sets
+  `\urlstyle`.
+
+Everything else does not change your PDF:
+
+- **Compile warnings and hints:** captions that end in two ways (some with a
+  period, some without); a web address in `\texttt`; an equation number not
+  across from the middle of its lines; a long table that repeats its caption.
+- **Check your references:** with IEEE, checks every reference against the
+  IEEE Reference Guide (journal and conference abbreviations, months,
+  article numbers, conference publishers and series, URLs next to DOIs, book
+  locations, preprints) and fixes most of it for you, listing each change
+  to review. Author counts for IEEE, ACS, and APA follow OGE's citation
+  style guides.
+- **Check your PDF:** also finds several numbers in one pair of brackets,
+  captions in the lists that end differently, level 2-4 headings mixing
+  Title Case and Sentence case, bold lines in the contents and lists, an
+  APPENDICES line without a page number, web addresses in a typewriter
+  font, and "visited on" access dates. A chapter heading below the top
+  margin, on a PDF from any program, is now "Look at this".
+- **Guide:** choosing your citation style, centered equation numbers, one
+  caption style, tables longer than a page, figure parts (a) and (b), and
+  an updated "What OGE commonly flags".
+
 ## 0.11.0 (beta), 7 Dec 2026
 
 Published as the pre-release `v0.11.0`.
