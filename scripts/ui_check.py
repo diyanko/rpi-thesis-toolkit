@@ -540,7 +540,18 @@ def search_quality(chrome: str, url: str) -> list[str]:
     with Chrome(chrome) as browser:
         browser.open(f"{url}/index.html")
         found = browser.evaluate(SEARCH_RUN % json.dumps(cases))
+        # "If OGE asks for changes": its example becomes five comments, each
+        # with a link, and the greeting and sign-off are left out.
+        browser.open(f"{url}/guide/submission.html")
+        todo = browser.evaluate("""(async () => {
+          document.querySelector("[data-search-list-example]").click();
+          for (let i = 0; i < 100 && !document.querySelector(".search-list-item"); i++) await new Promise(r => setTimeout(r, 100));
+          return [...document.querySelectorAll(".search-list-item")].map(li => [
+            li.querySelector(".search-list-comment").textContent, li.querySelectorAll(".search-list-where a").length]);
+        })()""")
     misses = []
+    if len(todo) != 5 or not all(links for _, links in todo) or any(text.startswith(("Dear", "Thank")) for text, _ in todo):
+        misses.append(f"OGE comments to-do list: expected 5 comments with links from its example, got {todo}")
     for case, got in zip(cases, found):
         query = " ".join(case[0].split())[:60]
         if not set(case[1]) & set(got["titles"]):

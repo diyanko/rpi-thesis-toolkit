@@ -749,7 +749,7 @@ class Upload(unittest.TestCase):
         self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
         total = self.run_js("document.querySelectorAll('.pdf-check-item').length")
         self.assertEqual(self.run_js("document.querySelector('.pdf-check-progress').textContent"), f"0 of {total} done.")
-        self.run_js("document.querySelector('.pdf-check-done input').click(); true")
+        self.run_js("document.querySelector('.tool-done input').click(); true")
         self.assertTrue(self.run_js("document.querySelector('.pdf-check-item').classList.contains('is-done')"))
         self.assertTrue(self.run_js("document.querySelector('.pdf-check-item .pdf-check-body').hidden"))
         self.assertEqual(self.run_js("document.querySelector('.pdf-check-progress').textContent"), f"1 of {total} done.")
