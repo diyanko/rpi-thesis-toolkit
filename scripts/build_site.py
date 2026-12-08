@@ -964,7 +964,22 @@ class Site:
                     f'aria-label="PDF example, scroll sideways if needed"><img src="{src}" alt="{escape(alt)}" '
                     f'width="{size["width"]}" height="{size["height"]}" loading="lazy"></div>{caption}</figure>')
 
+        def looks_like(match):
+            # Under a code example: the same code compiled with the class (previews.looks_like).
+            name, alt = "looks-like-" + match[1], " ".join(match[2].split())
+            size = self.previews.get(name)
+            if not size:
+                if self.previews:
+                    self.warnings.append(f"{source}: no preview picture named {name}")
+                return ""
+            src = self.relative(here, f"previews/{name}.png")
+            scale = size.get("dpi", 192) / 96   # 96 CSS pixels an inch: about printed size
+            return (f'<details class="looks-like"><summary>What it looks like</summary>'
+                    f'<img src="{src}" alt="{escape(alt)}" width="{round(size["width"] / scale)}" '
+                    f'height="{round(size["height"] / scale)}" loading="lazy"></details>')
+
         html = html.replace("<!-- class-demo -->", self.class_demo(here))
+        html = re.sub(r"<!--\s*looks-like ([\w-]+):(.*?)-->", looks_like, html, flags=re.S)
         return re.sub(r"<!--\s*preview ([\w-]+):(.*?)-->", figure, html, flags=re.S)
 
     def class_demo(self, here):

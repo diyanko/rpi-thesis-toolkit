@@ -55,6 +55,7 @@ The steps were done in order.\footnote{Each step took about a week.}
   \item Measure them.
 \end{enumerate}
 ```
+<!-- looks-like lists: A bulleted list and a numbered list, double-spaced, and footnote 1 at the bottom of the page under a short rule. -->
 
 Each `\item` starts a new bullet or number. Put a list inside another list
 for a second level.

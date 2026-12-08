@@ -54,6 +54,7 @@ This is another paragraph.
 \section{Research question}
 \subsection{Context}
 ```
+<!-- looks-like headings: The chapter heading 1. INTRODUCTION, centered and bold; two paragraphs, the second indented; then the numbered headings 1.1 Research question and 1.1.1 Context. -->
 
 Separate paragraphs with one blank line. LaTeX numbers the headings and
 builds the contents, so never type numbers. Use at most four levels.
@@ -138,6 +139,7 @@ others agreed.
   citation~\parencite[23]{lamport1994}.
 \end{quote}
 ```
+<!-- looks-like quotation: A sentence with curly quotation marks, then the long quotation in its own block, ending with the citation [1, p. 23]. -->
 
 `[23]` adds a page number to the citation, such as [1, p. 23].
 
@@ -193,6 +195,7 @@ Start from the sample table in `chapters/02-research.tex`. The caption goes
   \end{tabular}
 \end{table}
 ```
+<!-- looks-like table: Table 1.1 with its caption above in bold, and a small centered table with three horizontal rules. -->
 
 - `{lr}`: one letter per column (`l` left, `c` center, `r` right). For text
   that wraps, use `p{5cm}`.
@@ -218,6 +221,7 @@ Replace the `tabular` part of the sample with this.
   \bottomrule
 \end{tabular}
 ```
+<!-- looks-like table-of-words: A table with the heading From 30 interviews spanning two columns, a short rule under it, and a comment that wraps onto three lines in its column. -->
 
 </details>
 
@@ -273,6 +277,7 @@ equation **numbered**, with the number on the same line, so use `equation`
   \label{eq:line}
 \end{equation}
 ```
+<!-- looks-like equation: The equation y = mx + b, centered, with its number (1.1) at the right margin. -->
 
 Refer to it as `Equation~\eqref{eq:line}`. Equations inside lemmas,
 theorems, proofs, and algorithms may stay unnumbered.
@@ -288,6 +293,7 @@ theorems, proofs, and algorithms may stay unnumbered.
   \label{eq:square}
 \end{equation}
 ```
+<!-- looks-like split-equation: A two-line equation lined up at the equals signs, with one number, (1.2), at the right margin. -->
 
 `\\` ends a line, and `&` marks where the lines line up. Matrices
 (`pmatrix`, `bmatrix`) and cases (`cases`) work too; the class loads
