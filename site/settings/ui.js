@@ -352,6 +352,15 @@
       if (file.size > 200000) { loaded.textContent = file.name + " is too large to be metadata.tex."; return; }
       try { fill(file.name, await file.text()); } catch { loaded.textContent = file.name + " could not be read."; }
     };
+    // "Show an example": made-up settings, read like a chosen metadata.tex.
+    const example = root.querySelector("[data-settings-example]");
+    if (example) example.addEventListener("click", () => fill("an example", [
+      "\\thesissetup{", "  title = {Thin-Film Growth at Low Temperature},", "  author = {Alex Example},",
+      "  degree = doctoral,", "  department = {Department of Materials Science and Engineering},",
+      "  graduation-month = May,", "  graduation-year = {2027},", "}",
+      "\\committeemember[Chair]{Professor Pat Example}", "\\committeemember{Professor Sam Sample}",
+      "\\committeemember{Professor Lee Placeholder}"].join("\n")));
+    if (example && location.hash === "#example") example.click();   // "See an example" on the Toolbox page
     if (load) {
       load.addEventListener("change", () => { readFile(load.files); load.value = ""; });
       const zone = root.querySelector(".settings-load");

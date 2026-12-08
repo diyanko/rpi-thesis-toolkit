@@ -651,6 +651,7 @@
         fail("The example could not be loaded", "The connection may have dropped. Reload the page, or choose your own PDF.");
       });
     });
+    if (location.hash === "#example") example.click();   // from the Toolbox page
   }
   input.addEventListener("change", function () { check(input.files[0]); });
   var onDrop = function (event) { check(event.dataTransfer.files[0]); };

@@ -315,6 +315,7 @@
       input.focus();
     });
     root.hidden = false;
+    if (location.hash === "#example") root.querySelector(".explain-example").click();   // from the Toolbox page
     var note = document.querySelector("[data-explain-nojs]");
     if (note) note.hidden = true;
     // From guide search: #text=... carries a pasted error in the address's

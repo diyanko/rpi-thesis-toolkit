@@ -450,6 +450,7 @@ if (root) {
     if (names) names.textContent = 'Example: three made-up entries and one sentence that cites them.';
     run();
   });
+  if (location.hash === '#example') root.querySelector('[data-example]').click();   // from the Toolbox page
   for (const input of [bib, preamble, tex, unusedBox, everyBox]) {
     input.addEventListener('input', () => {
       revision++;

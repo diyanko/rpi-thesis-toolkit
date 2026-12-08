@@ -30,7 +30,7 @@ description: Check references.bib for citation keys, missing fields, names, date
 <label><input type="checkbox" data-unused> Also list entries not cited in the supplied files</label>
 <label><input type="checkbox" data-every> Check every entry, not only the cited ones</label>
 </details>
-<p class="tool-actions"><button type="button" class="button" data-run data-icon="search">Check references</button> <button type="button" class="button button-secondary" data-example data-icon="eye">Show an example</button> <button type="button" class="button button-secondary" data-clear data-icon="clear">Clear</button></p>
+<p class="tool-actions"><button type="button" class="button" data-run data-icon="search">Check references</button> <button type="button" class="button button-secondary" id="example" data-example data-icon="eye">Show an example</button> <button type="button" class="button button-secondary" data-clear data-icon="clear">Clear</button></p>
 <div class="tool-status" role="status" aria-live="polite"></div>
 <div class="tool-results tool-card" data-results></div>
 </div>

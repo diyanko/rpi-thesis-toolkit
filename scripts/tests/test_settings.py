@@ -212,6 +212,15 @@ class Browser(unittest.TestCase):
         self.assertEqual(selected, {"path": "assets/RPI seal (1).JPEG", "files": 0})
         self.assertIn("assets folder", self.browser.evaluate("document.getElementById('seal-file-help').textContent"))
 
+    def test_show_an_example_from_the_toolbox_link(self):
+        self.browser.open(self.server.url + "/guide/settings-builder.html?example#example")
+        self.wait_for_form()
+        filled = self.browser.evaluate("""(() => ({title: document.getElementById('setting-title').value,
+          loaded: document.querySelector('[data-settings-loaded]').textContent}))()""")
+        self.assertEqual(filled["title"], "Thin-Film Growth at Low Temperature")
+        self.assertIn("an example", filled["loaded"])
+        self.assertIn("3 committee members", filled["loaded"])
+
     @unittest.skipUnless(shutil.which("pdflatex"), "no TeX Live (pdflatex)")
     @unittest.skipUnless(regressions.PdfReader or shutil.which("pdftotext"), "no PDF text reader")
     def test_seal_filenames_missing_and_present(self):
