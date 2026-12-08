@@ -17,9 +17,23 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 **Where do you want to work?**
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Free, works offline, no compile time limit, and your files stay with you. A one-time install of about an hour, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-on-your-computer">Set up your computer</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan has a compile time limit, and your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it just works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-on-your-computer">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
 </ul>
+
+![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; one collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
+
+<!-- Checked 8 Dec 2026: Overleaf's plan limits page gives the free plan a
+10-second compile timeout (premium: 240 seconds); the plans page lists 1
+collaborator per project, 24 hours of history, and no Git, GitHub, or
+Dropbox sync on the free plan. RPI is not on Overleaf's institution list.
+https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits
+https://www.overleaf.com/plans -->
+
+*In words:* an hour once on your computer buys a setup with no limits for
+the rest of your degree. Overleaf is quicker to start and easier to share,
+and you can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
+with the same files.
 
 Never used LaTeX? Follow the steps below; [if you know Word](from-word.md)
 shows what to type for what you already do there.
@@ -29,20 +43,38 @@ with pdfLaTeX and Biber. Already have a LaTeX thesis?
 Other routes: [let an AI assistant set up your computer](#let-an-ai-assistant-set-it-up)
 or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
 
-<details><summary>Optional: compare your computer and Overleaf side by side</summary>
+<details><summary>Compare the two, and questions before you install</summary>
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
 | **Setting up** | One-time install, large download | Nothing to install |
 | **Cost** | Free | Free plan; [paid plans](https://www.overleaf.com/user/subscription/plans) add features |
-| **Compiling** | No time limit | Free plan has a [time limit](https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits) |
+| **Compiling** | No time limit | Free plan: [10 seconds](https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits) a compile |
 | **Internet** | Works offline | Needed |
 | **Your files** | On your machine | On Overleaf's servers |
-| **Working with others** | Share the PDF, or Git | Real-time co-editing |
+| **History** | Any backup you use, or Git | Free plan: the last 24 hours |
+| **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project |
+| **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
 
 With the same files, engine, packages, and fonts, both make the same PDF.
 It is your choice, not an OGE requirement, and you can
 [switch later](going-further.md#use-your-computer-and-overleaf).
+
+**Questions before you install**
+
+- **Is it technical?** No Terminal on Windows or macOS: two downloads and one
+  extension, in [Step 3a](#step-3a-on-your-computer). Or let
+  [an AI assistant](#let-an-ai-assistant-set-it-up) do it while you watch.
+- **How much space?** Several gigabytes: the MacTeX download alone is about
+  6 GB ([MacTeX](https://tug.org/mactex/mactex-download.html)). Make room
+  first, and use a fast connection.
+- **My advisor or coauthors use Overleaf.** Send them the PDF to comment on,
+  or keep a copy on Overleaf for them and
+  [move the files](going-further.md#use-your-computer-and-overleaf) when
+  they are done. Edit in one place at a time.
+- **Can I start on Overleaf and move later?** Yes. **File → Download as
+  source (.zip)**, unzip it, and open the folder in Step 3a. Nothing in the
+  files changes.
 
 </details>
 
@@ -220,7 +252,7 @@ the folder; it tells assistants which files they may change.
 
 ## Step 3b: Overleaf route
 
-1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough.
+1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
 2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.11.0%2Frpi-thesis-overleaf-v0.11.0.zip)**.
    Or upload the
    [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.11.0/rpi-thesis-overleaf-v0.11.0.zip)
@@ -235,8 +267,11 @@ the folder; it tells assistants which files they may change.
    ([the main document](https://docs.overleaf.com/getting-started/recompiling-your-project/the-main-document)).
 4. Click **Recompile**. The sample PDF appears beside the editor.
 
-Compile failed or timed out? The logs icon beside **Recompile** lists the
-errors; paste the first into [Explain my error](explain-my-error.md).
+Compile failed? The logs icon beside **Recompile** lists the errors; paste
+the first into [Explain my error](explain-my-error.md). Timed out? The free
+plan stops a compile after 10 seconds, and large photos are the usual cause.
+For a lasting fix, move to your computer: **File → Download as source
+(.zip)**, then [Step 3a](#step-3a-on-your-computer) with that folder.
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
 
 ### Where things are in Overleaf

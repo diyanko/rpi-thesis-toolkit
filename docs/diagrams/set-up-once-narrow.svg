@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 600" width="360" height="600" role="img" aria-labelledby="t d">
+  <title id="t">Set up your computer once, or start on Overleaf</title>
+  <desc id="d">Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files and backups stay yours, and Git, AI assistants and any editor work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but each compile stops after 10 seconds, which a long thesis with many figures can pass; one collaborator per project; and history covers the last 24 hours.</desc>
+  <style>
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; }
+    }
+    .bg { fill: var(--bg); }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .dash { stroke-dasharray: 7 7; }
+    .sage { stroke: var(--sage); }
+    .blue { stroke: var(--blue); }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; }
+    .s { fill: var(--muted); }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; font-size: 20px; fill: var(--terra); }
+    .hb { fill: var(--blue); }
+    .hs { fill: var(--sage); }
+  </style>
+  <defs>
+    <marker id="as" viewBox="0 0 14 14" refX="10" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ln sage" d="M3 2.5 11 7 3.5 11.5"/></marker>
+    <marker id="ab" viewBox="0 0 14 14" refX="10" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ln blue" d="M3 2.5 11 7 3.5 11.5"/></marker>
+  </defs>
+  <rect class="bg" width="360" height="600" rx="18"/>
+  <text class="hand hs" x="20" y="40" style="font-size:20px">your computer</text>
+  <rect class="w-sage" x="26" y="64" width="170" height="58" rx="10"/>
+  <rect class="card" x="20" y="58" width="170" height="58" rx="10"/>
+  <rect class="ln" x="20" y="58" width="170" height="58" rx="10"/>
+  <text x="36" y="84" style="font-size:17px" font-weight="700">Set up once</text>
+  <text class="s" x="36" y="105" style="font-size:14px">about an hour, once</text>
+  <path class="ln sage" d="M205.5 87.1c1.7 0 7 .3 10.6.1 3.5-.2 7.5-1.1 10.8-1.1 3.3.1 5.8 1.5 9.1 1.6 3.3 0 7.1-1.1 10.9-1.2 3.7-.2 8.1.4 11.8.4 3.6.1 6.6.2 10 .1 3.3-.2 6.5-.8 9.9-.7 3.4.1 6.9 1.2 10.3 1.4 3.4.2 6.7.1 10.1-.2 3.5-.3 7.2-1.3 10.7-1.4 3.5 0 7.2 1.1 10.5 1.1 3.3 0 7.8-1 9.4-1.1" marker-end="url(#as)"/>
+  <text class="s" x="20" y="142" style="font-size:15px">then save, and the PDF updates,</text>
+  <text class="s" x="20" y="161" style="font-size:15px">for as long as you write</text>
+  <rect class="w-sage" x="20" y="182" width="130" height="30" rx="15"/>
+  <text x="33" y="202" style="font-size:16px">No time limit</text>
+  <rect class="w-sage" x="160" y="182" width="130" height="30" rx="15"/>
+  <text x="173" y="202" style="font-size:16px">Works offline</text>
+  <rect class="w-sage" x="20" y="222" width="194" height="30" rx="15"/>
+  <text x="33" y="242" style="font-size:16px">Your files stay yours</text>
+  <rect class="w-sage" x="20" y="262" width="194" height="30" rx="15"/>
+  <text x="33" y="282" style="font-size:16px">Git and AI assistants</text>
+  <text class="hand hb" x="20" y="330" style="font-size:20px">Overleaf, free plan</text>
+  <rect class="w-blue" x="26" y="354" width="170" height="58" rx="10"/>
+  <rect class="card" x="20" y="348" width="170" height="58" rx="10"/>
+  <rect class="ln" x="20" y="348" width="170" height="58" rx="10"/>
+  <text x="36" y="374" style="font-size:17px" font-weight="700">Ready in minutes</text>
+  <text class="s" x="36" y="395" style="font-size:14px">nothing to install</text>
+  <path class="ln blue" d="M205.9 377.1c1.1 0 4.5-.2 6.3-.2 1.8 0 3 .3 4.5.3 1.5 0 2.9-.2 4.7-.2 1.8.1 4.4.7 6.2.6 1.7-.1 2.7-1 4.3-1 1.6 0 3.3 1.1 5.3 1 2-.1 4.4-1.6 6.5-1.5 2.1 0 4.2 1.6 5.9 1.8 1.8.2 3.2-.4 4.7-.7 1.5-.3 2.6-1 4.3-1.2 1.8-.2 4.3 0 6.1.1 1.8.1 3.9.3 4.7.4"/>
+  <path class="ln blue dash" d="M269.9 377.3c.9-.2 3.9-.9 5.4-1 1.5-.1 2.2.2 3.7.4 1.6.3 3.7.8 5.5.9 1.9.1 4.1-.3 5.9-.4 1.7 0 3.2.2 4.7.1 1.5 0 2.7-.5 4.2-.4 1.5.1 3.4.8 5 .9 1.7.1 3.2-.1 4.8-.2 1.7 0 3.3-.1 5-.2 1.8-.2 3.7-.4 5.6-.6 1.9-.2 4.4-.9 6-.8 1.6.2 2.8 1.5 3.4 1.8" marker-end="url(#ab)"/>
+  <path class="ln thin" d="M270 360v34"/>
+  <text class="s" x="20" y="432" style="font-size:15px">save, and the PDF updates; a long thesis</text>
+  <text class="s" x="20" y="451" style="font-size:15px">can pass the 10-second compile limit</text>
+  <rect class="w-blue" x="20" y="472" width="186" height="30" rx="15"/>
+  <text x="33" y="492" style="font-size:16px">Real-time co-editing</text>
+  <rect class="w-blue" x="20" y="512" width="218" height="30" rx="15"/>
+  <text x="33" y="532" style="font-size:16px">1 collaborator a project</text>
+  <rect class="w-blue" x="20" y="552" width="202" height="30" rx="15"/>
+  <text x="33" y="572" style="font-size:16px">History: last 24 hours</text>
+</svg>
