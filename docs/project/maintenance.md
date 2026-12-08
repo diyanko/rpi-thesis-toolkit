@@ -226,7 +226,9 @@ writes the ZIPs to `dist/`.
   count their body text for less, so a table of every message does not win.
   `ui_check.py` asks it the realistic questions, OGE-style comments, pastes and logs in
   `scripts/tests/search_cases.json`, and fails when an expected section is not
-  in the top three. Add a case for a search that missed.
+  in the top three. Add a case for a search that missed. The same engine
+  turns pasted OGE comments into a to-do list (`[data-search-list]` on the
+  Submitting page); `ui_check.py` runs its example.
 - **Check your PDF** (`site/pdf-check/`) reads a PDF in the browser with
   pdf.js, vendored unchanged in `site/pdf-check/pdfjs/` with its license (to
   update it, follow the comment at the top of `core.js`). Its checks name

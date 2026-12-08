@@ -2481,10 +2481,23 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-item p { margin: 0 0 0.4em; }
 .pdf-check-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 0.4em; }
-.pdf-check-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--muted); cursor: pointer; }
+.tool-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--muted); cursor: pointer; }
 .pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; background: transparent; border-style: dashed; }
 .pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
 .pdf-check-body[hidden] { display: none; }
+/* "If OGE asks for changes" (search.js): one card per comment, a Done tick,
+   the guide sections that help. A done comment fades, like a done PDF point. */
+.guide-content .search-list-items { list-style: none; padding: 0; margin: 0.6rem 0 0; }
+.search-list-item { margin: 0 0 10px; padding: 10px 16px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
+.search-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.guide-content .search-list-item p { margin: 0 0 0.3em; }
+.guide-content .search-list-comment { font-weight: 600; }
+.guide-content .search-list-where { margin: 0; color: var(--muted); }
+.search-list-item.is-done { background: transparent; border-style: dashed; }
+.search-list-item.is-done :is(.search-list-comment, .search-list-where) { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.guide-content .search-list-verdict { margin: 0; font-weight: 700; }
+.guide-content .search-list-progress { margin: 0; color: var(--muted); }
+.search-list textarea { width: 100%; }
 .guide-content .pdf-check-fine { margin: 0.6rem 0; }
 .guide-content .pdf-check-fine ul { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; }
 .guide-content .pdf-check-fine li { margin: 0 0 0.35rem; }

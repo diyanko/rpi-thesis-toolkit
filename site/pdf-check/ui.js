@@ -217,7 +217,7 @@
     label.appendChild(element("strong", "", f.title));
     head.appendChild(label);
     // Done: fixed, or checked by eye. The card folds to its title line.
-    var tick = element("label", "pdf-check-done");
+    var tick = element("label", "tool-done");
     var box = element("input");
     box.type = "checkbox";
     box.checked = Boolean(ticked[key(f)]);

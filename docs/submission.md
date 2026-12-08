@@ -76,6 +76,15 @@ The toolkit follows the manual edition in the
 | Equations | Numbered `equation` examples, including a multi-line one with a single centered number | {{rule:equations}}. {{rule:unnumbered-displays}}. Long equations broken ({{cite:equations,unnumbered-displays}}) |
 | Citations and references | The `citation-style` you choose, set up as OGE checks it; numbered citations each in their own brackets, [1], [2], [3] ({{cite:citation-brackets}}); references before appendices; printed access dates | Style agreed with your advisor; every reference checked against that style's official guide, because OGE checks every one; for IEEE, abbreviated journal and conference names and the other points [Check your references](check-references.md) lists |
 
+## If OGE asks for changes
+
+Paste the comments from OGE's email. Each becomes a line of a to-do list
+with the part of this guide that helps, to tick off as you go and download
+as a checklist. Nothing is uploaded or kept. Without JavaScript, search the
+guide for each comment.
+
+<div class="tool search-list" data-search-list hidden><label class="tool-label" for="oge-comments">OGE's comments</label><textarea id="oge-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
+
 ## Final PDF checklist
 
 [Before you submit](before-you-submit.md) puts the helpful tools in order.
