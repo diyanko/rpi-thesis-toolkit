@@ -1437,7 +1437,7 @@ def case_build_undefined(proj, work):
            "\nUnknown \\parencite{nosuchkey} and \\ref{sec:nosuchlabel}.\n")
     code, out = run([sys.executable, "scripts/build.py"], proj, work)
     check(code == 0, "build.py exited %d: %s" % (code, tail(out)))
-    check("A citation or cross-reference is not known yet" in out and "how-it-works" in out,
+    check("Named in the log: nosuchkey, sec:nosuchlabel." in out and "how-it-works" in out,
           "no hint for the undefined citation and reference: " + tail(out))
 
 

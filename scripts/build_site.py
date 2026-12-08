@@ -119,7 +119,7 @@ OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 # from it; README.md and docs/get-started.md link the same files by hand, and the build
 # stops if they differ. --publish also requires the class version to match, so the site
 # never describes files the download does not contain (docs/project/maintenance.md).
-RELEASE_VERSION = "0.12.3"
+RELEASE_VERSION = "0.12.4"
 RELEASE_TAG = "v" + RELEASE_VERSION
 # Pictures the guide pages ask for; --publish fails without them.
 # The home page's "What you get" pages: previews.py picture name -> label.
@@ -1643,13 +1643,31 @@ def write_sitemap(site, destination):
     )
 
 
+# Maintainer pages an AI assistant helping a student never needs.
+LLMS_SKIP = {"project/components.html", "project/code-of-conduct.html"}
+
+
 def write_llms(site, destination):
     """Optional plain-text discovery index; HTML and Markdown remain authoritative."""
     lines = [f"# {NAME}", "", f"> {HOME_DESCRIPTION}", "",
              "The current OGE manual and checklists outrank this toolkit's guidance.",
              "Browser tools process student files locally; this site contains no student research.",
-             "", "## Current pages", ""]
+             ""]
+    guide = site.url + "/guide/"
+    zip_line = (f"- Get the starter: {site.starter_zip} (unzip; compile main.tex with pdfLaTeX and Biber)."
+                if getattr(site, "starter_zip", "") else
+                f"- Get the starter: {guide}get-started.html#step-2-get-the-files")
+    lines += ["## For AI assistants: start here", "", zip_line,
+              f"- Set up a computer: {guide}get-started.html#let-an-ai-assistant-set-it-up",
+              f"- Bring in a draft (Word, Markdown, a LaTeX paper): {guide}bring-your-draft.html",
+              "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
+              " for input and explains the first error and other problems with file and line.",
+              f"- Comments from OGE: {guide}submission.html#what-oge-commonly-flags",
+              "- The rules for editing a student's thesis are below; the starter ships them as AGENTS.md.",
+              "", "## Current pages", ""]
     for page, (title, description) in site.meta.items():
+        if page in LLMS_SKIP:
+            continue
         address = site.url + "/" + ("" if page == "index.html" else page)
         lines.append(f"- [{unescape(title)}]({address}): {unescape(description)}")
     if site.repo:
@@ -1662,8 +1680,7 @@ def write_llms(site, destination):
     # The same rules the starter ZIP gives a student's AI assistant (starter/AGENTS.md),
     # one heading level down so they sit under this index.
     rules_text = (ROOT / "starter/AGENTS.md").read_text(encoding="utf-8").strip()
-    lines += ["", "## Helping a student with a thesis made from the starter", "",
-              "The starter ZIP ships these rules as AGENTS.md:", ""]
+    lines += ["", "## Rules for helping a student (the starter's AGENTS.md)", ""]
     lines += [("#" + line if line.startswith("#") else line) for line in rules_text.split("\n", 1)[1].strip().splitlines()]
     (destination / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

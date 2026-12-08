@@ -4,7 +4,9 @@ This folder holds an RPI thesis or dissertation made with the RPI Thesis
 Toolkit, an unofficial, community-made LaTeX starter. The student is the
 author. Help with technical work: compiling, errors, tables, figures,
 equations, and citation syntax. Change thesis text only when the student asks
-for that edit. Ask before you install anything.
+for that edit; escaping a character (`&`, `%`, `_`, `#`) or closing a brace
+is a technical fix, but say where you guessed the intent. Ask before you
+install anything.
 
 ## Files you may edit
 
@@ -36,23 +38,27 @@ for that edit. Ask before you install anything.
   reference, DOI, page number, URL, or quotation.
 - Never invent OGE rules. When unsure, say so and point to the current OGE
   manual.
+- Never guess what only the student knows: committee names, department,
+  graduation month, access dates, or which source an unknown citation key
+  means (never switch it to a similar key). Leave a placeholder or the
+  starter's value, and list it for the student.
 - Never put `assets/rpi-seal.*` anywhere public; the seal belongs to RPI.
 
 ## Bringing in a draft
 
 Follow the guide's "Bring your draft" page: one chapter per file, the title
 and author in `metadata.tex`, and a placeholder such as `[Committee member]`
-for anything the draft does not say. Tell the student every placeholder.
+for anything the draft does not say.
 
 ## How to check your work
 
-1. Compile `main.tex` with pdfLaTeX and Biber (`latexmk` reads `latexmkrc`;
-   `python3 scripts/build.py` also explains common errors). Fix the first
-   error first.
+1. Run `python3 scripts/build.py` (pdfLaTeX and Biber through `latexmk`; the
+   PDF is `build/main.pdf`). It explains the first error, which you fix
+   first, then lists problems by file and line: anything too wide for the
+   margins, unknown citation keys, repeated labels, text a `%` hides, and
+   missing access dates. Fix or report each one.
 2. Use the guide's browser tools (if you cannot open a browser, ask the
    student to): **Explain my error** (paste the log),
    **Check your references** (`references.bib`), and **Check your PDF** (the
-   compiled PDF). The guide is at
-   https://diyanko.github.io/rpi-thesis-toolkit/ and, offline, in
-   `guide/index.html` of the starter download.
+   compiled PDF), at https://diyanko.github.io/rpi-thesis-toolkit/.
 3. Tell the student which files you changed and what you did not check.

@@ -41,7 +41,9 @@ def guide(root, page):
     offline HTML guide (opened from START-HERE.html) in the downloaded ZIP."""
     if (root / "docs" / (page + ".md")).exists():
         return "docs/" + page + ".md"
-    return "guide/" + page + ".html (open START-HERE.html)"
+    if (root / "guide" / (page + ".html")).exists():
+        return "guide/" + page + ".html (open START-HERE.html)"
+    return "https://diyanko.github.io/rpi-thesis-toolkit/guide/" + page + ".html"
 
 
 def read_source(path):
@@ -283,6 +285,16 @@ def layout_warnings(log_text):
                 " cut off or run into the margin (see build/main.log). Make it smaller, for"
                 " example width=0.8\\linewidth or height=0.6\\textheight in \\includegraphics."
             )
+        elif wide := re.match(r"Overfull \\hbox \(([\d.]+)pt too wide\) .*?at lines? (\d+)(?:--(\d+))?", line):
+            where = next((name for name in reversed(stack) if name), "")
+            lines = wide[2] if not wide[3] or wide[3] == wide[2] else f"{wide[2]}-{wide[3]}"
+            place = f"{where.removeprefix('./')}, " if where else ""
+            found.append(
+                f"{place}line{'s' if '-' in lines else ''} {lines}: something is {float(wide[1]):.1f}pt too wide and runs into"
+                " the right margin (Overfull \\hbox). Nothing may extend into the margins: make"
+                " the table, equation, image, or URL narrower (Writing basics, Too wide for the"
+                " page?)."
+            )
         elif re.match(r"Overfull \\vbox \(.*too high\) has occurred while \\output is active", line):
             found.append(
                 "a page holds more than fits (Overfull \\vbox while placing a figure or table,"
@@ -483,6 +495,17 @@ def source_hints(root, tex, text):
     return hints
 
 
+def percent_comment_lines(lines):
+    """(line number, hidden text) where a % right after a digit, such as 40%,
+    starts a comment that hides the rest of a line of text."""
+    found = []
+    for number, line in enumerate(lines, 1):
+        hidden = re.match(r"(?:[^%\\]|\\.)*?\d%[ \t]*(\S.*)", line)
+        if hidden:
+            found.append((number, hidden[1]))
+    return found
+
+
 def presubmission_hints(root, output, sources=None, warnings=()):
     """Warn about common revision comments. Advice only; never fails a build.
     Returns the number of layout warnings (figures or tables that do not fit)."""
@@ -546,6 +569,12 @@ def presubmission_hints(root, output, sources=None, warnings=()):
         if tex.suffix == ".tex":
             hints += source_hints(root, tex, clean_tex(read_source(tex)))
         lines = read_source(tex).splitlines()
+        if tex.suffix == ".tex":
+            hints += [
+                f"{tex.relative_to(root)}, line {number}: % after a number starts a comment, so"
+                f" the PDF leaves out the rest of the line (\"{rest[:40]}\"). Write \\% for a"
+                " percent sign."
+                for number, rest in percent_comment_lines(lines)]
         for number, line in enumerate(lines, 1):
             if re.search(r"\\caption\s*\[", re.sub(r"(?<!\\)%.*", "", line)):
                 hints.append(
@@ -897,12 +926,14 @@ KNOWN_PROBLEMS = [
         "pattern": r"Citation [`'][^']*' (?:on page \d+ )?undefined|Reference [`'][^']*'"
                    r" (?:on page \d+ )?undefined|There were undefined (?:references|citations)",
         "when": "built",
+        "names": r"(?:Citation|Reference) [`']([^']*)' (?:on page \d+ )?undefined",
         "message": "Citation `...' undefined, or Reference `...' undefined",
         "symptom": "?? or a bold citation key in the PDF",
-        "means": "A citation or cross-reference is not known yet: it fills in on a later"
-                 " compile, or its key does not match.",
-        "fix": "Compile again. Still there? Check that the key in \\parencite or \\ref matches"
-               " references.bib or the \\label exactly, then compile again.",
+        "means": "A citation or cross-reference key matches nothing in references.bib or no"
+                 " \\label, or it fills in on a later compile.",
+        "fix": "Check that the key in \\parencite or \\ref matches references.bib or the \\label"
+               " exactly (capitals too), then compile again. A source missing from references.bib"
+               " needs its entry from a real record, not a similar key.",
         "editor": "VS Code with the starter's settings runs the bibliography step for you; in"
                   " other editors run it yourself (Get started, Other editors).",
         "guide": ("how-it-works", "bold-citation-keys-and-question-marks",
@@ -1076,6 +1107,7 @@ KNOWN_PROBLEMS = [
     {
         "id": "label-twice", "section": "layout-and-the-pdf",
         "pattern": r"Label `[^']*' multiply defined", "when": "built",
+        "names": r"Label `([^']*)' multiply defined",
         "message": "Label `...' multiply defined",
         "means": "Two \\label commands use the same name, so a \\ref can point to the wrong place.",
         "fix": "Give each \\label its own name. Search your chapters for the name in the message.",
@@ -1354,6 +1386,10 @@ def known_problem(text, when="failed", root=ROOT):
     for entry in matching_problems(text, when):
         page, _, section = problem_guide(entry)
         parts = [entry["means"], entry["fix"], entry.get("editor", "")]
+        if entry.get("names"):
+            names = list(dict.fromkeys(re.findall(entry["names"], text)))
+            if names:
+                parts.insert(0, "Named in the log: " + ", ".join(names[:10]) + ".")
         found.append(" ".join(part for part in parts if part)
                      + f" See {guide(root, page)} ({section}).")
     return found

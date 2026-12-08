@@ -9,6 +9,27 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.4 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.4`.
+
+**Changes your PDF?** No. Only the build helper, `latexmkrc`, the
+AI-assistant rules, and the website changed.
+
+- **The build helper** now lists anything too wide for the margins, with
+  the file, lines, and how far it runs over; names the unknown citation
+  keys and repeated labels; and warns when a `%` after a number, as in
+  `40%`, hides the rest of a line. Without the offline guide, its links go
+  to the website.
+- **`latexmkrc`** keeps LaTeX from stopping to wait for input after an
+  error, so a compile from an editor, a terminal, or an AI assistant never
+  hangs.
+- **AGENTS.md** is shorter and clearer: it starts with the build helper,
+  and an assistant never guesses committee names, dates, or which source a
+  citation key means.
+- **llms.txt** opens with a short start-here list for AI assistants and
+  leaves out maintainer pages.
+
 ## 0.12.3 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.3`.
