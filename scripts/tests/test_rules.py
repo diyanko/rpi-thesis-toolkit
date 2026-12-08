@@ -201,8 +201,8 @@ class CommandLine(unittest.TestCase):
         for item in data["rules"] + data["measures"]:
             number = int(item["source"].rsplit(":", 1)[1])
             self.assertTrue(lines[number - 1].startswith(f"| `{item['id']}` "), item["id"])
-        _, text = self.run_main("heading-far", "--json")
-        self.assertEqual(json.loads(text)["value"], "1.5 in")
+        _, text = self.run_main("margin-overrun", "--json")
+        self.assertEqual(json.loads(text)["value"], "0.125 in")
 
 
 if __name__ == "__main__":

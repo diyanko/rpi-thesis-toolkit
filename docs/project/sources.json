@@ -1,6 +1,6 @@
 {
   "primary_entry_point": "https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation",
-  "last_reviewed": "2026-10-14",
+  "last_reviewed": "2026-12-08",
   "status": "local development baseline; not OGE approved",
   "documents": [
     {
@@ -64,6 +64,33 @@
       "link_seen_on_review_date": null,
       "sha256_local_copy": "14e6ec561b13b613e44bebaf88954bd8a3d522747397d39bc59abac0359fc77c",
       "review_method": "read local downloaded copy; follow primary entry point for current version",
+      "redistributed": false
+    },
+    {
+      "title": "Common STEM Citation Styles - September 2025.pdf",
+      "version": "September 2025",
+      "publisher": "RPI Office of Graduate Education",
+      "link_seen_on_review_date": null,
+      "sha256_local_copy": "b99f41335ae38a74ace0ced4fd0055becb7df60e51ada747fd8f42f4e8c22dee",
+      "review_method": "read local downloaded copy; follow primary entry point for current version",
+      "redistributed": false
+    },
+    {
+      "title": "Common Non- STEM Citation Styles - Septmber 2025.pdf",
+      "version": "September 2025",
+      "publisher": "RPI Office of Graduate Education",
+      "link_seen_on_review_date": null,
+      "sha256_local_copy": "5414e74da944e7b59173afb1328b4f8625e02e5bd91adc2c29ebd810a4267040",
+      "review_method": "read local downloaded copy; follow primary entry point for current version",
+      "redistributed": false
+    },
+    {
+      "title": "IEEE Reference Guide",
+      "version": "V 3.28.2025",
+      "publisher": "IEEE Publication Operations",
+      "link_seen_on_review_date": "https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/",
+      "sha256_local_copy": null,
+      "review_method": "read online; OGE's citation style guides ask for the official, most recent guide",
       "redistributed": false
     }
   ],

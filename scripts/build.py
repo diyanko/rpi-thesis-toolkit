@@ -650,7 +650,7 @@ UNDEFINED_COMMANDS = [
     ("siunitx", ["SI", "si", "num", "qty", "unit", "ang", "SIrange", "numrange", "qtyrange"],
      "Add \\usepackage{siunitx} to preamble.tex, under Your packages.", None),
     ("subcaption", ["subcaption", "subcaptionbox", "subref"],
-     "Remove the % in front of \\usepackage{subcaption} in preamble.tex (Optional extras).", EXTRAS),
+     "Remove the % in front of \\usepackage[subrefformat=parens]{subcaption} in preamble.tex (Optional extras).", EXTRAS),
     ("algpseudocode", ["State", "Require", "Ensure", "Procedure", "EndProcedure", "EndFor", "EndIf", "EndWhile"],
      "Remove the % in front of the Algorithms lines in preamble.tex (Optional extras).", EXTRAS),
     ("listings", ["lstinline", "lstset", "lstinputlisting"],
