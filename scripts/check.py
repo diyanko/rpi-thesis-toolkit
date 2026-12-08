@@ -232,6 +232,14 @@ def check_pdf(folder, degree, copyright=False, minimal=False):
             "APPENDICES" in texts[toc] and "A. ADDITIONAL MATERIAL" in texts[toc],
             "Appendix entries missing from contents",
         )
+        # The APPENDICES line has a dot leader and the first appendix's page
+        # number, like the other contents lines.
+        line = re.search(r"APPENDICES ?((?:\. ?){3,})(\d+)", texts[toc])
+        require(
+            line is not None and line.group(2) == str(appendix - body + 1),
+            f"APPENDICES contents line needs a dot leader and page {appendix - body + 1}:"
+            f" {texts[toc][texts[toc].find('APPENDICES'):][:60]!r}",
+        )
     # A level-1 heading (front-matter section, chapter, references, appendix)
     # starts its page; the page text then begins with that heading.
     level_one = re.compile(r"(?:[0-9]+|[A-Z])\. [A-Z]|[A-Z]{4,}")

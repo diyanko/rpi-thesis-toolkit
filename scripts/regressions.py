@@ -1252,6 +1252,11 @@ def case_contents_stress(proj, work):
     second = toc[0] + 1
     check(not texts[second].startswith("LIST OF") and texts[second].endswith(" iii"),
           "the contents does not continue on page iii: " + texts[second][-60:])
+    # A continued contents page starts at the top margin too: its first
+    # baseline where a level-1 heading's is (84 pt from the top edge).
+    first_line = pdf_lines(proj / "stress.pdf", second, second)[0][0]
+    check(abs(792 - first_line[0] - 84) < 1.5, "the contents continues %.1f pt from the top edge,"
+          " not 84: %s" % (792 - first_line[0], first_line[2][:40]))
     gaps = {}
     for index in (toc[0], second):
         gaps.update(_number_gaps(reader.pages[index]))
@@ -1519,6 +1524,223 @@ register("build-missing-figure", case_build_missing_figure)
 register("build-undefined", case_build_undefined)
 register("build-no-main", case_build_no_main)
 register("build-biber-error", case_build_biber_error)
+
+
+# ---- Common revision comments: lists, URLs, equations, captions, long tables
+
+def word_fonts(page):
+    """(text, font name without subset prefix, x, y) of each text run on a page."""
+    found = []
+
+    def visit(text, cm, tm, font, size):
+        if text.strip() and font is not None:
+            name = str(font.get("/BaseFont", "")).split("+")[-1]
+            found.append((text, name, tm[4] * cm[0] + tm[5] * cm[2] + cm[4],
+                          tm[4] * cm[1] + tm[5] * cm[3] + cm[5]))
+    page.extract_text(visitor_text=visit)
+    return found
+
+
+def make_plain_weight(engine):
+    def case(proj, work):
+        """Revision comment: bold typed inside a caption (\\textbf) was bold in the list of
+        figures too. It prints plain in the list and the contents, bold in the body;
+        bold math (\\mathbf, \\boldsymbol, \\bm) stays bold."""
+        if PdfReader is None:
+            raise Skip("needs pypdf")
+        # bm does not work with unicode-math (LuaLaTeX, XeLaTeX); \\symbf or
+        # \\boldsymbol do the same there.
+        bm = "\\bm{\\beta}" if engine == "pdflatex" else "\\boldsymbol{\\beta}"
+        append(proj / "preamble.tex", "\\usepackage{bm}\n" if engine == "pdflatex" else "")
+        chapter = proj / "chapters/02-research.tex"
+        replace_once(chapter, "\\caption{A sample image demonstrating the position of a figure caption.}",
+                     "\\caption{A sample image with \\textbf{BOLDWORD}, {\\bfseries SERIESWORD},"
+                     " {\\bf OLDWORD}, and $\\mathbf{M} \\boldsymbol{\\alpha} %s$.}" % bm)
+        replace_once(chapter, "\\section{A figure}", "\\section{A \\textbf{HEADWORD} figure}")
+        code, out = run(["latexmk", {"pdflatex": "-pdf", "lualatex": "-lualatex"}[engine],
+                         "-interaction=nonstopmode", "-halt-on-error", "main.tex"], proj, work)
+        check(code == 0, "latexmk (%s) exited %d: %s" % (engine, code, tail(out)))
+        reader = PdfReader(str(proj / "main.pdf"))
+        texts = [" ".join((p.extract_text() or "").split()) for p in reader.pages]
+        pages = {"contents": next(i for i, t in enumerate(texts) if t.startswith("CONTENTS")),
+                 "list": next(i for i, t in enumerate(texts) if t.startswith("LIST OF FIGURES")),
+                 "body": next(i for i, t in enumerate(texts) if "Figure 2.1:" in t)}
+        fonts = {where: word_fonts(reader.pages[i]) for where, i in pages.items()}
+
+        def font_of(where, word):
+            names = [name for text, name, _, _ in fonts[where] if word in text]
+            check(names, "%s not found on the %s page" % (word, where))
+            return names[0]
+        for word in ("BOLDWORD", "SERIESWORD", "OLDWORD"):
+            check("Bold" in font_of("body", word), word + " is not bold in the body caption")
+            check("Bold" not in font_of("list", word), word + " is bold in the list of figures")
+        check("Bold" not in font_of("contents", "HEADWORD"), "HEADWORD is bold in the contents")
+        # Bold math stays as in the body: \\mathbf{M} bold, and the \\boldsymbol and
+        # \\bm glyphs in the same math fonts.
+        check(any(text.strip().endswith("M") and "Bold" in name for text, name, _, _ in fonts["list"]),
+              "\\mathbf{M} is not bold in the list of figures")
+        math = lambda where: sorted((text.strip(), name) for text, name, _, _ in fonts[where]
+                                    if re.search(r"Math|NewTX|BMI", name))
+        body, listed = math("body"), math("list")
+        check(body and body == listed,
+              "bold math changed in the list of figures: body %s, list %s" % (body, listed))
+    return case
+
+
+URL_FORMS = r"""
+\chapterattribution{Portions appeared as: \fullcite{urlweb}.}
+URLBODY \url{https://example.org/body}, \href{https://example.org/h}{https://example.org/h},
+and \nolinkurl{https://example.org/n}.\footnote{URLFOOT \url{https://example.org/foot}.}
+\begin{figure}[h]\centering\rule{1cm}{1cm}
+\caption{URLCAPTION \url{https://example.org/cap} from \cite{urlweb}.}\end{figure}
+Cited \cite{urlweb}.
+"""
+URL_BIB = r"""
+@article{urlweb,
+  author = {Doe, Jane}, title = {An Article with Links}, journaltitle = {J. Odd},
+  date = {2019}, volume = {1}, pages = {1--2}, doi = {10.1000/xyz123},
+  url = {https://example.org/art}, urldate = {2026-10-14},
+}
+"""
+
+
+def case_url_font(proj, work):
+    """Revision comment: a URL in a footnote printed in the typewriter font. Every URL
+    form (body, footnote, caption, attribution, reference list, doi) prints in the
+    text font, even after a \\urlstyle{tt} line in preamble.tex."""
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    append(proj / "preamble.tex", "\\urlstyle{tt}\n")
+    append(proj / "references.bib", URL_BIB)
+    chapter = proj / "chapters/02-research.tex"
+    for sample in (proj / "chapters").glob("*.tex"):  # the samples' \verb is typewriter on purpose
+        sample.write_text(re.sub(r"\\verb\|([^|]*)\|", r"\1", read(sample)), encoding="utf-8")
+    text = read(chapter)
+    match = re.search(r"\\label\{[^}]*\}\n", text)
+    check(match is not None, "fixture drift: no \\label in 02-research.tex")
+    chapter.write_text(text[:match.end()] + URL_FORMS + text[match.end():], encoding="utf-8")
+    code, out = latexmk(proj, work)
+    check(code == 0, "latexmk exited %d: %s" % (code, tail(out)))
+    reader = PdfReader(str(proj / "main.pdf"))
+    joined = re.sub(r"\s+", "", pdf_text(proj / "main.pdf"))
+    for word in ("example.org/foot", "example.org/cap", "example.org/art", "10.1000/xyz123"):
+        check(word in joined, word + " not found in the PDF")
+    typewriter = sorted({"%s (PDF page %d)" % (name, i + 1) for i, page in enumerate(reader.pages)
+                         for _, name, _, _ in word_fonts(page)
+                         if re.search(r"tt|Mono|Courier", name)})
+    check(not typewriter, "typewriter font in the PDF: " + ", ".join(typewriter))
+
+
+def case_equation_number(proj, work):
+    """Revision comment: equation numbers sat too high or too low on multi-line
+    equations. The starter's split example puts its number across from the
+    middle of the lines (manual 2.7, p. 27)."""
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    code, out = latex(proj, work)
+    check(code == 0, "pdflatex exited %d: %s" % (code, tail(out)))
+    reader = PdfReader(str(proj / "main.pdf"))
+    page = next((p for p in reader.pages if "(2.2)" in (p.extract_text() or "")), None)
+    check(page is not None, "fixture drift: the split example is not in the PDF")
+    runs = word_fonts(page)
+    tags = [(x, y) for text, _, x, y in runs if re.fullmatch(r"\(2\.\d\)", text.strip())]
+    check(len(tags) == 2, "expected two equation numbers on the page, found %s" % tags)
+    tag = min(tags, key=lambda t: t[1])  # the split example is the lower one
+    # Baselines of the split's two lines: the runs holding "=" near the number.
+    rows = sorted({round(y, 1) for text, _, x, y in runs
+                   if "=" in text and x < tag[0] - 20 and abs(y - tag[1]) < 30})
+    check(len(rows) == 2, "expected the split's two lines near its number, found %s" % rows)
+    middle = (rows[0] + rows[1]) / 2
+    check(abs(tag[1] - middle) < 3, "equation number baseline %.1f pt, the lines' middle %.1f pt:"
+          " not across from the middle" % (tag[1], middle))
+
+
+CAPTION_ENDINGS = r"""
+\begin{figure}[h]\centering\rule{1cm}{2mm}
+\caption{Ends with a citation~\parencite{lamport1994}.}\end{figure}
+\begin{figure}[h]\centering\rule{1cm}{2mm}\caption{Ends with math $x = 2$.\label{fig:math}}\end{figure}
+\begin{figure}[h]\centering\rule{1cm}{2mm}\caption{Ends inside parentheses (see the text.)}\end{figure}
+\begin{figure}[h]\centering\rule{1cm}{2mm}\caption{Ends inside ``a quotation.''}\end{figure}
+"""
+CAPTION_BARE = r"""
+\begin{figure}[h]\centering\rule{1cm}{2mm}
+\caption{No period after a citation~\parencite{lamport1994}}\end{figure}
+\begin{table}[h]\centering\caption{No period after math $x^{2}$}
+\begin{tabular}{l}x\end{tabular}\end{table}
+\begin{table}[h]\centering\caption{No period after (a) and (b)}
+\begin{tabular}{l}x\end{tabular}\end{table}
+"""
+
+
+def case_caption_period(proj, work):
+    """Revision comment: some captions ended with a period and others did not (manual
+    2.4, p. 18). The class warns once and names the fewer; endings with a citation,
+    math, a parenthesis, or a quotation are read right; build.py shows the hint."""
+    conclusion = proj / "chapters/03-conclusion.tex"
+    append(conclusion, CAPTION_ENDINGS)
+    code, out = run([sys.executable, "scripts/build.py"], proj, work)
+    check(code == 0, "build.py exited %d: %s" % (code, tail(out)))
+    log = read(proj / "build/main.log").replace("\n", "")
+    check("Captions end in two ways" not in log, "warning although every caption ends with a period")
+    append(conclusion, CAPTION_BARE)
+    code, out = run([sys.executable, "scripts/build.py"], proj, work)
+    check(code == 0, "build.py exited %d: %s" % (code, tail(out)))
+    log = read(proj / "build/main.log").replace("\n", "")
+    warnings = re.findall(r"Captions end in two ways.*?Without a period: (.*?)\. Use one style", log)
+    check(len(warnings) == 1, "%d caption warnings in main.log, expected 1" % len(warnings))
+    check(warnings[0] == "Table 3.1, Table 3.2, Figure 3.5",
+          "the warning names %r, expected Table 3.1, Table 3.2, Figure 3.5" % warnings[0])
+    check("Without a period: Table 3.1, Table 3.2, Figure 3.5." in out,
+          "build.py does not name the captions: " + tail(out))
+
+
+LONG_ROWS = 70
+
+
+def case_longtable_recipe(proj, work):
+    """Revision comment: a table continued on a second page repeated its caption. The
+    guide's longtable recipe prints the caption once and repeats only the column
+    headings, and build.py flags a caption in the repeated heading."""
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    doc = read(ROOT / "docs/writing.md")
+    section = doc[doc.index("### Tables longer than a page"):]
+    begin = section.index("```tex") + 6
+    recipe = section[begin: section.index("```", begin)]
+    check("\\endfirsthead" in recipe and "\\endhead" in recipe, "fixture drift: no longtable recipe")
+    rows = "".join("  LTROW%d & %d \\\\\n" % (n, n) for n in range(1, LONG_ROWS + 1))
+    recipe = re.sub(r"  A & 12 \\\\\n  B & 18 \\\\\n", lambda _: rows, recipe)
+    check("LTROW%d" % LONG_ROWS in recipe, "fixture drift: the recipe's sample rows changed")
+    replace_once(proj / "preamble.tex", "% \\usepackage{longtable}", "\\usepackage{longtable}")
+    append(proj / "chapters/03-conclusion.tex", "\n" + recipe)
+    code, out = run([sys.executable, "scripts/build.py"], proj, work)
+    check(code == 0, "build.py exited %d: %s" % (code, tail(out)))
+    check("repeats its caption" not in out, "build.py flags the guide's own recipe: " + tail(out))
+    texts = [" ".join((p.extract_text() or "").split())
+             for p in PdfReader(str(proj / "build/main.pdf")).pages]
+    spans = [i for i, t in enumerate(texts) if "LTROW" in t]
+    check(len(spans) >= 2, "the long table does not continue onto a second page")
+    for i in spans:
+        check("Group Value" in texts[i], "page %d of the table lacks its column headings" % (i + 1))
+    captions = [i for i in spans if "Your full caption" in texts[i]]
+    check(captions == spans[:1], "the caption prints on PDF pages %s; expected only on %d"
+          % ([i + 1 for i in captions], spans[0] + 1))
+    # The pattern OGE flagged: a caption in the heading of each new page.
+    repeat = read(proj / "chapters/03-conclusion.tex").replace(
+        "  \\endfirsthead\n", "  \\endfirsthead\n  \\caption[]{Your full caption (continued).} \\\\\n", 1)
+    (proj / "chapters/03-conclusion.tex").write_text(repeat, encoding="utf-8")
+    code, out = run([sys.executable, "scripts/build.py"], proj, work)
+    check(code == 0 and "this longtable repeats its caption on every page" in out,
+          "build.py did not flag a caption repeated on each page (exit %d): %s" % (code, tail(out)))
+
+
+for _engine in ("pdflatex", "lualatex"):
+    register("plain-weight:" + _engine, make_plain_weight(_engine),
+             tools=("latexmk", _engine, "biber"), needs_pdf_text=True)
+register("url-font", case_url_font, needs_pdf_text=True)
+register("equation-number", case_equation_number, tools=("pdflatex",), needs_pdf_text=True)
+register("caption-period", case_caption_period)
+register("longtable-recipe", case_longtable_recipe, needs_pdf_text=True)
 
 
 def selected(patterns):
