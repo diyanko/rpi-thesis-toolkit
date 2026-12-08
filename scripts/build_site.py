@@ -507,6 +507,16 @@ def doodle(name, size):
     return f'<svg class="doodle {size}" {found[1]} aria-hidden="true" focusable="false">{found[2]}</svg>'
 
 
+def link_lists(body):
+    """Mark a bullet list whose every item is one link (the Help page's task
+    lists) as .link-list: site.css shows it as rows to scan, not prose."""
+    def mark(m):
+        items = re.findall(r"<li>(.*?)</li>", m[1], flags=re.S)
+        whole = all(re.fullmatch(r"\s*<a\b[^>]*>(?:(?!</a>).)*</a>\s*", item, flags=re.S) for item in items)
+        return f'<ul class="link-list" role="list">{m[1]}</ul>' if items and whole else m[0]
+    return re.sub(r"<ul>((?:(?!<ul\b).)*?)</ul>", mark, body, flags=re.S)
+
+
 def share_link(url):
     """The address to share and an e-mail link that carries it (share.js turns it into share or copy)."""
     mail = "mailto:?subject=" + quote("RPI Thesis Toolkit") + "&body=" + quote(
@@ -1324,6 +1334,7 @@ class Site:
             body = self.pictures(body, source, here)
             body = responsive_tables(body)
             body = keep_short_code(body)
+            body = link_lists(body)
             body = highlight_code(body)
             if Path(source).stem in PAGE_SCRIPTS:
                 body = tool_mark(body, Path(source).stem)

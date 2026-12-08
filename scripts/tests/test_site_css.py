@@ -36,6 +36,12 @@ class SiteCss(unittest.TestCase):
         self.assertIn("mailto:?subject=", body)
         self.assertLess(body.index("phone-note"), body.index("Intro"))
 
+    def test_link_only_lists_become_rows(self):
+        body = build_site.link_lists('<ul>\n<li><a href="a.html">One</a></li>\n<li><a href="b.html">Two</a></li>\n</ul>'
+                                     '<ul>\n<li><a href="c.html">Three</a> and words</li>\n</ul>')
+        self.assertEqual(body.count('class="link-list"'), 1)
+        self.assertIn("<ul>\n<li><a href=\"c.html\">Three</a> and words", body)
+
 
 if __name__ == "__main__":
     unittest.main()

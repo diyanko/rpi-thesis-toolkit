@@ -1103,7 +1103,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .heading-link::before { width: 18px; height: 18px; }
 :is(h2, h3):hover > .heading-link, .heading-link:focus-visible, .heading-link.is-copied { opacity: 1; }
 .heading-link:hover { color: var(--ink); background: var(--paper-2); }
-@media (hover: none) { .heading-link { opacity: 0.6; } }
+@media (hover: none) { .heading-link { opacity: 0.35; } }   /* touch: present, but quieter than the heading */
 .heading-link.is-copied::after {
   content: "Copied"; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
   margin-left: 4px; padding: 2px 8px; white-space: nowrap;
@@ -1215,7 +1215,20 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 
 /* ---------- 8. Guide content (what Pandoc makes from Markdown) ----------- */
 .guide-content ul, .guide-content ol { padding-left: 1.4em; margin: 0 0 1.1em; }
-.guide-content ol { padding-left: 1.7em; }   /* room for "10." and its space */
+.guide-content ol { padding-left: 1.7em; }
+/* A list of links only (link_lists in build_site.py, the Help page): rows
+   to scan, each a whole touch target. */
+.guide-content .link-list {
+  list-style: none; padding: 0;
+}
+.guide-content .link-list li { margin: 0; border-top: 1.5px dashed var(--line); }
+.guide-content .link-list a {
+  display: block; padding: var(--space-2) 0 var(--space-2) 1.5em; text-indent: -1.5em;   /* the arrow hangs; wrapped lines align with the words */
+  line-height: 1.4; text-decoration: none;
+}
+.guide-content .link-list a::before { content: "→" / ""; display: inline-block; width: 1.5em; text-indent: 0; color: var(--terra); transition: transform .15s ease; }
+.guide-content .link-list a:hover { text-decoration: underline; }
+.guide-content .link-list a:is(:hover, :focus-visible)::before { transform: translateX(3px); }   /* room for "10." and its space */
 .guide-content li { margin: 0.4em 0; }
 /* Each main section starts below a light dashed rule, so a long page reads
    as a few pieces rather than one column of text. */
