@@ -156,7 +156,7 @@ class RealMap(unittest.TestCase):
     def test_check_pdf_page_takes_its_numbers_from_the_map(self):
         # Review: guide pages hand-copied the checker's numbers; they now name measurements.
         text = (ROOT / "docs/check-pdf.md").read_text(encoding="utf-8")
-        for key in ("page-number-edge", "page-number-near", "page-number-far", "margin-overrun", "heading-far"):
+        for key in ("page-number-edge", "page-number-near", "page-number-far", "margin-overrun", "heading-limit"):
             self.assertIn("{{measure:%s}}" % key, text)
         self.assertNotRegex(text, r"\b(0\.75|0\.3|1\.2|0\.125|1\.5) in\b")
 
