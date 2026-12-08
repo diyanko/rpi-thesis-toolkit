@@ -272,7 +272,9 @@ export function checkList(text, {style = 'ieee'} = {}, rules = RULES) {
       make('listMonth', entry, '', {before: spelled[1], after: monthShort(index, rules)});
     } else {
       const bare = /\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?!\.)(?=\s+(?:\d{1,2},\s*)?\d{4}\b)/.exec(outside);
+      const sept = /\bSept\.?(?=\s+(?:\d{1,2},\s*)?\d{4}\b)/.exec(outside);
       if (bare) make('listMonth', entry, '', {before: bare[1], after: bare[1] + '.'});
+      else if (sept) make('listMonth', entry, '', {before: sept[0], after: 'Sep.'});
     }
     const iso = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(outside);
     const slash = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/.exec(outside);

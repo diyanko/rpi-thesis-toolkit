@@ -864,11 +864,18 @@ class PastedList(unittest.TestCase):
         self.assertEqual(gap['title'], 'Check the numbering: [3] is missing before this entry')
         self.assertEqual(self.found('\n'.join(CLEAN.format(n=n) for n in (5, 6, 7))), set())   # part of a list
 
+    def test_june_july_sept_follow_the_reference_guide(self):
+        for text, before, after in (
+                ('J. K. Author, “Paper in June,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, June 2020.', 'June', 'Jun.'),
+                ('J. K. Author, “Name of paper,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, July 2020.', 'July', 'Jul.'),
+                ('J. K. Author, “Name of paper,” IEEE Access, vol. 8, Sept. 2020, Art. no. 123456.', 'Sept.', 'Sep.')):
+            month = [f for f in self.report('[1] ' + text)['findings'] if f['id'] == 'listMonth']
+            self.assertEqual(len(month), 1, text)
+            self.assertEqual((month[0].get('before'), month[0].get('after')), (before, after))
+
     def test_no_false_positives_on_correct_ieee_forms(self):
         ok = [
             'J. K. Author, “Name of paper,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, May 2020.',
-            'J. K. Author, “Paper in June,” IEEE Trans. Commun., vol. 1, no. 2, pp. 3–9, June 2020.',   # TODO(verify) in RULES.list
-            'J. K. Author, “Name of paper,” IEEE Access, vol. 8, Sept. 2020, Art. no. 123456.',
             'J. K. Author, “A survey of Bayesian methods for Gaussian processes in New York City,” Nature, vol. 1, pp. 1–9, Jan. 2020.',
             'J. K. Author, “Name of paper,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR), Las Vegas, NV, USA, Jun. 2016, pp. 770–778.',
             'J. K. Author, “Name of paper,” J. Appl. Phys., vol. 127, no. 12, pp. 124 301–124 312, Dec. 2020.',
@@ -888,7 +895,7 @@ class PastedList(unittest.TestCase):
         text = '\n'.join('[' + str(n) + '] ' + line for n, line in enumerate(ok, 1))
         found = self.found(text)
         # The doi.org link is the one IEEE point here; no access date is asked for a DOI.
-        self.assertEqual(found, {('[18]', 'listDoiUrl')})
+        self.assertEqual(found, {('[16]', 'listDoiUrl')})
 
     def test_unclear_entries_get_only_generic_checks(self):
         found = self.ids('[1] Something without a clear form, Example Society Proceedings of Things and Stuff, 2020.\n'
