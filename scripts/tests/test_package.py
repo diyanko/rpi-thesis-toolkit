@@ -118,5 +118,25 @@ class Check(unittest.TestCase):
         self.assertEqual(broken_in("[unused]: gone.md\n"), "")
 
 
+
+class EditorSettings(unittest.TestCase):
+    """The starter's VS Code files, which ship in the ZIP."""
+    root = Path(__file__).resolve().parents[2]
+
+    def load(self, name):
+        import json
+        return json.loads((self.root / name).read_text(encoding="utf-8"))
+
+    def test_codespaces_installs_the_recommended_extensions(self):
+        recommended = self.load(".vscode/extensions.json")["recommendations"]
+        container = self.load("starter/.devcontainer/devcontainer.json")
+        self.assertEqual(container["customizations"]["vscode"]["extensions"], recommended)
+
+    def test_tex_files_keep_a_fixed_width_font(self):
+        # A proportional font breaks table and equation alignment in the editor.
+        latex = self.load(".vscode/settings.json")["[latex]"]
+        self.assertNotIn("editor.fontFamily", latex)
+        self.assertEqual(latex["editor.wordWrap"], "on")
+
 if __name__ == "__main__":
     unittest.main()

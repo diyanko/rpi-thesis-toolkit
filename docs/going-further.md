@@ -460,6 +460,16 @@ breaks. Other writing systems are untested.
   reopen VS Code.
 - **Build helper:** `python3 scripts/build.py --engine lualatex` (or `xelatex`).
 
+### Change how VS Code shows your text
+
+The starter's `.vscode/settings.json` gives `.tex` files larger text, more
+line spacing, and wrapped lines, in a fixed-width font so tables and aligned
+equations line up. To change them, edit the `"[latex]"` block in that file:
+for example, `"editor.fontSize": 17` for larger text, or
+`"editor.fontFamily": "system-ui, sans-serif"` for a book-like font (table
+columns then no longer line up in the editor; the PDF is unchanged). These
+settings change only the editor, never your PDF.
+
 ### Compile selected chapters
 
 After one full compile, uncomment the `\includeonly` line in `preamble.tex`
