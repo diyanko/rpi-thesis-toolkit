@@ -32,6 +32,10 @@ not the one spot where it showed up.
 - **Actions stack on phones.** A `.hero-actions` row stacks into buttons of
   one width, the primary on top, below 600 px; an action row's button keeps
   its own width under its text. Pages set no phone-only button widths.
+- **Link lists are rows.** A bullet list whose every item is one link
+  (the Help page) becomes `.link-list`: an arrow, no bullet, a dashed line
+  between rows, each row a full touch target (`link_lists` in
+  `scripts/build_site.py`).
 - **Phone visitors can send a page on.** The home page, Get started and the
   tools show "On a phone?" with a button that shares or copies the page's
   address, on touch phones only (`PHONE_NOTE` in `scripts/build_site.py`).
