@@ -177,8 +177,11 @@ What the class adds for OGE:
   in its own brackets, [1], [2], [3], as OGE asks, also in captions and
   tables. To keep the style's own [1, 2], add
   `separate-citation-brackets = false` to `metadata.tex`.
+- **Every preset:** a reference with a DOI prints the DOI and not also its
+  URL and access date (web pages keep both); quotation marks follow
+  American punctuation, with the period inside.
 - **`ieee`:** more than six authors become the first author and "et al.";
-  a DOI replaces the URL and access date (web pages keep both); no series
+  no series
   for books and conference papers, no publisher or sponsor for conference
   papers; an article number replaces the pages; arXiv preprints print as
   author, "title," year, *arXiv:number*.

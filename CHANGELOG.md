@@ -9,10 +9,20 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
-## Unreleased
+## 0.12.1 (beta), 8 Dec 2026
 
-**Changes your PDF?** No.
+Published as the pre-release `v0.12.1`.
 
+**Changes your PDF?** Yes, only with `citation-style` set to `numeric`,
+`apa`, `chicago`, `mla`, or `acs`; IEEE is unchanged. Recompile and look
+at your reference list.
+
+- **Citation styles other than IEEE**, fixed after printing every common
+  reference type in each one: `numeric` and `chicago` no longer print a
+  URL next to the DOI; `apa` prints a preprint's arXiv number; `numeric`
+  and `mla` put the period inside the closing quotation mark; `acs` prints
+  a conference paper's title and the period after an organization's name
+  and a web page's title.
 - **Check your references** also reads a reference list copied from a PDF
   or Word document, with no `.bib` file: IEEE problems by entry number,
   access dates and numbering in any style, and a checklist you can copy.
