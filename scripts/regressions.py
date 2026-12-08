@@ -194,11 +194,6 @@ FULLCITE_KEYS = [("zkey", "Zimmerman", "Zymurgy"), ("wkey", "Whitfield", "Wombat
                  ("okey", "Vexillology", "Pennant")]
 
 CHICAGO_PREAMBLE = r"""\usepackage[authordate,backend=biber]{biblatex-chicago}"""
-CHICAGO_MACRO = r"""
-\DeclareCiteCommand{\fullcite}{\usebibmacro{prenote}}
-  {\usedriver{\DeclareNameAlias{sortname}{default}}{\thefield{entrytype}}}
-  {\multicitedelim}{\usebibmacro{postnote}}
-"""
 MLA_MACRO = r"""
 \DeclareCiteCommand{\fullcite}{\usebibmacro{prenote}}
   {\csgundef{bbx@lasthash}%
@@ -206,23 +201,32 @@ MLA_MACRO = r"""
    \csgundef{bbx@lasthash}}
   {\multicitedelim}{\usebibmacro{postnote}}
 """
+# The starter's style line in metadata.tex, and the biblatex line preamble.tex
+# had before the citation-style setting (projects made then still have it).
+STYLE_LINE = "citation-style = ieee,"
 BIBLATEX_LINE = "\\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}"
+OLD_PREAMBLE = "\\usepackage{csquotes}\n" + BIBLATEX_LINE + "\n\\addbibresource{references.bib}\n"
+
+
+def set_style(proj, style):
+    """Set citation-style in the copy's metadata.tex."""
+    replace_once(proj / "metadata.tex", STYLE_LINE, "citation-style = %s," % style)
+
+
+def own_biblatex(proj, line):
+    """citation-style = custom, and the student's own biblatex line in preamble.tex."""
+    set_style(proj, "custom")
+    replace_once(proj / "preamble.tex", "\\addbibresource{references.bib}",
+                 line + "\n\\addbibresource{references.bib}")
 
 
 def make_fullcite(style):
     def case(proj, work):
         """Audit: \\fullcite printed nothing, 'id.', or a dash after an earlier cite of the key."""
-        pre = proj / "preamble.tex"
-        if style == "apa":
-            replace_once(pre, BIBLATEX_LINE, "\\usepackage[backend=biber,style=apa]{biblatex}")
-        elif style == "mla":
-            replace_once(pre, BIBLATEX_LINE, "\\usepackage[backend=biber,style=mla]{biblatex}")
-            replace_once(pre, "\\addbibresource{references.bib}",
-                         "\\addbibresource{references.bib}" + MLA_MACRO)
-        elif style == "chicago":
-            replace_once(pre, BIBLATEX_LINE, CHICAGO_PREAMBLE)
-            replace_once(pre, "\\addbibresource{references.bib}",
-                         "\\addbibresource{references.bib}" + CHICAGO_MACRO)
+        if style == "mla-own":       # the guide's setup for a student's own MLA line
+            own_biblatex(proj, "\\usepackage[backend=biber,style=mla]{biblatex}" + MLA_MACRO)
+        elif style != "ieee":        # ieee: the starter as it is
+            set_style(proj, style)
         append(proj / "references.bib", FULLCITE_BIB)
         chapter = proj / "chapters/02-research.tex"
         body = ["\\section{Fullcite regression}", "Earlier ordinary citations:"]
@@ -563,7 +567,8 @@ def case_class_alone(proj, work):
     (alone / "main.tex").write_text(recipe, encoding="utf-8")
     code, out = latexmk(alone, work)
     check(code == 0 and (alone / "main.pdf").is_file(), "recipe does not compile: " + tail(out))
-    bare = "\n".join(l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l)
+    bare = "\n".join(l for l in recipe.splitlines()
+                     if not any(word in l for word in ("biblatex", "addbibresource", "citation-style")))
     plain = work / "no-biblatex"   # a clean folder: no aux files from the run above
     plain.mkdir()
     (plain / "rpi-thesis.cls").write_bytes((proj / "rpi-thesis.cls").read_bytes())
@@ -615,8 +620,11 @@ BIBOUT_CITED = ["okey", "zkey", "whit1", "whit2", "akey"]
 BIBOUT_WORD = {"okey": "pennant", "zkey": "zymurgy", "whit1": "wombat",
                "whit2": "xylophone", "akey": "aardvark"}
 # How each style prints the access date of okey (spaces removed, lower case).
-BIBOUT_URLDATE = {"numeric": "visitedon10/14/2026", "apa": "retrievedoctober14,2026",
-                  "mla": "accessed14oct.2026", "chicago": "accessedoctober14,2026"}
+BIBOUT_URLDATE = {"numeric": "(accessedoct.14,2026)", "ieee": "accessed:oct.14,2026.",
+                  "apa": "retrievedoctober14,2026", "mla": "accessed14oct.2026",
+                  "chicago": "accessedoctober14,2026", "acs": "(accessed2026-10-14)"}
+# Styles numbered in order of first citation; the others list by author.
+BIBOUT_NUMBERED = ("numeric", "ieee", "acs")
 BIBOUT_PROBE = r"""
 \AtBeginDocument{\typeout{RPI-BIBOUT bibitemsep=\the\bibitemsep;
   lc=\the\value{biburllcpenalty}; uc=\the\value{biburlucpenalty};
@@ -696,14 +704,11 @@ def make_bib_output(style, own_setting=False):
     def case(proj, work):
         """Audit: reference-list spacing, order, authors, access dates, caption and attribution cites."""
         pre = proj / "preamble.tex"
-        package_line = BIBLATEX_LINE
-        if style in ("apa", "mla"):
-            package_line = "\\usepackage[backend=biber,style=%s]{biblatex}" % style
-        elif style == "chicago":
-            package_line = CHICAGO_PREAMBLE
-        own = ("\n\\setlength{\\bibitemsep}{0pt}\\setcounter{biburllcpenalty}{100}"
-               if own_setting else "")
-        replace_once(pre, BIBLATEX_LINE, package_line + own)
+        if own_setting:   # the student's own biblatex-chicago line and spacing
+            own_biblatex(proj, CHICAGO_PREAMBLE + "\n\\setlength{\\bibitemsep}{0pt}"
+                         "\\setcounter{biburllcpenalty}{100}")
+        elif style != "ieee":
+            set_style(proj, style)
         append(pre, BIBOUT_PROBE)
         append(proj / "references.bib", BIBOUT_BIB)
         chapter = proj / "chapters/02-research.tex"
@@ -746,9 +751,10 @@ def make_bib_output(style, own_setting=False):
             found = [i for i, (t, _) in enumerate(entries) if word in t]
             check(len(found) == 1, "%s: found in %d reference entries, expected 1" % (key, len(found)))
             position[key] = found[0]
-        if style == "numeric":   # sorting=none: order of first citation
+        if style in BIBOUT_NUMBERED:   # order of first citation
             expected = BIBOUT_CITED
-            check(head[attribution_at:].startswith("workbyaninstitute[%d]" % (position["okey"] + 1)),
+            number = ("%d" if style == "acs" else "[%d]") % (position["okey"] + 1)  # acs: superscript
+            check(head[attribution_at:].startswith("workbyaninstitute" + number),
                   "attribution citation number does not match okey's place in the list")
             check("[%d]" % (position["whit2"] + 1) in head[caption_at:caption_at + 60],
                   "caption citation number does not match whit2's place in the list")
@@ -799,6 +805,207 @@ def case_class_alone_order(proj, work):
     refs = text.rpartition("references")[2]
     check(0 <= refs.find("zymurgy") < refs.find("aardvark"),
           "the recipe lists references alphabetically; the starter lists them in citation order")
+
+
+# ---- citation-style setting and separate brackets (OGE review) ---------------
+# OGE asks for each number in its own brackets, [1], [2], [3], never [1, 2],
+# [1-3], or [1]-[3] (manual 3.3, p. 34; OGE, Common STEM Citation Styles).
+
+BRACKETS_BIB = r"""
+@book{bra, author = {Abbott, Mira}, title = {First Source}, publisher = {Fictional Press},
+  location = {Troy, NY, USA}, date = {2015}}
+@book{brb, author = {Brandt, Carl}, title = {Second Source}, publisher = {Fictional Press},
+  location = {Troy, NY, USA}, date = {2016}}
+@book{brc, author = {Cole, Cy}, title = {Third Source}, publisher = {Fictional Press},
+  location = {Troy, NY, USA}, date = {2017}}
+@online{brd, author = {{Vexillology Institute}}, title = {Fourth source},
+  url = {https://example.org/fourth}, urldate = {2026-10-14}}
+"""
+# Each command, and the separate brackets it must print (spaces removed).
+BRACKETS_TEXT = [
+    (r"\parencite{bra,brb,brc}", "[1],[2],[3]"),
+    (r"\cite{bra,brb}", "[1],[2]"),
+    (r"\autocite{brb,brc}", "[2],[3]"),
+    (r"\parencite[23]{bra}", "[1,p.23]"),
+    (r"\parencite[see][5]{bra,brc}", "[see1],[3,p.5]"),
+    (r"\cites{bra}{brb,brc}", "[1],[2],[3]"),
+    (r"\parencites[4]{bra}[6]{brb}", "[1,p.4],[2,p.6]"),
+    (r"\textcite{bra,brb}", "abbott[1]andbrandt[2]"),
+]
+BRACKETS_CHAPTER = ("Citations: " + "".join("C%d %s. " % (i, cmd) for i, (cmd, _) in enumerate(BRACKETS_TEXT))
+                    + "\n\n\\begin{table}[htbp]\\centering\n\\caption{Values from \\parencite{brb,brc,brd}.}\n"
+                    "\\begin{tabular}{ll}\\toprule Source & Value\\\\\\midrule Cell \\parencite{bra,brc} & 1\\\\"
+                    "\\bottomrule\\end{tabular}\n\\end{table}\n")
+
+
+def brackets_project(proj):
+    append(proj / "references.bib", BRACKETS_BIB)
+    chapter = proj / "chapters/01-introduction.tex"
+    text = read(chapter)
+    # The fixture's citations come first, so its sources are [1] to [4].
+    match = re.search(r"\\label\{[^}]*\}\n", text)
+    check(match is not None, "fixture drift: no \\label in 01-introduction.tex")
+    chapter.write_text(text[:match.end()] + BRACKETS_CHAPTER + text[match.end():], encoding="utf-8")
+
+
+def brackets_text(proj, work):
+    code, out = latexmk(proj, work)
+    check(code == 0, "latexmk exited %d: %s" % (code, tail(out)))
+    log = read(proj / "main.log")
+    check(not re.search(r"Citation .+ undefined|There were undefined references", log),
+          "unresolved citations in the log")
+    return re.sub(r"\s+", "", pdf_text(proj / "main.pdf")).lower(), log
+
+
+def check_brackets(text, separate=True):
+    for index, (command, want) in enumerate(BRACKETS_TEXT):
+        at = text.find("c%d" % index)
+        check(at >= 0, "fixture text C%d not found" % index)
+        got = text[at + len(str(index)) + 1: at + len(str(index)) + 1 + len(want) + 4]
+        if separate:
+            check(got.startswith(want), "%s printed %r, expected %r" % (command, got, want))
+    caption = re.findall(r"valuesfrom([^a-z]*)", text)
+    check(caption, "table caption not found")
+    if separate:
+        check(all(c.startswith("[2],[3],[4]") for c in caption),
+              "table caption (and its list of tables entry) printed %s, expected [2],[3],[4]" % caption)
+        check("cell[1],[3]" in text, "the citation in a table cell is not [1],[3]")
+    return caption
+
+
+def make_brackets(style):
+    def case(proj, work):
+        """OGE review: several numbers shared one pair of brackets, [1, 2] or [1-3]."""
+        if style != "ieee":
+            set_style(proj, style)
+        brackets_project(proj)
+        text, _ = brackets_text(proj, work)
+        check_brackets(text)
+    return case
+
+
+def case_brackets_opt_out(proj, work):
+    """separate-citation-brackets = false keeps the style's own grouping."""
+    replace_once(proj / "metadata.tex", STYLE_LINE, STYLE_LINE + "\n  separate-citation-brackets = false,")
+    brackets_project(proj)
+    text, _ = brackets_text(proj, work)
+    check_brackets(text, separate=False)
+    check("c0[1,2,3]" in text, "with the opt-out, \\parencite{a,b,c} is not [1, 2, 3]")
+
+
+def old_project(proj):
+    """A project made before the setting: biblatex in preamble.tex, read before
+    metadata.tex, and no citation-style; only rpi-thesis.cls is new."""
+    replace_once(proj / "main.tex", "\\input{metadata}   % your title page details and citation style\n"
+                 "\\input{preamble}   % references.bib and extra packages\n",
+                 "\\input{preamble}\n\\input{metadata}\n")
+    replace_once(proj / "metadata.tex", "  " + STYLE_LINE + "   % ieee, numeric, apa, chicago, acs, mla, or custom\n", "")
+    replace_once(proj / "preamble.tex", "\\addbibresource{references.bib}\n", OLD_PREAMBLE)
+
+
+def case_brackets_old_project(proj, work):
+    """Updating only rpi-thesis.cls: an old preamble.tex still compiles, loads
+    biblatex once, keeps its look (numeric, "visited on"), and gets separate brackets."""
+    old_project(proj)
+    brackets_project(proj)
+    text, log = brackets_text(proj, work)
+    check_brackets(text)
+    check("visitedon10/14/2026" in text, "the old numeric style's access date changed")
+    check(len(re.findall(r"biblatex\.sty", read(proj / "main.fls") if (proj / "main.fls").is_file() else log)) >= 1,
+          "biblatex not loaded")
+    check("is not used" not in log, "a warning about citation-style without the setting")
+
+
+def case_style_with_old_preamble(proj, work):
+    """citation-style added to an old project whose preamble.tex still loads
+    biblatex: the preamble's style is used, with a warning; no option clash."""
+    old_project(proj)
+    replace_once(proj / "metadata.tex", "  % Optional pages", "  citation-style = apa,\n  % Optional pages")
+    text, log = brackets_text(proj, work)
+    check("[1]" in text, "the preamble's numeric style was not used")
+    check("citation-style = apa in metadata.tex is not used" in " ".join(log.split()),
+          "no warning that citation-style is not used")
+
+
+def case_style_preamble_first(proj, work):
+    """The new preamble.tex (only \\addbibresource) read before metadata.tex, as an
+    old main.tex does: the .bib file is still found."""
+    replace_once(proj / "main.tex", "\\input{metadata}   % your title page details and citation style\n"
+                 "\\input{preamble}   % references.bib and extra packages\n",
+                 "\\input{preamble}\n\\input{metadata}\n")
+    brackets_project(proj)
+    text, _ = brackets_text(proj, work)
+    check_brackets(text)
+
+
+IEEE_BIB = r"""
+@article{seven,
+  author = {Abel, Ann and Baker, Ben and Cole, Cy and Dunn, Di and Eve, Ed and Fox, Flo and Gray, Gus},
+  title = {Seven authors on thin films}, journaltitle = {IEEE Trans. Odd Res.},
+  volume = {12}, number = {3}, pages = {101--109}, date = {2021-12},
+  doi = {10.1109/TOR.2021.1234567}, url = {https://example.org/seven}, urldate = {2024-01-01}}
+@article{artno,
+  author = {Hill, Hal}, title = {Article numbers instead of pages}, journaltitle = {IEEE Access},
+  volume = {9}, eid = {9318542}, pages = {1--12}, date = {2021-03}, doi = {10.1109/ACCESS.2021.9318542}}
+@book{series,
+  author = {Ives, Ida}, title = {Wombat Cartography}, series = {Lecture Notes in Wombats},
+  publisher = {Fictional Press}, location = {Troy, NY, USA}, date = {2017}, isbn = {9780201529838}}
+@inproceedings{confp,
+  author = {Jones, Jo and King, Kay}, title = {Conference paper on zymurgy},
+  booktitle = {Proc. IEEE Int. Conf. Odd Results (ICOR)}, publisher = {Sponsor Press},
+  organization = {Odd Society}, series = {ICOR Series}, location = {Troy, NY, USA},
+  date = {2022-05}, pages = {11--15}, doi = {10.1109/ICOR.2022.42},
+  url = {https://example.org/conf}, urldate = {2024-02-02}}
+@online{webdoi,
+  author = {{Vexillology Institute}}, title = {Pennant archive guidelines},
+  url = {https://example.org/pennants}, urldate = {2026-10-14}, doi = {10.5555/web.1}}
+@online{preprint,
+  author = {Lee, Lou and Ma, Mo}, title = {A preprint on things}, date = {2023},
+  eprint = {2301.00001}, eprinttype = {arxiv}, url = {https://arxiv.org/abs/2301.00001},
+  urldate = {2024-03-03}}
+"""
+
+
+def case_ieee_entries(proj, work):
+    """OGE review of IEEE references (IEEE Reference Guide): et al. after six
+    authors, no URL next to a DOI, doi: form, no series, publisher, or
+    organization for conferences, article numbers instead of pages, Dec.,
+    capital Accessed, arXiv preprints."""
+    append(proj / "references.bib", IEEE_BIB)
+    append(proj / "chapters/02-research.tex",
+           "\nIEEE fixture \\parencite{seven,artno,series,confp,webdoi,preprint}.\n")
+    code, out = latexmk(proj, work)
+    check(code == 0, "latexmk exited %d: %s" % (code, tail(out)))
+    text = re.sub(r"\s+", "", pdf_text(proj / "main.pdf")).lower()
+    at = text.rfind("references[1]")
+    check(at >= 0, "no REFERENCES heading followed by [1]")
+    listed = re.split(r"\[\d+\]", text[at:])
+    entries = {}
+    for key, word in (("seven", "sevenauthors"), ("artno", "articlenumbers"), ("series", "wombat"),
+                      ("confp", "zymurgy"), ("webdoi", "pennant"), ("preprint", "apreprint")):
+        found = [entry for entry in listed if word in entry]
+        check(len(found) == 1, "%s: in %d reference entries, expected 1" % (key, len(found)))
+        entries[key] = found[0]
+    seven = entries["seven"]
+    check("a.abeletal.," in seven and "baker" not in seven, "seven authors not shortened to et al.: " + seven)
+    check("dec.2021" in seven, "month not abbreviated: " + seven)
+    check("doi:10.1109/tor.2021.1234567" in seven, "DOI not printed as doi: 10...: " + seven)
+    check("example.org/seven" not in seven and "[online]" not in seven and "accessed" not in seven,
+          "URL or access date printed next to a DOI: " + seven)
+    artno = entries["artno"]
+    check("mar.2021,art.no.9318542" in artno and "pp." not in artno,
+          "article number not after the date, or pages printed: " + artno)
+    check("lecturenotes" not in entries["series"] and "isbn" not in entries["series"],
+          "book series or ISBN printed: " + entries["series"])
+    conf = entries["confp"]
+    check(all(word not in conf for word in ("icorseries", "sponsorpress", "oddsociety", "example.org/conf")),
+          "conference series, publisher, organization, or URL printed: " + conf)
+    check("troy,ny,usa,may2022,pp.11" in conf, "conference location, date, pages order: " + conf)
+    web = entries["webdoi"]
+    check("accessed:oct.14,2026.[online].available:https://example.org/pennants" in web,
+          "web page lost its URL or access date: " + web)
+    check("l.leeandm.ma,\u201capreprintonthings,\u201d2023,arxiv:2301.00001" in entries["preprint"]
+          and "accessed" not in entries["preprint"], "preprint form: " + entries["preprint"])
 
 
 # ---- reference lists without biblatex (audit) --------------------------------
@@ -885,8 +1092,10 @@ def case_bib_bibtex_natbib(proj, work):
     bibtex = section[begin: section.index("```", begin)].strip()
     check("\\thesisreferences[references]" in section, "fixture drift: the guide does not "
           "show \\thesisreferences[references]")
+    check("citation-style = custom" in section, "fixture drift: the guide does not say citation-style = custom")
     lines = [l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l]
-    recipe = "\n".join(lines).replace("\\documentclass{rpi-thesis}",
+    recipe = "\n".join(lines).replace("citation-style = ieee,", "citation-style = custom,")
+    recipe = recipe.replace("\\documentclass{rpi-thesis}",
                                       "\\documentclass{rpi-thesis}\n" + bibtex, 1)
     cites = "".join("Cite \\cite{%s}.\n" % key for key in BIBOUT_CITED)
     recipe = recipe.replace("\\thesisreferences", cites + "\\thesisreferences[references]", 1)
@@ -906,7 +1115,7 @@ def case_bib_thebibliography(proj, work):
     recipe, _ = class_recipe()
     lines = [l for l in recipe.splitlines() if "biblatex" not in l and "addbibresource" not in l]
     check("\\thesisreferences" in recipe, "fixture drift: no \\thesisreferences in the recipe")
-    recipe = "\n".join(lines).replace("\\thesisreferences", "See \\cite{zkey}.\n" + HAND_BIBLIOGRAPHY, 1)
+    recipe = "\n".join(lines).replace("citation-style = ieee,", "citation-style = custom,").replace("\\thesisreferences", "See \\cite{zkey}.\n" + HAND_BIBLIOGRAPHY, 1)
     alone = work / "alone"
     alone.mkdir()
     (alone / "rpi-thesis.cls").write_bytes((proj / "rpi-thesis.cls").read_bytes())
@@ -924,7 +1133,7 @@ def register(name, function, tools=("latexmk", "pdflatex", "biber"), needs_pdf_t
 
 
 register("deep-include", case_deep_include)
-for _style in ("numeric", "apa", "mla", "chicago"):  # numeric: the starter's own preamble
+for _style in ("ieee", "numeric", "apa", "mla", "chicago", "acs", "mla-own"):  # ieee: the starter as it is
     register("fullcite-styles:" + _style, make_fullcite(_style), needs_pdf_text=True)
 register("portrait-figure", case_portrait_figure, tools=("pdflatex",))
 for _engine in ("pdflatex", "xelatex", "lualatex"):
@@ -937,11 +1146,18 @@ register("package-completeness", case_package_completeness, tools=())
 register("local-package-sources", case_local_package_sources, tools=("pdflatex",), needs_pdf_text=True)
 register("missing-math-font", case_missing_math_font, tools=("latexmk", "xelatex", "biber"))
 register("class-alone", case_class_alone)
-for _style in ("numeric", "apa", "mla", "chicago"):
+for _style in ("ieee", "numeric", "apa", "mla", "chicago", "acs"):
     register("bib-output:" + _style, make_bib_output(_style), needs_pdf_text=True)
 register("bib-output:chicago-own-setting", make_bib_output("chicago", own_setting=True),
          needs_pdf_text=True)
 register("class-alone-order", case_class_alone_order, needs_pdf_text=True)
+for _style in ("ieee", "numeric"):
+    register("cite-brackets:" + _style, make_brackets(_style), needs_pdf_text=True)
+register("cite-brackets:opt-out", case_brackets_opt_out, needs_pdf_text=True)
+register("cite-brackets:old-project", case_brackets_old_project, needs_pdf_text=True)
+register("cite-style:old-preamble", case_style_with_old_preamble, needs_pdf_text=True)
+register("cite-style:preamble-first", case_style_preamble_first, needs_pdf_text=True)
+register("cite-style:ieee-entries", case_ieee_entries, needs_pdf_text=True)
 register("bib-bibtex:natbib", case_bib_bibtex_natbib,
          tools=("latexmk", "pdflatex", "bibtex"), needs_pdf_text=True)
 register("bib-bibtex:thebibliography", case_bib_thebibliography,

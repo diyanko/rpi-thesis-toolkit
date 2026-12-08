@@ -714,12 +714,41 @@ KNOWN_PROBLEMS = [
         "id": "references-without-biblatex", "section": "citations-and-references",
         "pattern": r"thesisreferences needs biblatex", "when": "failed",
         "message": "\\thesisreferences needs biblatex, or your .bib file name for BibTeX",
-        "means": "The biblatex line is missing from preamble.tex, or your own preamble uses"
-                 " BibTeX instead.",
-        "fix": "Keep the biblatex lines in preamble.tex. With BibTeX, write"
+        "means": "No citation style loads biblatex: metadata.tex has no citation-style, or it says"
+                 " custom and preamble.tex loads no biblatex, or your own preamble uses BibTeX instead.",
+        "fix": "Set citation-style in metadata.tex, such as citation-style = ieee. With BibTeX, write"
                " \\thesisreferences[references] for references.bib.",
         "guide": ("bring-your-draft", "already-have-a-latex-thesis-use-just-the-class",
                   "Use just the class"),
+    },
+    {
+        "id": "no-citation-style", "section": "citations-and-references",
+        "pattern": "No citation style loads biblatex", "when": "failed",
+        "message": "No citation style loads biblatex, so \\addbibresource cannot work",
+        "means": "preamble.tex names your .bib file, but metadata.tex has no citation-style"
+                 " (or says custom) and nothing loads biblatex.",
+        "fix": "Add citation-style = ieee (or your style) inside \\thesissetup{...} in metadata.tex."
+               " With custom, load biblatex yourself in preamble.tex.",
+        "guide": ("citations", "change-the-citation-style", "Change the citation style"),
+    },
+    {
+        "id": "unknown-citation-style", "section": "citations-and-references",
+        "pattern": "Unknown citation style", "when": "failed",
+        "message": "Unknown citation style",
+        "means": "The citation-style setting in metadata.tex has a value the class does not know.",
+        "fix": "Use ieee, numeric, apa, chicago, acs, mla, or custom, in lower case. For another"
+               " style, write custom and load biblatex yourself in preamble.tex.",
+        "guide": ("citations", "change-the-citation-style", "Change the citation style"),
+    },
+    {
+        "id": "biblatex-option-clash", "section": "citations-and-references",
+        "pattern": "Option clash for package biblatex", "when": "failed",
+        "message": "Option clash for package biblatex",
+        "means": "metadata.tex sets citation-style, which loads biblatex, and preamble.tex loads"
+                 " biblatex again with its own options.",
+        "fix": "Delete the \\usepackage[...]{biblatex} line from preamble.tex and choose the style"
+               " with citation-style. To keep your own line, write citation-style = custom.",
+        "guide": ("citations", "change-the-citation-style", "Change the citation style"),
     },
     {
         "id": "alignment-tab", "section": "citations-and-references",
