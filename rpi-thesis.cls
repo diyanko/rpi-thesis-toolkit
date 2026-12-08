@@ -189,9 +189,9 @@
             \tl_gset_eq:NN \g_rpi_cite_done_tl \g_rpi_cite_tl
             \str_if_eq:VnF \g_rpi_cite_tl { custom }
               {
-                \IfPackageLoadedTF { biblatex } { \rpi_cite_unused:n { biblatex } }
+                \@ifpackageloaded { biblatex } { \rpi_cite_unused:n { biblatex } }
                   {
-                    \IfPackageLoadedTF { natbib } { \rpi_cite_unused:n { natbib } }
+                    \@ifpackageloaded { natbib } { \rpi_cite_unused:n { natbib } }
                       { \use:c { rpi@cite@ \g_rpi_cite_tl } }
                   }
               }
@@ -220,7 +220,7 @@
   {
     \tl_if_empty:NF \rpi@bibqueue
       {
-        \IfPackageLoadedF { biblatex }
+        \@ifpackageloaded { biblatex } { }
           {
             \ClassError{rpi-thesis}{No~citation~style~loads~biblatex,~so~
                 \token_to_str:N \addbibresource\c_space_tl cannot~work}
@@ -229,7 +229,7 @@
                custom,~load~biblatex~yourself~in~preamble.tex.}
           }
       }
-    \IfPackageLoadedT { biblatex }
+    \@ifpackageloaded { biblatex }
       {
         \bool_if:NT \g_rpi_cite_brackets_bool
           {
@@ -237,6 +237,7 @@
               { \rpi@cite@separate }
           }
       }
+      { }
   }
 % Styles that print numbers in square brackets: OGE asks for each number in
 % its own brackets, [1], [2], [3] (manual 3.3, p. 34; OGE, Common STEM
