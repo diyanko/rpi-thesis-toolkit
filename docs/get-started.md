@@ -235,10 +235,30 @@ the folder; it tells assistants which files they may change.
    ([the main document](https://docs.overleaf.com/getting-started/recompiling-your-project/the-main-document)).
 4. Click **Recompile**. The sample PDF appears beside the editor.
 
-Compile failed or timed out? **Logs and output files**, beside
-**Recompile**, lists the errors; paste the first into
-[Explain my error](explain-my-error.md).
-<!-- TODO(verify): Overleaf's log button label ("Logs and output files") was not rechecked in the current editor. -->
+Compile failed or timed out? The logs icon beside **Recompile** lists the
+errors; paste the first into [Explain my error](explain-my-error.md).
+<!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
+
+### Where things are in Overleaf
+
+![A sketch of the Overleaf editor with seven numbered spots: Upload at the top of the file list; Recompile above the PDF; the logs icon and the download icon beside it; History at the top right; Settings, the gear at the bottom left; and the File menu at the top left.](diagrams/overleaf-map.svg)
+
+1. **Upload**, at the top of the file list: add a figure or the seal, or
+   replace `rpi-thesis.cls` when you [update](update-your-thesis.md#on-overleaf).
+2. **Recompile**: make the PDF again after a change.
+3. **Logs**, beside Recompile: errors and warnings, and the files a compile
+   makes, such as `main.log` and `main.bcf`.
+4. **Download PDF**, beside the logs icon.
+5. **History**: earlier versions of every file (only recent ones on the free
+   plan).
+6. **Settings**, the gear at the bottom left: main document, compiler, and
+   TeX Live version.
+7. **File** menu: **Download → Download as source (.zip)** saves the whole
+   project, your [backup](going-further.md#back-up-your-work).
+
+Overleaf changes its layout from time to time; its own
+[editor guide](https://docs.overleaf.com/getting-started/how-do-i-use-overleaf/redesigned-overleaf-editor)
+has the current names.
 <!-- Checked 14 Oct 2026: the unchanged sample compiled on a free Overleaf
 account with the default settings (TeX Live 2026, 12 pages). Large figures
 are the usual cause of timeouts later. -->

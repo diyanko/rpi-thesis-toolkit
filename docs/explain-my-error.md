@@ -20,7 +20,8 @@ description: Paste a LaTeX error or the whole log from Overleaf or your editor, 
 
 ## Where to copy the error from
 
-- **Overleaf:** click **Logs and output files** beside **Recompile**. Copy the
+- **Overleaf:** click the logs icon beside **Recompile**
+  ([where it is](get-started.md#where-things-are-in-overleaf)). Copy the
   first error, or open **Raw logs** at the bottom of the list and copy all
   of it.
 - **VS Code:** open the **Output** panel and choose **LaTeX Compiler**, then
