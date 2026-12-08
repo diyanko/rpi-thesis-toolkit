@@ -232,9 +232,6 @@ Keep your own project and take only the formatting: one file,
 
 ```latex
 \documentclass{rpi-thesis}
-\usepackage{csquotes}
-\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
-\addbibresource{references.bib}
 \thesissetup{
   title = {Your thesis title},
   author = {Your full name},
@@ -242,7 +239,9 @@ Keep your own project and take only the formatting: one file,
   department = {Department of Your Full Department Name},
   graduation-month = May,
   graduation-year = {2027},
+  citation-style = ieee,   % or numeric, apa, chicago, acs, mla, custom
 }
+\addbibresource{references.bib}
 \committeemember[Chair]{Your committee chair}
 \committeemember{Committee member two}
 
@@ -258,14 +257,16 @@ Your chapters, or \include lines for them.
 \end{document}
 ```
 
-The biblatex line is the starter's: references numbered in the order you
-first cite them. Already use a citation style? Keep your own biblatex line
-instead. The class still puts one blank line between references (tested with
-numeric, APA, MLA, and Chicago author-date); check your PDF with any other
-style ([citations](citations.md#change-the-citation-style)).
+`citation-style` loads biblatex for you; `ieee` is the starter's style
+([other styles](citations.md#change-the-citation-style)). Put your other
+packages after the `\thesissetup` block. Already load biblatex yourself?
+Write `citation-style = custom` and keep your own biblatex line above
+`\addbibresource`. The class still puts one blank line between references
+(tested with the styles of the setting); check your PDF with any other style.
 
-**Using BibTeX** (natbib, or a `.bst` style such as IEEEtran)? Replace the
-three biblatex lines with your own, for example:
+**Using BibTeX** (natbib, or a `.bst` style such as IEEEtran)? Write
+`citation-style = custom`, and replace the `\addbibresource` line with your
+own, for example:
 
 ```latex
 \usepackage[numbers]{natbib}

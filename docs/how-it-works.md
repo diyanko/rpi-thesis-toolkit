@@ -228,13 +228,13 @@ make the citations, and `rpi-thesis.cls` formats every page.
 | File or folder | What it is | Do you edit it? |
 | --- | --- | --- |
 | `main.tex` | The file you compile; lists the pieces in order | To add or remove chapters |
-| `metadata.tex` | Your title, name, degree, and committee | Yes, first |
+| `metadata.tex` | Your title, name, degree, committee, and citation style | Yes, first |
 | `frontmatter/` | Abstract and acknowledgments | Yes |
 | `chapters/` | One file per chapter | Yes: you write here |
 | `appendices/` | Supplementary material | If you need it |
 | `figures/` | Your images | Add files here |
 | `references.bib` | Your sources, one entry each | Through Zotero, or by hand |
-| `preamble.tex` | Extra packages (add-ons) and the citation style | Rarely |
+| `preamble.tex` | Extra packages (add-ons) and your `.bib` files | Rarely |
 | `rpi-thesis.cls` | The formatting rules | Normally never |
 | `assets/` | Where the RPI seal you download goes | Once, to [add the seal](get-started.md#add-the-rpi-seal-one-minute) |
 | `build/` | Output from the build helper or VS Code | No, it is regenerated |
