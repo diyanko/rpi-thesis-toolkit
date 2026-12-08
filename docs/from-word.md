@@ -35,7 +35,7 @@ compile and look at the PDF.
 | Insert an equation | `$x = 2$` in a sentence, or an `equation` block ([equations](writing.md#equations)) |
 | Type %, &, $, #, or _ | Put a backslash before it: `\%`, `\&`, `\$`, `\#`, `\_` |
 | Add a comment | `% check this number`; LaTeX ignores the rest of the line |
-| Track changes | Share dated PDFs, or a PDF that marks what changed ([show what changed](going-further.md#show-what-changed-between-drafts)) |
+| Track changes | Share dated PDFs, or a PDF that marks what changed ([show what changed](share-drafts.md#show-what-changed-between-drafts)) |
 | Set up Styles, margins, and fonts | Nothing: the class does it. Never change margins or spacing yourself |
 | Insert the contents, list of figures, and page numbers | Nothing: they are made each time you compile |
 

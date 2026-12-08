@@ -99,9 +99,9 @@
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]],
     // Working with other people: advisors, committees, co-authors.
-    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["An advisor reviews a PDF", "Show what changed between drafts"]],
+    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Your advisor reads a PDF", "Show what changed between drafts"]],
     [/\b(collaborat\w*|co ?authors?|lab ?mates?|coauthors?|together|same project|invite)\b/, ["Co-authors and lab-mates", "If co-authors use Word"]],
-    [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["An advisor wants Word with track changes"]],
+    [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["Your advisor wants Word"]],
     [/\b(cite|citing|reference|referencing) (a )?(website|web ?page|url|online source|link)\b|\b(urldate|access date|accessed)\b/, ["Web sources need an access date"]],
     [/\b(chatgpt|chat gpt|claude|copilot|gemini|ai|llm|chatbot|assistant)\b/, ["Use AI for technical help", "Prompts to copy"]],
     [/\b(slow|faster|speed( up)?|long time)\b.*\b(compile|build)\b|\b(compile|build)\b.*\b(slow|faster|long time)\b|\bincludeonly\b/, ["Compile selected chapters", "Overleaf says the compile timed out"]]

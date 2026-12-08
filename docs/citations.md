@@ -268,4 +268,4 @@ Not every style numbers in order: SIAM numbers from an alphabetical list
 A Zotero group library lets Word users (with the
 [Word plugin](https://www.zotero.org/support/word_processor_integration)) cite
 the same sources, but citations do not convert between Word and LaTeX. Agree
-on one main copy ([co-authors](going-further.md#co-authors-and-lab-mates)).
+on one main copy ([co-authors](share-drafts.md#co-authors-and-lab-mates)).

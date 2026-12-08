@@ -42,6 +42,7 @@ Take the five stops in order, or go straight to what you need.
   [Bring your draft](docs/bring-your-draft.md) (from Markdown, Google Docs,
   Word, a paper, or RPI's official LaTeX template) · 2 Write:
   [Writing basics](docs/writing.md) (headings, figures, tables, equations) ·
+  [Share drafts](docs/share-drafts.md) (advisor, committee, co-authors) ·
   3 Cite: [Citations](docs/citations.md) (Zotero, styles) · 4 Check:
   [Before you submit](docs/before-you-submit.md) (the checks and tools, in
   order) · 5 Submit: [Submitting](docs/submission.md) (the path to graduation

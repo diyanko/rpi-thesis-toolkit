@@ -60,7 +60,7 @@ HOME_DESCRIPTION = (
 # footer all come from here.
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft")]),
-    ("Write", [("writing", "Writing basics")]),
+    ("Write", [("writing", "Writing basics"), ("share-drafts", "Share drafts")]),
     ("Cite", [("citations", "Citations")]),
     ("Check", [("before-you-submit", "Before you submit")]),
     ("Submit", [("submission", "Submitting")]),

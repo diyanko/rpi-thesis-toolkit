@@ -84,10 +84,11 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Explain an er
 
 ## Share and review
 
-- [Send my advisor a PDF to comment on](going-further.md#an-advisor-reviews-a-pdf)
-- [Send my advisor a Word copy](going-further.md#an-advisor-wants-word-with-track-changes)
+- [Send my advisor a PDF to comment on](share-drafts.md#your-advisor-reads-a-pdf)
+- [Send my advisor a Word copy](share-drafts.md#your-advisor-wants-word)
 - [Get help converting Markdown, LaTeX, Word, or image files](going-further.md#ask-for-a-file-conversion)
-- [Show the changes between drafts](going-further.md#show-what-changed-between-drafts)
+- [Show the changes between drafts](share-drafts.md#show-what-changed-between-drafts)
+- [Work with co-authors or lab-mates](share-drafts.md#co-authors-and-lab-mates)
 - [Move between Overleaf and my computer](going-further.md#use-your-computer-and-overleaf)
 - [Back up my thesis](going-further.md#back-up-your-work)
 
