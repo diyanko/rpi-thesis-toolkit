@@ -324,7 +324,10 @@
       \step[typesource=online,typetarget=unpublished]%
       \step[typesource=misc,typetarget=unpublished]%
       \step[fieldset=url,null]\step[fieldset=urldate,null]}}}%
+  % Older biblatex-ieee (as in TeX Live 2023) has no artno string or format.
+  \NewBibliographyString{artno}%
   \DefineBibliographyStrings{english}{artno={Art\adddot\addnbspace no\adddot}}%
+  \DeclareFieldFormat[article]{eid}{\bibstring{artno}\addnbspace##1}%
   \DeclareFieldFormat{doi}{doi\addcolon\space
     \ifhyperref{\href{https://doi.org/##1}{\nolinkurl{##1}}}{\nolinkurl{##1}}}%
   \DeclareFieldFormat{eprint:arxiv}{%
