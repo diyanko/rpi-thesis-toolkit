@@ -115,6 +115,23 @@ async function checkImages(doc, problems, add) {
     if (!url || !(await probe(url))) add("image failed to load: " + (i.getAttribute("src") || "(no src)"));
   }
 }
+// Paper (a printed page drawn on screen) stays light in both themes, so text on it
+// uses --page-ink or --page-muted, never a theme color that turns light in dark mode.
+const PAPER = ".settings-page, .loop-page, .pdf-check-page";
+function paperColors(win, doc, add) {
+  const probe = doc.createElement("i");
+  doc.body.appendChild(probe);
+  const allowed = ["--page-ink", "--page-muted"].map((v) => { probe.style.color = "var(" + v + ")"; return win.getComputedStyle(probe).color; });
+  probe.remove();
+  const bad = [];
+  for (const el of doc.querySelectorAll(PAPER + ", :is(" + PAPER + ") *")) {
+    if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = win.getComputedStyle(el);
+    if (cs.display === "none" || el.closest("[hidden]")) continue;
+    if (!allowed.includes(cs.color) && bad.length < 3) bad.push(describe(el) + " " + cs.color);
+  }
+  if (bad.length) add("text on paper in a theme color (use --page-ink or --page-muted): " + bad.join("; "));
+}
 // The offsets a box-shadow adds on each side: "3px 3px 0 color, ...".
 function shadowExtent(value) {
   const out = { l: 0, r: 0, t: 0, b: 0 };
@@ -405,7 +422,11 @@ async function main() {
             measure(win, doc, w, { code: false }, (m) => add(m, "390@200%"));
           }
         }
-        if (w === imgWidth) await checkImages(doc, out.problems, (m) => add(m, w + (out.scheme === "dark" ? " dark" : " light")));
+        if (w === imgWidth) {
+          const where = (m) => add(m, w + (out.scheme === "dark" ? " dark" : " light"));
+          await checkImages(doc, out.problems, where);
+          paperColors(win, doc, where);
+        }
       } catch (e) {
         add("check error: " + e);
       }

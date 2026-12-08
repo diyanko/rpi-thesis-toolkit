@@ -479,6 +479,24 @@ true"""
 
 @unittest.skipUnless(check_pdfs.find_chrome(), "no Chrome or Chromium found")
 @unittest.skipUnless(pdf_fixtures.tex_available(), "no TeX Live (latexmk, pdflatex, lualatex, biber)")
+def no_text_pdf(path):
+    """A one-page US Letter PDF with a drawn box and no text, like a scan."""
+    stream = b"72 72 468 648 re S"
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << >> >>",
+               b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream)]
+    out, offsets = bytearray(b"%PDF-1.4\n"), []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    start = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, start)
+    path.write_bytes(bytes(out))
+    return path
+
+
 class Upload(unittest.TestCase):
     """The page part (ui.js) with the real pdf.js on real fixtures: each check
     releases its reader, a new choice replaces an old one, and Cancel stops one."""
@@ -490,7 +508,8 @@ class Upload(unittest.TestCase):
         if failed:  # TeX is here, so a fixture that does not compile is an error, never a skip
             raise AssertionError("fixtures did not compile: " + "; ".join(f"{n}: {errors[n]}" for n in sorted(failed)))
         names = ["starter", "a4-paper", "many-pages", "number-far"]
-        cls.server = check_pdfs.server(check_pdfs.ROOT / "site", [folder / f"{name}.pdf" for name in names])
+        cls.server = check_pdfs.server(check_pdfs.ROOT / "site", [folder / f"{name}.pdf" for name in names]
+                                       + [no_text_pdf(folder / "no-text.pdf")])
         cls.browser = Chrome(check_pdfs.find_chrome())
 
     @classmethod
@@ -587,6 +606,23 @@ class Upload(unittest.TestCase):
                          sum(1 for line in lines if re.match(r"\d+\. ", line)))
         self.assertEqual(self.run_js("[...document.querySelectorAll('.pdf-check-print h2')].filter(h => /^Looks right/.test(h.textContent)).length"), 1)
         self.run_js("window.dispatchEvent(new Event('afterprint')); true")
+        self.released()
+
+    def test_points_that_fail_for_one_reason_show_it_once(self):
+        # A scan has no text, so most points cannot be told, all for that one reason.
+        self.run_js("choose(4, 'scan.pdf').then(() => settle(() => heading(), 'results'))")
+        merged = self.run_js("[...document.querySelectorAll('.pdf-check-item')].filter(i => /points, for one reason/.test(i.textContent)).length")
+        self.assertEqual(merged, 1)
+        reason = self.run_js("document.querySelector('.pdf-check-item.is-unknown > p:not(.pdf-check-head)').textContent")
+        self.assertIn("No text could be read", reason)
+        self.assertEqual(self.run_js(f"document.querySelector('.pdf-check-results').textContent.split({reason!r}).length - 1"), 1)
+        told = self.run_js("+/(\\d+) could not be told/.exec(document.querySelector('.pdf-check-tally').textContent)[1]")
+        listed = self.run_js("document.querySelectorAll('.pdf-check-item.is-unknown details[open] li').length")
+        self.assertEqual(told, listed)   # the count still counts each point, and each is listed
+        self.run_js("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); "
+                    "document.querySelector('.pdf-check-copy-button').click(); true")
+        text = self.run_js("document.querySelector('.pdf-check-summary-text').value")
+        self.assertEqual(text.count("No text could be read"), 1)
         self.released()
 
     def open_page_view(self):
