@@ -550,6 +550,28 @@ class Upload(unittest.TestCase):
         self.assertFalse(self.run_js("Boolean(document.querySelector('.pdf-check-print'))"),
                          "a printout of the previous PDF stayed in the page")
 
+    def test_a_summary_to_send_lists_what_to_look_at_first(self):
+        self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
+        # No clipboard here: the summary is shown, selected, to copy by hand.
+        self.run_js("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); "
+                    "document.querySelector('.pdf-check-copy-button').click(); true")
+        text = self.run_js("document.querySelector('.pdf-check-summary-text').value")
+        lines = text.split("\n")
+        self.assertTrue(lines[0].startswith("PDF check: far.pdf, checked "), lines[0])
+        self.assertIn("unofficial, community-made", lines[0])
+        self.assertTrue(lines[3].startswith("1. Look at this: "), lines[3])
+        self.assertIn("(Manual §", lines[3])
+        self.assertTrue(lines[4].startswith("   - "), lines[4])
+        self.assertIn("\nLooks right: ", text)
+        self.assertTrue(text.endswith("not an OGE review, and a clean result does not mean OGE will accept the PDF."))
+        # The printout leads with the same points; what looks right is one list.
+        self.run_js("window.print = function () {}; document.querySelector('.pdf-check-print-button').click(); true")
+        self.assertEqual(self.run_js("document.querySelectorAll('.pdf-check-print ol li').length"),
+                         sum(1 for line in lines if re.match(r"\d+\. ", line)))
+        self.assertEqual(self.run_js("[...document.querySelectorAll('.pdf-check-print h2')].filter(h => /^Looks right/.test(h.textContent)).length"), 1)
+        self.run_js("window.dispatchEvent(new Event('afterprint')); true")
+        self.released()
+
     def open_page_view(self):
         self.run_js("choose(3, 'far.pdf').then(() => settle(() => heading(), 'results'))")
         self.released()
