@@ -218,7 +218,7 @@ writes the ZIPs to `dist/`.
   [release asset API](https://docs.github.com/en/rest/releases/assets).
 - **JavaScript is optional.** The scripts in `site/` (`copy.js`, `viewer.js`,
   `theme.js`, `dates.js`, `os-first.js`, `share.js`, `tools-highlight.js`,
-  `search.js` and its index, and each tool's folder) are enhancements;
+  `search.js` with its index and `search-engine.js`, and each tool's folder) are enhancements;
   search sends nothing anywhere.
 - **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
   pattern Explain my error uses, and offers the tool that reads a paste

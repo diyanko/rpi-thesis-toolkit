@@ -2528,33 +2528,31 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
 .pdf-check-results .pdf-check-summary { margin: 0; font-size: 0.92rem; color: var(--muted); }
 .pdf-check-results .tool-card .tool-actions { margin: 0.7rem 0; }
-.guide-content .pdf-check-list { list-style: none; padding: 0; margin: 0.6rem 0 0; }
-.guide-content .pdf-check-list > li { margin: 0 0 14px; }
-.pdf-check-item {   /* an even edge; the state label says the status in words */
-  --c: var(--muted); --w: var(--paper-2);
+/* One to-do card for Check your PDF's points and OGE's comments (search.js):
+   an even edge, a Done tick at the right, and a done card that fades to dashes. */
+.guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: 0.6rem 0 0; }
+:is(.guide-content .pdf-check-list > li, .search-list-item) { margin: 0 0 14px; }
+:is(.pdf-check-item, .search-list-item) {
   padding: 12px 18px;
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
+:is(.pdf-check-head, .search-list-head) { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+:is(.pdf-check-item, .search-list-item).is-done { background: transparent; border-style: dashed; }
+.pdf-check-item { --c: var(--muted); --w: var(--paper-2); }   /* the state label says the status in words */
 .pdf-check-item.is-check { --c: var(--terra); --w: var(--terra-wash); }
 .pdf-check-item.is-differs { --c: var(--blue); --w: var(--blue-wash); }
 .pdf-check-item p { margin: 0 0 0.4em; }
-.pdf-check-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 0.4em; }
 .tool-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--muted); cursor: pointer; }
-.pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; background: transparent; border-style: dashed; }
+.pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; }
 .pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
 .pdf-check-body[hidden] { display: none; }
-/* "If OGE asks for changes" (search.js): one card per comment, a Done tick,
-   the guide sections that help. A done comment fades, like a done PDF point. */
-.guide-content .search-list-items { list-style: none; padding: 0; margin: 0.6rem 0 0; }
-.search-list-item { margin: 0 0 10px; padding: 10px 16px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.search-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+/* "If OGE asks for changes": the to-do card above, with the guide sections that help. */
 .guide-content .search-list-item p { margin: 0 0 0.3em; }
 .guide-content .search-list-comment { font-weight: 600; }
 .guide-content .search-list-where { margin: 0; color: var(--muted); }
-.search-list-item.is-done { background: transparent; border-style: dashed; }
 .search-list-item.is-done :is(.search-list-comment, .search-list-where) { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .guide-content .search-list-verdict { margin: 0; font-weight: 700; }
 .guide-content .search-list-progress { margin: 0; color: var(--muted); }
