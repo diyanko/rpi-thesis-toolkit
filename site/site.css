@@ -1412,11 +1412,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content summary:hover { color: var(--link); }
 .guide-content summary:focus-visible { outline-offset: -3px; }
 
-/* Code blocks */
-/* Long lines scroll sideways. A soft shadow at an edge means "more this way";
-   it disappears when you reach the end, and nothing shows when the code fits. */
-.guide-content pre, .table-wrap {
-  --fill: var(--paper-2);
+/* Wide tables scroll sideways. A soft shadow at an edge means "more this way";
+   it disappears when you reach the end, and nothing shows when the table fits. */
+.table-wrap {
   overflow-x: auto;
   background:
     linear-gradient(to right, var(--fill) 40%, transparent) left / 28px 100% no-repeat local,
@@ -1426,10 +1424,16 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     var(--fill);
   scrollbar-width: thin;
 }
-:is(.guide-content pre, .table-wrap)::-webkit-scrollbar { height: 8px; }
-:is(.guide-content pre, .table-wrap)::-webkit-scrollbar-track { background: transparent; }
-:is(.guide-content pre, .table-wrap)::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
+.table-wrap::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-track { background: transparent; }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
+/* Code blocks: every line stays in view. A long line wraps like it does in
+   an editor with word wrap; spacing and indents are kept, and Copy copies the
+   original lines. */
 .guide-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--paper-2);
   margin: 0 0 1.2rem;
   padding: 16px 20px;
   border: 1.5px solid var(--line);
@@ -1446,12 +1450,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .tok-math  { color: var(--code-math); }
 .tok-com   { color: var(--code-com); font-style: italic; }
 
-/* Prose prompts wrap; LaTeX, commands and diagnostic logs keep their spacing. */
+/* Prose prompts read as text. */
 .guide-content pre.prompt, .guide-content pre.prompt code {
   font-family: var(--font-body);
   font-size: 1rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 /* Optional Copy controls occupy their own row, never the example's text. */
 .code-block {
@@ -1730,7 +1732,6 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-content pre { padding: 12px 14px; font-size: 0.85rem; }
   .code-toolbar { padding-left: 14px; }
   .paper-button-sm { min-height: 36px; }
-  .guide-content pre, .guide-content pre code { white-space: pre-wrap; overflow-wrap: anywhere; }   /* phones: wrap, never clip; Copy still copies the original lines */
   .guide-content th, .guide-content td { padding: 9px 11px; }
   .guide-content td:first-child code { white-space: normal; overflow-wrap: break-word; }
   .pager { grid-template-columns: minmax(0, 1fr); }

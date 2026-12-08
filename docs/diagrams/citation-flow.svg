@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 612" width="720" height="612" role="img" aria-labelledby="t d">
   <title id="t">How a citation travels</title>
-  <desc id="d">How a citation travels, and three things that are not the same. The record: a source saved in a citation manager such as Zotero, with its author, title, and year. The citation key: a short, stable name for that source, here lamport1994, pinned with Better BibTeX and exported with the entry into references.bib; you can also paste an entry into references.bib by hand. In a chapter you write only the key, as \parencite{lamport1994}; the keys must match. When you compile, Biber matches the key and formats the citation in your chosen style: [1] in the text, and the full entry under REFERENCES in your PDF. The record, the key, and the formatted citation are different things, and only the key goes in your chapter.</desc>
+  <desc id="d">How a citation travels, and three things that are not the same. The record: a source saved in a citation manager such as Zotero, with its author, title, and year. The citation key: a short, stable name for that source, here lamport1994, pinned with Better BibTeX and exported with the entry into references.bib; you can also paste an entry into references.bib by hand. In a chapter you write only the key, as \autocite{lamport1994}; the keys must match. When you compile, Biber matches the key and formats the citation in your chosen style: [1] in the text, and the full entry under REFERENCES in your PDF. The record, the key, and the formatted citation are different things, and only the key goes in your chapter.</desc>
   <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
@@ -83,7 +83,7 @@
   <text class="m" x="260" y="330" style="font-size:14px">chapters/01-introduction.tex</text>
   <text class="code c-tex" x="260" y="360" style="font-size:14.5px" xml:space="preserve">…as in this example</text>
   <rect class="w-butter" x="362.9" y="371.5" width="100.1" height="21.5" rx="3"/>
-  <text class="code c-tex" x="260" y="386" style="font-size:14.5px" xml:space="preserve">~<tspan class="c-cmd">\parencite</tspan><tspan class="c-brace">{</tspan>lamport1994<tspan class="c-brace">}</tspan>.</text>
+  <text class="code c-tex" x="260" y="386" style="font-size:14.5px" xml:space="preserve">~<tspan class="c-cmd">\autocite</tspan><tspan class="c-brace">{</tspan>lamport1994<tspan class="c-brace">}</tspan>.</text>
   <text class="hand hb mid" x="386" y="438" style="font-size:18px">you write only the key</text>
   <text class="hand mid" x="633" y="132" style="font-size:17px">when you compile</text>
   <rect class="w-plum" x="566" y="154" width="146" height="96" rx="16"/>

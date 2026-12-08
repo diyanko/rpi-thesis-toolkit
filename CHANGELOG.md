@@ -9,6 +9,24 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.5 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.5`.
+
+**Changes your PDF?** No. Only the examples, the build helper, the guide,
+the cheat sheet, and the website changed.
+
+- **One citation command:** the starter, guide, and cheat sheet now cite
+  with `\autocite{key}` (and `\textcite{key}` in a sentence). It prints
+  the same as `\parencite` in every style except `acs`, where it puts the
+  superscript number after a period or comma; switching `citation-style`
+  needs no other change. `\parencite` keeps working.
+- **The build helper** flags a typed `"` that opens a quotation, which
+  prints a closing mark: write ``` ``like this'' ``` or `\enquote{...}`.
+- **Code examples** on the website wrap instead of scrolling sideways.
+- **Cheat sheet:** the `40%` trap, `\nocite`, text running into the
+  margin, and the citation style's new home in `metadata.tex`.
+
 ## 0.12.4 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.4`.

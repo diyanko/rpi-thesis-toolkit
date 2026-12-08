@@ -31,7 +31,7 @@ compile and look at the PDF.
 | Insert a picture with a caption | A `figure` block ([add a figure](writing.md#add-a-figure)) |
 | Insert a table | A `table` block ([edit a table](writing.md#edit-a-table)), or paste the cells into [Convert to LaTeX](convert-to-latex.md) |
 | Type "see Figure 3" | `see Figure~\ref{fig:my-plot}`; LaTeX fills in the number ([cross-references](writing.md#cross-references)) |
-| Insert a citation from Zotero | `\parencite{your-key}`; the reference list builds itself ([cite a source](writing.md#cite-a-source)) |
+| Insert a citation from Zotero | `\autocite{your-key}`; the reference list builds itself ([cite a source](writing.md#cite-a-source)) |
 | Insert an equation | `$x = 2$` in a sentence, or an `equation` block ([equations](writing.md#equations)) |
 | Type %, &, $, #, or _ | Put a backslash before it: `\%`, `\&`, `\$`, `\#`, `\_` |
 | Add a comment | `% check this number`; LaTeX ignores the rest of the line |

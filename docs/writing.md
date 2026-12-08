@@ -25,7 +25,7 @@ A *command* starts with a backslash, `\`. Coming from Word?
 | `\section{...}` | Starts a section (`\subsection` goes one level down) | `\section{Research question}` |
 | A blank line | Starts a new paragraph | Leave one empty line between paragraphs |
 | `\emph{...}` | *Emphasis*, in italics (`\textbf{...}` gives bold) | `\emph{not}` |
-| `\parencite{...}` | Cites a source from `references.bib` (`\textcite` puts the author in the sentence) | `\parencite{lamport1994}` |
+| `\autocite{...}` | Cites a source from `references.bib` (`\textcite` puts the author in the sentence) | `\autocite{lamport1994}` |
 | `\label{...}` and `\ref{...}` | Names something, then prints its number | `Figure~\ref{fig:plot}` |
 | `figure` | A figure with its caption | See [add a figure](#add-a-figure) |
 | `table` | A table with its caption | See [edit a table](#edit-a-table) |
@@ -35,7 +35,7 @@ A *command* starts with a backslash, `\`. Coming from Word?
 To print `&`, `%`, `_`, `$`, or `#`, put a backslash before it: `\&`. Keep
 every `{` paired with a `}`. A `~` keeps "Figure" and its number on one line.
 
-![A few lines of a chapter file with six numbered pins: commands start with a backslash; braces hold what a command acts on; \begin and \end wrap an environment such as a figure, table, or equation; a line starting with % is a note LaTeX ignores; a blank line starts a new paragraph; \parencite and \ref are filled in when you compile.](diagrams/read-a-tex-file.svg)
+![A few lines of a chapter file with six numbered pins: commands start with a backslash; braces hold what a command acts on; \begin and \end wrap an environment such as a figure, table, or equation; a line starting with % is a note LaTeX ignores; a blank line starts a new paragraph; \autocite and \ref are filled in when you compile.](diagrams/read-a-tex-file.svg)
 
 *In words:* commands start with `\`, braces hold their text, `\begin` and
 `\end` wrap a block (an *environment*), `%` starts a note, and a blank line
@@ -117,7 +117,7 @@ check that the names match
 3. Cite it and compile:
 
    ```tex
-   An earlier study describes this approach~\parencite{your-key}.
+   An earlier study describes this approach~\autocite{your-key}.
    \textcite{your-key} describe this approach in detail.
    ```
 
@@ -137,7 +137,7 @@ others agreed.
 
 \begin{quote}
   A long quotation goes here, on its own lines, followed by its
-  citation~\parencite[23]{lamport1994}.
+  citation~\autocite[23]{lamport1994}.
 \end{quote}
 ```
 <!-- looks-like quotation: A sentence with curly quotation marks, then the long quotation in its own block, ending with the citation [1, p. 23]. -->

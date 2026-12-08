@@ -35,19 +35,19 @@ still gives you a PDF; look through warnings before you submit.
 ## Read an error message
 
 The useful part of an error is short. Here is the sample thesis after one
-typo, `\parencit` instead of `\parencite`:
+typo, `\autocit` instead of `\autocite`:
 
 ```text
 ./chapters/01-introduction.tex:13: Undefined control sequence.
-l.13 example~\parencit
-                      {lamport1994}. Replace it with literature relevant to ...
+l.13 example~\autocit
+                     {lamport1994}. Replace it with literature relevant to ...
 ```
 
 1. **File:** `chapters/01-introduction.tex`. Open this file, not `main.tex`.
 2. **Line:** `13`.
 3. **Message:** "Undefined control sequence" means LaTeX does not know a
    command, usually a typo after a backslash.
-4. **Where it stopped:** the end of the `l.13` line, here `\parencit`.
+4. **Where it stopped:** the end of the `l.13` line, here `\autocit`.
 
 Fix the typo and compile again. With several errors, fix only the first; the
 rest are often side effects.

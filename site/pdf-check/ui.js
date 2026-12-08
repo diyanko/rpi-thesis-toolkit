@@ -344,7 +344,7 @@
     });
     var fine = found.filter(function (f) { return f.state === "ok"; });
     var info = found.filter(function (f) { return f.state === "info"; });
-    if (fine.length) results.appendChild(folded(fine, fine.length + (fine.length === 1 ? " point looks right" : " points look right")));
+    if (fine.length) results.appendChild(folded(fine, "Looks right (" + fine.length + ")"));
     if (info.length) results.appendChild(folded(info, "About the file (" + info.length + ")"));
     count();
     heading.focus();

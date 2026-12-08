@@ -79,7 +79,7 @@ Your original file stays unchanged.
 | `# Title` | Replace the title in the existing `\chapter{...}`, in CAPITALS; keep one chapter heading per file | [Headings](writing.md#paragraphs-and-headings) |
 | `## Heading`, `### Heading` | `\section{...}`, `\subsection{...}` | [Headings](writing.md#paragraphs-and-headings) |
 | `**bold**`, `*italics*` | `\textbf{bold}`, `\emph{italics}` | [Commands](writing.md#the-10-commands-youll-actually-use) |
-| `[@key]` | `\parencite{key}` (key from `references.bib`) | [Cite a source](writing.md#cite-a-source) |
+| `[@key]` | `\autocite{key}` (key from `references.bib`) | [Cite a source](writing.md#cite-a-source) |
 | `@key` as part of a sentence | `\textcite{key}` | [Cite a source](writing.md#cite-a-source) |
 | `$x$` in a sentence | `$x$`, unchanged | [Equations](writing.md#equations) |
 | `$$ ... $$` | An `equation` with a `\label` | [Equations](writing.md#equations) |
@@ -149,7 +149,7 @@ the original. From now on, edit the `.tex`; changes do not flow back.
   both work here ([Pandoc's citation syntax](https://pandoc.org/MANUAL.html#citations)).
 - **A printed tilde before a reference:** change `\textasciitilde` back to `~`.
 - **Typed citation numbers, such as `{[}1{]}`:** replace each with
-  `\parencite{key}` for the matching entry in `references.bib`.
+  `\autocite{key}` for the matching entry in `references.bib`.
 - **`\hypertarget{...}{%` around headings** (older Pandoc): keep only the
   `\chapter` or `\section` line and its `\label`.
 - **Other undefined commands:** use the starter's example for that part, not
@@ -293,7 +293,7 @@ maps its settings one by one.
 Many people draft elsewhere and bring each chapter in once it is stable
 ([where to draft](how-it-works.md#draft-where-you-and-your-advisor-can-work-comfortably)).
 Move one small section early, write real citation keys such as
-`\parencite{lamport1994}` (or `[@lamport1994]` in Markdown), and mark
+`\autocite{lamport1994}` (or `[@lamport1994]` in Markdown), and mark
 equations, tables, and figures `[EQ]`, `[TABLE]`, `[FIG]`, since they are
 rebuilt anyway. Drafting directly in LaTeX is equally fine.
 
