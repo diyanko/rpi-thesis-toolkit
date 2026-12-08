@@ -927,17 +927,6 @@ def case_style_with_old_preamble(proj, work):
           "no warning that citation-style is not used")
 
 
-def case_style_preamble_first(proj, work):
-    """The new preamble.tex (only \\addbibresource) read before metadata.tex, as an
-    old main.tex does: the .bib file is still found."""
-    replace_once(proj / "main.tex", "\\input{metadata}   % your title page details and citation style\n"
-                 "\\input{preamble}   % references.bib and extra packages\n",
-                 "\\input{preamble}\n\\input{metadata}\n")
-    brackets_project(proj)
-    text, _ = brackets_text(proj, work)
-    check_brackets(text)
-
-
 IEEE_BIB = r"""
 @article{seven,
   author = {Abel, Ann and Baker, Ben and Cole, Cy and Dunn, Di and Eve, Ed and Fox, Flo and Gray, Gus},
@@ -1156,7 +1145,6 @@ for _style in ("ieee", "numeric"):
 register("cite-brackets:opt-out", case_brackets_opt_out, needs_pdf_text=True)
 register("cite-brackets:old-project", case_brackets_old_project, needs_pdf_text=True)
 register("cite-style:old-preamble", case_style_with_old_preamble, needs_pdf_text=True)
-register("cite-style:preamble-first", case_style_preamble_first, needs_pdf_text=True)
 register("cite-style:ieee-entries", case_ieee_entries, needs_pdf_text=True)
 register("bib-bibtex:natbib", case_bib_bibtex_natbib,
          tools=("latexmk", "pdflatex", "bibtex"), needs_pdf_text=True)

@@ -203,12 +203,6 @@ both together stop with "Option clash for package biblatex". Do not also
 load `natbib` with biblatex. With a numbered style in brackets, the class
 still prints separate brackets.
 
-A project made before this setting has a biblatex line in `preamble.tex` and
-no `citation-style`; it keeps working as it is. To switch to the setting,
-delete the `csquotes` and biblatex lines from `preamble.tex` (keep
-`\addbibresource`), add the `citation-style` line, and in `main.tex` put
-`\input{metadata}` above `\input{preamble}`.
-
 </details>
 
 | You want | Type | IEEE | APA |

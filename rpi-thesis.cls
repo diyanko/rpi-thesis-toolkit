@@ -173,9 +173,8 @@
 % ieee. For each value the class loads biblatex with Biber, then that style's
 % settings below, so a student's own \ExecuteBibliographyOptions,
 % \DeclareSourcemap, or format in preamble.tex, read later, still wins. With
-% custom, or with no citation-style at all (projects made before the
-% setting), the class loads nothing: a biblatex or natbib line in
-% preamble.tex decides, as before.
+% custom, or with no citation-style at all, the class loads nothing: a
+% biblatex or natbib line in preamble.tex decides.
 \ExplSyntaxOn
 \tl_new:N \g_rpi_cite_tl                % the setting; empty if never set
 \tl_new:N \g_rpi_cite_done_tl           % the value already acted on
@@ -208,7 +207,7 @@
           }
       }
   }
-% An older preamble.tex loads biblatex (or natbib) before metadata.tex is read.
+% preamble.tex loads biblatex (or natbib) although citation-style names a style.
 \cs_new_protected:Npn \rpi_cite_unused:n #1
   {
     \ClassWarningNoLine{rpi-thesis}{citation-style~=~\tl_to_str:N \g_rpi_cite_tl
@@ -246,8 +245,8 @@
   { numeric, numeric-comp, numeric-verb, ieee, ieee-comp,
     trad-plain, trad-unsrt, trad-abbrv }
 \ExplSyntaxOff
-% \addbibresource before biblatex is loaded (a preamble.tex read before
-% metadata.tex): remembered, then passed on once biblatex loads.
+% \addbibresource before biblatex is loaded: remembered and passed on once
+% biblatex loads, or a clear error if nothing loads it.
 \let\rpi@bibqueue\@empty
 \newcommand*{\addbibresource}[2][]{\g@addto@macro\rpi@bibqueue{\addbibresource[#1]{#2}}}
 \AddToHook{package/biblatex/before}{\let\addbibresource\@undefined}
