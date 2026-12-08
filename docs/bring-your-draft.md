@@ -48,9 +48,8 @@ thing you do in Word.
 
 <details><summary>Optional: convert by hand, or a long draft with Pandoc</summary>
 
-By hand: headings become `\chapter{...}`, `\section{...}`, or
-`\subsection{...}`; footnotes `\footnote{...}`; italics `\emph{...}`; and
-`%`, `&`, `_`, `$`, `#` get a backslash (`\%`). For a long `.docx`,
+By hand: follow [without the converter](convert-to-latex.md#without-the-converter);
+footnotes become `\footnote{...}`. For a long `.docx`,
 [Pandoc](#convert-a-draft-with-pandoc-optional) can make a rough first pass.
 In Google Docs, **File → Download → Microsoft Word** gives you a `.docx`.
 
@@ -92,12 +91,8 @@ Your original file stays unchanged.
 
 [Pandoc](https://pandoc.org/) is a free converter for Markdown and Word
 files. It saves typing, but the result is a rough first pass, and it runs in
-a terminal. An AI chat can walk you through it
-([more](going-further.md#ask-for-a-file-conversion)):
-
-```prompt
-I use [Windows/macOS/Linux]. Walk me through installing Pandoc and converting my-chapter.md into LaTeX chapter content for this thesis template. Tell me what to check afterwards.
-```
+a terminal. An AI chat can walk you through it with
+[the file conversion prompt](going-further.md#ask-for-a-file-conversion).
 
 1. **Install Pandoc** ([installation page](https://pandoc.org/installing.html)).
    You can convert on your computer even if you compile on Overleaf.

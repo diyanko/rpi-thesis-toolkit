@@ -534,7 +534,7 @@ TERM_SKIP_TAGS = {"a", "abbr", "b", "button", "code", "dfn", "dialog", "fieldset
 # ... and inside tool interfaces, the "In short" box (kept quiet; the body
 # marks the term), and page furniture, by class.
 TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-toc'
-                             r'|explain-known|class-demo|viewer|loop-stage)(?![\w-])')
+                             r'|class-demo|viewer|loop-stage)(?![\w-])')
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -1133,19 +1133,10 @@ class Site:
     def known_problems(self, text, source):
         """Put the known problems (KNOWN_PROBLEMS in scripts/build.py) into the
         Markdown before Pandoc reads it, so their links are checked like any
-        other: the whole table on "Explain my error", where the marker line
-        is, and one table per section on the troubleshooting page, where
-        {{common-messages:SECTION}} is."""
+        other: one table per section on the troubleshooting page, where
+        {{common-messages:SECTION}} is. Explain my error links there."""
         sections = {key: [entry for entry in build_helper.KNOWN_PROBLEMS if entry["section"] == key]
                     for key in build_helper.SECTIONS}
-        if source == "docs/explain-my-error.md":
-            marker = '<div class="explain-known" data-explain-known></div>'
-            if marker not in text:
-                self.errors.append(f"{source}: keep the line {marker}; the table of known messages goes there.")
-                return text
-            known = [entry for entries in sections.values() for entry in entries if "pattern" in entry]
-            rows = problem_rows(known, lambda page, anchor: f"{page}.md#{anchor}")
-            return text.replace(marker, re.sub(r'\sdata-problem="[^"]*"', "", rows), 1)
 
         def table(match):
             key = match[1]
@@ -1275,7 +1266,7 @@ class Site:
             # {{settings-table}} includes the settings table of docs/going-further.md (scripts/settings.py).
             text, problems = settings.include(text, self.settings["table"], source)
             self.errors.extend(problems)
-            if source in ("docs/explain-my-error.md", "docs/troubleshooting.md"):
+            if source == "docs/troubleshooting.md":
                 text = self.known_problems(text, source)
             # {{rule:id}}, {{cite:id}} and {{measure:id}} name a row of the requirements map (scripts/rules.py).
             text, problems, _ = rules.expand(text, source)

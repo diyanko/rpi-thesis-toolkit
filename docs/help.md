@@ -35,7 +35,7 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Explain an er
 - [Choose between my computer and Overleaf](get-started.md#step-1-choose-your-route)
 - [Download the starter files](get-started.md#step-2-get-the-files)
 - [Set up an editor and LaTeX on my computer](get-started.md#step-3a-on-your-computer)
-- [Set up the starter on Overleaf](get-started.md#step-3b-overleaf-route)
+- [Set up the starter on Overleaf](get-started.md#step-3b-on-overleaf)
 - [Use a different editor](get-started.md#other-editors)
 - [Compile with typed commands, or check my setup (optional, in a terminal)](going-further.md#build-commands)
 - [Add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)

@@ -12,7 +12,7 @@ description: For a thesis or dissertation that already compiles. Move between Ov
 
 </div>
 
-## Common situations
+## Move your thesis or reuse it
 
 Pick yours; each opens with its steps. Bringing in a draft? See
 [Bring your draft](bring-your-draft.md). Sharing drafts with an advisor,
@@ -39,7 +39,7 @@ committee, or co-authors? See [Share drafts](share-drafts.md).
 1. ZIP your project folder, including the seal in `assets/` (leave out
    `build/`, `guide/`, `START-HERE.html`, and the cheat sheet PDF).
 2. Upload it as a new Overleaf project, and set the main document and
-   compiler as in [the Overleaf route](get-started.md#step-3b-overleaf-route).
+   compiler as in [the Overleaf route](get-started.md#step-3b-on-overleaf).
 3. Recompile.
 
 </details>
@@ -276,12 +276,9 @@ edit files should work on a backup, with every change reviewed.
 
 Replace the parts in [brackets], and leave out anything confidential.
 
-**Set up,** in a chat (an assistant that can run programs on your computer
-can do it for you with [this prompt](get-started.md#let-an-ai-assistant-set-it-up)):
-
-```prompt
-I am setting up the RPI Thesis Toolkit, an unofficial, community-made LaTeX starter for RPI theses and dissertations. Its guide is https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. I use [Overleaf / my computer with Windows, macOS, or Linux]. Walk me through [installing LaTeX / opening the starter] one step at a time, following that guide. Do not change rpi-thesis.cls, and do not invent OGE rules: say when I should check OGE's own pages.
-```
+**Set up:** use [the setup prompt](get-started.md#let-an-ai-assistant-set-it-up).
+An assistant that can run programs does the steps; a chat walks you through
+them.
 
 **Convert a section:**
 

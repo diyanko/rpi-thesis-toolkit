@@ -52,16 +52,10 @@ Names and choices are case-sensitive. These are the same settings listed in
 
 {{settings-table}}
 
-After the settings block, list one committee member per line. At least one
-must be marked `Chair` or `Co-Chair`:
-
-```latex
-\committeemember[Chair]{Your committee chair}
-\committeemember{Committee member two}
-```
-
-There is no fixed committee size. Check the title page when names or titles
-are long.
+After the settings block come the committee lines, one per member, with
+at least one `[Chair]` or `[Co-Chair]`; the builder writes them, and
+[committee members](going-further.md#committee-members-and-other-commands)
+has the details.
 
 ## Add the seal
 
