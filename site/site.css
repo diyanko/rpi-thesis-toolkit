@@ -1317,8 +1317,11 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 /* Pictures of the sample PDF (scripts/previews.py), left-aligned under their text */
 .guide-content figure.shot { margin: 0.4rem 0 1.4rem; }
+.guide-content details.looks-like { margin: -0.4rem 0 1.4rem; }   /* "What it looks like": belongs to the code above */
+.guide-content .looks-like img { width: auto; max-width: 100%; height: auto; margin-bottom: 10px; }
 .guide-content figure.shot figcaption { max-width: none; margin: 0.45rem 0 0; font-size: 0.95rem; text-align: left; }
-.guide-content figure.shot img {
+.guide-content figure.shot img,
+.guide-content .looks-like img {
   display: block;
   width: 100%;
   background: #fff;

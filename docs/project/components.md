@@ -217,6 +217,14 @@ A crop of the sample PDF (made by `build_site.py --previews`; absent otherwise).
 
 <!-- preview compile-pass-2-chapter: Chapter 1 after step 3: "a real citation example [1]", then "Chapter 2 contains small examples you can adapt, and Chapter 3 closes the document." -->
 
+"What it looks like" under a code example: put
+`<!-- looks-like NAME: alt text -->` on the line after the closing fence.
+`--previews` compiles that code with the class and the starter's preamble
+(optional extras on), one page each, and crops it at about printed size;
+the build fails if it does not compile. Use it where the result is not
+obvious from the code (layout, numbering, captions); never for fragments
+that need other files.
+
 ## Concept loop
 
 A small drawn scene that plays one cause and effect for a few seconds, then

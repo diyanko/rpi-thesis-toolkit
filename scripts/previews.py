@@ -19,6 +19,10 @@ It saves:
   teaching example, compiled with only its class name changed. Its source
   lives in the optional example in docs/how-it-works.md. The corresponding
   -crop pictures show the upper content for the inline comparison.
+- looks-like-NAME.png for each guide code block followed by the comment
+  <!-- looks-like NAME: alt text -->: that code compiled with the class and the
+  starter's preamble (its optional extras switched on), cropped to the text
+  column, for the "What it looks like" boxes.
 
 Every picture is a greyscale PNG (16 shades for the anatomy pictures, which
 keeps them small) and carries its details (page number, alt text, where the
@@ -119,6 +123,7 @@ def fingerprint():
             if path.name.endswith(GENERATED) or "__pycache__" in relative.parts or path.name == ".DS_Store":
                 continue
             digest.update(relative.as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    digest.update(json.dumps(snippets(), sort_keys=True).encode())   # only the marked code, not the pages
     return digest.hexdigest()
 
 
@@ -389,6 +394,108 @@ def class_demo(folder, work):
     return made
 
 
+# A guide code block followed by its looks-like comment. The code may not
+# contain a fence, so the match never runs on into a later block.
+LOOKS_LIKE = re.compile(r"^([ ]*)```(?:tex|latex)\n((?:[^`]|`(?!``))*?)\n[ ]*```[ ]*\n\s*<!--\s*looks-like ([\w-]+):(.*?)-->", re.S | re.M)
+
+
+def snippets():
+    """{name: code} for every looks-like comment in docs/*.md."""
+    found = {}
+    for path in sorted((ROOT / "docs").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for match in LOOKS_LIKE.finditer(text):
+            indent, code, name = match[1], match[2], match[3]
+            if name in found:
+                raise SystemExit(f"Previews: two code examples are named looks-like {name}; names must be unique.")
+            # A block inside a list item is indented like its fence; the code's own indents stay.
+            found[name] = "\n".join(line[len(indent):] if line.startswith(indent) else line for line in code.split("\n"))
+        if len(re.findall(r"<!--\s*looks-like ", text)) != sum(1 for _ in LOOKS_LIKE.finditer(text)):
+            raise SystemExit(f"Previews: in {path.name}, put each looks-like comment right after its tex code block.")
+    return found
+
+
+def extras(preamble):
+    """The starter's preamble with every optional extra switched on, so recipes
+    from Going further compile (and are tested) the way the guide says."""
+    head, start, rest = preamble.partition("% ---- Optional extras")
+    block, end, tail = rest.partition("% ---- ")
+    return head + start + re.sub(r"(?m)^% (\\.*)$", r"\1", block) + end + tail
+
+
+def ink(width, height, rgb, top=0, bottom=None):
+    """(left, top, right, bottom) in pixels of everything not white, or None."""
+    grey = rgb[0::3].translate(bytes(255 if v > 240 else 0 for v in range(256)))
+    rows = [y for y in range(top, bottom or height) if grey.count(b"\0", y * width, (y + 1) * width)]
+    if not rows:
+        return None
+    lines = [grey[y * width:(y + 1) * width] for y in rows]
+    return (min(line.find(b"\0") for line in lines if b"\0" in line), rows[0],
+            max(line.rfind(b"\0") for line in lines) + 1, rows[-1] + 1)
+
+
+def shorten(width, rgb, box, longest, gap):
+    """Crop to box, and shorten blank stretches taller than `longest` rows to
+    `gap` rows (a footnote's page of white). Returns (width, height, RGB)."""
+    left, top, right, bottom = (int(n) for n in box)
+    rows = [rgb[(y * width + left) * 3:(y * width + right) * 3] for y in range(max(top, 0), bottom)]
+    blank = [min(row) > 240 for row in rows]
+    kept, run = [], []
+    for row, empty in zip(rows, blank):
+        if empty:
+            run.append(row)
+            continue
+        kept += run if len(run) <= longest else run[:gap]
+        run = []
+        kept.append(row)
+    kept += run
+    return right - left, len(kept), b"".join(kept)
+
+
+def looks_like(folder, thesis, temp):
+    """Compile every marked code block (snippets()) on a page of its own, in a
+    copy of the compiled sample, and save each page cropped to its ink. All
+    pictures share one width: the widest code's, so they look alike."""
+    code = snippets()
+    if not code:
+        return {}
+    thesis = Path(thesis)
+    (thesis / "looks-like-preamble.tex").write_text(extras((thesis / "preamble.tex").read_text(encoding="utf-8")),
+                                                    encoding="utf-8")
+    pages = []
+    for name, text in code.items():
+        # Headings start chapter 1; anything else sits inside chapter 1, so numbers read 1.1.
+        start = "\\setcounter{chapter}{0}" if "\\chapter" in text else "\\setcounter{chapter}{1}"
+        pages.append(f"\\clearpage\n{start}\n{text}\n")
+    (thesis / "looks-like.tex").write_text(
+        "\\documentclass{rpi-thesis}\n\\input{looks-like-preamble}\n\\input{metadata}\n"
+        "\\begin{document}\n\\thesismainmatter\n\\pagestyle{empty}\n"
+        "\\makeatletter\\let\\ps@plain\\ps@empty\\makeatother\n"   # no page numbers to crop around
+        + "".join(pages) + "\\end{document}\n", encoding="utf-8")
+    latex = ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", "looks-like.tex"]
+    for step in ("pdflatex", "biber", "pdflatex", "pdflatex"):
+        run(["biber", "looks-like"] if step == "biber" else latex, thesis, f"looks-like examples, {step}")
+    pdf = thesis / "looks-like.pdf"
+    lines = text_lines(pdf)
+    if len(lines) != len(code):
+        raise SystemExit(f"Previews: the looks-like examples made {len(lines)} pages, not {len(code)}; "
+                         "an example must fit on one page.")
+    rendered = [render(pdf, number, CROP_DPI, temp) for number in range(1, len(code) + 1)]
+    boxes = [ink(*page) for page in rendered]
+    pad = CROP_DPI // 8
+    left = min(box[0] for box in boxes if box) - pad
+    right = max(box[2] for box in boxes if box) + pad
+    made = {}
+    for (name, text), (width, height, rgb), box in zip(code.items(), rendered, boxes):
+        if not box:
+            raise SystemExit(f"Previews: looks-like {name} printed nothing.")
+        key = "looks-like-" + name
+        w, h, pixels = shorten(width, rgb, (left, box[1] - pad, right, box[3] + pad), CROP_DPI // 2, CROP_DPI // 4)
+        w, h = save_png(folder / f"{key}.png", w, h, pixels, shades=16, meta={"dpi": CROP_DPI})
+        made[key] = {"width": w, "height": h, "dpi": CROP_DPI}
+    return made
+
+
 SAMPLE_PDF = "sample-thesis.pdf"
 
 
@@ -435,6 +542,7 @@ def make(folder):
                 made[name] = {"width": width, "height": height, "page": page + 1}
         made.update(anatomy(pdfs[-1], folder, temp))
         sample_pdf(Path(temp) / "thesis", pdfs[-1], folder)
+        made.update(looks_like(folder, Path(temp) / "thesis", temp))
         made.update(class_demo(folder, Path(temp) / "class-demo"))
     print(f"Previews: {len(made)} pictures of the sample thesis and class example in {folder}")
     return made

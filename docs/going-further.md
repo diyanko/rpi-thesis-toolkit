@@ -488,6 +488,7 @@ For every integer $n \ge 1$,
 Use induction on $n$. \ldots
 \end{proof}
 ```
+<!-- looks-like theorem: Theorem 1.1 in bold with its statement in italics and a centered sum, then the proof, ending with a small square at the right. -->
 
 </details>
 
@@ -512,6 +513,7 @@ or figures.
   \end{algorithmic}
 \end{algorithm}
 ```
+<!-- looks-like algorithm: Algorithm 1.1 with its bold caption between two rules, and six numbered lines of pseudocode. -->
 
 </details>
 
@@ -531,6 +533,7 @@ def mean(values):
     return sum(values) / len(values)
 \end{lstlisting}
 ```
+<!-- looks-like listing: Listing 1.1 with its bold caption above, and the Python code below in a typewriter font, single-spaced. -->
 
 For a whole file, use
 `\lstinputlisting[language=Python,caption={...}]{code/analysis.py}`. If OGE
