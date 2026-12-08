@@ -398,6 +398,15 @@ def presubmission_hints(root, output, sources=None, warnings=()):
     layout = layout_warnings(log_text)
     hints = list(warnings) + layout + biber_warnings(output)
     hints += known_problem(log_text, "built", root)
+    captions = re.search(r"Captions end in two ways: .*?((?:With|Without) a period: .*?)\. Use one"
+                         r" style", log_text.replace("\n", " "))
+    if captions:
+        hints.append(
+            "Some table and figure captions end with a period and others do not. "
+            + captions[1] + ". Use one style for all captions: in sentence case, every caption"
+            " ends with a period (manual 2.4, p. 18). See " + guide(root, "writing")
+            + " (One caption style)."
+        )
     if "Missing character:" in log_text:
         messages = re.findall(r"Missing character:([^!]*)(?:!|$)", log_text)
         codes = sorted(set(re.findall(r"U\+[0-9A-F]+", " ".join(messages))))
@@ -885,6 +894,17 @@ KNOWN_PROBLEMS = [
                  " that the class sets for OGE's rules.",
         "fix": "Remove that line and compile again; the message names what changed.",
         "guide": ("going-further", "where-customizations-belong", "Where customizations belong"),
+    },
+    {
+        "id": "caption-period", "section": "layout-and-the-pdf",
+        # build.py names the captions itself (presubmission_hints).
+        "pattern": "Captions end in two ways", "when": "page",
+        "message": "Captions end in two ways: some table and figure captions end with a period",
+        "means": "Some table and figure captions end with a period and others do not; the"
+                 " message names the fewer. All captions use one style: in sentence case,"
+                 " every caption ends with a period (manual 2.4, p. 18).",
+        "fix": "Add or remove the final period in the captions it names, then compile again.",
+        "guide": ("writing", "one-caption-style", "One caption style"),
     },
     {
         "id": "overfull-hbox", "section": "layout-and-the-pdf",

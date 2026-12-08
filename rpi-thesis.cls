@@ -538,6 +538,78 @@
 \AtBeginEnvironment{longtable}{\singlespacing}
 \AtBeginEnvironment{sidewaysfigure}{\singlespacing}
 \AtBeginEnvironment{sidewaystable}{\singlespacing}
+% One caption style for all tables and figures: in sentence case every
+% caption ends with a period; in title case all may go without (manual 2.4,
+% p. 18). At \begin{document} the class reads the lists the previous compile
+% wrote (main.lot, main.lof) and, if some captions end with a period and
+% others do not, warns once and names the fewer. A caption ending with a
+% period before a closing ), ], $, or quotation mark counts as ending with
+% one; a \label inside the caption is ignored.
+\ExplSyntaxOn
+\ior_new:N \g_rpi_caption_ior
+\seq_new:N \l_rpi_caption_period_seq
+\seq_new:N \l_rpi_caption_bare_seq
+\seq_new:N \l_rpi_caption_match_seq
+\tl_new:N \l_rpi_caption_text_tl
+\tl_new:N \l_rpi_caption_name_tl
+% A line of the list (hyperref adds the anchor):
+%   \contentsline {figure}{\numberline {2.1}{text}}{page}{anchor}%
+\regex_const:Nn \c_rpi_caption_entry_regex
+  { \A \s* \\contentsline \s* \{ (figure|table) \} \s* \{ \\numberline \s*
+    \{ ([^{}]*) \} (.*) \} \s* \{ [^{}]* \} \s* \{ [^{}]* \} [^{}]* \Z }
+\regex_const:Nn \c_rpi_caption_label_regex { \\label \s* \{ [^{}]* \} }
+\regex_const:Nn \c_rpi_caption_period_regex { \. [\s\}\)\]\$'"]* \Z }
+\cs_new_protected:Npn \rpi_caption_read:n #1
+  {
+    \ior_open:NnT \g_rpi_caption_ior { \jobname . #1 }
+      {
+        \ior_str_map_inline:Nn \g_rpi_caption_ior
+          {
+            \regex_extract_once:NnNT \c_rpi_caption_entry_regex {##1}
+              \l_rpi_caption_match_seq
+              {
+                \tl_set:Ne \l_rpi_caption_name_tl
+                  {
+                    \str_if_eq:eeTF { \seq_item:Nn \l_rpi_caption_match_seq { 2 } }
+                      { figure } { \figurename } { \tablename }
+                    \c_space_tl \seq_item:Nn \l_rpi_caption_match_seq { 3 }
+                  }
+                \tl_set:Ne \l_rpi_caption_text_tl
+                  { \seq_item:Nn \l_rpi_caption_match_seq { 4 } }
+                \regex_replace_all:NnN \c_rpi_caption_label_regex { }
+                  \l_rpi_caption_text_tl
+                \regex_match:NVTF \c_rpi_caption_period_regex \l_rpi_caption_text_tl
+                  { \seq_put_right:NV \l_rpi_caption_period_seq \l_rpi_caption_name_tl }
+                  { \seq_put_right:NV \l_rpi_caption_bare_seq \l_rpi_caption_name_tl }
+              }
+          }
+        \ior_close:N \g_rpi_caption_ior
+      }
+  }
+% #1 how the named captions end, #2 their names.
+\cs_new_protected:Npn \rpi_caption_warn:nN #1#2
+  {
+    \ClassWarningNoLine{rpi-thesis}{Captions~end~in~two~ways:~some~table~
+      and~figure~captions~end~with~a~period~and~some~do~not.~#1:~
+      \seq_use:Nn #2 {,~}.~Use~one~style~for~all~captions:~in~sentence~
+      case,~every~caption~ends~with~a~period~(manual~2.4,~p.~18)}
+  }
+\AtBeginDocument
+  {
+    \rpi_caption_read:n { lot }
+    \rpi_caption_read:n { lof }
+    \bool_lazy_or:nnF
+      { \seq_if_empty_p:N \l_rpi_caption_period_seq }
+      { \seq_if_empty_p:N \l_rpi_caption_bare_seq }
+      {
+        \int_compare:nNnTF
+          { \seq_count:N \l_rpi_caption_period_seq }
+          < { \seq_count:N \l_rpi_caption_bare_seq }
+          { \rpi_caption_warn:nN { With~a~period } \l_rpi_caption_period_seq }
+          { \rpi_caption_warn:nN { Without~a~period } \l_rpi_caption_bare_seq }
+      }
+  }
+\ExplSyntaxOff
 % Let floats fill more of a page, so fewer drift away from their text
 % (this project's choice; LaTeX's defaults are lower).
 \setcounter{topnumber}{2}

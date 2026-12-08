@@ -165,6 +165,11 @@ FIXTURES = {
     "missing-character": (
         "Missing character: There is no \u0103 (U+0103) in font [texgyretermes-regular.otf]:mapping=tex-text;!\n",
         "missing-character", None, None),
+    "caption-period": (
+        "Class rpi-thesis Warning: Captions end in two ways: some table and figure capti\n"
+        "ons end with a period and some do not. Without a period: Table 3.1, Figure 3.5\n"
+        ". Use one style for all captions: in sentence case, every caption ends with a \n"
+        "period (manual 2.4, p. 18).\n", "caption-period", None, None),
     "overfull-hbox": (
         "Overfull \\hbox (15.2pt too wide) in paragraph at lines 12--14\n"
         "[]\\T1/ntxtlf/m/n/12 See https://example.org/a/very/long/path []\n", "overfull-hbox", None, None),
