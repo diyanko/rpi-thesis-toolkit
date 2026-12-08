@@ -414,7 +414,8 @@ def check_fonts_and_links(reader):
 # Maintainers keep RPI's original template in _local/legacy/ (ignored by Git;
 # never committed). Its hashes are compared only when that copy exists.
 LEGACY = ROOT / "_local/legacy"
-SEAL_FILES = ("assets/rpi-seal.jpg", "assets/rpi-seal.png")
+# Every name the class looks for (seal-file's default, then \c_rpi_seal_names_seq).
+SEAL_FILES = tuple(f"assets/rpi-seal.{ext}" for ext in ("jpg", "png", "jpeg", "JPG", "JPEG", "PNG"))
 
 
 def check_legacy_copy():

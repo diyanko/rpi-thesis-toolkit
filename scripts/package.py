@@ -364,12 +364,7 @@ def package(dev=False):
     guide_url()  # fail before replacing either archive if Overleaf's guide link is unset
     repository_url()  # shipped Markdown links files the ZIP leaves out to the repository
     verify_archive("starter ZIP", set(FILES))  # before the slow guide build
-    version, released = class_version()
-    # main.tex asks for the class date, so LaTeX warns when rpi-thesis.cls is dated earlier
-    # (a date check only; it says nothing about which versions work together).
-    wanted = re.search(r"\\documentclass\{rpi-thesis\}\[(\d{4})/(\d\d)/(\d\d)\]", (ROOT / "main.tex").read_text(encoding="utf-8"))
-    if not wanted or wanted.groups() != (f"{released:%Y}", f"{released:%m}", f"{released:%d}"):
-        raise SystemExit(f"main.tex: write \\documentclass{{rpi-thesis}}[{released:%Y/%m/%d}], the date in rpi-thesis.cls's \\ProvidesClass line.")
+    version, _ = class_version()
     destination = ROOT / f"dist/rpi-thesis-starter-v{version}.zip"
     destination.parent.mkdir(exist_ok=True)
     temp = destination.with_suffix(".tmp")

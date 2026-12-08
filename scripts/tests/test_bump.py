@@ -19,7 +19,6 @@ class Bump(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.files = {
             "rpi-thesis.cls": "\\ProvidesClass{rpi-thesis}[2026/10/16 v0.7.0 Toolkit]\n",
-            "main.tex": "\\documentclass{rpi-thesis}[2026/10/16]\n",
             "scripts/build_site.py": 'RELEASE_VERSION = "0.7.0"\n',
             "README.md": "v0.7.0/rpi-thesis-starter-v0.7.0.zip\n",
             "docs/get-started.md": "v0.7.0%2Frpi-thesis-overleaf-v0.7.0.zip\n",

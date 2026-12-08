@@ -9,6 +9,16 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.8 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.8`.
+
+**Changes your PDF?** No.
+
+- **main.tex** no longer names a class date, so it stays the same from
+  one version to the next; updating means replacing `rpi-thesis.cls`
+  alone. Check your PDF still names the version that made a PDF.
+
 ## 0.12.7 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.7`.

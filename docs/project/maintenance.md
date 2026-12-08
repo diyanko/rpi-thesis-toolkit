@@ -106,11 +106,9 @@ by hand and thank the contributor (offer a credit in
 One version number everywhere. **The class is the version:** the
 `\ProvidesClass` line in `rpi-thesis.cls` holds a date and `vX.Y.Z`; the
 website footer, ZIP names, `CITATION.cff`, and every PDF's Creator property
-use the same number. `main.tex` asks for that date
-(`\documentclass{rpi-thesis}[YYYY/MM/DD]`), so an older class warns on every
-compile. LaTeX compares only dates, so two releases on the same day look the
-same to it; the change log says which versions work together.
-`scripts/package.py` refuses a release when the dates differ.
+use the same number. `main.tex` names no version, so a release never
+changes it; Check your PDF names the class version that made a PDF, and the
+change log says what changed.
 
 - `Z` (patch): fixes that change no PDF, and guide-only changes.
 - `Y` (minor): new settings, or formatting corrected to match OGE

@@ -31,7 +31,6 @@ def plan(new, today):
     prepared = {"rpi-thesis.cls": source[:match.start()]
                  + f"\\ProvidesClass{{rpi-thesis}}[{today:%Y/%m/%d} v{new}" + source[match.end():]}
     edits = [
-        ("main.tex", r"(\\documentclass\{rpi-thesis\}\[)\d{4}/\d\d/\d\d\]", rf"\g<1>{today:%Y/%m/%d}]"),
         ("scripts/build_site.py", r'RELEASE_VERSION = "[\d.]+"', f'RELEASE_VERSION = "{new}"'),
         *[(name, rf"v{re.escape(old)}(/|%2F)rpi-thesis-(starter|overleaf)-v{re.escape(old)}",
            rf"v{new}\1rpi-thesis-\2-v{new}") for name in ("README.md", "docs/get-started.md")],
