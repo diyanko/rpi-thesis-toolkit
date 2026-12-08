@@ -33,6 +33,16 @@ PAGES = {
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/trickle":   # answers at once, then sends a byte now and then forever
+            self.send_response(200)
+            self.end_headers()
+            try:
+                while True:
+                    self.wfile.write(b" ")
+                    self.wfile.flush()
+                    time.sleep(0.1)
+            except OSError:
+                return
         if self.path == "/slow":
             time.sleep(1.0)
         body = PAGES.get(self.path, PAGES["/watch"] if self.path == "/slow" else None)
@@ -97,6 +107,11 @@ class WatchTest(unittest.TestCase):
 
     def test_update_timeout_keeps_baseline(self):
         self.assert_update_keeps_baseline("/slow")
+
+    def test_a_page_that_never_finishes_counts_as_no_answer(self):
+        start = time.monotonic()
+        self.assertEqual(health.get(self.base + "/trickle"), (0, ""))
+        self.assertLess(time.monotonic() - start, 3)
 
     def test_update_404_keeps_baseline(self):
         self.assert_update_keeps_baseline("/gone")
