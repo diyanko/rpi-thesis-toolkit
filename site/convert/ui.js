@@ -47,6 +47,13 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-convert-nojs]"), function (node) { node.hidden = true; });
     root.hidden = false;
     if (location.hash === "#example") root.querySelector(".convert-example").click();   // from the Toolbox page
+    // From guide search: #text=... carries pasted text in the address's
+    // fragment, which the browser never sends. Read it once, then drop it.
+    if (/^#text=/.test(location.hash)) {
+      try { input.value = decodeURIComponent(location.hash.slice(6)).slice(0, LIMIT); } catch (_) { input.value = ""; }
+      history.replaceState(null, "", location.pathname + location.search);
+      if (input.value) { revision++; run(); }
+    }
   };
   document.head.appendChild(tag);
 

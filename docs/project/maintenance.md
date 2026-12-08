@@ -217,6 +217,12 @@ writes the ZIPs to `dist/`.
 - **JavaScript is optional.** The scripts in `site/` (`copy.js`, `viewer.js`,
   `theme.js`, `search.js` and its index, `site/pdf-check/`) are enhancements;
   search sends nothing anywhere.
+- **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
+  pattern Explain my error uses, and offers the tool that reads a paste
+  whole: a log, a `.bib` entry, or a draft (`#text=` fills the tool's box).
+  `ui_check.py` asks it the realistic questions, pastes and logs in
+  `scripts/tests/search_cases.json`, and fails when an expected section is not
+  in the top three. Add a case for a search that missed.
 - **Check your PDF** (`site/pdf-check/`) reads a PDF in the browser with
   pdf.js, vendored unchanged in `site/pdf-check/pdfjs/` with its license (to
   update it, follow the comment at the top of `core.js`). Its checks name

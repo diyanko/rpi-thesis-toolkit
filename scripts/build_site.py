@@ -370,7 +370,9 @@ def problem_rows(entries, href, skip=()):
         page, anchor, section = build_helper.problem_guide(entry)
         if (page, anchor) not in skip:
             steps.append(f'More: <a href="{href(page, anchor)}">{escape(section)}</a>.')
-        rows.append(f"<tr><td>{', or '.join(seen)}</td><td>{'<br>'.join(steps)}</td></tr>")
+        # The id lets guide search (search_messages) carry the row's pattern.
+        mark = f' data-problem="{entry["id"]}"' if entry.get("pattern") else ""
+        rows.append(f"<tr{mark}><td>{', or '.join(seen)}</td><td>{'<br>'.join(steps)}</td></tr>")
     return ("<table>\n<thead>\n<tr><th>What you see</th><th>What it means and what to try</th></tr>\n"
             "</thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>")
 
@@ -413,16 +415,17 @@ def responsive_tables(body):
 
 def keep_short_code(body):
     """Short code such as rpi-thesis.cls or graduation-month never breaks at a hyphen.
-    A path such as chapters/01-introduction.tex may still break after a slash, so
-    it cannot push a phone screen wider than the screen."""
+    A path such as chapters/01-introduction.tex may still break after a slash,
+    and a long name such as separate-citation-brackets after a hyphen, so neither
+    can push a table or a phone screen wider than it is."""
     def keep(match):
         if match[1]:
             return match[0]
         text = match[2]
-        if "/" in text:
-            parts = text.split("/")
-            pieces = [f'<span class="nowrap">{part}</span>' if part else "" for part in parts]
-            return '<code class="keep-path">' + "/<wbr>".join(pieces) + "</code>"
+        mark = "/" if "/" in text else "-" if len(text) > 24 and "-" in text else ""
+        if mark:
+            pieces = [f'<span class="nowrap">{part}</span>' if part else "" for part in text.split(mark)]
+            return '<code class="keep-path">' + f"{mark}<wbr>".join(pieces) + "</code>"
         return f'<code class="keep">{text}</code>'
 
     return re.sub(r"(<pre\b[^>]*>)?<code>([^<\s]{1,28})</code>", keep, body)
@@ -1105,13 +1108,18 @@ class Site:
             while anchor in used:
                 anchor, number = f"{stem}-{number}", number + 1
             used.add(anchor)
+            problem = re.search(r'\sdata-problem="([^"]+)"', html)
+            pattern = problem and next(entry["pattern"] for entry in build_helper.KNOWN_PROBLEMS
+                                       if entry["id"] == problem[1])
             self.search.append({"page": title, "title": label, "context": context,
                                 "href": here + "#" + anchor, "kind": "message",
+                                # The pattern Explain my error uses, so a pasted log finds its row.
+                                **({"pattern": pattern} if pattern else {}),
                                 "signatures": [SearchText(code).text for code in re.findall(
                                     r"<code>(.*?)</code>", cells[0], flags=re.S)
                                     if len(SearchText(code).text) >= 10],
                                 "text": " ".join(SearchText(cell).text for cell in cells[1:])})
-            return html.replace("<tr", f'<tr id="{anchor}"', 1)
+            return re.sub(r'\sdata-problem="[^"]*"', "", html.replace("<tr", f'<tr id="{anchor}"', 1), count=1)
 
         return re.sub(r"<h[1-6]\b[^>]*>.*?</h[1-6]>|<tr\b[^>]*>.*?</tr>", row, body, flags=re.S)
 
@@ -1129,7 +1137,8 @@ class Site:
                 self.errors.append(f"{source}: keep the line {marker}; the table of known messages goes there.")
                 return text
             known = [entry for entries in sections.values() for entry in entries if "pattern" in entry]
-            return text.replace(marker, problem_rows(known, lambda page, anchor: f"{page}.md#{anchor}"), 1)
+            rows = problem_rows(known, lambda page, anchor: f"{page}.md#{anchor}")
+            return text.replace(marker, re.sub(r'\sdata-problem="[^"]*"', "", rows), 1)
 
         def table(match):
             key = match[1]
