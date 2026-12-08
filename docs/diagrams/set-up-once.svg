@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 356" width="760" height="356" role="img" aria-labelledby="t d">
   <title id="t">Set up your computer once, or start on Overleaf</title>
-  <desc id="d">Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files and backups stay yours, and Git, AI assistants and any editor work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but each compile stops after 10 seconds, which a long thesis with many figures can pass; one collaborator per project; and history covers the last 24 hours.</desc>
+  <desc id="d">Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files and backups stay yours, and Git, AI assistants and any editor work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but each compile stops after 10 seconds, which a long thesis with many figures can pass. That limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.</desc>
   <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
@@ -58,6 +58,7 @@
   <text x="239" y="328" style="font-size:16px">1 collaborator a project</text>
   <rect class="w-blue" x="454" y="308" width="202" height="30" rx="15"/>
   <text x="467" y="328" style="font-size:16px">History: last 24 hours</text>
-  <text class="s" x="568" y="281" style="font-size:15px">a long thesis can pass</text>
-  <text class="s" x="568" y="299" style="font-size:15px">the 10-second limit</text>
+  <text class="s" x="568" y="246" style="font-size:15px">a long thesis can pass</text>
+  <text class="s" x="568" y="281" style="font-size:15px">limit: 60 s, then 20 s</text>
+  <text class="s" x="568" y="299" style="font-size:15px">(2023), now 10 s (2025)</text>
 </svg>

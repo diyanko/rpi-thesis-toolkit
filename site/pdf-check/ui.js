@@ -223,6 +223,12 @@
     print.setAttribute("data-icon", "print");
     print.addEventListener("click", function () { printReport(found, name); });
     actions.appendChild(print);
+    actions.appendChild(document.createTextNode(" "));
+    var copy = element("button", "button button-secondary pdf-check-copy-button", "Copy a summary");
+    copy.type = "button";
+    copy.setAttribute("data-icon", "copy");
+    copy.addEventListener("click", function () { copySummary(found, name, actions); });
+    actions.appendChild(copy);
     overview.appendChild(actions);
     results.appendChild(overview);
     GROUPS.forEach(function (group) {
@@ -487,7 +493,7 @@
       "  .pdf-check-print p { margin: 0 0 6pt; }\n" +
       "  .pdf-check-print section { break-inside: avoid; border-top: 0.75pt solid #888; padding: 6pt 0 2pt; }\n" +
       "  .pdf-check-print h2 { font-size: 11pt; margin: 0 0 3pt; }\n" +
-      "  .pdf-check-print ul { margin: 0 0 6pt; padding-left: 16pt; }\n" +
+      "  .pdf-check-print ul, .pdf-check-print ol { margin: 0 0 6pt; padding-left: 16pt; }\n" +
       "  .pdf-check-print .note { border: 1pt solid #000; padding: 6pt 8pt; }\n" +
       "}\n";
     document.head.appendChild(style);
@@ -497,17 +503,74 @@
     if (old) old.remove();
     document.documentElement.classList.remove("pdf-check-printing");
   }
+  // ---------- A summary to send ---------------------------------------------
+  // What a reviewer pastes into an email, and what leads the printout: each
+  // point to look at with its first places and the manual's section, then one
+  // line naming what looks right.
+  var LOOK = ["check", "differs", "unknown"];
+  var PLACES = 3;   // detail lines per point; the printout has them all
+  function checkedOn(name) {
+    var today = new Date();
+    return name + ", checked " + today.getDate() + " " + MONTHS[today.getMonth()] + " " + today.getFullYear() +
+      " with the RPI Thesis Toolkit's \"Check your PDF\" page" + (current ? " (toolkit v" + current + ")" : "") +
+      ", an unofficial, community-made tool.";
+  }
+  function summary(found) {
+    var points = ordered(found).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).map(function (f) {
+      return { head: STATES[f.state] + ": " + f.title + ". " + f.summary +
+                     (f.rules && f.rules.length ? " (Manual " + citation(f.rules) + ")" : ""),
+               places: f.pages.slice(0, PLACES).concat(f.pages.length > PLACES ? ["and " + (f.pages.length - PLACES) + " more"] : []) };
+    });
+    var fine = found.filter(function (f) { return f.state === "ok"; }).map(function (f) { return f.title; });
+    return { points: points, fine: fine };
+  }
+  function summaryText(found, name) {
+    var s = summary(found), lines = ["PDF check: " + checkedOn(name), counts(found), ""];
+    s.points.forEach(function (p, k) {
+      lines.push((k + 1) + ". " + p.head);
+      p.places.forEach(function (text) { lines.push("   - " + text); });
+    });
+    if (s.fine.length) lines.push((s.points.length ? "\n" : "") + "Looks right: " + s.fine.join("; ") + ".");
+    lines.push("", NOT_REVIEW);
+    return lines.join("\n");
+  }
+  function copySummary(found, name, where) {
+    var text = summaryText(found, name);
+    var old = where.parentNode.querySelector(".pdf-check-summary-text");
+    if (old) old.remove();
+    var done = function () { say("Summary copied: paste it into an email or a note.", "done"); };
+    var fallback = function () {   // no clipboard (file: pages, older browsers): show it, selected
+      var box = element("textarea", "pdf-check-summary-text tool-output");
+      box.readOnly = true;
+      box.rows = Math.min(14, text.split("\n").length + 1);
+      box.value = text;
+      box.setAttribute("aria-label", "Summary to copy");
+      where.parentNode.insertBefore(box, where.nextSibling);
+      box.focus();
+      box.select();
+      say("The summary is selected below: press Ctrl+C (or Cmd+C on a Mac) to copy it.");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
   function printReport(found, name) {
     printStyle();
     removePrintout();
     var sheet = element("div", "pdf-check-print");
-    var today = new Date();
     sheet.appendChild(element("h1", "", "PDF check: " + name));
-    sheet.appendChild(element("p", "", "Checked " + today.getDate() + " " + MONTHS[today.getMonth()] + " " + today.getFullYear() +
-      " with the RPI Thesis Toolkit's \"Check your PDF\" page" + (current ? " (toolkit v" + current + ")" : "") +
-      ", an unofficial, community-made tool. " + counts(found)));
+    sheet.appendChild(element("p", "", checkedOn("The PDF") + " " + counts(found)));
     sheet.appendChild(element("p", "note", NOT_REVIEW));
-    ordered(found).forEach(function (f) {
+    var brief = summary(found);
+    if (brief.points.length) {
+      var lead = element("section");
+      lead.appendChild(element("h2", "", "To look at"));
+      var points = element("ol");
+      brief.points.forEach(function (p) { points.appendChild(element("li", "", p.head)); });
+      lead.appendChild(points);
+      sheet.appendChild(lead);
+    }
+    // In full: what to look at, then what looks right or informs, one line each.
+    ordered(found).filter(function (f) { return LOOK.indexOf(f.state) >= 0; }).forEach(function (f) {
       var part = element("section");
       part.appendChild(element("h2", "", STATES[f.state] + ": " + f.title));
       part.appendChild(element("p", "", f.summary));
@@ -518,6 +581,19 @@
         part.appendChild(list);
       }
       part.appendChild(source(f, false));
+      sheet.appendChild(part);
+    });
+    ["ok", "info"].forEach(function (state) {
+      var these = found.filter(function (f) { return f.state === state; });
+      if (!these.length) return;
+      var part = element("section");
+      part.appendChild(element("h2", "", STATES[state] + " (" + these.length + ")"));
+      var list = element("ul");
+      these.forEach(function (f) {
+        list.appendChild(element("li", "", f.title + ". " + f.summary + (f.coverage ? " " + f.coverage : "") +
+          (f.rules && f.rules.length ? " Manual " + citation(f.rules) + "." : "")));
+      });
+      part.appendChild(list);
       sheet.appendChild(part);
     });
     if (/^https?:$/.test(location.protocol)) sheet.appendChild(element("p", "", "Page: " + location.href.split("#")[0]));
