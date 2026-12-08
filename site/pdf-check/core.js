@@ -1144,9 +1144,9 @@
         list.pages.push(k);
         q.lines.forEach(function (line, n) {
           if ((k === start && n === 0) || /^page$/i.test(line.text)) return;
-          var match = ENTRY.exec(line.text);
+          var match = entry(line.text);
           if (match && (LEADERS.test(line.text) || (column !== null && column - line.right <= limits.column))) {
-            list.entries.push({ text: (pendingText + line.text).trim(), number: match[2], page: k,
+            list.entries.push({ text: (pendingText + line.text).trim(), number: match.label, page: k,
                                 line: line, lines: pendingLines.concat([line]) });
             pendingText = "";
             pendingLines = [];
