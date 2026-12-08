@@ -1391,7 +1391,11 @@ def case_seal_names(proj, work):
         check(code == 0, "%s stopped the build: %s" % (name, tail(out)))
         log = read(proj / "main.log")
         check("RPI seal not found" not in log, "%s was not used as the seal" % name)
-        check("assets/%s" % name in log.replace("\n", ""), "%s not read" % name)
+        # On a case-insensitive file system (macOS, Windows) the class finds the
+        # file under the lower-case name it asks for, so the log shows that name.
+        folded = (proj / "assets" / "rpi-seal.jpg").exists()
+        names = ("assets/%s" % name, "assets/rpi-seal.jpg") if folded else ("assets/%s" % name,)
+        check(any(n in log.replace("\n", "") for n in names), "%s not read" % name)
         seal.unlink()
     shutil.copy2(image, proj / "assets/rpi-seal.jpg.jpg")
     code, out = latex(proj, work)
