@@ -524,8 +524,8 @@ DROP = """(async function () {
   transfer.items.add(new File([bytes], %s, { type: "application/pdf" }));
   const zone = document.querySelector(".pdf-check-drop");
   zone.dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }));
-  for (let i = 0; i < 600 && !document.querySelector(".pdf-check-results h3"); i++) await new Promise(r => setTimeout(r, 100));
-  const heading = document.querySelector(".pdf-check-results h3");
+  for (let i = 0; i < 600 && !document.querySelector(".pdf-check-results h2"); i++) await new Promise(r => setTimeout(r, 100));
+  const heading = document.querySelector(".pdf-check-results h2");
   if (!heading) throw new Error(document.querySelector(".pdf-check-status").textContent || "no result");
   window.scrollTo({ top: heading.getBoundingClientRect().top + scrollY - 16, behavior: "instant" });
   return document.querySelectorAll(".pdf-check-item").length;

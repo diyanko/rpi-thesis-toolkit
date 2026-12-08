@@ -81,6 +81,7 @@
       button.setAttribute("data-busy", "");
       button.setAttribute("aria-disabled", "true");
     }
+    feedback(root, state === "done");
     if (!content) return;
     if (typeof content === "string") { status.textContent = content; return; }
     var box = document.createElement("div");
@@ -101,6 +102,24 @@
     }
     box.appendChild(text);
     status.appendChild(box);
+  }
+  // After a result, the page's own feedback link (guide-template.html) also
+  // shows under the tool, where the question "did this help?" comes up.
+  function feedback(root, show) {
+    var line = root.nextElementSibling;
+    if (!line || !line.classList.contains("tool-feedback")) {
+      var source = document.querySelector(".page-feedback a");
+      if (!show || !source) return;
+      line = document.createElement("p");
+      line.className = "tool-feedback";
+      line.appendChild(document.createTextNode("Did this help, or did something look wrong? "));
+      var link = line.appendChild(document.createElement("a"));
+      link.href = source.href;
+      link.textContent = "Tell us";
+      line.appendChild(document.createTextNode(", no account needed."));
+      root.after(line);
+    }
+    line.hidden = !show;
   }
   // True while a button is busy: its click does nothing.
   function busy(button) { return button.hasAttribute("data-busy"); }

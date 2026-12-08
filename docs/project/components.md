@@ -43,16 +43,26 @@ not the one spot where it showed up.
   behind it, never a second ring on top; `ui_check.py` fails a
   pseudo-element with an edge that overlaps a picture.
 - **Motion explains, and can stop.** Motion lives in the optional motion
-  block of `site/site.css`; anything that repeats has Pause, and reduced
-  motion shows a still frame that makes sense alone. `ui_check.py` fails a
-  concept loop without Pause or a caption.
+  block of `site/site.css` (or of a drawing, kept by `drawings.py tidy`);
+  anything that repeats has Pause, a one-time entrance ends within 5 s, and
+  reduced motion shows a still frame that makes sense alone. `ui_check.py`
+  fails a concept loop without Pause or a caption, and its screenshots use
+  reduced motion.
+- **Every tool can show an example.** Next to Clear, "Show an example" fills
+  the tool with a small made-up input and runs it, so a first visit shows a
+  real result. Results start at `h2` under the page title. Each example has a
+  test in `scripts/tests/`.
+- **Pages stay light.** A page and the scripts and styles it loads straight
+  away stay under `PAGE_BUDGET` (`scripts/site_checks.py`); anything bigger,
+  such as the search index or the sample PDF, loads when it is used.
 - **In short labels fit one line.** Keep them to a word or two
   ("You need:"); `ui_check.py` fails a label that wraps.
 - **One current pill.** The current page, or the part of the site it is in,
   is bold text on sage with hand-drawn corners in the header, the journey
   strip and the sidebar; the footer marks it with a wavy underline instead.
-- **No media queries inside images.** Themed drawings come as fixed light and
-  dark copies, chosen by the page.
+- **No color media queries inside images.** Themed drawings come as fixed
+  light and dark copies, chosen by the page; only reduced motion is left to
+  the reader's system setting.
 
 ## Headings and text
 
