@@ -73,7 +73,15 @@
   "latex-workshop.message.badbox.show": "overfull",
   "latex-workshop.view.pdf.zoom": "page-width",
   "[latex]": {
-    "editor.wordWrap": "on"
+    "editor.wordWrap": "on",
+    "editor.wrappingIndent": "indent",
+    "editor.fontSize": 15,
+    "editor.lineHeight": 1.6,
+    "editor.padding.top": 12,
+    "editor.renderLineHighlight": "gutter",
+    "editor.guides.indentation": false,
+    "editor.occurrencesHighlight": "off",
+    "editor.glyphMargin": false
   },
   "editor.minimap.enabled": false,
   "files.exclude": {
@@ -88,5 +96,6 @@
     "**/*.run.xml": true,
     "**/*.synctex.gz": true,
     "**/*.toc": true
-  }
+  },
+  "files.autoSave": "onFocusChange"
 }

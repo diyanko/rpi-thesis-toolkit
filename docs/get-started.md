@@ -104,7 +104,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.9/rpi-thesis-starter-v0.12.9.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.10/rpi-thesis-starter-v0.12.10.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, this
 guide for offline reading (`START-HERE.html`), a cheat sheet, and
@@ -124,8 +124,9 @@ Reading this in `START-HERE.html`? You already have the files.
 You need **LaTeX** (the programs that make the PDF) and **an editor with a
 LaTeX extension** (it compiles when you save and shows the PDF). This guide
 uses VS Code with LaTeX Workshop, which the starter's settings are made for:
-it compiles when you save, shows the PDF beside your text, wraps long lines,
-and hides LaTeX's scratch files. Happy with another editor? Keep it
+it compiles when you save (and saves when you click away), shows the PDF
+beside your text, wraps long lines in larger, roomier text, and hides
+LaTeX's scratch files. Happy with another editor? Keep it
 ([other editors](#other-editors)).
 
 1. **Install LaTeX.** Allow an hour or more, mostly waiting.
@@ -163,7 +164,9 @@ and hides LaTeX's scratch files. Happy with another editor? Keep it
 3. **Install LaTeX Workshop:**
    [open LaTeX Workshop in VS Code](vscode:extension/James-Yu.latex-workshop)
    and choose **Install**. If the link does nothing, search the Extensions
-   view (the squares icon) for "LaTeX Workshop" by James Yu.
+   view (the squares icon) for "LaTeX Workshop" by James Yu. When you open
+   the folder, VS Code also suggests Code Spell Checker; install it to
+   underline misspelled words.
 4. **Open the folder:** **File → Open Folder**, and pick the folder that
    contains `main.tex`. If VS Code asks whether you trust the authors, choose
    **Yes**.
@@ -259,7 +262,7 @@ Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starte
 
 1. Find out my operating system. If latexmk and biber do not already work, install a full TeX Live (MacTeX on macOS, TeX Live on Windows, the full TeX Live package on Linux).
 2. Install VS Code and its LaTeX Workshop extension (James-Yu.latex-workshop) if they are missing.
-3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.9/rpi-thesis-starter-v0.12.9.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
+3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.10/rpi-thesis-starter-v0.12.10.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
 4. Compile main.tex once and tell me where the PDF is. If it fails, show me the first error and your suggested fix, and change no file without asking.
 
 Follow the starter's AGENTS.md: never edit rpi-thesis.cls, never change margins or spacing, and never invent references or OGE rules.
@@ -274,9 +277,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.9%2Frpi-thesis-overleaf-v0.12.9.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.10%2Frpi-thesis-overleaf-v0.12.10.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.9/rpi-thesis-overleaf-v0.12.9.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.10/rpi-thesis-overleaf-v0.12.10.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a

@@ -9,6 +9,18 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.10 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.10`.
+
+**Changes your PDF?** No.
+
+- **VS Code:** `.tex` files open in larger text with more line spacing,
+  still in a fixed-width font so tables and equations line up; files save
+  when you click away, so the PDF stays current. VS Code now suggests Code
+  Spell Checker, and Codespaces installs it. The guide says how to change
+  the text size or font.
+
 ## 0.12.9 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.9`.

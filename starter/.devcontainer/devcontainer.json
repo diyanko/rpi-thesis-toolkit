@@ -3,7 +3,10 @@
   "image": "texlive/texlive:latest",
   "customizations": {
     "vscode": {
-      "extensions": ["James-Yu.latex-workshop"]
+      "extensions": [
+        "James-Yu.latex-workshop",
+        "streetsidesoftware.code-spell-checker"
+      ]
     }
   }
 }
