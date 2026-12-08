@@ -713,6 +713,7 @@ class Site:
         self.settings = settings.load()
         self.errors, self.warnings = [], []
         self.previews = {}       # name -> {width, height, page}, from previews.make()
+        self.sample_pdf = ""     # previews/sample-thesis.pdf when this build has it
         self.cheatsheet = ""     # where the cheat sheet PDF is, relative to the site root
         self.edition = edition()
         self.meta = {}           # output page -> (title, description), checked after the build
@@ -1266,7 +1267,8 @@ class Site:
             if Path(source).stem == "settings-builder" and self.offline:
                 body = self.offline_settings(body, source)
             # The PDF checker compares a PDF's class version with the release the website links.
-            body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}"')
+            body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}"'
+                                + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
             # Keyboard users must also be able to pan long code lines without
             # JavaScript, including Safari's non-focusable scroll containers.
             body = re.sub(r"<pre\b", '<pre tabindex="0"', body)
@@ -1417,6 +1419,8 @@ class Site:
             values["analytics_token"] = self.analytics
         if kind == "home" and self.google_verification:
             values["google_verification"] = escape(self.google_verification, quote=True)
+        if self.sample_pdf:
+            values["sample_pdf"] = self.relative(here, self.sample_pdf)
         if self.cheatsheet:
             values.update(cheatsheet_url=self.relative(here, self.cheatsheet), cheatsheet_pdf=True)
         elif self.repo:
@@ -1454,7 +1458,7 @@ def make_previews(destination):
     return make(destination / "previews")
 
 
-def reuse_previews(destination, final):
+def reuse_previews(destination, final, sample=True):
     """Builds without --previews (quick website builds and the offline guide) reuse
     the pictures of the last build_site.py --previews run (dist/site/previews),
     as package.py reuses its cheat sheet; {} if none.
@@ -1477,6 +1481,9 @@ def reuse_previews(destination, final):
     (destination / "previews").mkdir()
     for path in pictures:
         shutil.copyfile(path, destination / "previews" / path.name)
+    pdf = source / "sample-thesis.pdf"   # made with the pictures (previews.sample_pdf)
+    if sample and pictures and pdf.is_file() and not pdf.is_symlink():   # never in the offline guide
+        shutil.copyfile(pdf, destination / "previews" / pdf.name)
     return read(destination / "previews")
 
 
@@ -1809,8 +1816,12 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         (destination / "settings/data.js").write_text(settings.javascript(site.settings), encoding="utf-8")
     if previews:
         site.previews = make_previews(destination)
+        if offline:   # the starter ZIP carries the student's own PDF, not ours
+            (destination / "previews/sample-thesis.pdf").unlink(missing_ok=True)
     else:  # reuse the last --previews pictures if they still match their sources
-        site.previews = reuse_previews(destination, final)
+        site.previews = reuse_previews(destination, final, sample=not offline)
+    if not offline and (destination / "previews/sample-thesis.pdf").is_file():
+        site.sample_pdf = "previews/sample-thesis.pdf"
     if cheatsheet and offline:  # package.py adds the PDF beside guide/
         site.cheatsheet = "../" + OFFLINE_CHEATSHEET
     elif cheatsheet and build_cheatsheet(destination):
@@ -1883,7 +1894,7 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         raise SystemExit("Website check failed (the previous site, if any, is untouched):\n- "
                          + "\n- ".join(site.errors + errors))
     print(f"PASS: {count} pages; local links, anchors and ids work; no LaTeX sources, archives, "
-          "RPI artwork, or PDFs other than the cheat sheet staged.")
+          "RPI artwork, or PDFs other than the cheat sheet and sample thesis staged.")
 
 
 def main():

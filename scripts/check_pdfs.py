@@ -78,7 +78,10 @@ def server(folder, pdfs=()):
         if path == "/__pdf_check__.html":
             return (HARNESS % rules.embed()).encode(), page
         if path == "/__pdf_ui__.html":
-            return (UI_HARNESS % (checker_markup(), rules.embed())).encode(), page
+            markup = checker_markup()
+            if "sample" in (query or {}):   # "Show an example" checks the first PDF
+                markup = markup.replace("data-pdf-check ", 'data-pdf-check data-sample="/__pdf__/0" ', 1)
+            return (UI_HARNESS % (markup, rules.embed())).encode(), page
         if path.startswith("/__pdf__/"):
             return Path(pdfs[int(path.rsplit("/", 1)[1])]).read_bytes(), "application/pdf"
         return None

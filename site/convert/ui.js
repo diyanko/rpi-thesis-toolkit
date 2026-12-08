@@ -261,13 +261,13 @@
     source.textContent = "(read as " + result.sourceName + ")";
     copy.disabled = download.disabled = false;
     var next = element("section", "convert-next");
-    next.appendChild(element("h3", "", "Next steps"));
+    next.appendChild(element("h2", "", "Next steps"));
     var steps = element("ol");
     result.steps.forEach(function (text) { steps.appendChild(element("li", "", text)); });
     next.appendChild(steps);
     results.appendChild(next);
     var left = element("section", "convert-left");
-    left.appendChild(element("h3", "", result.notes.length ? "Not converted, or worth a look" : "Nothing left over"));
+    left.appendChild(element("h2", "", result.notes.length ? "Not converted, or worth a look" : "Nothing left over"));
     if (!result.notes.length) {
       left.appendChild(element("p", "", "Everything pasted was converted. Still read the result next to your original."));
     } else {

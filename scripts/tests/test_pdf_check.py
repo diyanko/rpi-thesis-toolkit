@@ -455,7 +455,7 @@ window.settle = function (test, what) {
     check();
   });
 };
-window.heading = () => (document.querySelector(".pdf-check-results h3") || {}).textContent || "";
+window.heading = () => (document.querySelector(".pdf-check-results h2") || {}).textContent || "";
 window.statusText = () => document.querySelector(".pdf-check-status").textContent;
 true"""
 
@@ -492,10 +492,19 @@ class Upload(unittest.TestCase):
         # pdf.js ends its worker shortly after the reader is destroyed.
         self.run_js("settle(() => window.liveWorkers === 0, 'the pdf.js worker to end')")
 
+    def test_show_an_example_checks_the_sample(self):
+        self.assertTrue(self.run_js("document.querySelector('.pdf-check-example').hidden"))   # no sample: no button
+        self.browser.open(self.server.url + "/__pdf_ui__.html?sample=1")
+        self.run_js(UI_HELPERS)
+        self.run_js("document.querySelector('.pdf-check-example').click(); settle(() => heading(), 'results')")
+        self.assertEqual(self.run_js("heading()"), "Results for sample-thesis.pdf")
+        self.assertIn("Example", self.run_js("document.querySelector('[data-file-names]').textContent"))
+        self.released()
+
     def test_a_check_shows_results_and_releases_the_reader(self):
         self.run_js("choose(0, 'starter.pdf').then(() => settle(() => heading(), 'results'))")
         self.assertEqual(self.run_js("heading()"), "Results for starter.pdf")
-        self.assertTrue(self.run_js("document.activeElement === document.querySelector('.pdf-check-results h3')"))
+        self.assertTrue(self.run_js("document.activeElement === document.querySelector('.pdf-check-results h2')"))
         self.released()
 
     def test_a_broken_file_releases_the_reader(self):

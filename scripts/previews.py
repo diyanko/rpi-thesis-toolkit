@@ -16,6 +16,8 @@ It saves:
   anatomy-NAME-lens.png (a close-up of the part LENSES picks, sharp enough to
   read) and anatomy-NAME-full.png (the whole page, large, opened from the card).
 
+- sample-thesis.pdf: the finished sample itself, unless assets/ holds the
+  seal (then none), for the home page and the PDF checker's example;
 - class-demo-ams.png and class-demo-ieee.png: the first page of the same
   teaching example, compiled with only its class name changed. Its source
   lives in the optional example in docs/how-it-works.md. The corresponding
@@ -491,6 +493,22 @@ def class_demo(folder, work):
     return made
 
 
+SAMPLE_PDF = "sample-thesis.pdf"
+
+
+def sample_pdf(work, pdf, folder):
+    """Save the finished sample as SAMPLE_PDF, for "See a sample PDF" and the
+    PDF checker's example. Never with RPI's seal: if a seal file was copied in
+    (a maintainer's own checkout), the old one is removed and nothing is saved."""
+    target = Path(folder) / SAMPLE_PDF
+    target.unlink(missing_ok=True)
+    if any(path.name != "README.md" for path in (Path(work) / "assets").glob("*")):
+        print("SKIP sample PDF: assets/ holds more than README.md (RPI's seal?), and the seal "
+              "is never published.")
+        return
+    shutil.copyfile(pdf, target)
+
+
 def make(folder):
     """Save the pictures in `folder`. Returns {name: {"width", "height", "page", ...}};
     {} if skipped."""
@@ -520,6 +538,7 @@ def make(folder):
                                          [n * CROP_DPI / 72 for n in box], meta={"page": page + 1})
                 made[name] = {"width": width, "height": height, "page": page + 1}
         made.update(anatomy(pdfs[-1], folder, temp))
+        sample_pdf(Path(temp) / "thesis", pdfs[-1], folder)
         made.update(class_demo(folder, Path(temp) / "class-demo"))
     print(f"Previews: {len(made)} pictures of the sample thesis and class example in {folder}")
     return made

@@ -705,6 +705,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure { max-width: var(--page-max); margin: clamp(14px, 2.4vw, 26px) auto 0; padding: 0 var(--gutter); }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
+.home-figure-link { margin: 4px 0 0; text-align: center; font-size: 1rem; color: var(--ink-soft); }
 .section-title { font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem); margin: 0 0 16px; }
 .section-title:has(+ .section-lead) { margin-bottom: 4px; }
 .section-lead { margin: 0 0 16px; color: var(--ink-soft); }
@@ -1127,7 +1128,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .pager-prev .pager-label::before { content: "← " / ""; }
 .pager-next .pager-label::after { content: " →" / ""; }
 .pager-next { grid-column: 2; text-align: right; }
-.guide-content .page-feedback { margin: 2.2rem 0 0.6rem; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+.guide-content :is(.page-feedback, .tool-feedback) { margin: 2.2rem 0 0.6rem; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+.guide-content .tool-feedback { margin-top: 0.8rem; }
 .guide-content .to-top { margin: 0 0 1.1rem; text-align: right; }
 
 /* ---------- 8. Guide content (what Pandoc makes from Markdown) ----------- */
@@ -1868,7 +1870,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 @media print {
-  .site-header, .journey-strip, .crumbs, .guide-sidebar, .guide-topics, .pager, .guide-end, .skip-link, .site-footer, .hero-actions, .diagram-open, .viewer, .page-toc, .page-toc-wide, .code-toolbar, .page-feedback { display: none !important; }
+  .site-header, .journey-strip, .crumbs, .guide-sidebar, .guide-topics, .pager, .guide-end, .skip-link, .site-footer, .hero-actions, .diagram-open, .viewer, .page-toc, .page-toc-wide, .code-toolbar, .page-feedback, .tool-feedback { display: none !important; }
   .code-block { border: 0; background: none; }
   .guide-content .code-block > pre { padding-top: 16px; }
   :root, :root[data-theme], :root:not([data-theme]) {
@@ -2222,9 +2224,11 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border-radius: var(--sketch);
   box-shadow: 3px 3px 0 var(--line-strong);
 }
-.tool-results h3 { margin: 1.1rem 0 0.4rem; font-size: 1.1rem; }
-.tool-results h3:focus { outline: none; }
-.tool-results h4 { margin: 1.2rem 0 0.3rem; font-size: 1rem; }
+/* Results start at h2 under the page title; they keep the size of a small heading. */
+.tool-results h2 { margin: 1.1rem 0 0.4rem; font-size: 1.1rem; }
+.guide-content .tool-results h2::after { content: none; }
+.tool-results h2:focus { outline: none; }
+.tool-results h3 { margin: 1.2rem 0 0.3rem; font-size: 1rem; }
 .tool-results li { margin: 0 0 0.45rem; }
 .guide-content .tool-results pre { margin: 0.4rem 0 0.6rem; }
 
@@ -2266,7 +2270,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .settings-page .tp-gap-12 { margin-top: calc(100cqw * 12 / 612); }
 .settings-page .tp-gap-20 { margin-top: calc(100cqw * 20 / 612); }
 .settings-page .tp-gap-40 { margin-top: calc(100cqw * 40 / 612); }
-.settings-page .is-empty { color: var(--page-muted); opacity: 0.7; }
+.settings-page .is-empty { color: var(--page-muted); }
 .settings-page .tp-seal {   /* a circle 0.25 of the text width (468pt); pushed down like \vfill */
   display: grid; place-items: center; flex: none;
   width: calc(100cqw * 117 / 612); height: calc(100cqw * 117 / 612); margin-top: auto;
@@ -2398,7 +2402,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .convert-preview .is-number { text-align: right; }
 .convert-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .convert-results section { padding: 12px 18px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); box-shadow: 3px 3px 0 var(--line-strong); }
-.convert-results h3 { margin-top: 0.2rem; font-size: 1.05rem; }
+.convert-results h2 { margin-top: 0.2rem; font-size: 1.05rem; }
 .convert-results ol, .convert-results ul { margin: 0 0 0.4rem; padding-left: 1.3rem; }
 @media (max-width: 1100px) {   /* below about 360px a pane is too narrow: stack (tablets in landscape too) */
   .convert-panes, .convert-results { grid-template-columns: minmax(0, 1fr); }
@@ -2420,7 +2424,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 .bibcheck .bibcheck-line:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .bibcheck .bibcheck-line:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.bibcheck .tool-results h4 .bibcheck-line { font-family: var(--font-body); font-weight: 400; }
+.bibcheck .tool-results h3 .bibcheck-line { font-family: var(--font-body); font-weight: 400; }
 .guide-content .bibcheck .tool-results ul { padding-left: 1.3rem; }
 .bibcheck .bibcheck-item { margin: 0 0 0.8rem; }
 .bibcheck-change {

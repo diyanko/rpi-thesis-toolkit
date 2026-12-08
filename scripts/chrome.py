@@ -149,9 +149,11 @@ class Chrome:
                   deviceScaleFactor=1, mobile=mobile)
 
     def scheme(self, dark):
-        """Emulate prefers-color-scheme for the page itself."""
+        """Emulate prefers-color-scheme for the page itself, with motion reduced so
+        checks and screenshots see every drawing and loop in its final state."""
         self.call("Emulation.setEmulatedMedia", media="",
-                  features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
+                  features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"},
+                            {"name": "prefers-reduced-motion", "value": "reduce"}])
 
     def screenshot(self):
         """The viewport as PNG bytes."""

@@ -11,6 +11,7 @@ reading runs in headless Chrome, skipped when Chrome is missing. Standard
 library only.
 """
 import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -311,6 +312,16 @@ class Page(unittest.TestCase):
                     self.assertIsNone(found["error"])
                 else:
                     self.assertEqual((found["error"]["file"], found["error"]["line"]), (file, line))
+
+    def test_show_an_example(self):
+        # The example in site/explain/ui.js is explained like the whole log it comes from.
+        source = (ROOT / "site/explain/ui.js").read_text(encoding="utf-8")
+        example = self.browser.evaluate(re.search(r"var EXAMPLE = (\[.*?\]\.join\(\"\\n\"\));", source, re.S)[1])
+        found = self.explain(example)
+        self.assertEqual((found["error"]["file"], found["error"]["line"], found["problem"]["id"]),
+                         ("chapters/02-research.tex", "28", "undefined-command"))
+        notes = {note["kind"]: note for note in found["notes"]}
+        self.assertEqual([item["problem"]["id"] for item in notes["error"]["items"]], ["missing-dollar"])
 
     def test_whole_failed_log_lists_the_rest(self):
         found = self.explain(LOGS["starter-failed"])
