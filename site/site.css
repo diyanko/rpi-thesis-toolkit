@@ -1397,6 +1397,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   transform: rotate(-45deg);
   transition: transform .15s ease;
 }
+/* A run of details reads as one list: one box, a rule between the rows. */
+.guide-content details:has(+ details) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.guide-content details + details { margin-top: 0; border-top-style: none; border-top-left-radius: 0; border-top-right-radius: 0; }
+.guide-content details + details > summary { border-top: 1.5px dashed var(--line); border-radius: 0; }
 .guide-content details[open] { padding-bottom: 6px; }
 .guide-content details[open] > summary { margin-bottom: 14px; border-bottom: 1.5px dashed var(--line); border-radius: 10px 10px 0 0; }   /* a straight rule under the summary */
 .guide-content details[open] > summary::before { transform: rotate(45deg); }
