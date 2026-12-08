@@ -121,7 +121,8 @@ check that the names match
    \textcite{your-key} describe this approach in detail.
    ```
 
-Only cited sources appear in the reference list. Agree on a style with your
+Only cited sources appear in the reference list; to list one you do not
+cite in the text, add `\nocite{key}` in the chapter. Agree on a style with your
 advisor first ([citation styles](citations.md#change-the-citation-style)).
 
 ## Quote a source

@@ -17,7 +17,9 @@ for that edit. Ask before you install anything.
 - `main.tex`: add or remove `\include` lines. Keep the order: front matter,
   chapters, `\thesisreferences`, appendices.
 - `references.bib`: only entries taken from a real source the student gives
-  you (a DOI, a library record, an export from their citation manager).
+  you (a DOI, a library record, an export from their citation manager, or
+  the reference list in their own draft). Copy a typed list field by field
+  and ask the student to check it against the sources.
 - `figures/`: files the student supplies.
 
 ## Never
@@ -36,12 +38,19 @@ for that edit. Ask before you install anything.
   manual.
 - Never put `assets/rpi-seal.*` anywhere public; the seal belongs to RPI.
 
+## Bringing in a draft
+
+Follow the guide's "Bring your draft" page: one chapter per file, the title
+and author in `metadata.tex`, and a placeholder such as `[Committee member]`
+for anything the draft does not say. Tell the student every placeholder.
+
 ## How to check your work
 
 1. Compile `main.tex` with pdfLaTeX and Biber (`latexmk` reads `latexmkrc`;
    `python3 scripts/build.py` also explains common errors). Fix the first
    error first.
-2. Use the guide's browser tools: **Explain my error** (paste the log),
+2. Use the guide's browser tools (if you cannot open a browser, ask the
+   student to): **Explain my error** (paste the log),
    **Check your references** (`references.bib`), and **Check your PDF** (the
    compiled PDF). The guide is at
    https://diyanko.github.io/rpi-thesis-toolkit/ and, offline, in

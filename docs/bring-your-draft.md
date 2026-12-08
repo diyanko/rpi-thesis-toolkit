@@ -115,7 +115,7 @@ pandoc "my-chapter.md" --to=latex --biblatex --top-level-division=chapter -o "my
 For Word:
 
 ```sh
-pandoc "my-draft.docx" --to=latex --extract-media=figures -o "my-draft.tex"
+pandoc "my-draft.docx" --to=latex --top-level-division=chapter --extract-media=figures -o "my-draft.tex"
 ```
 
 Images land in `figures/media/` where you ran the command; move that folder
@@ -123,8 +123,10 @@ into the thesis `figures/` folder.
 
 **Open the new `.tex` file before copying anything,** and check:
 
-- **Headings:** one `\chapter{...}` per file, in CAPITALS. From Word,
-  headings usually arrive as `\section`, so add the `\chapter` yourself.
+- **Headings:** one `\chapter{...}` per file, in CAPITALS. Split a long
+  draft into one file per chapter.
+- **Title and author:** Pandoc leaves them out; type them into
+  [`metadata.tex`](get-started.md#step-5-make-it-yours).
 - **Equations:** change `\[ ... \]` to the numbered
   [`equation` example](writing.md#equations), with a unique `\label`.
 - **Tables and figures:** rebuild from the [table](writing.md#edit-a-table)
@@ -146,6 +148,10 @@ the original. From now on, edit the `.tex`; changes do not flow back.
 - **Citations:** `--biblatex` writes `\autocite{key}` and `\textcite{key}`;
   both work here ([Pandoc's citation syntax](https://pandoc.org/MANUAL.html#citations)).
 - **A printed tilde before a reference:** change `\textasciitilde` back to `~`.
+- **Typed citation numbers, such as `{[}1{]}`:** replace each with
+  `\parencite{key}` for the matching entry in `references.bib`.
+- **`\hypertarget{...}{%` around headings** (older Pandoc): keep only the
+  `\chapter` or `\section` line and its `\label`.
 - **Other undefined commands:** use the starter's example for that part, not
   another document's packages.
 
