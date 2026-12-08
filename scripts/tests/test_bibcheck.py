@@ -1244,7 +1244,8 @@ class OfflineGuide(unittest.TestCase):
         self.assertNotIn('bibcheck/ui.js', html)
         self.assertNotIn('bibcheck-interactive-start', html)
         self.assertIn('checklist below', html)
-        self.assertIn('Checklist without JavaScript', html)
+        self.assertIn('the same checks by hand', html)
+        self.assertIn('<details id="checklist-without-javascript" open>', html)
 
 
 if __name__ == '__main__':

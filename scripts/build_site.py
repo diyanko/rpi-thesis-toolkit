@@ -1031,7 +1031,7 @@ class Site:
             alt = (f'First page of the shared teaching example in {cls}: '
                    + ("one column, centered headings." if key == "ams" else "two columns, Roman-numbered headings."))
             picture = (f'<img src="{src}" alt="{escape(alt)}" width="{size["width"]}" '
-                       f'height="{size["height"]}" loading="eager">')
+                       f'height="{size["height"]}" loading="lazy">')   # the full size loads when opened
             inline_picture = (f'<img src="{inline_src}" alt="{escape(alt)}" width="{inline["width"]}" '
                               f'height="{inline["height"]}" loading="eager">')
             panels.append(
@@ -1100,7 +1100,7 @@ class Site:
         def row(match):
             nonlocal context
             html = match[0]
-            if html.startswith("<h"):
+            if html.startswith(("<h", "<summary")):   # a closed group of messages names its rows too
                 context = SearchText(html).text
                 return html
             cells = re.findall(r"<td\b[^>]*>(.*?)</td>", html, flags=re.S)
@@ -1125,7 +1125,8 @@ class Site:
                                 "text": " ".join(SearchText(cell).text for cell in cells[1:])})
             return re.sub(r'\sdata-problem="[^"]*"', "", html.replace("<tr", f'<tr id="{anchor}"', 1), count=1)
 
-        return re.sub(r"<h[1-6]\b[^>]*>.*?</h[1-6]>|<tr\b[^>]*>.*?</tr>", row, body, flags=re.S)
+        groups = r"|<summary\b[^>]*>.*?</summary>" if kind == "message" else ""
+        return re.sub(r"<h[1-6]\b[^>]*>.*?</h[1-6]>" + groups + r"|<tr\b[^>]*>.*?</tr>", row, body, flags=re.S)
 
     def known_problems(self, text, source):
         """Put the known problems (KNOWN_PROBLEMS in scripts/build.py) into the
@@ -1196,6 +1197,8 @@ class Site:
         note = ('<p>This offline copy includes the checklist below. For the interactive check, '
                 f'open <a href="{link}">Check your references on the toolkit website</a>. '
                 'Your files stay in your browser; nothing is uploaded.</p>')
+        # Offline, the checks by hand are the check: shown open.
+        body = body.replace('<details id="checklist-without-javascript">', '<details id="checklist-without-javascript" open>', 1)
         return interactive.sub(lambda _: note, body, count=1)
 
     def offline_settings(self, body, source):
@@ -1328,6 +1331,13 @@ class Site:
                               f'Newest: <strong>v{news["version"]}</strong>, {news["date"]}. ' +
                               re.search(r'<a href="[^"]*changelog[^"]*">', body, re.I)[0] + "What changed</a>.</p>",
                               body, count=1, flags=re.S)
+            # Get started's "compare with the sample PDF" line, only when this build made the PDF.
+            if self.sample_pdf:
+                body = body.replace('<a data-sample-pdf>', f'<a href="{self.relative(here, self.sample_pdf)}" target="_blank" rel="noopener">'
+                                    '<span class="ext-last">sample PDF</span><span class="visually-hidden"> (opens in a new tab)</span>', 1)
+                body = body.replace("<p data-sample-pdf>", "<p>")
+            else:
+                body = re.sub(r"<p data-sample-pdf>.*?</p>\s*", "", body, flags=re.S)
             # The PDF checker compares a PDF's class version with the release the website links.
             body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}"'
                                 + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
@@ -1486,12 +1496,27 @@ class Site:
             values["sample_pdf"] = pdf
             pages = [(name, label, self.previews[f"anatomy-{name}"]) for name, label in SAMPLE_PAGES
                      if f"anatomy-{name}" in self.previews]
-            if kind == "home" and pages:   # "What you get": each picture opens its page of the PDF
-                values["sample_strip"] = "".join(
-                    f'<a class="sample-page" href="{pdf}#page={size["page"]}"><img src="'
-                    f'{self.relative(here, f"previews/anatomy-{name}.png")}" width="{size["width"]}" '
-                    f'height="{size["height"]}" alt="{escape(size.get("alt", label), quote=True)}" loading="lazy">'
-                    f'<span>{label}</span></a>' for name, label, size in pages)
+            if kind == "home" and pages:
+                # "What you get": each picture opens its page large over the home page
+                # (viewer.js), loaded only then; without JavaScript, the page of the PDF.
+                strip = []
+                for name, label, size in pages:
+                    alt = escape(size.get("alt", label), quote=True)
+                    big = self.previews.get(f"page-{name}")
+                    thumb = (f'<img src="{self.relative(here, f"previews/anatomy-{name}.png")}" width="{size["width"]}" '
+                             f'height="{size["height"]}" alt="{alt}" loading="lazy"><span>{label}</span>')
+                    if not big:
+                        strip.append(f'<a class="sample-page" href="{pdf}#page={size["page"]}">{thumb}</a>')
+                        continue
+                    strip.append(
+                        viewer_link("sample-page", f"view-sample-{name}", f"open-sample-{name}", f"{pdf}#page={size['page']}", thumb)
+                        + viewer_dialog(f"view-sample-{name}", f"open-sample-{name}", f"{label} of the sample thesis",
+                                        f'<img src="{self.relative(here, f"previews/page-{name}.png")}" width="{big["width"]}" '
+                                        f'height="{big["height"]}" alt="{alt}" loading="lazy">'
+                                        f'<a class="viewer-more" href="{pdf}" target="_blank" rel="noopener">'
+                                        f'<span class="ext-last">The whole sample PDF</span>'
+                                        f'<span class="visually-hidden"> (opens in a new tab)</span></a>'))
+                values["sample_strip"] = "".join(strip)
         if self.cheatsheet:
             values.update(cheatsheet_url=self.relative(here, self.cheatsheet), cheatsheet_pdf=True)
         elif self.repo:

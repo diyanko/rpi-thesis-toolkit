@@ -99,24 +99,33 @@ Then check the whole PDF ([compile engines](going-further.md#choose-a-compile-en
 
 ## Common messages
 
-The same list drives [Explain my error](explain-my-error.md) and the optional
-[build helper](going-further.md#build-commands).
+Open a group to see its messages, or paste yours into
+[Explain my error](explain-my-error.md), which reads the same list (so does
+the optional [build helper](going-further.md#build-commands)).
 
-### Setup and files
+<details id="setup-and-files"><summary>Setup and files</summary>
 
 {{common-messages:setup-and-files}}
 
-### Citations and references
+</details>
+
+<details id="citations-and-references"><summary>Citations and references</summary>
 
 {{common-messages:citations-and-references}}
 
-### Layout and the PDF
+</details>
+
+<details id="layout-and-the-pdf"><summary>Layout and the PDF</summary>
 
 {{common-messages:layout-and-the-pdf}}
 
-### Tools and installs
+</details>
+
+<details id="tools-and-installs"><summary>Tools and installs</summary>
 
 {{common-messages:tools-and-installs}}
+
+</details>
 
 <details><summary>Rare messages: an old LaTeX installation, version mismatches, the bibliography step on a Mac, typed build commands</summary>
 

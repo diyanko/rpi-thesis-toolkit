@@ -15,7 +15,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it just works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-on-your-computer">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it just works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
 </ul>
 
@@ -243,9 +243,9 @@ editor steps cover VS Code and Overleaf; for others, use their own help.
 
 Then go to [Step 4](#step-4-check-your-first-pdf).
 
-### Let an AI assistant set it up
+<details id="let-an-ai-assistant-set-it-up"><summary>Optional: let an AI assistant set up your computer</summary>
 
-Optional: an **AI assistant that can edit files and run programs on your
+An **AI assistant that can edit files and run programs on your
 computer** can do Step 3a for you. Use one you already have, paste this, and
 stay at the screen: it should ask before it installs anything.
 
@@ -263,6 +263,8 @@ Follow the starter's AGENTS.md: never edit rpi-thesis.cls, never change margins 
 Check its work: the PDF should show the sample title page
 ([Step 4](#step-4-check-your-first-pdf)). Keep the starter's `AGENTS.md` in
 the folder; it tells assistants which files they may change.
+
+</details>
 
 ## Step 3b: Overleaf route
 
@@ -322,14 +324,12 @@ how it went through the [help and feedback form](troubleshooting.md#ask-for-help
 
 </details>
 
-### Use GitHub Codespaces
+<details id="use-github-codespaces"><summary>Optional: GitHub Codespaces, VS Code with LaTeX already installed, in your browser</summary>
 
-Optional: VS Code with LaTeX already installed, in your browser; it suits a
+No installing: it suits a
 Chromebook or a shared computer. Your files live in a **private** GitHub
 repository, and GitHub's free plan includes a monthly allowance of hours
 ([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)).
-
-<details><summary>Steps: set up a codespace</summary>
 
 1. Put the starter's files, including the `.devcontainer` and `.vscode`
    folders, in a [private repository](going-further.md#use-a-private-github-repository).
@@ -358,6 +358,8 @@ placeholder, the contents, and three short chapters. Any problem now comes
 from the installation, not your edits. Can't find the PDF? See
 [where the PDF ends up](how-it-works.md#where-the-pdf-ends-up).
 
+<p data-sample-pdf>Compare yours with the whole <a data-sample-pdf></a>, made from the starter as it comes.</p>
+
 ### Add the RPI seal (one minute)
 
 The seal belongs to RPI, so this unofficial starter doesn't include it.
@@ -378,6 +380,19 @@ names, braces, and commas. Prefer a form? The
 [Settings builder](settings-builder.md) writes the block for you, with a
 sketch of the title page.
 
+Below the settings, list **every** approved committee member, one per line, with `[Chair]`
+(or `[Co-Chair]`) on your chair's line:
+
+```tex
+\committeemember[Chair]{Professor Ada Example}
+\committeemember{Professor Grace Sample}
+```
+
+Save and check the title page. For an `&` in your title, type `\&`.
+Different degree name? See [`degree-name`](going-further.md#all-thesis-settings).
+
+Each setting, and where it appears:
+
 ![How metadata.tex fills the title page: numbered lines in metadata.tex (left) match places on a simplified title page (right). 1, title: the title in capitals at the top. 2, author: your name. 3, degree: doctoral gives DOCTOR OF PHILOSOPHY, masters gives MASTER OF SCIENCE, engineering-doctorate gives DOCTOR OF ENGINEERING. 4, each \committeemember line: one name under "Approved by", with ", Chair" after the chair. 5, department: the department name, above Rensselaer Polytechnic Institute, Troy, New York. 6, graduation month and year: the bracketed date at the bottom, such as [May 2027]. A dashed circle marks the seal's place.](diagrams/metadata-to-title-page.svg)
 
 *In words:* each setting fills one place on the title page; the class adds
@@ -389,16 +404,6 @@ The copyright page is optional ({{cite:copyright-page}}).
 
 <!-- TODO(verify): re-read the current manual §1.2, printed p. 3, before describing any connection between the optional copyright page and copyright registration. -->
 
-Then list **every** approved committee member, one per line, with `[Chair]`
-(or `[Co-Chair]`) on your chair's line:
-
-```tex
-\committeemember[Chair]{Professor Ada Example}
-\committeemember{Professor Grace Sample}
-```
-
-Save and check the title page. For an `&` in your title, type `\&`.
-Different degree name? See [`degree-name`](going-further.md#all-thesis-settings).
 
 ### Write, cite, and back up
 
@@ -412,8 +417,8 @@ Different degree name? See [`degree-name`](going-further.md#all-thesis-settings)
 Stuck? [Explain my error](explain-my-error.md), or an AI chat for technical
 help only ([how to ask well](going-further.md#use-ai-for-technical-help)).
 
-**Next: [writing basics](writing.md).** Have a draft?
-[Bring one small section in](bring-your-draft.md) first.
+**Next:** have a draft? [Bring one small section in](bring-your-draft.md).
+Starting fresh? Go to [writing basics](writing.md).
 
 <details><summary>Optional: undergraduate theses, posters, proposals, and qualifying exams</summary>
 
