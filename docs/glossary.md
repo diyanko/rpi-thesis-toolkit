@@ -17,7 +17,7 @@ description: Plain meanings of the LaTeX words this guide uses, such as compile,
 | --- | --- |
 | **Biber** | The program that reads `references.bib` and builds the reference list; it runs as part of compiling. |
 | **BibTeX entry** | One source written out for `references.bib`: a line such as `@book{key,`, then fields such as author and title. |
-| **citation key** | The short name of a source, such as `lamport1994`, that you put in `\parencite{...}`. |
+| **citation key** | The short name of a source, such as `lamport1994`, that you put in `\autocite{...}`. |
 | **citation style** | The rules for how citations and the reference list look, such as APA, Chicago, or IEEE. |
 | **class** | A file that sets a document's whole layout. This starter's, `rpi-thesis.cls`, sets the margins, spacing, headings, and front pages. |
 | **command** | An instruction. In a `.tex` file it starts with a backslash, such as `\section{...}`; in a terminal it is a line you type. |

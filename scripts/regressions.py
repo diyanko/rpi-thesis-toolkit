@@ -1404,8 +1404,8 @@ def case_seal_names(proj, work):
 def case_build_first_error(proj, work):
     """Audit: a failed build printed the tail of latexmk's output and a stale
     Biber log instead of the first error and where it is."""
-    replace_once(proj / "chapters/01-introduction.tex", "example~\\parencite{lamport1994}",
-                 "example~\\parencit{lamport1994}")
+    replace_once(proj / "chapters/01-introduction.tex", "example~\\autocite{lamport1994}",
+                 "example~\\autocit{lamport1994}")
     (proj / "build").mkdir()
     blg = proj / "build/main.blg"
     blg.write_text("[0] Utils.pm:1> ERROR - STALE BIBER ERROR FROM AN OLD BUILD\n")
@@ -1417,7 +1417,7 @@ def case_build_first_error(proj, work):
     check(match, "build.py did not print the first error: " + tail(out))
     block = match.group(1)
     check(block.startswith("./chapters/01-introduction.tex:13: Undefined control sequence")
-          and re.search(r"^l\.13 .*\\parencit$", block, re.M),
+          and re.search(r"^l\.13 .*\\autocit$", block, re.M),
           "the first error is not the typo with its l.13 line: " + block)
 
 

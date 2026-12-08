@@ -348,6 +348,9 @@ function measure(win, doc, width, opts, add) {
     doc.querySelectorAll(".table-wrap").forEach((w) => {
       if (w.scrollWidth > w.clientWidth + 1) add("table scrolls at wide width: " + describe(w));
     });
+    doc.querySelectorAll(".guide-content pre").forEach((p) => {
+      if (p.scrollWidth > p.clientWidth + 1) add("code scrolls sideways (code wraps; see site.css Code blocks): " + describe(p));
+    });
   }
   if (width <= 390 && opts.code) {
     doc.querySelectorAll("pre").forEach((p) => {

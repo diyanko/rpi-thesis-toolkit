@@ -173,6 +173,13 @@ class NamedHints(unittest.TestCase):
         self.assertEqual(build.percent_comment_lines(lines),
                          [(1, "faster than before."), (6, "of the time")])
 
+    def test_straight_quotes_that_open_a_quotation(self):
+        text = ('She said "hello" twice.\n'
+                "She said ``hello'' twice.\n"
+                '\\enquote{hello} and 12" screens.\n'
+                '("quoted") text\n')
+        self.assertEqual(build.straight_quote_lines(text), [1, 4])
+
     def test_guide_link_falls_back_to_the_website(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

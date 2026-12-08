@@ -178,7 +178,7 @@ the full explanation in one bounded place
   a catalog across pages.
 - **Citations:** a formatted citation typed as text, a citation-manager field,
   and a portable citation key are different things; only the key in
-  `references.bib` works with `\parencite` and the other citation commands.
+  `references.bib` works with `\autocite` and the other citation commands.
 
 ## Terminology
 

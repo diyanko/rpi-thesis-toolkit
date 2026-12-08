@@ -412,6 +412,13 @@ def typewriter_url_lines(text):
     return [n for n, line in enumerate(text.splitlines(), 1) if TYPEWRITER_URL.search(line)]
 
 
+def straight_quote_lines(text):
+    """Line numbers where a typed " opens a quotation, as text pasted from Word
+    or the web does; LaTeX prints a closing mark there."""
+    return [n for n, line in enumerate(text.splitlines(), 1)
+            if re.search(r'(?:^|[\s(\[~])"[^\s"]', line)]
+
+
 def top_level_rows(body):
     """The rows of an alignment body: split at \\\\ outside braces and nested
     environments (cases, matrices, aligned, split), whose \\\\ end their own rows."""
@@ -482,6 +489,11 @@ def source_hints(root, tex, text):
         " the text should be in one font (manual 2.1, p. 16). Write \\url{...}: the class"
         " prints it in the text font."
         for n in typewriter_url_lines(text)]
+    hints += [
+        f"{where}, line {n}: a typed \" prints a closing quotation mark at the start of a"
+        " quotation too. Write ``like this'' (two backticks, two apostrophes) or"
+        " \\enquote{like this}."
+        for n in straight_quote_lines(text)]
     hints += [
         f"{where}, line {n}: {message} For a multi-line equation, the number goes across from"
         " its middle (manual 2.7, p. 27): use one equation with split inside, as in"
@@ -674,7 +686,7 @@ EXTRAS = ("going-further", "recipes-for-common-extras", "Recipes for common extr
 # "Undefined control sequence" error ends with one of the commands.
 UNDEFINED_COMMANDS = [
     ("natbib", ["citep", "citet", "citealp", "citealt"],
-     "This starter cites with biblatex: write \\parencite{key} for \\citep{key} and \\textcite{key} for \\citet{key}.",
+     "This starter cites with biblatex: write \\autocite{key} for \\citep{key} and \\textcite{key} for \\citet{key}.",
      ("writing", "cite-a-source", "Cite a source")),
     ("siunitx", ["SI", "si", "num", "qty", "unit", "ang", "SIrange", "numrange", "qtyrange"],
      "Add \\usepackage{siunitx} to preamble.tex, under Your packages.", None),
@@ -931,7 +943,7 @@ KNOWN_PROBLEMS = [
         "symptom": "?? or a bold citation key in the PDF",
         "means": "A citation or cross-reference key matches nothing in references.bib or no"
                  " \\label, or it fills in on a later compile.",
-        "fix": "Check that the key in \\parencite or \\ref matches references.bib or the \\label"
+        "fix": "Check that the key in \\autocite or \\ref matches references.bib or the \\label"
                " exactly (capitals too), then compile again. A source missing from references.bib"
                " needs its entry from a real record, not a similar key.",
         "editor": "VS Code with the starter's settings runs the bibliography step for you; in"
@@ -943,7 +955,7 @@ KNOWN_PROBLEMS = [
         "id": "empty-references", "section": "citations-and-references",
         "symptom": "The reference list is empty",
         "means": "The reference list shows only the entries you cite.",
-        "fix": "Cite at least one entry, for example with \\parencite{key}, then compile again.",
+        "fix": "Cite at least one entry, for example with \\autocite{key}, then compile again.",
     },
     {
         "id": "zotero-new-source", "section": "citations-and-references",
@@ -962,7 +974,7 @@ KNOWN_PROBLEMS = [
         "pattern": "Undefined control sequence", "when": "failed",
         "message": "Undefined control sequence",
         "means": "LaTeX does not know a command, usually because of a typo after a backslash,"
-                 " such as \\parencit for \\parencite.",
+                 " such as \\autocit for \\autocite.",
         "fix": "Look at the end of the l. line: the last command there is the one LaTeX does"
                " not know. Correct its spelling, or load the package it comes from.",
         "guide": ("troubleshooting", "read-an-error-message", "Read an error message"),

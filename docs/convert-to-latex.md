@@ -65,7 +65,7 @@ in the LaTeX, or in the preview; press it again for the next place.
   citation-manager fields stay as text, and the page points to each line.
   Add each source to `references.bib`, check it with
   [Check your references](check-references.md), and change each citation to
-  `\parencite{key}` with its key ([cite a source](writing.md#cite-a-source)).
+  `\autocite{key}` with its key ([cite a source](writing.md#cite-a-source)).
 - **Cross-references:** "see Figure 3" stays as typed; change it to
   `Figure~\ref{fig:...}` ([cross-references](writing.md#cross-references)).
 - **Table captions:** a line such as "Table 2: Visits by site" right above

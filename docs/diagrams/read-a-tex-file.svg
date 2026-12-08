@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 494" width="720" height="494" role="img" aria-labelledby="t d">
   <title id="t">How to read a .tex file</title>
-  <desc id="d">A few lines of a chapter file with six numbered pins. The lines are: \section{A figure}; Figure~\ref{fig:example} shows a layout described in~\parencite{lamport1994}.; a comment line, % Ask my advisor about colors.; a blank line; The caption goes below the image.; then \begin{figure}[htbp], \includegraphics{example-image}, \caption{A sample image.}, \label{fig:example}, and \end{figure}. Pin 1: a command starts with a backslash, such as \section, \parencite, or \caption. Pin 2: braces hold what the command acts on, such as the section title. Pin 3: \begin and \end wrap an environment, here a figure. Pin 4: % starts a note that LaTeX ignores; it never prints. Pin 5: a blank line starts a new paragraph. Pin 6: \parencite{key} and \ref{label} are filled in for you when you compile, with the citation and the figure number. A handwritten note says everything else is your own writing.</desc>
+  <desc id="d">A few lines of a chapter file with six numbered pins. The lines are: \section{A figure}; Figure~\ref{fig:example} shows a layout described in~\autocite{lamport1994}.; a comment line, % Ask my advisor about colors.; a blank line; The caption goes below the image.; then \begin{figure}[htbp], \includegraphics{example-image}, \caption{A sample image.}, \label{fig:example}, and \end{figure}. Pin 1: a command starts with a backslash, such as \section, \autocite, or \caption. Pin 2: braces hold what the command acts on, such as the section title. Pin 3: \begin and \end wrap an environment, here a figure. Pin 4: % starts a note that LaTeX ignores; it never prints. Pin 5: a blank line starts a new paragraph. Pin 6: \autocite{key} and \ref{label} are filled in for you when you compile, with the citation and the figure number. A handwritten note says everything else is your own writing.</desc>
   <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
@@ -40,7 +40,7 @@
   <path class="ln thin mut" d="M16 82H454"/>
   <text class="code c-tex" x="66" y="110.4" style="font-size:14.5px" xml:space="preserve"><tspan class="c-cmd">\section</tspan><tspan class="c-brace">{</tspan>A figure<tspan class="c-brace">}</tspan></text>
   <text class="code c-tex" x="66" y="140.4" style="font-size:14.5px" xml:space="preserve">Figure~<tspan class="c-cmd">\ref</tspan><tspan class="c-brace">{</tspan>fig:example<tspan class="c-brace">}</tspan> shows a layout</text>
-  <text class="code c-tex" x="66" y="170.4" style="font-size:14.5px" xml:space="preserve">described in~<tspan class="c-cmd">\parencite</tspan><tspan class="c-brace">{</tspan>lamport1994<tspan class="c-brace">}</tspan>.</text>
+  <text class="code c-tex" x="66" y="170.4" style="font-size:14.5px" xml:space="preserve">described in~<tspan class="c-cmd">\autocite</tspan><tspan class="c-brace">{</tspan>lamport1994<tspan class="c-brace">}</tspan>.</text>
   <text class="code c-tex" x="66" y="200.4" style="font-size:14.5px" xml:space="preserve"><tspan class="c-com">% Ask my advisor about colors.</tspan></text>
   <text class="code c-tex" x="66" y="260.4" style="font-size:14.5px" xml:space="preserve">The caption goes below the image.</text>
   <text class="code c-tex" x="66" y="290.4" style="font-size:14.5px" xml:space="preserve"><tspan class="c-cmd">\begin</tspan><tspan class="c-brace">{</tspan>figure<tspan class="c-brace">}</tspan><tspan class="c-opt">[</tspan><tspan class="c-opt">htbp</tspan><tspan class="c-opt">]</tspan></text>
@@ -74,7 +74,7 @@
   <text class="n mid" x="489" y="65.65" style="font-size:14px">1</text>
   <text x="510" y="66" style="font-size:15px" font-weight="700">A command starts</text>
   <text x="510" y="85" style="font-size:15px" font-weight="700">with a backslash</text>
-  <text class="code c-tex" x="510" y="105" style="font-size:14px" xml:space="preserve"><tspan class="c-cmd">\section</tspan>  <tspan class="c-cmd">\parencite</tspan></text>
+  <text class="code c-tex" x="510" y="105" style="font-size:14px" xml:space="preserve"><tspan class="c-cmd">\section</tspan>  <tspan class="c-cmd">\autocite</tspan></text>
   <circle class="w-butter" cx="489" cy="123.75" r="11"/>
   <path class="ln" d="M479.8 129.4c-1.2-1.5-2-3.6-2.1-5.5s.8-4.1 1.8-5.7 2.7-3.1 4.4-4 3.9-1.3 5.9-1.1 4.1.8 5.6 1.9 2.9 3 3.6 4.8.9 4 .6 5.9-1.4 3.9-2.7 5.3-3.2 2.6-5.1 3.2-4.1.9-5.9.4-3.8-1.6-5.2-2.9-2.4-3.2-3.3-5"/>
   <text class="n mid" x="489" y="128.65" style="font-size:14px">2</text>
@@ -101,7 +101,7 @@
   <circle class="w-butter" cx="489" cy="355.75" r="11"/>
   <path class="ln" d="M500.8 353.6c-.1 2-.5 4.1-1.3 5.8s-2.2 3.5-3.8 4.6-3.6 1.9-5.5 2.1-4.1.1-5.9-.7-3.5-2.2-4.5-3.7-1.8-3.8-1.8-5.7.8-4 1.8-5.6 2.7-3.2 4.4-4 3.8-1.4 5.7-1.3 4 1 5.6 2.1 3.2 2.8 3.8 4.5.5 4-.2 5.8"/>
   <text class="n mid" x="489" y="360.65" style="font-size:14px">6</text>
-  <text x="510" y="361" style="font-size:15px" font-weight="700">\parencite and \ref</text>
+  <text x="510" y="361" style="font-size:15px" font-weight="700">\autocite and \ref</text>
   <text x="510" y="380" style="font-size:15px" font-weight="700">are filled in for you</text>
   <text class="s" x="510" y="400" style="font-size:14px">the citation and the number</text>
   <text class="hand" x="36" y="462" style="font-size:18px">Everything else is your own writing.</text>

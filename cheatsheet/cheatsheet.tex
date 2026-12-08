@@ -16,7 +16,7 @@
 
 % The toolkit version this sheet matches (scripts/bump.py updates it) and
 % the website; in the PDF, links are live but print as plain text.
-\newcommand{\sheetversion}{0.12.4}
+\newcommand{\sheetversion}{0.12.5}
 \newcommand{\site}{https://diyanko.github.io/rpi-thesis-toolkit}
 
 % Palette: ink for text, three muted accents that stay dark in grayscale.
@@ -79,7 +79,7 @@
   showstringspaces=false,
   keywordstyle=\color{inkblue},texcsstyle=*\color{inkblue},
   moretexcs={thesissetup,committeemember,frontchapter,chapterattribution,
-    fullcite,cite,parencite,textcite,eqref,enquote,includegraphics,toprule,midrule,bottomrule,
+    fullcite,cite,parencite,autocite,textcite,eqref,enquote,includegraphics,toprule,midrule,bottomrule,
     subsection,emph,textbf,centering,caption,label,ref,item,section,chapter},
   commentstyle=\color{terra!82!black},
   breaklines=false,aboveskip=0pt,belowskip=0pt,
@@ -161,13 +161,13 @@
 \begin{fg}{1}{Your files}{what each one is for}
 \begin{tabular}{@{}>{\ttfamily\color{inkblue}}l@{\hspace{6pt}}l@{}}
 \row{main.tex}{The file you compile. Lists the parts in order.}
-\row{metadata.tex}{Title, name, degree, department, committee.}
+\row{metadata.tex}{Title page details and citation style.}
 \row{frontmatter/}{Abstract and acknowledgment.}
 \row{chapters/}{One \file{.tex} file per chapter.}
 \row{appendices/}{Extra material, after the references.}
 \row{references.bib}{Your sources, one entry each.}
 \row{figures/}{Images: PNG, JPEG or PDF.}
-\row{preamble.tex}{Citation style and extra packages.}
+\row{preamble.tex}{Extra packages you add.}
 \row{rpi-thesis.cls}{The formatting. Leave it alone.}
 \row{assets/}{The RPI seal: download it (see README).}
 \end{tabular}
@@ -211,7 +211,7 @@ Type &\code{\textbackslash\%}&\code{\textbackslash\&}&\code{\textbackslash\_}
   &\code{\textbackslash\}}\\
 to get &\%&\&&\_&\$&\#&\{&\}
 \end{tabular}
-\note{\code{\%} starts a private comment. Don't type heading numbers or add
+\note{\code{\%} starts a private comment: type \code{40\textbackslash\%}, or the rest of the line vanishes. Don't type heading numbers or add
 space with \code{\textbackslash\textbackslash}. Use one capitalization style for headings and captions.}
 \end{fg}
 \gap
@@ -231,7 +231,7 @@ numbers by hand. Prefixes: \code{chap: sec: fig: tab: eq:}}
 % ============================ 4. CITE
 \begin{fg}{4}{Cite}{one entry, one key}
 \begin{snip}
-An earlier account~\parencite{lamport1994}.
+An earlier account~\autocite{lamport1994}.
 \textcite{lamport1994} explain this.  % author in sentence
 \fullcite{lamport1994}  % the whole entry, in text
 \end{snip}
@@ -251,9 +251,9 @@ An earlier account~\parencite{lamport1994}.
 \end{bibsnip}
 \note{OGE wants an \textbf{access date for every URL} (not for DOIs):
 \code{urldate} is the day \emph{you} read it. Check that it prints.}
-\note{Keys must be unique. Braces keep capitals: \code{\{RPI\}}.}
-\note{Agree on a style with your advisor first (\file{preamble.tex}); it
-decides what each command prints. The sample style is only an example.
+\note{Keys must be unique. Braces keep capitals: \code{\{RPI\}}. \cs{nocite}\code{\{key\}} lists a source you don't cite.}
+\note{Agree on a style with your advisor first (\code{citation-style} in \file{metadata.tex}); it
+decides what each command prints.
 \cs{fullcite} needs setup in MLA and Chicago (see the \link{\site/guide/citations.html}{guide}).}
 \end{fg}
 \gap
@@ -366,6 +366,7 @@ errors are often side effects.}
 A key in \textbf{bold} & Run Biber: compile again; check the key.\\
 \textbf{??} for a number & Compile again; check the label's spelling.\\
 \code{Runaway argument} & A missing \code{\}} near your last edit.\\
+\code{Overfull \textbackslash hbox} & Something runs into the margin; make it narrower.\\
 \end{tabular}
 \note{Undo your last change and compile after every small edit. More help:
 paste the error into \link{\site/guide/explain-my-error.html}{\textbf{Explain my error}} on the toolkit's website, or see

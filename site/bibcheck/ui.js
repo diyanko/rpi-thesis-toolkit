@@ -51,7 +51,7 @@ if (root) {
   date      = {2019},
 }
 `;
-  const EXAMPLE_TEX = 'As \\textcite{chen2021} found, the films grow slowly \\parencite{nasa2023, garcia2019}.';
+  const EXAMPLE_TEX = 'As \\textcite{chen2021} found, the films grow slowly \\autocite{nasa2023, garcia2019}.';
   function node(tag, text, parent, className) {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;

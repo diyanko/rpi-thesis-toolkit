@@ -6,7 +6,7 @@ description: Add sources to a thesis or dissertation. Try the sample citation, c
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** list each source once in `references.bib`, cite it with `\parencite{key}`, and LaTeX builds the reference list.
+- **You'll:** list each source once in `references.bib`, cite it with `\autocite{key}`, and LaTeX builds the reference list.
 - **Time:** two minutes for a first citation.
 - **You need:** a starter that compiles ([get started](get-started.md)) and a style agreed with your advisor.
 
@@ -17,7 +17,7 @@ description: Add sources to a thesis or dissertation. Try the sample citation, c
 1. Open `chapters/01-introduction.tex` and add this as a new paragraph:
 
    ```tex
-   This example cites the sample book~\parencite{lamport1994}.
+   This example cites the sample book~\autocite{lamport1994}.
    ```
 
 2. Compile. Your new sentence ends with another [1], pointing to Lamport's
@@ -26,10 +26,10 @@ description: Add sources to a thesis or dissertation. Try the sample citation, c
 That is a working citation. `\textcite{key}` puts the author in your sentence
 instead ([all the commands](#change-the-citation-style)).
 
-![How a citation travels. A source's record (author, title, year) gets a citation key such as lamport1994 and goes into references.bib, from Zotero or pasted by hand. The chapter contains only \parencite{lamport1994}. When you compile, Biber prints [1] in the text and the full entry under REFERENCES.](diagrams/citation-flow.svg)
+![How a citation travels. A source's record (author, title, year) gets a citation key such as lamport1994 and goes into references.bib, from Zotero or pasted by hand. The chapter contains only \autocite{lamport1994}. When you compile, Biber prints [1] in the text and the full entry under REFERENCES.](diagrams/citation-flow.svg)
 
 *In words:* a source's **key** goes into `references.bib` and into
-`\parencite{key}`. Compiling turns it into [1] and a reference-list entry.
+`\autocite{key}`. Compiling turns it into [1] and a reference-list entry.
 
 ## Step 1: Agree on a style with your advisor
 
@@ -58,7 +58,7 @@ manager; it is a convenience, not an OGE requirement.
 4. **Replace the sample citations** `lamport1994` (in
    `chapters/01-introduction.tex`) and `rpi-submission` (in
    `appendices/additional-material.tex`) with your own keys.
-5. **Cite with `\parencite{your-key}`** and compile. The key is the word
+5. **Cite with `\autocite{your-key}`** and compile. The key is the word
    after `@article{` (or `@book{`) in the exported entry.
 
 A key in **bold**? Compile again, then check its spelling
@@ -112,7 +112,7 @@ Use Zotero sync plus a [computer backup](going-further.md#back-up-your-work).
 
 2. Paste it into `references.bib`. The word after `@book{` is the **key**;
    every key must be unique.
-3. Cite it with `\parencite{key}` and compile. Check each entry; copied ones
+3. Cite it with `\autocite{key}` and compile. Check each entry; copied ones
    are often slightly wrong.
 
 - **Several authors:** join names with the word `and`:
@@ -185,10 +185,11 @@ What the class adds for OGE:
   for books and conference papers, no publisher or sponsor for conference
   papers; an article number replaces the pages; arXiv preprints print as
   author, "title," year, *arXiv:number*.
-- **`acs`:** `\parencite` and `\cite` print superscript numbers; the first
+- **`acs`:** `\autocite` prints a superscript number after a period or
+  comma (`\parencite` and `\cite` print it before); the first
   ten authors, then "et al."; the access date as (accessed 2026-10-14).
   `\textcite` still prints the number in brackets, so write the name
-  yourself before `\parencite` instead.
+  yourself before `\autocite` instead.
 - **`chicago` and `mla`:** `\fullcite` [prints the whole reference](#print-a-full-reference-in-the-text).
 
 <details><summary>Using another style: <code>custom</code></summary>
@@ -210,14 +211,16 @@ still prints separate brackets.
 
 | You want | Type | IEEE | APA |
 | --- | --- | --- | --- |
-| A citation in brackets or parentheses | `\parencite{key}` | [1] | (Lamport, 1994) |
-| Several sources | `\parencite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
+| A citation in brackets or parentheses | `\autocite{key}` | [1] | (Lamport, 1994) |
+| Several sources | `\autocite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
 | The author as part of the sentence | `\textcite{key}` | Lamport [1] | Lamport (1994) |
-| A page or section | `\parencite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
+| A page or section | `\autocite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
 | Whatever the style calls a plain citation | `\cite{key}` | [1] | Lamport, 1994 (no parentheses) |
 | The full reference in the text | `\fullcite{key}` | see below | see below |
 
-Check what your style prints. Papers that use `natbib` have `\citep` and
+`\autocite` leaves the form to the `citation-style` setting, so switching
+styles needs no other change; `\parencite` prints the same in every style
+here except `acs`. Check what your style prints. Papers that use `natbib` have `\citep` and
 `\citet` instead ([turn a chapter into a paper](going-further.md#turn-a-chapter-into-a-paper)).
 
 ### Print a full reference in the text

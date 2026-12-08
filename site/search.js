@@ -69,7 +69,7 @@
       ["accent", "accented", "unicode", "characters", "garbled"],
       ["wide", "width", "overflow", "overfull", "oversized", "big", "huge", "large", "tall", "clipped", "cropped", "truncated"],
       ["backup", "backups", "protect", "restore", "recover", "recovery"], ["advisor", "supervisor", "chair"],
-      ["parenthetical", "parentheses", "parencite"],
+      ["parenthetical", "parentheses", "parencite", "autocite", "cite", "citep"],
       ["share", "send", "sharing", "review"], ["code", "listing", "listings"],
       ["symbol", "symbols", "notation"], ["folder", "directory"],
       ["word", "docx"], ["slides", "presentation", "powerpoint"],
