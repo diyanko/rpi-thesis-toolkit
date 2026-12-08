@@ -11,7 +11,7 @@ import re
 import unittest
 
 SCRIPT = (Path(__file__).resolve().parents[2] / "site/search.js").read_text(encoding="utf-8")
-BLOCK = re.search(r"var logRoutes = \[(.*?)\n  \];", SCRIPT, flags=re.S).group(1)
+BLOCK = re.search(r"var logRoutes = \[(.*?)\n\s*\];", SCRIPT, flags=re.S).group(1)
 ROUTES = [(re.compile(m.group(1), re.I), m.group(2))
           for m in re.finditer(r'\[/(.+?)/i,\s*\["([^"]+)"', BLOCK)]
 

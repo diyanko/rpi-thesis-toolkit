@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import validate_search
+from site_checks import PAGE_BUDGET, page_weight, validate_search
 from build_site import write_llms
 from types import SimpleNamespace
 
@@ -78,6 +78,19 @@ class SearchDiscovery(unittest.TestCase):
         self.assertIn("/commits/main/)", text)
         self.assertNotIn("404.html", text)
         self.assertIn("superseded advice", text)
+
+
+class PageWeight(unittest.TestCase):
+    def test_counts_page_scripts_and_styles_but_not_fetched_later(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "guide").mkdir()
+            (root / "site.css").write_text("x" * 1000)
+            (root / "search.js").write_text("y" * 500)
+            (root / "search-index.js").write_text("z" * PAGE_BUDGET)   # loaded on demand: not counted
+            page = root / "guide/a.html"
+            page.write_text('<link rel="stylesheet" href="../site.css"><script src="../search.js" defer></script>')
+            self.assertEqual(page_weight(page), len(page.read_bytes()) + 1500)
 
 
 if __name__ == "__main__":
