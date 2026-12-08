@@ -42,6 +42,10 @@ not the one spot where it showed up.
 - **One outline per drawing.** Hover and focus over a drawing light a wash
   behind it, never a second ring on top; `ui_check.py` fails a
   pseudo-element with an edge that overlaps a picture.
+- **Motion explains, and can stop.** Motion lives in the optional motion
+  block of `site/site.css`; anything that repeats has Pause, and reduced
+  motion shows a still frame that makes sense alone. `ui_check.py` fails a
+  concept loop without Pause or a caption.
 - **In short labels fit one line.** Keep them to a word or two
   ("You need:"); `ui_check.py` fails a label that wraps.
 - **One current pill.** The current page, or the part of the site it is in,
@@ -202,6 +206,15 @@ An example prompt in ordinary sentences. Prompts wrap like text instead of scrol
 A crop of the sample PDF (made by `build_site.py --previews`; absent otherwise). Its caption is the alt text's first clause, and on phones it scrolls sideways:
 
 <!-- preview compile-pass-2-chapter: Chapter 1 after step 3: "a real citation example [1]", then "Chapter 2 contains small examples you can adapt, and Chapter 3 closes the document." -->
+
+## Concept loop
+
+A small drawn scene that plays one cause and effect for a few seconds, then
+again. HTML and CSS only, in the page's colors; **Pause** holds it. With
+reduced motion it shows its last frame, and the caption says it in words.
+Use one only where motion explains something a still picture cannot.
+
+<figure class="loop" id="loop-gallery"><input class="loop-pause visually-hidden" type="checkbox" id="loop-gallery-pause" aria-label="Pause the animation"><div class="loop-bar"><label class="loop-play paper-button paper-button-sm" for="loop-gallery-pause" aria-hidden="true"><span>Pause</span><span>Play</span></label></div><div class="loop-stage" aria-hidden="true"><div class="loop-file"><span class="loop-name">chapters/03-results.tex</span><code>\chapter{<span class="loop-swap"><span>RESULTS</span><span>FINDINGS</span></span>}</code><i></i><i></i></div><span class="loop-arrow">compile</span><div class="loop-page"><span class="loop-name">main.pdf</span><span class="loop-head loop-swap"><span>3. RESULTS</span><span>3. FINDINGS</span></span><i></i><i></i></div></div><figcaption><em>In words:</em> a caption that says what the scene shows.</figcaption></figure>
 
 ## Picture cards
 

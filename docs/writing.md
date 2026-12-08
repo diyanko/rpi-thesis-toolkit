@@ -12,6 +12,8 @@ description: Everything you need to write a thesis or dissertation in the starte
 
 </div>
 
+<figure class="loop" id="loop-compile"><input class="loop-pause visually-hidden" type="checkbox" id="loop-compile-pause" aria-label="Pause the animation"><div class="loop-bar"><label class="loop-play paper-button paper-button-sm" for="loop-compile-pause" aria-hidden="true"><span>Pause</span><span>Play</span></label></div><div class="loop-stage" aria-hidden="true"><div class="loop-file"><span class="loop-name">chapters/03-results.tex</span><code>\chapter{<span class="loop-swap"><span>RESULTS</span><span>FINDINGS</span></span>}</code><i></i><i></i></div><span class="loop-arrow">compile</span><div class="loop-page"><span class="loop-name">main.pdf</span><span class="loop-head loop-swap"><span>3. RESULTS</span><span>3. FINDINGS</span></span><i></i><i></i></div></div><figcaption><em>In words:</em> change a word in a <code>.tex</code> file and compile; the PDF shows it, formatted by the class.</figcaption></figure>
+
 ## The 10 commands you'll actually use
 
 A *command* starts with a backslash, `\`. Coming from Word?
@@ -80,6 +82,9 @@ sections and captions, pick sentence case or title case and keep to it.
 2. Add `\include{chapters/04-discussion}` to `main.tex` where it belongs. The
    order of these lines sets the chapter numbers.
 3. Compile.
+
+
+<figure class="loop" id="loop-chapters"><input class="loop-pause visually-hidden" type="checkbox" id="loop-chapters-pause" aria-label="Pause the animation"><div class="loop-bar"><label class="loop-play paper-button paper-button-sm" for="loop-chapters-pause" aria-hidden="true"><span>Pause</span><span>Play</span></label></div><div class="loop-stage loop-chapters" aria-hidden="true"><div class="loop-file"><span class="loop-name">main.tex</span><code>\include{chapters/01-intro}</code><code class="loop-a">\include{chapters/02-methods}</code><code class="loop-b">\include{chapters/03-results}</code></div><span class="loop-arrow">compile</span><div class="loop-page"><span class="loop-name">Contents</span><span class="loop-row"><b>1.</b><span>INTRODUCTION</span></span><span class="loop-row"><b>2.</b><span class="loop-a">METHODS</span></span><span class="loop-row"><b>3.</b><span class="loop-b">RESULTS</span></span></div></div><figcaption><em>In words:</em> swap two <code>\include</code> lines and compile; the chapters, the contents, and every cross-reference renumber themselves.</figcaption></figure>
 
 Start from this blank shape, not a copy of a finished chapter: every label
 must be unique. To hide a chapter, put `%` before its `\include` line.

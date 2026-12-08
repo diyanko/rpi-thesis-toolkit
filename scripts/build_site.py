@@ -525,7 +525,7 @@ TERM_SKIP_TAGS = {"a", "abbr", "b", "button", "code", "dfn", "dialog", "fieldset
 # ... and inside tool interfaces, the "In short" box (kept quiet; the body
 # marks the term), and page furniture, by class.
 TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-toc'
-                             r'|explain-known|class-demo|viewer)(?![\w-])')
+                             r'|explain-known|class-demo|viewer|loop-stage)(?![\w-])')
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
