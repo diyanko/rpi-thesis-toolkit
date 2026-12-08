@@ -373,6 +373,10 @@ needs an attribution on its first page, even if you wrote it alone.
    [not confirmed](project/requirements.md#needs-oge-confirmation): check
    OGE's current checklist or ask OGE.
    <!-- TODO(verify): sole-authored paper submitted or under review but unpublished: attribution and declaration requirements not confirmed with OGE; do not choose either reading. -->
+4. **The paper's own title and abstract** are not the thesis's: the
+   chapter gets a chapter title, and the thesis abstract in
+   `frontmatter/abstract.tex` covers the whole thesis. Whether the paper's
+   abstract opens the chapter is your and your advisor's choice.
 
 ## Optional sections
 

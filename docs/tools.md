@@ -1,5 +1,5 @@
 ---
-description: The toolkit's five browser tools in the order a thesis needs them, from setting up to submitting. Nothing is uploaded.
+description: The toolkit's five browser tools in the order a thesis needs them, from setting up to submitting, plus other free tools that help. Nothing is uploaded.
 ---
 
 # Toolbox
@@ -34,6 +34,22 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 
 The [before you submit](before-you-submit.md) checklist puts the last three
 in order, with the steps between them.
+
+## Other free tools that help
+
+Not part of this toolkit, but well known and free for students. Each is
+optional, and the guide explains how it fits.
+
+| For | Tool | How it fits |
+| --- | --- | --- |
+| Writing and compiling | [VS Code](https://code.visualstudio.com/) with LaTeX Workshop | [Step 3a: On your computer](get-started.md#step-3a-on-your-computer) |
+| Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-3b-overleaf-route) |
+| Collecting sources | [Zotero](https://www.zotero.org/) and Better BibTeX | [Collect and cite with Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero) |
+| Converting Word or Markdown files | [Pandoc](https://pandoc.org/) | [Convert a long draft](bring-your-draft.md#convert-a-draft-with-pandoc-optional) |
+| Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](writing.md#make-a-table-from-a-spreadsheet) |
+| Finding a symbol | [Detexify](https://detexify.kirelabs.org/) | [Find a symbol's command](writing.md#find-a-symbols-command) |
+| Showing what changed | latexdiff (comes with TeX Live) | [Show what changed](share-drafts.md#show-what-changed-between-drafts) |
+| History and backups | Git, or [GitHub Desktop](https://desktop.github.com/) | [Use a private GitHub repository](going-further.md#use-a-private-github-repository) |
 
 Prefer paper? The [cheat sheet](../cheatsheet/) has the commands you use
 most on one page, ready to print.

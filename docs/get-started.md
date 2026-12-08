@@ -47,13 +47,15 @@ tool you choose can work with it, and the LaTeX you learn also makes papers,
 slides, and posters. Plots from your scripts land in the thesis without an
 upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
-Never used LaTeX? Follow the steps below; [if you know Word](from-word.md)
-shows what to type for what you already do there.
-Used LaTeX before? Download the starter in Step 2 and compile `main.tex`
-with pdfLaTeX and Biber. Already have a LaTeX thesis?
-[Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
-Other routes: [let an AI assistant set up your computer](#let-an-ai-assistant-set-it-up)
-or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
+- **Never used LaTeX?** Follow the steps below;
+  [if you know Word](from-word.md) shows what to type for what you already
+  do there.
+- **Used LaTeX before?** Download the starter in Step 2 and compile
+  `main.tex` with pdfLaTeX and Biber.
+- **Already have a LaTeX thesis?**
+  [Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+- **Other routes:** [let an AI assistant set up your computer](#let-an-ai-assistant-set-it-up)
+  or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
 
 <details><summary>Compare the two, and questions before you install</summary>
 

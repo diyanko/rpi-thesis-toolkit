@@ -70,7 +70,7 @@ def run(step, command, cwd=ROOT, env=None):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (LOGS / f"{step}.log").write_text(result.stdout, encoding="utf-8")
     lines = [l for l in result.stdout.strip().splitlines() if l.strip()]
-    useful = [l for l in lines if re.search(r"PASS|FAIL|passed|failed|[Ee]rror|archive|PDF ready", l)]
+    useful = [l for l in lines if re.search(r"PASS|FAIL|passed|failed|[Ee]rror|archive|PDF ready|PDF built", l)]
     return result.returncode == 0, ((useful or lines or [""])[-1]).strip()
 
 
