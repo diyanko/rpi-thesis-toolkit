@@ -2400,6 +2400,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 
 /* Check your references: a drop zone for files, then the text fields. */
 .guide-content .bibcheck details { margin: 1.2rem 0 0; }
+.bibcheck .bibcheck-style { margin: 1rem 0 0; }   /* the pasted list's style, under its box */
 .bibcheck details label:has(input) { margin: 1rem 0 0.4rem; font-weight: 600; }
 /* Results: each point names its line as a link-like button that selects the
    place in the box; a safe fix shows the field now and after, then a button. */

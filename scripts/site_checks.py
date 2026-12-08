@@ -39,7 +39,7 @@ PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/pdfjs/LICENSE",
 # text to LaTeX in the browser: ui.js (the page) and core.js (the readers and
 # the LaTeX writer). Both run in the offline guide too.
 CONVERT = ["convert/ui.js", "convert/core.js"]
-BIB_CHECK = ["bibcheck/core.js", "bibcheck/ui.js"]
+BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
 # (finding the first error). They run in the offline guide too.
 EXPLAIN = ["explain/ui.js", "explain/core.js"]

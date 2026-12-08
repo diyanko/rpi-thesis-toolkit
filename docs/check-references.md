@@ -1,12 +1,12 @@
 ---
-description: Check references.bib for citation keys, missing fields, names, dates, and style advice in your browser. Nothing is uploaded.
+description: Check references.bib, or a reference list pasted from a PDF or Word document, for problems such as missing access dates and IEEE formatting, in your browser. Nothing is uploaded.
 ---
 
 # Check your references
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` or `metadata.tex`, and chapters or `main.bcf`) and get each problem with its fix.
+- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` or `metadata.tex`, and chapters or `main.bcf`), or paste the reference list from your PDF or Word document, and get each problem with its fix.
 - **Finds:** repeated keys, missing fields, names, dates, access dates, and, for IEEE, problems OGE has returned in reference lists.
 - **Then:** compile and look at the reference list in your PDF.
 
@@ -17,6 +17,8 @@ description: Check references.bib for citation keys, missing fields, names, date
 <!-- bibcheck-interactive-start -->
 
 <div class="tool bibcheck" data-bibcheck hidden>
+<fieldset class="convert-options bibcheck-mode"><legend>What do you have?</legend><label><input type="radio" name="bibcheck-mode" value="bib" checked> <span>A <code>.bib</code> file</span></label><label><input type="radio" name="bibcheck-mode" value="list"> <span>A reference list from a PDF or Word document</span></label></fieldset>
+<div data-bib-input>
 <label class="tool-drop tool-file" for="bibcheck-files" data-drop><span class="tool-file-button" data-icon="file">Choose files</span> <span class="tool-file-or">or drop references.bib, .tex files, or main.bcf here</span></label><input class="visually-hidden" id="bibcheck-files" type="file" accept=".bib,.tex,.bcf" multiple>
 <p class="tool-file-names" data-file-names></p>
 <label for="bibcheck-bib">Contents of references.bib</label>
@@ -31,17 +33,59 @@ description: Check references.bib for citation keys, missing fields, names, date
 <label><input type="checkbox" data-every> Check every entry, not only the cited ones</label>
 </details>
 <p class="tool-actions"><button type="button" class="button" data-run data-icon="search">Check references</button> <button type="button" class="button button-secondary" id="example" data-example data-icon="eye">Show an example</button> <button type="button" class="button button-secondary" data-clear data-icon="clear">Clear</button></p>
+</div>
+<div data-list-input hidden>
+<label for="bibcheck-list">Your reference list, copied from the PDF or Word document</label>
+<textarea id="bibcheck-list" data-list rows="10" spellcheck="false" placeholder="[1] J. K. Author, “Title of the paper,” IEEE Trans. Antennas Propag., vol. 1, no. 2, pp. 3–9, Jan. 2024.&#10;[2] ..."></textarea>
+<fieldset class="convert-options bibcheck-style"><legend>Citation style</legend><label><input type="radio" name="bibcheck-list-style" value="ieee" checked> <span>IEEE</span></label><label><input type="radio" name="bibcheck-list-style" value="other"> <span>Another style: access dates and numbering only</span></label></fieldset>
+<p class="tool-actions"><button type="button" class="button" data-list-run data-icon="search">Check the list</button> <button type="button" class="button button-secondary" data-list-example data-icon="eye">Show an example</button> <button type="button" class="button button-secondary" data-list-clear data-icon="clear">Clear</button></p>
+</div>
 <div class="tool-status" role="status" aria-live="polite"></div>
 <div class="tool-results tool-card" data-results></div>
 </div>
 
-<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use the checklist below with your .bib file and PDF.</p>
+<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use the checklist below with your .bib file or reference list and your PDF.</p>
 
 <!-- bibcheck-interactive-end -->
 
+## Paste a reference list
+
+No `.bib` file? If you write in Word, use another template, or have your
+own Overleaf setup, choose **A reference list from a PDF or Word document**.
+Open your PDF or document, select the whole reference list, copy it, and
+paste it in the box. Choose your citation style, then **Check the list**.
+
+The page splits the text at the numbers [1], [2], ... (or 1. and 1)),
+joins lines that the PDF broke, and leaves out page numbers and a
+REFERENCES heading. Each point names its entry number and gives a one-line
+fix, with a suggestion where a safe one exists, such as `Dec.` for
+`December`. **Copy as checklist** copies one line per point, such as
+`[12] Abbreviate the journal name: IEEE Trans. Antennas Propag.`, to tick
+off as you correct your document.
+
+- **Every style:** a URL with no access date, which OGE requires for every
+  URL, though not for a DOI (OGE manual §3.4 p. 34); numbers missing, used
+  twice, or out of order; the same title listed twice.
+- **IEEE:** the [IEEE checks](#ieee-references) below, read from the text:
+  more than six authors, or several names before et al.; months written
+  out or in numbers, and journal articles with no month; a DOI written as
+  a link, or a URL next to a DOI; an access date not written `Accessed:`;
+  journal and conference names not abbreviated; a publisher, sponsor, or
+  short-name series on a conference paper; a book with no city, or a U.S.
+  state without `USA`; a preprint in another form than year, arXiv number,
+  or arXiv details on a published paper; a long single number after `pp.`;
+  a title in Title Case; numbers not in square brackets.
+
+This is a text check, so it can miss a problem or flag a reference that is
+right; points that start with **Check** are the least certain. It does not
+check abbreviations outside IEEE's list of common abbreviations, author
+name forms, italics, the order of the parts of a reference, or whether the
+details match the source. With **Another style**, only the checks for every
+style run. Compare a few references with your style's official guide.
+
 ## Read the results
 
-Results are grouped by how they may affect your references:
+For a `.bib` file, results are grouped by how they may affect your references:
 
 - **May stop citations:** repeated keys, a key with a space, comma, or
   brace, missing cited entries, a citation whose key differs from its entry
@@ -212,6 +256,10 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
   are not wrapped in a second pair of braces; and author lists show up to six
   names, or the first and et al. Compare a few references in your PDF with
   the [IEEE Reference Guide](https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/).
+- [ ] <span id="checklist-pasted-list"></span>In a reference list from Word or another template:
+  references are numbered in order without gaps or repeats, every URL has
+  an access date, and, with IEEE, the points under
+  [Paste a reference list](#paste-a-reference-list) hold for each entry.
 - [ ] The chosen style prints the information you need. A library's abstract,
   keywords, or attachment path normally does not appear in the reference
   list. `doi=false` or `url=false` in the style options can hide fields.
