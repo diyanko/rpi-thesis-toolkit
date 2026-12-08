@@ -116,8 +116,13 @@
 % doing both doubled the gap (about 33 pt above an equation instead of 20).
 % Footnotes are numbered through the whole document, not per chapter.
 \counterwithout{footnote}{chapter}
-% URLs in the text font: one font throughout (OGE checklist).
+% URLs in the text font: one font throughout (OGE checklist). This covers
+% \url, \href, \nolinkurl, and biblatex's url and doi fields, in the body,
+% footnotes, captions, and attributions. Set again when the document starts,
+% so a \urlstyle{tt} line in preamble.tex or a package cannot bring back the
+% typewriter font. Type a web address with \url{...}, not \texttt{...}.
 \urlstyle{same}
+\AddToHook{begindocument/end}{\urlstyle{same}}
 % Reference lists (biblatex, loaded for citation-style or in preamble.tex):
 % one blank line between entries, single-spaced inside them (manual 2.1,
 % p. 16), left-aligned, and long URLs wrap inside the margins. Set right
@@ -483,7 +488,16 @@
 %    Rules: contents-entries, contents-match, lists
 % ---------------------------------------------------------------------------
 \setcounter{tocdepth}{3}
-\renewcommand{\cftchapfont}{\normalfont}
+% Entries print in plain weight. Bold that a caption or heading adds itself
+% (\textbf, \bfseries, \bf) prints plain in the contents and the lists, and
+% stays bold in the body; bold math (\mathbf, \boldsymbol, \bm) stays bold.
+\newcommand{\rpi@plainweight}{\normalfont\let\bfseries\mdseries\let\textbf\textmd}
+\renewcommand{\cftchapfont}{\rpi@plainweight}
+\renewcommand{\cftsecfont}{\rpi@plainweight}
+\renewcommand{\cftsubsecfont}{\rpi@plainweight}
+\renewcommand{\cftsubsubsecfont}{\rpi@plainweight}
+\renewcommand{\cftfigfont}{\rpi@plainweight}
+\renewcommand{\cfttabfont}{\rpi@plainweight}
 \renewcommand{\cftchappagefont}{\normalfont}
 \renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
 % Entries read exactly like the body headings: "1." and "A.".
