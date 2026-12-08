@@ -578,17 +578,18 @@ def presubmission_hints(root, output, sources=None, warnings=()):
                 " the text font."
             )
     for tex in sources if sources is not None else student_files(root, "*.tex"):
-        if tex.suffix == ".tex":
-            hints += source_hints(root, tex, clean_tex(read_source(tex)))
-        lines = read_source(tex).splitlines()
-        if tex.suffix == ".tex":
-            hints += [
-                f"{tex.relative_to(root)}, line {number}: % after a number starts a comment, so"
-                f" the PDF leaves out the rest of the line (\"{rest[:40]}\"). Write \\% for a"
-                " percent sign."
-                for number, rest in percent_comment_lines(lines)]
-        for number, line in enumerate(lines, 1):
-            if re.search(r"\\caption\s*\[", re.sub(r"(?<!\\)%.*", "", line)):
+        if tex.suffix != ".tex":
+            continue
+        raw = read_source(tex)
+        clean = clean_tex(raw)   # comments and verbatim blanked, line numbers kept
+        hints += source_hints(root, tex, clean)
+        hints += [
+            f"{tex.relative_to(root)}, line {number}: % after a number starts a comment, so"
+            f" the PDF leaves out the rest of the line (\"{rest[:40]}\"). Write \\% for a"
+            " percent sign."
+            for number, rest in percent_comment_lines(raw.splitlines())]
+        for number, line in enumerate(clean.splitlines(), 1):
+            if re.search(r"\\caption\s*\[", line):
                 hints.append(
                     f"{tex.relative_to(root)}, line {number}: \\caption[...] puts a "
                     "different, short caption in the list of tables or figures. "

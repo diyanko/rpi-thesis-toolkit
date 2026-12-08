@@ -58,7 +58,7 @@ class Schema(unittest.TestCase):
 
     def test_drift_stops_generation(self):
         for filename, before, after in (
-            ("docs/going-further.md", "`engineering-doctorate` |", "`engineering` |"),
+            ("docs/going-further.md", "`engineering-doctorate`;", "`engineering`;"),
             ("docs/going-further.md", "`false` (default)", "`true` (default)"),
             ("rpi-thesis.cls", "[0-9]{4}", "[0-9]{5}"),
             ("rpi-thesis.cls", "department .tl_gset:N", "field .tl_gset:N"),
@@ -171,13 +171,12 @@ class Browser(unittest.TestCase):
                 result = self.generate({**VALID, key: value})
                 self.assertEqual(result["text"], "")
                 self.assertTrue(any(fragment in error for error in result["errors"]), result)
-        for key in ("title", "author", "department", "graduation-month", "graduation-year"):
+        for key in ("title", "author", "degree", "department", "graduation-month", "graduation-year"):
             values = dict(VALID)
             del values[key]
             self.assertIn(f"Missing {key} in metadata.tex", self.generate(values)["errors"])
         for key in ("title", "author", "department"):
             self.assertIn(f"Missing {key} in metadata.tex", self.generate({**VALID, key: " \n\t"})["errors"])
-        self.assertFalse(self.generate({key: val for key, val in VALID.items() if key != "degree"})["errors"])
 
     def test_committee_validation_and_order(self):
         self.assertIn("No committee members in metadata.tex", self.generate(committee=[])["errors"])

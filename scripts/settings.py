@@ -91,7 +91,7 @@ def load(root=ROOT):
         keys[key] = item
     required = re.findall(r"\\rpi_require:Nn \\g_rpi_\w+_tl \{([^}]+)\}", cls)
     for key in required:
-        if key != "degree" and "required" not in rows[key]["values"]:
+        if "required" not in rows[key]["values"]:
             raise ValueError(f"settings: {key} is required in the class but not the guide")
     errors = {}
     messages = cls[start:cls.index(r"\seq_const_from_clist:Nn \c_rpi_seal_names_seq")]

@@ -1208,7 +1208,7 @@ register("bib-bibtex:thebibliography", case_bib_thebibliography,
 STRESS_DOC = r"""\documentclass{rpi-thesis}
 \usepackage{longtable}
 \usepackage{rotating}
-\thesissetup{title={T}, author={A}, department={Department of X},
+\thesissetup{title={T}, author={A}, degree=doctoral, department={Department of X},
   graduation-month=May, graduation-year={2027}}
 \committeemember[Chair]{C}
 \begin{document}

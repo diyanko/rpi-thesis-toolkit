@@ -597,6 +597,8 @@ def main():
         ("missing-author", "{Your full name}", "{}", "Missing author in metadata.tex"),
         ("missing-department", "{Department of Your Full Department Name}", "{}",
          "Missing department in metadata.tex"),
+        # No default degree: leaving the line out must not print DOCTOR OF PHILOSOPHY.
+        ("missing-degree", "degree = doctoral,", "", "Missing degree in metadata.tex"),
     ]
     with tempfile.TemporaryDirectory(prefix="rpi-thesis-check-") as tmp:
         tmp = Path(tmp)

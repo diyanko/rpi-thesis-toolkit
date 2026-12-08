@@ -35,7 +35,7 @@ rules:
   styles. The class already loads geometry, setspace, titlesec, tocloft,
   caption, and hyperref: never load them again or change their settings for
   the whole thesis. The tested extras in `preamble.tex` and
-  `\hypersetup{...}` for link colors are fine. Never add options to
+  `\hypersetup{...}` for PDF properties are fine; links stay black. Never add options to
   `\documentclass{rpi-thesis}`. This holds for a draft, review, or personal
   copy too, and when the student asks: explain that the class sets what OGE
   asks for, and link

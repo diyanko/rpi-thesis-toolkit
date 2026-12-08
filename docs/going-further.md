@@ -338,7 +338,7 @@ does a setting name the class does not know.
 | --- | --- | --- |
 | `title` | text, required | Type it in normal capitalization; the title page prints capitals. Math needs [one extra step](going-further.md#math-in-the-title) |
 | `author` | text, required | Your full name |
-| `degree` | `doctoral` (default), `masters`, `engineering-doctorate` | Doctor of Philosophy, Master of Science, Doctor of Engineering |
+| `degree` | `doctoral` (starter), `masters`, `engineering-doctorate`; required | Doctor of Philosophy, Master of Science, Doctor of Engineering |
 | `degree-name` | text (default: from `degree`) | Overrides the degree name shown; put it **after** `degree` |
 | `department` | text, required | Full name, e.g. `Department of Physics, Applied Physics and Astronomy` |
 | `graduation-month` | `May`, `August`, `December`; required | When you graduate, not when you submit |
