@@ -341,7 +341,7 @@ need to learn it.
 
 **Word** works too, for an existing draft or an advisor who reviews in Word
 ([from Word](bring-your-draft.md#from-word-or-google-docs),
-[an advisor wants Word](going-further.md#an-advisor-wants-word-with-track-changes)).
+[an advisor wants Word](share-drafts.md#your-advisor-wants-word)).
 
 ### Reuse your material elsewhere
 
