@@ -9,6 +9,27 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.2 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.2`.
+
+**Changes your PDF?** No. Only the build helper, the editor settings, the
+guide, and the website changed.
+
+- **Explain my error and the build helper** explain 15 more common
+  messages, such as an extra `&` in a table row, `Missing number, treated
+  as zero`, `Too many unprocessed floats`, `There's no line here to end`,
+  `Command ... already defined`, a `.svg` picture, a file not saved as
+  UTF-8, and a `\label` used twice; `Too many }'s` now counts as a brace
+  error.
+- **VS Code settings** wrap long lines, fit the PDF to its pane, hide the
+  minimap, and hide LaTeX's scratch files (`.aux`, `.fls`, `.synctex.gz`,
+  and similar) from the file list; the PDF, `main.log`, and `main.bcf` stay
+  visible.
+- **Website:** the home page leads with setting up your computer, and its
+  sample pages open large on the page; tool pages and Fixing problems fold
+  their reference sections, so each page leads with what most readers need.
+
 ## 0.12.1 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.1`.

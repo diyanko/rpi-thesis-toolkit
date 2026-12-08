@@ -70,5 +70,23 @@
   "latex-workshop.latex.recipe.default": "lastUsed",
   "latex-workshop.view.pdf.tab.editorGroup": "right",
   "latex-workshop.synctex.afterBuild.enabled": true,
-  "latex-workshop.message.badbox.show": "overfull"
+  "latex-workshop.message.badbox.show": "overfull",
+  "latex-workshop.view.pdf.zoom": "page-width",
+  "[latex]": {
+    "editor.wordWrap": "on"
+  },
+  "editor.minimap.enabled": false,
+  "files.exclude": {
+    "**/*.aux": true,
+    "**/*.bbl": true,
+    "**/*.blg": true,
+    "**/*.fdb_latexmk": true,
+    "**/*.fls": true,
+    "**/*.lof": true,
+    "**/*.lot": true,
+    "**/*.out": true,
+    "**/*.run.xml": true,
+    "**/*.synctex.gz": true,
+    "**/*.toc": true
+  }
 }
