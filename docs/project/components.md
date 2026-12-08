@@ -253,6 +253,9 @@ size (How it works, "Why LaTeX for a thesis").
 
 ## Disclosure
 
+Closed until wanted. Several in a row join into one box with a rule
+between them, so a list of optional sections reads as one list.
+
 <details><summary>Optional: a closed section with a longer summary line that may wrap on phones</summary>
 
 Text inside the disclosure, with a list:
