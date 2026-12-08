@@ -413,16 +413,17 @@ def responsive_tables(body):
 
 def keep_short_code(body):
     """Short code such as rpi-thesis.cls or graduation-month never breaks at a hyphen.
-    A path such as chapters/01-introduction.tex may still break after a slash, so
-    it cannot push a phone screen wider than the screen."""
+    A path such as chapters/01-introduction.tex may still break after a slash,
+    and a long name such as separate-citation-brackets after a hyphen, so neither
+    can push a table or a phone screen wider than it is."""
     def keep(match):
         if match[1]:
             return match[0]
         text = match[2]
-        if "/" in text:
-            parts = text.split("/")
-            pieces = [f'<span class="nowrap">{part}</span>' if part else "" for part in parts]
-            return '<code class="keep-path">' + "/<wbr>".join(pieces) + "</code>"
+        mark = "/" if "/" in text else "-" if len(text) > 20 and "-" in text else ""
+        if mark:
+            pieces = [f'<span class="nowrap">{part}</span>' if part else "" for part in text.split(mark)]
+            return '<code class="keep-path">' + f"{mark}<wbr>".join(pieces) + "</code>"
         return f'<code class="keep">{text}</code>'
 
     return re.sub(r"(<pre\b[^>]*>)?<code>([^<\s]{1,28})</code>", keep, body)

@@ -1522,9 +1522,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content tr:first-child td { border-top: 0; }
 .guide-content code.keep { white-space: nowrap; }   /* short names stay whole (build_site.py) */
 .guide-content :not(pre) > code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* a wrapped chip keeps its edges */
-.guide-content code.keep-path .nowrap { white-space: nowrap; }   /* a path breaks only after a slash */
+.guide-content code.keep-path .nowrap { white-space: nowrap; }   /* a path or long name breaks only after a slash or hyphen */
 .guide-content td code { overflow-wrap: break-word; }   /* "style=numeric,sorting=none" stays whole */
-.guide-content td:first-child code:not(.phrase, .long) { white-space: nowrap; }   /* keys and file names; messages wrap */
+.guide-content td:first-child code:not(.phrase, .long, .keep-path) { white-space: nowrap; }   /* keys and file names; messages wrap */
 .guide-content td code.long { overflow-wrap: anywhere; }
 .page-project .guide-content td code { white-space: normal; overflow-wrap: anywhere; }   /* maintainer tables carry long identifiers */
 .guide-content th:empty { padding: 0; }

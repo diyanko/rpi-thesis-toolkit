@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate_search
-from build_site import Site, write_llms
+from build_site import Site, keep_short_code, write_llms
 from types import SimpleNamespace
 
 
@@ -132,6 +132,17 @@ class ExampleLinks(unittest.TestCase):
             with self.subTest(tool=tool):
                 self.assertRegex((root / f"docs/{tool}.md").read_text(encoding="utf-8"), r'<button[^>]*id="example"')
                 self.assertIn("#example", (root / f"site/{scripts[tool]}/ui.js").read_text(encoding="utf-8"))
+
+
+class CodeBreaks(unittest.TestCase):
+    def test_short_names_stay_whole(self):
+        self.assertEqual(keep_short_code("<code>graduation-month</code>"), '<code class="keep">graduation-month</code>')
+
+    def test_long_names_break_only_after_a_hyphen(self):
+        # A 26-letter key in a settings table must not widen it (ui_check: table scrolls).
+        self.assertEqual(keep_short_code("<code>separate-citation-brackets</code>"),
+                         '<code class="keep-path"><span class="nowrap">separate</span>-<wbr>'
+                         '<span class="nowrap">citation</span>-<wbr><span class="nowrap">brackets</span></code>')
 
 
 if __name__ == "__main__":
