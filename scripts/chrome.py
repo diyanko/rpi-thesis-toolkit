@@ -95,6 +95,7 @@ class Chrome:
         self.process = subprocess.Popen(
             [chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
              "--no-default-browser-check", "--disable-extensions", "--hide-scrollbars",
+             "--force-prefers-reduced-motion",   # drawings and loops show their final frame, also inside images
              f"--blink-settings=preferredColorScheme={0 if dark else 1}",
              f"--user-data-dir={self.profile.name}", "--remote-debugging-port=0", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -149,11 +150,9 @@ class Chrome:
                   deviceScaleFactor=1, mobile=mobile)
 
     def scheme(self, dark):
-        """Emulate prefers-color-scheme for the page itself, with motion reduced so
-        checks and screenshots see every drawing and loop in its final state."""
+        """Emulate prefers-color-scheme for the page itself (motion is reduced at launch)."""
         self.call("Emulation.setEmulatedMedia", media="",
-                  features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"},
-                            {"name": "prefers-reduced-motion", "value": "reduce"}])
+                  features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
 
     def screenshot(self):
         """The viewport as PNG bytes."""
