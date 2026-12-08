@@ -368,15 +368,16 @@ class Measurements(unittest.TestCase):
         other = document([], chapter_title=low, creator="Another program")
         self.assertEqual(self.analyse(other)["headings"]["state"], OK)
 
-    def test_a_slightly_low_heading_differs_and_a_far_one_is_flagged(self):
-        # 1.40 in differs from the manual's wording; far lower stays "Look at this".
-        for depth, state in ((101, DIFFERS), (130, CHECK)):
+    def test_a_heading_below_the_top_margin_is_flagged(self):
+        # OGE review (Dec 2026): a heading a little below the top margin was
+        # returned to be moved up, so 1.40 in is "Look at this", not "differs".
+        for depth, state in ((95, OK), (101, CHECK), (130, CHECK)):
             low = [item("1. INTRODUCTION", 240, 792 - depth, size=14.35)]
             found = self.analyse(document([], chapter_title=low, creator="Another program"))["headings"]
             self.assertEqual(found["state"], state, found)
-            if state == DIFFERS:
-                self.assertIn("1.40 in", found["summary"])
-                self.assertIn("confirm it with OGE", found["summary"])
+            if depth == 101:
+                self.assertIn("1.40 in from the top edge", found["pages"][0])
+                self.assertIn("Move each heading up", found["summary"])
 
     def test_tiny_capitals_open_nothing(self):
         # Labels inside a figure (4.5 pt capitals) once counted as a chapter opening.

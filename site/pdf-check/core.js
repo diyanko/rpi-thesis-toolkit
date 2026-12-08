@@ -44,7 +44,7 @@
   var INCH = 72;
   // build_site.py reads these two lists as JSON: keep each on one line, in double quotes.
   var RULE_IDS = ["page-size", "front-roman", "body-arabic", "page-number-position", "heading-top", "contents-match", "contents-entries", "double-spacing", "lists"];
-  var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-far", "heading-size-tolerance", "line-pitch", "pitch-tolerance", "single-pitch", "pitch-floor"];
+  var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-size-tolerance", "line-pitch", "pitch-tolerance", "single-pitch", "pitch-floor"];
 
   // The numbers the checks compare with, from the Measurements table of the
   // requirements map. TODO(verify): the tolerances there (paper size, margin,
@@ -69,7 +69,7 @@
       baseline: measure("heading-baseline"), baselineTolerance: measure("heading-tolerance"),
       column: measure("contents-column"),
       near: measure("page-number-near"), far: measure("page-number-far"),
-      overrun: measure("margin-overrun"), headingFar: measure("heading-far"),
+      overrun: measure("margin-overrun"),
       headingSize: measure("heading-size-tolerance"),
       pitch: measure("line-pitch"), pitchTolerance: measure("pitch-tolerance"),
       single: measure("single-pitch"), pitchFloor: measure("pitch-floor")
@@ -755,39 +755,35 @@
 
     // Level-1 headings start at the top margin. On a PDF this class made,
     // at the class's own baseline; on any other PDF (other fonts and
-    // settings), no lower than heading-limit. TODO(verify): heading-limit and
+    // settings), no lower than heading-limit. A heading lower than that is a
+    // point to look at, not a small difference: OGE has asked for headings
+    // below the top margin to be moved up. TODO(verify): heading-limit and
     // heading-tolerance are this project's choices, not numbers from the manual.
-    var low = [], lower = [], deepest = 0, measured = 0, headingShows = [];
+    var low = [], measured = 0, headingShows = [];
     openings.forEach(function (index) {
       var p = pages[index];
       if (!p.lines.length) return;
       measured++;
       var depth = p.height - p.lines[0].y;
       var start = where(index) + ": \"" + p.lines[0].text.slice(0, 60) + "\" starts " + inches(depth) + " from the top edge";
-      var before = low.length + lower.length;
       if (version && Math.abs(depth - limits.baseline) > limits.baselineTolerance) {
         low.push(start + "; this class puts it " + inches(limits.baseline) + " from the top edge.");
-      } else if (!version && depth > limits.headingFar) {
-        low.push(start + ".");
       } else if (!version && depth > limits.heading) {
-        lower.push(start + ".");
-        deepest = Math.max(deepest, depth);
-      }
-      if (low.length + lower.length > before) {
-        headingShows.push(show(index, (low.length > before ? low[low.length - 1] : lower[lower.length - 1]), p.lines[0], "heading", ["margin"]));
-      }
+        low.push(start + "; a heading at the top margin starts about " + inches(limits.heading) + " from the top edge or higher.");
+      } else return;
+      headingShows.push(show(index, low[low.length - 1], p.lines[0], "heading", ["margin"]));
     });
     found.push({
       id: "headings", title: "Level-1 headings at the top margin", rules: ["heading-top"],
-      state: !anyText ? "unknown" : !measured ? "unknown" : low.length ? "check" : lower.length ? "differs" : "ok",
+      state: !anyText ? "unknown" : !measured ? "unknown" : low.length ? "check" : "ok",
       summary: !anyText ? NO_TEXT
         : !measured ? "No level-1 headings were recognized: the checker looks for headings in capitals, PDF bookmarks, and contents entries in capitals."
-        : low.length ? low.length + " of " + plural(measured, "heading page") + (version ? " do not start at the class's heading position." : " start lower than the top margin.")
-        : lower.length ? "The manual asks for level-1 headings at the top margin; " + lower.length + " of " + plural(measured, "heading page") +
-          " start a little lower, down to " + inches(deepest) + " from the top edge. " + CONFIRM
+        : low.length ? low.length + " of " + plural(measured, "heading page") + (version ? " do not start at the class's heading position."
+          : " start lower than the top margin. Move each heading up so it starts at the " +
+            String(Number((limits.margin / INCH).toFixed(2))) + " in top margin, with no extra space above it.")
         : every(measured, "page", "that starts", "that start") + " with a level-1 heading " + (measured === 1 ? "starts" : "start") + " it at the top margin" +
           (version ? ", where this class puts it." : "."),
-      pages: low.concat(lower),
+      pages: low,
       shows: headingShows
     });
 
