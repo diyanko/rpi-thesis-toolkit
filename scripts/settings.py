@@ -72,6 +72,13 @@ def load(root=ROOT):
             item["choices"] = ["true", "false"]
         if "choices" in item and set(re.findall(r"`([^`]+)`", row["values"])) != set(item["choices"]):
             raise ValueError(f"settings: {key} choices differ between class and guide")
+        # A choice the class leaves unset but the starter's metadata.tex sets:
+        # the builder's form starts from it.
+        starter = re.search(r"`([^`]+)` \(starter\)", row["values"])
+        if starter:
+            if key in defaults or starter[1] not in item.get("choices", []):
+                raise ValueError(f"settings: {key} starter value is not a choice without a class default")
+            item["starter"] = starter[1]
         if key in defaults:
             item["default"] = defaults[key]
             if kind == "tl_gset:N":
@@ -107,6 +114,7 @@ def load(root=ROOT):
             for label, beginning in (("degree", "Unknown degree"), ("graduation-month", "Unknown graduation"),
                                      ("unknown", "Unknown setting"), ("blank-member", "Blank committee"),
                                      ("required", "Missing "), ("year", "Graduation year"),
+                                     ("citation-style", "Unknown citation style"),
                                      ("committee", "No committee")):
                 if message.startswith(beginning):
                     errors[label] = message
@@ -114,7 +122,7 @@ def load(root=ROOT):
             else:
                 raise ValueError("settings: unhandled class validation message: " + message)
     expected = {"degree", "graduation-month", "list-of-tables", "list-of-figures", "unknown", "blank-member", "required",
-                "year", "committee", "chair", "roles"}
+                "year", "committee", "chair", "roles", "citation-style"}
     if set(errors) != expected:
         raise ValueError("settings: class validation messages changed; update the generator")
     year = re.search(r"\\regex_match:nnF \{([^\n]+)\} \\g_rpi_year_tl", cls)[1]

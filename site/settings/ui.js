@@ -28,7 +28,8 @@
       "degree-name": "Other degree name (optional)", department: "Full department name",
       "graduation-month": "Graduation month", "graduation-year": "Graduation year",
       "seal-file": "Seal file in your project", "copyright-page": "Copyright page",
-      "list-of-tables": "List of tables", "list-of-figures": "List of figures"};
+      "list-of-tables": "List of tables", "list-of-figures": "List of figures",
+      "citation-style": "Citation style", "separate-citation-brackets": "Each citation number in its own brackets"};
     // The core uses the class's own messages, which name metadata.tex; on the form, name the field.
     const formMessage = text => text
       .replace(/^Missing ([\w-]+) in metadata\.tex$/, (_, key) => `${labels[key] || key}: still empty`)
@@ -46,6 +47,9 @@
       "graduation-month": () => ["The month you graduate, not the month you submit."],
       "list-of-tables": () => ["auto: only if your thesis has a table. true: always. false: never."],
       "list-of-figures": () => ["auto: only if your thesis has a figure. true: always. false: never."],
+      "citation-style": () => ["The style your advisor or field expects (",
+                               link("styles", "citations.html#change-the-citation-style"),
+                               "). custom: you load biblatex yourself in preamble.tex."],
     };
     // Browsers without field-sizing: grow a text box to its content.
     function fit(box) {
@@ -92,7 +96,7 @@
         control.addEventListener("input", () => fit(control));
       }
       if (spec.choices) {
-        if (!("default" in spec)) {  // no default: ask, rather than show an empty box
+        if (!("default" in spec) && !("starter" in spec)) {  // no default: ask, rather than show an empty box
           const prompt = element("option", "Choose…", control);
           prompt.value = "";
           prompt.disabled = true;
@@ -103,7 +107,7 @@
           option.value = value;
         }
       } else if (!grows) control.type = "text";
-      control.value = spec.default ?? "";
+      control.value = spec.default ?? spec.starter ?? "";
       if (key === "graduation-year") control.inputMode = "numeric";
       controls.set(key, control);
       const hint = HINTS[key];
