@@ -2452,7 +2452,9 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .explain-more li > p { margin: 0 0 0.2rem; }
 
 /* Check your PDF: the drop zone holds the primary button; a summary card
-   with a count per result, then one card per point, those to look at first.
+   (how many points, how many done, ways to take the result away), then one
+   card per point to look at and to check by eye, each with a Done tick that
+   folds it to its title line; what looks right is folded at the end.
    One page view (.pdf-check-viewer) opens under the point that asked for it:
    the PDF page drawn by pdf.js on its own white paper, with the checker's
    measurements drawn over it. Each mark has a --card halo, so it shows on
@@ -2461,9 +2463,10 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-actions button[hidden] { display: none; }
 .pdf-check-actions:not(:has(button:not([hidden]))) { display: none; }
 .pdf-check-results .tool-card { margin: 0.6rem 0 0.4rem; padding: 12px 18px; }
-.pdf-check-tally { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 0.5rem; }
-.pdf-check-results .pdf-check-summary { margin: 0; color: var(--muted); }
-.pdf-check-results .tool-card .tool-actions { margin-top: 0.7rem; }
+.pdf-check-results .pdf-check-verdict { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
+.pdf-check-results .pdf-check-summary { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.pdf-check-results .tool-card .tool-actions { margin: 0.7rem 0; }
 .guide-content .pdf-check-list { list-style: none; padding: 0; margin: 0.6rem 0 0; }
 .guide-content .pdf-check-list > li { margin: 0 0 14px; }
 .pdf-check-item {   /* an even edge; the state label says the status in words */
@@ -2473,12 +2476,18 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
-.pdf-check-tally .pdf-check-state { --c: var(--muted); --w: var(--paper-2); }
-:is(.pdf-check-item, .pdf-check-tally .pdf-check-state).is-ok { --c: var(--sage); --w: var(--sage-wash); }
-:is(.pdf-check-item, .pdf-check-tally .pdf-check-state).is-check { --c: var(--terra); --w: var(--terra-wash); }
-:is(.pdf-check-item, .pdf-check-tally .pdf-check-state).is-differs { --c: var(--blue); --w: var(--blue-wash); }
+.pdf-check-item.is-check { --c: var(--terra); --w: var(--terra-wash); }
+.pdf-check-item.is-differs { --c: var(--blue); --w: var(--blue-wash); }
 .pdf-check-item p { margin: 0 0 0.4em; }
-.pdf-check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.pdf-check-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 0.4em; }
+.pdf-check-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--muted); cursor: pointer; }
+.pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; background: transparent; border-style: dashed; }
+.pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
+.pdf-check-body[hidden] { display: none; }
+.guide-content .pdf-check-fine { margin: 0.6rem 0; }
+.guide-content .pdf-check-fine ul { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; }
+.guide-content .pdf-check-fine li { margin: 0 0 0.35rem; }
 .pdf-check-state {
   font-size: 0.85rem; font-weight: 700; color: var(--c);
   padding: 1px 8px; background: var(--w); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 999px;

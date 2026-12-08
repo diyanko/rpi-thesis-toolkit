@@ -519,6 +519,9 @@ def highlight_code(body):
 # meaning as a native tooltip (title), so it works without JavaScript; on touch
 # screens the link itself is the way in. A term written as code is listed only.
 GLOSSARY = "docs/glossary.md"
+# Tables whose rows are search results of their own (heading of the table's
+# section): what Check your PDF measures, and what OGE commonly flags.
+SEARCH_ROWS = {"docs/check-pdf.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
@@ -1089,8 +1092,9 @@ class Site:
         return re.sub(r'<a\b([^>]*?)\shref="([^"]*)"([^>]*)>(.*?)</a>',
                       external_tab, html, flags=re.S)
 
-    def search_messages(self, body, here, title):
-        """Make each troubleshooting row a precise, searchable destination."""
+    def search_messages(self, body, here, title, kind="message", only=None):
+        """Make each troubleshooting row a precise, searchable destination; with
+        only, each row of the table under that heading (kind "row")."""
         context, used = title, set()
 
         def row(match):
@@ -1100,10 +1104,10 @@ class Site:
                 context = SearchText(html).text
                 return html
             cells = re.findall(r"<td\b[^>]*>(.*?)</td>", html, flags=re.S)
-            if len(cells) < 2:
+            if len(cells) < 2 or only and context != only:
                 return html
             label = SearchText(cells[0]).text
-            stem = "message-" + re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:100]
+            stem = kind + "-" + re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:100]
             anchor, number = stem, 2
             while anchor in used:
                 anchor, number = f"{stem}-{number}", number + 1
@@ -1112,7 +1116,7 @@ class Site:
             pattern = problem and next(entry["pattern"] for entry in build_helper.KNOWN_PROBLEMS
                                        if entry["id"] == problem[1])
             self.search.append({"page": title, "title": label, "context": context,
-                                "href": here + "#" + anchor, "kind": "message",
+                                "href": here + "#" + anchor, "kind": kind,
                                 # The pattern Explain my error uses, so a pasted log finds its row.
                                 **({"pattern": pattern} if pattern else {}),
                                 "signatures": [SearchText(code).text for code in re.findall(
@@ -1290,6 +1294,8 @@ class Site:
                 body = self.changelog_page(body)
             if source == "docs/troubleshooting.md":
                 body = self.search_messages(body, here, title)
+            if source in SEARCH_ROWS:   # a table whose rows answer questions one by one
+                body = self.search_messages(body, here, title, "row", SEARCH_ROWS[source])
             if source == f"docs/{HELP}.md":
                 for href, label in re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, flags=re.S):
                     address = urlsplit(unescape(href))

@@ -20,7 +20,15 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 
 ## Reading the results
 
-Each point gets one result, and the points to look at come first:
+The points to look at come first, one card each, most important first: an
+out-of-date class, leftover sample text, then the areas OGE
+[commonly flags](submission.md#what-oge-commonly-flags): margins, page
+numbers, headings, the contents, and citations. Then come the
+points to [check by eye](#check-by-eye). Tick **Done** on a card when you have
+fixed or checked it; it folds away, and the count at the top goes up. What
+looks right, and facts about the file, are folded at the end.
+
+Each point gets one result:
 
 | Result | What it means | What to do |
 | --- | --- | --- |
@@ -32,10 +40,34 @@ Each point gets one result, and the points to look at come first:
 
 **Show PDF page** draws the page from your PDF with the checker's lines on
 it: the {{measure:margin}} margins (dashed), the {{measure:page-number-edge}} page-number lines (dotted), and a
-box around what the point is about. **Print or save the result**, below the
-results, makes a record with the file name, date, and toolkit version, handy
-when you ask a question. A long PDF takes a while; **Cancel the check** stops
-it.
+box around what the point is about. To take the result with you:
+
+- **Download the checklist**: a Markdown file (plain text) with a box to
+  tick for each point, its pages, and the manual's section. Open it in any
+  text editor, or keep it next to `main.tex`.
+- **Print or save as PDF**: a record with the file name, date, and toolkit
+  version, handy when you ask a question.
+- **Copy a summary**: a short text for an email.
+
+Each includes your Done ticks. Nothing is kept after you leave the page. A
+long PDF takes a while; **Cancel the check** stops it.
+
+## Check by eye
+
+<div class="pdf-check-eye" data-pdf-check-eye>
+
+OGE often returns a thesis for these, and no checker can measure them:
+
+- **The current RPI seal on the title page.** OGE returns theses with the
+  older seal; [download the current one](get-started.md#add-the-rpi-seal-one-minute)
+  rather than reusing one from an old template.
+- **Figures and wide tables inside the margins.** Only text is measured, so
+  look at each figure, wide table, and landscape page.
+- **Every reference in your citation style.** OGE checks every reference
+  against the style's guide; run [Check your references](check-references.md)
+  first.
+
+</div>
 
 ## What it looks at
 

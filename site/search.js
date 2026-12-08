@@ -26,6 +26,9 @@
 
     function normalize(text) {
       return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        // [1-3], [1, 2] and [1]-[3] are grouped citations; [1] alone is one.
+        .replace(/\[\s*\d+\s*\]\s*[-\u2013]\s*\[\s*\d+\s*\]|\[\s*\d+\s*(?:[-\u2013,]\s*\d+\s*)+\]/g, " grouped citations ")
+        .replace(/\[\s*\d+\s*\]/g, " numbered citation ")
         .replace(/[’']/g, "").replace(/\?\?+/g, " question marks ")
         .replace(/\$/g, " dollar ").replace(/&/g, " ampersand ")
         .replace(/\{/g, " openingbrace ").replace(/\}/g, " closingbrace ")
@@ -42,7 +45,7 @@
         .replace(/\b(?:do not|does not|will not|dont|doesnt|wont|not) (?:update|updating|refresh|refreshing|change|changing)\b/g, "stale")
         .replace(/\b(?:timing out|time out|timeout|taking too long)\b/g, "timed out")
         .replace(/\bnothing (?:changes|changed|updates|updated|happens)\b/g, "stale")
-        .replace(/\b(?:goes|going|go|runs|running|run|sticks|sticking|spills|spilling|extends|extending|hangs|hanging) (?:off|out of|past|beyond|over|into) (?:the )?(?:page|margins?|edge)\b/g, "overflow")
+        .replace(/\b(?:goes|going|go|runs|running|run|sticks|sticking|spills|spilling|extends|extending|hangs|hanging) (?:off|out of|past|beyond|over|into) (?:the )?(?:(?:left|right|top|bottom|side|page) )?(?:page|margins?|edge)\b/g, "overflow")
         .replace(/\b(?:spans?|spanning|across|over|covers?|split over|breaks? across) (?:multiple|several|many|two|more than one) pages\b|\bmulti ?page\b/g, "longer than a page")
         .replace(/\b(?:under review|in review|in press|being reviewed|not yet published|unpublished)\b/g, "submitted not yet published")
         .replace(/\b(?:rejected|sent back|bounced back|kicked back)\b/g, "flagged")
@@ -148,7 +151,10 @@
       [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Compare the two, and questions before you install"]],
       [/\boverleaf\b.*\b(slow|slowly|timed out|forever|lag|laggy|stuck)\b|\b(slow|timed out|laggy)\b.*\boverleaf\b/, ["Overleaf says the compile timed out", "Compile selected chapters"]],
       // Everyday formatting someone would do with a button in Word.
-      [/\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
+      [/^(?!.*\b(contents|list|lists|captions?|headings?|citation|citations)\b).*\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
+      [/\b(grouped citations|numbered citation)\b/, ["One reference in each pair of brackets", "Change the citation style"]],
+      [/\btables?\b.*\b(one page|single page|fit on|fits on|split|splits|broken across)\b/, ["Tables longer than a page"]],
+      [/\blists? (tables|figures)\b.*\b(empty|missing|blank|remove|delete|drop)\b|\b(empty|blank|remove|delete|drop)\b.*\blists? (tables|figures)\b/, ["Lists of tables and figures", "All thesis settings"]],
       // What changed between drafts, before "send it to my advisor".
       [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Show what changed between drafts"]],
       // Working with other people: advisors, committees, co-authors.
@@ -201,8 +207,14 @@
       return {source: entry, fields: fields, title: normalize(entry.title), text: normalize(entry.text), tasks: normalize(entry.tasks || ""),
         signatures: (entry.signatures || []).map(normalize),
         // The pattern "Explain my error" uses for this message (KNOWN_PROBLEMS).
-        pattern: entry.pattern ? new RegExp(entry.pattern, "i") : null};
+        pattern: entry.pattern ? new RegExp(entry.pattern, "i") : null,
+        length: fields[4].size};
     });
+    // A long section (a whole table of messages) mentions everything once;
+    // its body text counts for less, as in BM25, so it does not outrank the
+    // section that is about the words. Titles and tasks are not affected.
+    var usual = entries.map(function (entry) { return entry.length; }).sort(function (a, b) { return a - b; })[entries.length >> 1] || 1;
+    entries.forEach(function (entry) { entry.bodyWeight = 1 / (0.25 + 0.75 * Math.max(1, entry.length / usual)); });
 
     function firstError(query) {
       // Capture TeX's diagnostic before single-line inputs remove newlines.
@@ -265,7 +277,7 @@
         draftImages: /\b(figures?|pictures?|photos?|images?)\b/.test(phrase) && /\b(box|boxes|rectangles?|placeholder)\b/.test(phrase),
         citationStyle: /\b(switch|change|instead)\b/.test(phrase) && /\b(apa|ieee|chicago|mla|author year|numbered)\b/.test(phrase),
         explainFiles: /\bwhat\b/.test(phrase) && /\b(file|cls|tex|preamble|metadata)\b/.test(phrase),
-        metadata: /\b(change|edit|set|put|add)\b/.test(phrase) && /\b(name|degree|committee|chair|supervisor|graduation)\b/.test(phrase)
+        metadata: /\b(change|edit|set|put|add|fix|wrong|incorrect|incorrectly|misspelled|misspelt|typo)\b/.test(phrase) && /\b(name|names|degree|committee|chair|supervisor|graduation|department)\b/.test(phrase)
           && !/\b(citation|source|reference|bib)\b/.test(phrase),
         tokens: tokens};
     }
@@ -356,7 +368,7 @@
               if (!count) return;
               closest = Math.max(closest, quality);
               // Repetition saturates; a long section cannot win by sheer size.
-              fieldBest = Math.max(fieldBest, quality * fieldWeights[f] * (1 + 0.15 * count / (count + 1)));
+              fieldBest = Math.max(fieldBest, quality * fieldWeights[f] * (f === 4 ? entry.bodyWeight : 1) * (1 + 0.15 * count / (count + 1)));
             });
             best = Math.max(best, fieldBest); support += fieldBest;
           });
@@ -506,7 +518,7 @@
           link.href = new URL(entry.href, root).href;
           var title = element("span", "search-result-title", "");
           title.appendChild(highlighted(entry.title, isMatch));
-          link.appendChild(element("span", "search-result-page", entry.page + (entry.kind === "message" ? " / Common messages" : "")));
+          link.appendChild(element("span", "search-result-page", entry.page + (entry.kind === "message" ? " / Common messages" : entry.kind === "row" ? " / " + entry.context : "")));
           link.appendChild(title);
           var summary = element("span", "search-result-text", "");
           summary.appendChild(highlighted(excerpt(entry.text, isMatch), isMatch));
