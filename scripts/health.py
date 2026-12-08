@@ -66,11 +66,20 @@ def skipped(url, prefixes):
 
 
 def get(url):
-    """Return (status, body text); status 0 means no answer."""
+    """Return (status, body text); status 0 means no answer.
+
+    TIMEOUT bounds the whole request, not only each wait: a server that sends
+    a byte now and then would otherwise hold the check for hours."""
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    deadline = time.monotonic() + TIMEOUT
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            return response.status, response.read().decode("utf-8", "replace")
+            body = bytearray()
+            while chunk := response.read1(65536):
+                body += chunk
+                if time.monotonic() > deadline:
+                    return 0, ""
+            return response.status, body.decode("utf-8", "replace")
     except urllib.error.HTTPError as error:
         return error.code, ""
     except Exception:  # DNS, TLS, timeout
