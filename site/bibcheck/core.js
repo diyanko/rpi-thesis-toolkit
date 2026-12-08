@@ -170,9 +170,9 @@ export const RULES = {
     // Lines that are not part of a reference: page numbers and running heads.
     pageNumber: '^(?:\\d{1,4}|(?=[ivxlc]+$)c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3}))$',
     heads: '^(?:references|bibliography|works cited|literature cited|reference list|cited references)(?:\\s*\\(continued\\))?$',
-    // How a month prints in an IEEE reference: the IEEE Reference Guide's
-    // examples write Jun., Jul., and Sep. (V 11.12.2018, e.g. "Jul./Aug.",
-    // "Jun. 22-27, 1990", "Sep. 2003"), as biblatex-ieee does.
+    // How a month prints in an IEEE reference: the IEEE Reference Guide
+    // (V 3.28.2025) writes only Jun., Jul., and Sep. in its examples, never
+    // June, July, or Sept., as biblatex-ieee does.
     ieeeMonths: ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'],
     spelledOut: ['january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
     // Words that start an access date in any style (manual §3.4 p. 34).
