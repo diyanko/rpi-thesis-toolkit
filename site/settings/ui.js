@@ -320,7 +320,7 @@
       for (const [key, control] of controls) {
         const spec = schema.keys[key];
         if (control.type === "checkbox") control.checked = spec.default === "true";
-        else control.value = spec.default ?? "";
+        else control.value = spec.default ?? spec.starter ?? "";   // a choice the starter sets (citation-style) keeps that value
         control.placeholder = "";
       }
       // A value with LaTeX the form cannot edit is copied as written; the empty field says so.
@@ -364,7 +364,6 @@
       "  graduation-month = May,", "  graduation-year = {2027},", "}",
       "\\committeemember[Chair]{Professor Pat Example}", "\\committeemember{Professor Sam Sample}",
       "\\committeemember{Professor Lee Placeholder}"].join("\n")));
-    if (example && location.hash === "#example") example.click();   // "See an example" on the Toolbox page
     if (load) {
       load.addEventListener("change", () => { readFile(load.files); load.value = ""; });
       const zone = root.querySelector(".settings-load");
@@ -406,6 +405,8 @@
       }
     });
     addMember(schema.chairRoles[0]);
+    // "See an example" on the Toolbox page; after the starting row, so the example replaces it.
+    if (example && location.hash === "#example") example.click();
     root.hidden = false;
     document.querySelector("[data-settings-nojs]").hidden = true;
   } catch {

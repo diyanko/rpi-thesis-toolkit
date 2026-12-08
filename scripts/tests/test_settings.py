@@ -223,6 +223,8 @@ class Browser(unittest.TestCase):
         self.assertEqual(filled["title"], "Thin-Film Growth at Low Temperature")
         self.assertIn("an example", filled["loaded"])
         self.assertIn("3 committee members", filled["loaded"])
+        # A file without a citation-style line keeps the starter's style, so the block is made.
+        self.assertTrue(self.browser.evaluate("document.querySelector('[data-settings-output]').textContent.includes('citation-style = {ieee}')"))
 
     @unittest.skipUnless(shutil.which("pdflatex"), "no TeX Live (pdflatex)")
     @unittest.skipUnless(regressions.PdfReader or shutil.which("pdftotext"), "no PDF text reader")
