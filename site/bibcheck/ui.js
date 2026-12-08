@@ -22,6 +22,33 @@ if (root) {
   let chapters = [], loaded = [], revision = 0, report = null, checked = null;
   let undo = null, fixed = false, view = 'severity';
   const maxBytes = 5 * 1024 * 1024;
+  // "Show an example": made-up entries with the mistakes students meet most.
+  const EXAMPLE_BIB = `@article{chen2021,
+  author       = {Chen, Wei and Patel, Asha},
+  title        = {Thin-film growth at low temperature},
+  journaltitle = {Journal of Example Materials},
+  date         = {2021},
+  volume       = {12},
+  pages        = {101--118},
+  doi          = {https://doi.org/10.1234/jem.2021.012},
+  language     = {en},
+}
+
+@online{nasa2023,
+  author = {National Aeronautics and Space Administration},
+  title  = {Earth observatory data},
+  url    = {https://example.org/earth-data},
+  date   = {2023},
+}
+
+@book{chen2021,
+  author    = {Chen, Wei},
+  title     = {Materials at Small Scales},
+  publisher = {Example Press},
+  date      = {2019},
+}
+`;
+  const EXAMPLE_TEX = 'As \\textcite{chen2021} found, the films grow slowly \\parencite{nasa2023, garcia2019}.';
   function node(tag, text, parent, className) {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -40,14 +67,15 @@ if (root) {
   const AUTO_EXPORT = 'citations.html#set-it-and-forget-it';
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   function clearResults() { results.replaceChildren(); report = null; checked = null; }
-  function clear() {
+  function clear(quiet) {
     revision++;
     bib.value = ''; preamble.value = ''; tex.value = '';
     files.value = ''; chapters = []; loaded = []; undo = null; fixed = false;
     if (names) names.textContent = '';
     unusedBox.checked = false; everyBox.checked = false;
-    say('Cleared. Nothing was saved.');
     clearResults();
+    if (quiet === true) return;
+    say('Cleared. Nothing was saved.');
     bib.focus();
   }
   async function read(chosen) {
@@ -129,7 +157,7 @@ if (root) {
     }
     draw();
     say(summary(prefix), 'done');
-    (focus && focus() || results.querySelector('h3')).focus();
+    (focus && focus() || results.querySelector('h2')).focus();
   }
 
   // Where a finding is, in words: "line 12", or "library.bib, line 3" when
@@ -238,7 +266,7 @@ if (root) {
 
   function draw() {
     results.replaceChildren();
-    const heading = node('h3', 'Reference check results', results);
+    const heading = node('h2', 'Reference check results', results);
     heading.tabIndex = -1;
     node('p', plural(report.entries, 'entry', 'entries') + '; style: ' + report.style + '. ' + report.coverage, results);
     consistency();
@@ -308,7 +336,7 @@ if (root) {
         entries.get(f.entry.start).findings.push(f);
       }
       for (const group of [...entries.values()].sort((a, b) => a.entry.start - b.entry.start)) {
-        const h = node('h4', group.key + ' ', box);
+        const h = node('h3', group.key + ' ', box);
         h.append('(');
         jumpButton(group.entry, h);
         h.append(')');
@@ -316,7 +344,7 @@ if (root) {
         for (const f of group.findings) item(f, list, true);
       }
       if (loose.length) {
-        node('h4', 'Not tied to one entry', box);
+        node('h3', 'Not tied to one entry', box);
         const list = node('ul', undefined, box);
         for (const f of loose) item(f, list, false);
       }
@@ -325,7 +353,7 @@ if (root) {
     for (const [severity, label] of Object.entries(RULES.severities)) {
       const findings = report.findings.filter(item => item.severity === severity);
       if (!findings.length) continue;
-      node('h4', label + ' (' + findings.length + ')', box);
+      node('h3', label + ' (' + findings.length + ')', box);
       const list = node('ul', undefined, box);
       for (const group of groupFindings(findings)) {
         if (group.length > 1) groupItem(group, list); else item(group[0], list, false);
@@ -416,6 +444,12 @@ if (root) {
   else drop.addEventListener('drop', event => { event.preventDefault(); read(event.dataTransfer.files); });
   run_button.addEventListener('click', run);
   root.querySelector('[data-clear]').addEventListener('click', clear);
+  root.querySelector('[data-example]').addEventListener('click', () => {
+    clear(true);
+    bib.value = EXAMPLE_BIB; tex.value = EXAMPLE_TEX;
+    if (names) names.textContent = 'Example: three made-up entries and one sentence that cites them.';
+    run();
+  });
   for (const input of [bib, preamble, tex, unusedBox, everyBox]) {
     input.addEventListener('input', () => {
       revision++;

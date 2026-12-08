@@ -526,13 +526,21 @@ class PageControls(unittest.TestCase):
     def text(self):
         return self.js("document.querySelector('[data-results]').textContent")
 
+    def test_example_shows_the_usual_mistakes(self):
+        self.js("document.querySelector('[data-example]').click(); true")
+        self.wait("document.querySelector('[role=status]').getAttribute('data-state') === 'done'")
+        text = self.text()
+        for expected in ('chen2021', 'garcia2019', 'unique key', 'language', 'Apply all'):
+            self.assertIn(expected, text)
+        self.assertIn('Example', self.js("document.querySelector('[data-file-names]').textContent"))
+
     def test_paste_results_focus_clear_and_safe_text(self):
         bib = BOOK.replace('key,', '<img/src=x/onerror=alert(1)>,')
         self.js("document.querySelector('[data-bib]').value = " + json.dumps(bib) + '; true')
         self.run_check()
         self.assertIn('<img/src=x/onerror=alert(1)>', self.text())
         self.assertFalse(self.js("Boolean(document.querySelector('[data-results] img'))"))
-        self.assertTrue(self.js("document.activeElement === document.querySelector('[data-results] h3')"))
+        self.assertTrue(self.js("document.activeElement === document.querySelector('[data-results] h2')"))
         self.js("document.querySelector('[data-clear]').click(); true")
         self.assertEqual(self.text(), '')
         self.assertEqual(self.js("document.querySelector('[data-bib]').value"), '')
@@ -633,11 +641,11 @@ class PageControls(unittest.TestCase):
         self.paste(BOOK.replace('An example', 'A & B')[:-1] + ', month={Spring}}\n' + BOOK.replace('key,', 'second,').replace('date={2024}', 'date={May 2024}'))
         self.run_check()
         self.js("document.querySelector('input[value=entry]').click(); true")
-        headings = self.js("[...document.querySelectorAll('[data-groups] h4')].map(h => h.textContent)")
+        headings = self.js("[...document.querySelectorAll('[data-groups] h3')].map(h => h.textContent)")
         self.assertEqual(headings, ['key (line 1)', 'second (line 2)'])
         self.assertIn('May print wrong', self.text())
         self.js("document.querySelector('input[value=severity]').click(); true")
-        self.assertIn('May print wrong (', self.js("document.querySelector('[data-groups] h4').textContent"))
+        self.assertIn('May print wrong (', self.js("document.querySelector('[data-groups] h3').textContent"))
 
     def test_repeated_points_show_once_with_their_entries_and_one_fix(self):
         library = '\n'.join(BOOK.replace('key,', 'k' + str(n) + ',').replace('An example', 'T' + str(n))[:-1] + ', language={en}}' for n in range(3))

@@ -33,6 +33,9 @@
   var button = root.querySelector(".tool-file-button");
   var names = root.querySelector("[data-file-names]");
   var current = root.getAttribute("data-version") || "";
+  // "Show an example": the sample thesis the website build compiled (previews.py), if any.
+  var sample = root.getAttribute("data-sample") || "";
+  var example = root.querySelector(".pdf-check-example");
   // Links from the page text, so they work on the website and offline.
   function pageLink(part) {
     var link = document.querySelector('.guide-content a[href*="' + part + '"]');
@@ -203,7 +206,7 @@
   }
   function showResults(found, name) {
     clearResults();
-    var heading = element("h3", "", "Results for " + name);
+    var heading = element("h2", "", "Results for " + name);
     heading.tabIndex = -1;
     results.appendChild(heading);
     var overview = element("div", "pdf-check-overview tool-card");
@@ -225,7 +228,7 @@
     GROUPS.forEach(function (group) {
       var these = ordered(found).filter(function (f) { return group.states.indexOf(f.state) >= 0; });
       if (!these.length) return;
-      results.appendChild(element("h4", "", group.title + " (" + these.length + ")"));
+      results.appendChild(element("h3", "", group.title + " (" + these.length + ")"));
       var list = element("ul", "pdf-check-list");
       list.setAttribute("role", "list");
       these.forEach(function (f) { list.appendChild(item(f)); });
@@ -633,6 +636,22 @@
     if (button && button.hasAttribute("data-busy")) event.preventDefault();
   });
 
+  if (sample && example) {
+    example.hidden = false;
+    example.addEventListener("click", function () {
+      if (button && button.hasAttribute("data-busy")) return;
+      say("Loading the sample thesis…", "working");
+      fetch(sample).then(function (response) {
+        if (!response.ok) throw new Error("sample");
+        return response.blob();
+      }).then(function (blob) {
+        check(new File([blob], "sample-thesis.pdf", { type: "application/pdf" }));
+        if (names) names.textContent = "Example: the starter's sample thesis, as it comes, so it still has sample text.";
+      }).catch(function () {
+        fail("The example could not be loaded", "The connection may have dropped. Reload the page, or choose your own PDF.");
+      });
+    });
+  }
   input.addEventListener("change", function () { check(input.files[0]); });
   var onDrop = function (event) { check(event.dataTransfer.files[0]); };
   if (State.dropZone) State.dropZone(drop, onDrop);

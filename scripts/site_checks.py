@@ -67,7 +67,7 @@ def search_route_problems(search):
     log lines, fallbacks) must still exist, or those searches quietly degrade."""
     script = (ROOT / "site/search.js").read_text(encoding="utf-8")
     named = []
-    for block in re.findall(r"var (?:routes|logRoutes) = \[(.*?)\n  \];", script, flags=re.S):
+    for block in re.findall(r"var (?:routes|logRoutes) = \[(.*?)\n\s*\];", script, flags=re.S):
         for array in re.findall(rf"\[\s*((?:{SEARCH_STRING})(?:\s*,\s*(?:{SEARCH_STRING}))*)\s*\]", block):
             named += re.findall(SEARCH_STRING, array)
     named += re.findall(rf"\btitle === ({SEARCH_STRING})", script)
@@ -190,6 +190,25 @@ SVG_REF = re.compile(r'\b(?:xlink:)?href="([^"]*)"')
 SVG_ID = re.compile(r'\bid="([^"]*)"')
 
 
+# Page weight: the page plus the scripts and style sheets it loads straight away
+# (not fonts, pictures, or files a tool fetches on demand), uncompressed. The
+# largest page was 289 KB in Dec 2026. Raise it only for a reason worth the wait.
+PAGE_BUDGET = 350 * 1024
+EAGER = re.compile(r'<script\b[^>]*\bsrc="([^"]+)"|<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"')
+
+
+def page_weight(page):
+    """Bytes a browser fetches before the page is usable (see PAGE_BUDGET)."""
+    html = page.read_text(encoding="utf-8")
+    total = len(html.encode("utf-8"))
+    for match in EAGER.finditer(html):
+        address = urlsplit(match[1] or match[2])
+        target = page.parent / unquote(address.path)
+        if not (address.scheme or address.netloc) and target.is_file():
+            total += target.stat().st_size
+    return total
+
+
 def validate(destination, beside=(), search=()):
     """Check links and anchors offline, and that nothing private or binary is staged.
     `beside` names files the caller puts next to the website folder (the offline
@@ -221,6 +240,11 @@ def validate(destination, beside=(), search=()):
             errors.append(f"search-index.js: missing heading: {entry['href']}")
     for page in pages:
         name = page.relative_to(root).as_posix()
+        weight = page_weight(page)
+        if weight > PAGE_BUDGET:
+            errors.append(f"{name}: loads {weight // 1024} KB of HTML, scripts and styles before it is "
+                          f"usable, over the {PAGE_BUDGET // 1024} KB budget (PAGE_BUDGET in "
+                          "scripts/site_checks.py); load the extra only when it is used")
         for duplicate in sorted(parse(page).duplicates):
             errors.append(f"{name}: the id {duplicate!r} is used more than once")
         for link in parse(page).links:
@@ -282,7 +306,8 @@ def validate(destination, beside=(), search=()):
             errors.append(f"Private or source folder in the website: {relative}")
         elif path.is_dir() or suffix in ALLOWED:
             pass
-        elif relative.as_posix() in {"og-image.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "sitemap.xml", "robots.txt", "llms.txt",
+        elif relative.as_posix() in {"og-image.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
+                                     "sitemap.xml", "robots.txt", "llms.txt",
                                      BUILD_FILE} | SITE_SCRIPTS:
             pass
         elif not (top == "previews" and suffix in {".png", ".webp"}) and not (

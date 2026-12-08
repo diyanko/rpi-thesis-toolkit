@@ -22,6 +22,17 @@
   var status = root.querySelector(".explain-status");
   var submit = root.querySelector("button[type=submit]");
   var MAX_SIZE = 5000000;
+  // "Show an example": an excerpt of a real log from the starter with two
+  // mistakes (scripts/tests/explain_fixtures/starter-failed.log).
+  var EXAMPLE = ["(./chapters/02-research.tex", "Chapter 2.",
+    "./chapters/02-research.tex:28: Undefined control sequence.",
+    "l.28 The table shows \\textbff", "                             {results}.",
+    "The control sequence at the end of the top line", "of your error message was never \\def'ed.", "",
+    "LaTeX Warning: Reference `tab:example' on page 2 undefined on input line 32.", "",
+    "(./chapters/03-conclusion.tex", "Chapter 3.",
+    "./chapters/03-conclusion.tex:11: Missing $ inserted.", "<inserted text> ", "                $",
+    "l.11 The file my_", "                 data is here.",
+    "I've inserted a begin-math/end-math symbol since I think", "you left one out. Proceed, with fingers crossed.", ""].join("\n");
   // The shared states (ToolState in tools-highlight.js); plain text without it.
   var State = window.ToolState || { set: function (r, s, state, c) {
     s.textContent = typeof c === "string" ? c : c ? c.title + ". " + c.text : ""; } };
@@ -138,7 +149,7 @@
     var also = notes.length ? " More from the log is listed under it." : "";
     say((error ? "Found the first error" + (problem ? ": a known message." : ".") : problem ? "Found a known message."
       : notes.length ? "No LaTeX error found." : "No LaTeX error found in the text.") + also, "done");
-    var head = el("h3", error ? "The first error" : problem ? "The message" : "No LaTeX error found", { tabindex: "-1" });
+    var head = el("h2", error ? "The first error" : problem ? "The message" : "No LaTeX error found", { tabindex: "-1" });
     result.appendChild(head);
     if (error) {
       result.appendChild(block(error));
@@ -285,6 +296,14 @@
         drop.addEventListener("drop", function (event) { event.preventDefault(); read(event.dataTransfer.files); });
       }
     }
+    root.querySelector(".explain-example").addEventListener("click", function () {
+      clearTimeout(pending);
+      pending = 0;
+      revision++;
+      input.value = EXAMPLE;
+      if (names) names.textContent = "Example: part of a log from the starter, with two mistakes.";
+      run();
+    });
     root.querySelector(".explain-clear").addEventListener("click", function () {
       clearTimeout(pending);
       pending = 0;

@@ -3,7 +3,7 @@ $-- (head, header, footer), and site/site.css styles it (section 6).
 $-- - Link guide pages by their Markdown file from the repository root, e.g.
 $--   href="docs/writing.md"; the build turns these into working .html links.
 $-- - root, starter_zip, overleaf_url, whats_new, share_url, share_link,
-$--   cheatsheet_url and offline are template variables from scripts/build_site.py;
+$--   cheatsheet_url, sample_pdf and offline are template variables from scripts/build_site.py;
 $--   doodle.NAME is the icon named NAME in site/doodles.html (dashes as underscores).
 $-- - Drawings live in site/art/ and are linked as root + "art/name.svg".
 $-- - Write a literal dollar sign as two dollar signs. Lines starting with
@@ -37,6 +37,9 @@ $-- Phones get the stacked version of the same drawing.
     <source media="(max-width: 600px)" srcset="${root}art/home-equation-stack.svg" width="420" height="540">
     <img src="${root}art/home-equation.svg" width="1040" height="306" alt="Your words, drafted anywhere, plus the starter's LaTeX files compile, in your editor or on Overleaf, into a formatted PDF: headings, margins, spacing and page numbers set the way RPI's thesis manual describes.">
   </picture>
+$if(sample_pdf)$
+  <figcaption class="home-figure-link"><a href="$sample_pdf$">See a sample PDF</a>, made from the starter as it comes.</figcaption>
+$endif$
 </figure>
 
 <div class="wrap">
