@@ -7,7 +7,7 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 <div class="in-short"><p class="in-short-title">In short</p>
 
 - **You'll:** choose your PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
-- **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents, and fonts, plus signs of unfinished work such as sample text.
+- **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents and lists, citation brackets, and fonts, plus signs of unfinished work such as sample text.
 - **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist).
 
 </div>
@@ -76,8 +76,10 @@ thesis.
 
 ## What it cannot tell you
 
-- **Anything a person must judge:** capitalization, wording, captions,
-  equations, references, permissions, and chapter attributions. See
+- **Anything a person must judge:** wording, most capitalization, equations,
+  the details of each reference, permissions, and chapter attributions. The
+  checks for heading case, caption endings, and citation brackets are hints
+  to look at, not a verdict. See
   [what OGE commonly flags](submission.md#what-oge-commonly-flags).
 - **Pictures and figures:** only text is measured, so a figure that runs into
   a margin is not found. Look at each figure page.
