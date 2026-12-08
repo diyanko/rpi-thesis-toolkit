@@ -6,8 +6,8 @@ description: Check references.bib for citation keys, missing fields, names, date
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` and chapters, or `main.bcf`) and get each problem with its fix.
-- **Finds:** repeated keys, missing fields, names, dates, and access dates.
+- **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` or `metadata.tex`, and chapters or `main.bcf`) and get each problem with its fix.
+- **Finds:** repeated keys, missing fields, names, dates, access dates, and, for IEEE, problems OGE has returned in reference lists.
 - **Then:** compile and look at the reference list in your PDF.
 
 </div>
@@ -22,7 +22,7 @@ description: Check references.bib for citation keys, missing fields, names, date
 <label for="bibcheck-bib">Contents of references.bib</label>
 <textarea id="bibcheck-bib" data-bib rows="10" spellcheck="false" placeholder="@article{lamport1994,&#10;  author = {Leslie Lamport},&#10;  title  = {LaTeX: A Document Preparation System},&#10;  ...&#10;}"></textarea>
 <details><summary>Optional: add your style and citations</summary>
-<p>Choose these files above, or paste them here. Any file other than preamble.tex counts as a chapter; main.bcf lists the citations of every chapter at once.</p>
+<p>Choose these files above, or paste them here. preamble.tex or metadata.tex gives the citation style; any other .tex file counts as a chapter; main.bcf lists the citations of every chapter at once.</p>
 <label for="bibcheck-preamble">Contents of preamble.tex</label>
 <textarea id="bibcheck-preamble" data-preamble rows="4" spellcheck="false" placeholder="\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}"></textarea>
 <label for="bibcheck-tex">Chapter text</label>
@@ -86,6 +86,39 @@ the logs and output files next to **Recompile**, then **Other logs and
 files**, and download `main.bcf`.
 <!-- TODO(verify): the Overleaf menu names for downloading main.bcf; checked only from the task description, not in Overleaf. -->
 
+### IEEE references
+
+OGE checks every reference against the official guide of your citation
+style. For IEEE, that is the
+[IEEE Reference Guide](https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/)
+on the IEEE Author Center (these checks follow its version 3.28.2025).
+When `preamble.tex` loads `style=ieee`, or `metadata.tex` sets
+`citation-style = ieee`, the page also looks for problems OGE has
+returned in IEEE reference lists:
+
+- a journal or conference name not abbreviated: IEEE writes
+  `IEEE Trans. Antennas Propag.` rather than
+  `IEEE Transactions on Antennas and Propagation`;
+- a journal article with no month;
+- a conference paper with a publisher, an organization, or a series that only
+  repeats the conference's short name, such as `CHI '20`;
+- a URL next to a DOI on a journal article or conference paper;
+- an article number in `number` or `pages`, which belongs in `eid` and prints
+  as Art. no.;
+- a book with no city, and a U.S. city without `USA`;
+- an arXiv preprint in another shape than Author, "Title," year, arXiv
+  number, or a published work that still prints its arXiv version;
+- a title kept in Title Case by braces, such as `{{An Example Title}}`; the
+  `ieee` style writes unbraced titles in sentence case itself;
+- an author list that prints more than one name before et al., such as one
+  that ends in `and others` after a few names. IEEE lists up to six authors;
+  with more, the first author and et al.
+
+These checks catch common problems, not all of them. After fixing, compare a
+few references in your PDF with the examples in the IEEE Reference Guide.
+OGE's own notes on author counts for ACS and APA are checked too, from
+[Common STEM and Non-STEM Citation Styles](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
+
 ### Safe fixes
 
 A few points have a fix the page can make for you. Each one shows the field
@@ -104,13 +137,32 @@ certain and keeps the meaning:
 - moving a note such as `Publisher: IEEE` into `publisher`, or
   `Accessed: 2024-05-01` into `urldate` when the entry has a `url`, if the
   entry has no such field yet;
-- adding a missing comma between two fields.
+- adding a missing comma between two fields;
+- renaming an `articleno` field, which biblatex does not print, to `eid`;
+- removing an access date that has no URL.
+
+With an IEEE style, the page also offers these fixes:
+
+- abbreviating journal and conference names with the words in IEEE's list
+  of common abbreviations, such as Transactions to Trans., and leaving out
+  of, the, on, in, and, and for. Other words stay as written; compare the
+  result with the journal's own abbreviation;
+- removing `publisher`, `organization`, or a conference-name `series` from a
+  conference paper;
+- removing `url` and `urldate` from a journal article or conference paper
+  with a DOI;
+- moving an article number from `number` or `pages` to `eid`;
+- adding `USA` after a U.S. city and state;
+- making an arXiv preprint an `@unpublished` entry with its arXiv number in
+  `eprint`;
+- removing a note or the arXiv number from a work that has been published.
 
 Fixes never add information, such as dates, DOIs, or pages, and never change
-keys; everything else stays advice for you to check against the source. The
-fixes change only the text in the box. Choose **Download** to save the
-corrected file, and use it in place of your old one. **Undo the fixes**
-restores the text from before them. If Zotero exported the file, correct the
+keys, authors, or titles; everything else stays advice for you to check
+against the source. The fixes change only the text in the box. After a fix,
+**Review the changes** lists each one, before and after. Choose **Download**
+to save the corrected file, or **Copy the corrected text** to paste it over
+your old file. **Undo the fixes** restores the text from before them. If Zotero exported the file, correct the
 record in Zotero as well and export again, or the next export replaces your
 changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
@@ -151,20 +203,32 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 - [ ] <span id="checklist-export"></span>No export leftovers print: a `language` field holds a name such as
   `english`, not a code such as `en`, and no `note` holds only
   `Publisher: ...` or `Accessed: ...`.
+- [ ] <span id="checklist-ieee"></span>With IEEE: journal and conference names use IEEE's abbreviations
+  (Trans., J., Int., Conf., Proc.); journal articles have a month; conference
+  papers have no publisher or organization; an article or paper with a DOI
+  has no URL; article numbers are in `eid`; books give the city (with `USA`
+  for a U.S. city); preprints are `@unpublished` with `eprint` and
+  `eprinttype = {arxiv}`; published works cite the published version; titles
+  are not wrapped in a second pair of braces; and author lists show up to six
+  names, or the first and et al. Compare a few references in your PDF with
+  the [IEEE Reference Guide](https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/).
 - [ ] The chosen style prints the information you need. A library's abstract,
   keywords, or attachment path normally does not appear in the reference
   list. `doi=false` or `url=false` in the style options can hide fields.
 
 ## Styles and limits
 
-Without `preamble.tex`, the page uses the starter's `numeric` style for field
-advice. It recognizes numeric, author–year, IEEE, APA, MLA, Chicago (including
-`biblatex-chicago`), and ACS setups from the [style examples](citations.md#change-the-citation-style).
+Without `preamble.tex` or `metadata.tex`, the page uses the starter's
+`numeric` style for field advice. A biblatex `style=` in `preamble.tex` comes
+before `citation-style` in `metadata.tex`. It recognizes numeric,
+author–year, IEEE, APA, MLA, Chicago (including `biblatex-chicago`), and ACS
+setups from the [style examples](citations.md#change-the-citation-style).
 Unknown styles receive general checks with a notice. Field expectations are
 starting points from the [biblatex manual](https://ctan.org/pkg/biblatex),
 not a claim that every source must have every field. APA adds DOI or URL
 advice. APA and IEEE add a review of unprotected capitals in English titles
-(IEEE keeps book titles in title case); MLA, Chicago, and ACS add field
+(IEEE keeps book titles in title case); IEEE adds the
+[IEEE checks](#ieee-references); MLA, Chicago, and ACS add field
 suggestions. See the [APA package manual](https://ctan.org/pkg/biblatex-apa)
 and [IEEE style source](https://github.com/josephwright/biblatex-ieee/blob/main/ieee.bbx)
 for their sentence-case behavior. Custom styles and field options can change

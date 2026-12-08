@@ -11,5 +11,9 @@ scholar.bib        Google Scholar's "Cite > BibTeX": no DOI or URL, a link
                    in howpublished, an arXiv preprint as @article.
 ieee.bib           IEEE Xplore's "Export citation > BibTeX": upper-case
                    entry types, numeric keys, month names, keywords.
+acm.bib            ACM Digital Library's BibTeX: DOI keys, a DOI link in
+                   url, publisher and address on a conference paper, the
+                   conference's short name in series, articleno, numpages.
 
-The expected finding ids for each file are in test_bibcheck.py (FIXTURES).
+The expected finding ids for each file are in test_bibcheck.py (FIXTURES,
+and IEEE_FIXTURES for what style=ieee adds).

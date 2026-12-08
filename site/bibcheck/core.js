@@ -23,7 +23,8 @@ export const RULES = {
     text: ['check-references.html#checklist-special-characters', 'Checklist: special characters'],
     capitals: ['check-references.html#checklist-capitals', 'Checklist: capitals'],
     exists: ['citations.html#if-you-cant-use-zotero-paste-an-entry-by-hand', 'Where entries should come from'],
-    exported: ['check-references.html#checklist-export', 'Checklist: export leftovers']
+    exported: ['check-references.html#checklist-export', 'Checklist: export leftovers'],
+    ieee: ['check-references.html#checklist-ieee', 'Checklist: IEEE references']
   },
   monthNames: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
   // A value that holds a link keeps its characters; escaping would break it.
@@ -35,16 +36,93 @@ export const RULES = {
   profiles: [
     {id: 'numeric', match: '^numeric(?:-comp|-verb)?$'},
     {id: 'authoryear', match: '^authoryear(?:-comp|-ibid|-icomp)?$'},
-    {id: 'ieee', match: '^ieee$', sentenceCase: true,
+    // ieee: the checks in RULES.ieee run too. names: how long author lists
+    // print (see RULES.nameRules), with the style package's own defaults.
+    {id: 'ieee', match: '^ieee$', sentenceCase: true, ieee: true,
       languages: ['english', 'american', 'british', 'australian', 'canadian', 'newzealand'],
       sentenceTypes: ['article', 'inbook', 'incollection', 'inproceedings', 'online', 'report', 'thesis', 'misc', 'unpublished'],
-      sentenceFields: ['title', 'subtitle']},
+      sentenceFields: ['title', 'subtitle'], names: 'ieee'},
     {id: 'apa', match: '^apa$', sentenceCase: true, languages: ['english', 'american', 'british', 'australian', 'canadian', 'newzealand'],
-      recommend: {article: ['doi|url'], book: ['doi|url'], online: ['date|year']}},
+      recommend: {article: ['doi|url'], book: ['doi|url'], online: ['date|year']}, names: 'apa'},
     {id: 'mla', match: '^mla(?:-strict|7)?$', recommend: {article: ['pages'], online: ['date|year', 'organization|publisher']}},
     {id: 'chicago', match: '^chicago(?:-authordate|-notes)?$', recommend: {book: ['location'], online: ['date|year']}},
-    {id: 'chem-acs', match: '^chem-acs$', recommend: {article: ['doi', 'pages']}}
+    {id: 'chem-acs', match: '^chem-acs$', recommend: {article: ['doi', 'pages']}, names: 'chem-acs'}
   ],
+  // How many authors print, where OGE's "Common STEM Citation Styles" and
+  // "Common Non-STEM Citation Styles" (September 2025) give a number. A list
+  // of up to `all` names prints in full; a longer one prints `first` names
+  // (exactly, or at least) before et al. max and min: the style package's
+  // defaults for maxbibnames and minbibnames (ieee.bbx, chem-acs.bbx,
+  // apa.bbx in TeX Live 2026); options in preamble.tex override them.
+  nameRules: {
+    ieee: {all: 6, first: 1, exact: true, max: 6, min: 1,
+      rule: 'IEEE lists every author up to six, and only the first author then et al. when there are more (IEEE Reference Guide; OGE “Common STEM Citation Styles”).',
+      setting: 'Remove maxnames, maxbibnames, minnames, and minbibnames from the biblatex options in preamble.tex; the ieee style already follows this rule.'},
+    'chem-acs': {all: 10, first: 10, exact: false, max: 15, min: 1,
+      rule: 'OGE asks for the first 10 authors in ACS references, then et al. (“Common STEM Citation Styles”).',
+      setting: 'Add maxbibnames=10, minbibnames=10 to the biblatex options in preamble.tex.'},
+    apa: {all: 20, first: 19, exact: true, max: 20, min: 19,
+      rule: 'APA lists up to 20 authors; with more, the first 19, an ellipsis, and the last (OGE “Common Non-STEM Citation Styles”).',
+      setting: 'Remove maxnames, maxbibnames, minnames, and minbibnames from the biblatex options in preamble.tex; the apa style already follows this rule.'}
+  },
+  // IEEE checks: IEEE Reference Guide (“IEEE Reference Style Guide for
+  // Authors”), IEEE Publication Operations, V 3.28.2025, linked from the IEEE
+  // Author Center's Editorial Style Manual page (url). Sections named in the
+  // fixes: Periodicals, Books, Conferences and Conference Proceedings,
+  // Unpublished (Preprint arXiv), Websites, and Useful Abbreviations.
+  ieee: {
+    url: 'https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/',
+    version: 'V 3.28.2025',
+    // Rows of “Common Abbreviations of Words in References” (Useful
+    // Abbreviations, IV.A), only those checked one by one against the guide.
+    // Words not listed stay written out, as the guide says for conferences.
+    words: {
+      abstracts: 'Abstr.', academy: 'Acad.', acoustics: 'Acoust.', advanced: 'Adv.', aerospace: 'Aerosp.', affective: 'Affect.',
+      american: 'Amer.', analysis: 'Anal.', annals: 'Ann.', annual: 'Annu.', applications: 'Appl.', applied: 'Appl.',
+      association: 'Assoc.', automatic: 'Autom.', automation: 'Automat.', biological: 'Biol.', biology: 'Biol.', biomedical: 'Biomed.',
+      bulletin: 'Bull.', business: 'Bus.', chemical: 'Chem.', communications: 'Commun.', compatibility: 'Compat.', component: 'Compon.',
+      components: 'Compon.', computational: 'Comput.', computer: 'Comput.', computers: 'Comput.', computing: 'Comput.', conference: 'Conf.',
+      conversion: 'Convers.', cybernetics: 'Cybern.', delivery: 'Del.', department: 'Dept.', development: 'Develop.', developmental: 'Develop.',
+      digest: 'Dig.', distributed: 'Distrib.', dynamics: 'Dyn.', economic: 'Econ.', economics: 'Econ.', education: 'Educ.',
+      electrical: 'Elect.', electromagnetic: 'Electromagn.', electronic: 'Electron.', emerging: 'Emerg.', engineering: 'Eng.',
+      environment: 'Environ.', european: 'Eur.', evolutionary: 'Evol.', experimental: 'Exp.', express: 'Exp.', geology: 'Geol.',
+      geoscience: 'Geosci.', graphics: 'Graph.', imaging: 'Imag.', industrial: 'Ind.', informatics: 'Inform.', information: 'Inf.',
+      institute: 'Inst.', instrumentation: 'Instrum.', insulation: 'Insul.', intelligence: 'Intell.', intelligent: 'Intell.',
+      international: 'Int.', japan: 'Jpn.', journal: 'J.', laboratories: 'Lab.', laboratory: 'Lab.', language: 'Lang.', learning: 'Learn.',
+      letter: 'Lett.', letters: 'Lett.', machine: 'Mach.', magazine: 'Mag.', magnetics: 'Magn.', management: 'Manage.',
+      manufacturing: 'Manuf.', material: 'Mater.', mathematical: 'Math.', mathematics: 'Math.', measurement: 'Meas.',
+      mechanical: 'Mech.', medical: 'Med.', medicine: 'Med.', microwave: 'Microw.', microwaves: 'Microw.', modeling: 'Model.',
+      molecular: 'Mol.', nanotechnology: 'Nanotechnol.', national: 'Nat.', network: 'Netw.', networking: 'Netw.', nuclear: 'Nucl.',
+      oceanic: 'Ocean.', optical: 'Opt.', optics: 'Opt.', packaging: 'Packag.', photonics: 'Photon.', physics: 'Phys.',
+      physiology: 'Physiol.', proceedings: 'Proc.', processing: 'Process.', progress: 'Prog.', propagation: 'Propag.',
+      psychology: 'Psychol.', quarterly: 'Quart.', record: 'Rec.', reliability: 'Rel.', report: 'Rep.', research: 'Res.',
+      review: 'Rev.', robotics: 'Robot.', royal: 'Roy.', science: 'Sci.', security: 'Secur.', selected: 'Sel.', semiconductor: 'Semicond.',
+      sensing: 'Sens.', series: 'Ser.', society: 'Soc.', software: 'Softw.', spectroscopy: 'Spectrosc.', statistics: 'Statist.',
+      studies: 'Stud.', superconductivity: 'Supercond.', sustainable: 'Sustain.', symposium: 'Symp.', systems: 'Syst.',
+      technical: 'Tech.', techniques: 'Techn.', technology: 'Technol.', telecommunications: 'Telecommun.', transactions: 'Trans.',
+      transportation: 'Transp.', university: 'Univ.', vehicular: 'Veh.', vision: 'Vis.'
+    },
+    // Left out of abbreviated names: “omit most articles and prepositions
+    // like ‘of the’ and ‘on’” (Conferences); IEEE's own journal
+    // abbreviations drop these words too.
+    connectors: ['of', 'the', 'on', 'in', 'and', 'for', '\\&'],
+    // Entry types with a book's place of publication (Books).
+    bookTypes: ['book', 'inbook', 'incollection', 'collection'],
+    // Types whose IEEE format with a DOI has no URL (Periodicals; Conferences).
+    doiTypes: ['article', 'inproceedings'],
+    locationFields: ['location', 'address', 'venue'],
+    // “For U.S. locations, ‘USA’ must be included after city and state.”
+    usStates: 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY',
+    // A series that is the conference's short name and year, as in ACM
+    // exports (series = {CHI '20}), rather than a published series title.
+    acronymSeries: "^\\s*[A-Za-z][\\w&-]*(?:\\s+[A-Za-z][\\w&-]*)?\\s*(?:'|’|\\\\textquoteright(?:\\s*{})?)?\\s*\\d{2}(?:\\d{2})?\\s*$",
+    arxivJournal: '^\\s*(?:arxiv\\b|corr\\s*$)',
+    arxivId: 'arxiv\\s*(?:preprint)?\\s*(?:arxiv)?\\s*:?\\s*((?:\\d{4}\\.\\d{4,5}|[a-z-]+(?:\\.[a-z]{2})?\\/\\d{7})(?:v\\d+)?)',
+    arxivNote: '\\barxiv\\b|\\bpreprint\\b|first published',
+    eprintFields: ['eprint', 'eprinttype', 'archiveprefix', 'primaryclass', 'eprintclass']
+  },
+  // Exported article-number fields that biblatex does not know, so they never print.
+  articleNumberFields: ['articleno', 'article-number', 'artnum'],
   types: {
     article: {required: ['author', 'title', 'journaltitle|journal', 'date|year'], recommended: ['volume', 'pages|eid']},
     book: {required: ['author|editor', 'title', 'date|year'], recommended: ['publisher']},
@@ -59,7 +137,7 @@ export const RULES = {
     misc: {required: ['title'], recommended: ['author|editor|organization', 'date|year']},
     software: {required: ['title'], recommended: ['author|organization', 'date|year', 'version', 'doi|url']},
     dataset: {required: ['title'], recommended: ['author|organization', 'date|year', 'doi|url']},
-    unpublished: {required: ['author', 'title', 'date|year'], recommended: ['note']}
+    unpublished: {required: ['author', 'title', 'date|year'], recommended: ['note|eprint']}
   },
   aliases: {conference: 'inproceedings', techreport: 'report', phdthesis: 'thesis', mastersthesis: 'thesis', www: 'online', electronic: 'online'},
   months: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
@@ -126,7 +204,26 @@ export const RULES = {
     duplicateEntry: {severity: 'tidy', guide: 'output', fix: 'Possibly the same source as {detail} (matching DOI or normalized title). Compare the records before merging them.'},
     noIdentifier: {severity: 'advice', guide: 'exists', fix: 'No DOI, URL, or ISBN. Check that this reference exists, for example in your library’s search, and take the entry from there or from Zotero. Never copy references from an AI chat.'},
     unsupported: {severity: 'advice', guide: 'output', fix: 'The browser checker does not resolve {detail}. Check inherited fields and citations with Biber and the PDF; this is a partial check.'},
-    style: {severity: 'advice', guide: 'style', fix: 'No known style was detected ({detail}). Only general biblatex checks ran. Supply preamble.tex and check the style manual.'}
+    style: {severity: 'advice', guide: 'style', fix: 'No known style was detected ({detail}). Only general biblatex checks ran. Supply preamble.tex and check the style manual.'},
+    articleNumber: {severity: 'wrong', guide: 'fields', fix: 'biblatex does not know the field {detail}, so this article number never prints. Rename the field eid.'},
+    urldateAlone: {severity: 'wrong', guide: 'access', fix: 'This access date has no url, so it prints on its own or not at all. Remove it, or add the url you read on that date.'},
+    others: {severity: 'wrong', guide: 'names', fix: 'This author list ends with and others, so it prints the names given and then et al. {detail} Add every author from the source; the style shortens long lists itself.'},
+    nameCount: {severity: 'wrong', guide: 'names', fix: 'With the name options in preamble.tex, this author list prints differently from the style. {detail}'},
+    ieeeMonth: {severity: 'wrong', guide: 'ieee', fix: 'IEEE journal references give the month of the issue: ..., Abbrev. Month, year (IEEE Reference Guide: Periodicals). Add month = {N}, 1 to 12, from the source; the style prints it abbreviated, such as Jun.'},
+    ieeeJournal: {severity: 'wrong', guide: 'ieee', fix: 'IEEE abbreviates journal names, using its list of common abbreviations, and leaves out words such as of, the, and on (IEEE Reference Guide: Periodicals; Useful Abbreviations). A one-word name, such as Nature, stays whole. Compare the result with the abbreviation the journal itself gives.'},
+    ieeeConference: {severity: 'wrong', guide: 'ieee', fix: 'IEEE abbreviates conference names with its list of common abbreviations, writes out the other words, and leaves out most articles and prepositions, such as of the and on (IEEE Reference Guide: Conferences and Conference Proceedings).'},
+    ieeePublisher: {severity: 'wrong', guide: 'ieee', fix: 'IEEE conference references have no publisher or sponsoring organization (IEEE Reference Guide: Conferences and Conference Proceedings). Remove {detail}. If location or address names the publisher’s city rather than where the conference met, remove it too.'},
+    ieeeSeries: {severity: 'wrong', guide: 'ieee', fix: 'This series repeats the conference’s short name, and the ieee style prints it as “ser.”. IEEE conference references have a series only for a published series title (IEEE Reference Guide: Conferences and Conference Proceedings). Remove it.'},
+    ieeeSeriesTitle: {severity: 'advice', guide: 'ieee', fix: 'Check that this is the title of a published series, such as a book series of proceedings; IEEE prints only that (IEEE Reference Guide: Conferences and Conference Proceedings). Remove a conference name, acronym, or publisher here.'},
+    ieeeUrl: {severity: 'wrong', guide: 'ieee', fix: 'IEEE’s formats for a journal article or conference paper with a DOI end with the DOI and have no URL (IEEE Reference Guide: Periodicals; Conferences and Conference Proceedings). Remove url and urldate if the DOI leads to this work; if you keep the URL, give it an urldate (OGE manual §3.4 p. 34).'},
+    ieeeArticleNumber: {severity: 'wrong', guide: 'ieee', fix: 'A long number without pages is usually an article number, which IEEE prints after the date as Art. no. (IEEE Reference Guide: Periodicals). Check the source; if it is the article number, move it to eid.'},
+    ieeePages: {severity: 'advice', guide: 'ieee', fix: 'A single long page number is usually an article number placed in pages; the guide warns about this (IEEE Reference Guide: Periodicals). Check the source; if it is the article number, move it to eid, which prints as Art. no.'},
+    ieeeLocation: {severity: 'wrong', guide: 'ieee', fix: 'IEEE book references give the publisher’s city: City, U.S. state, Country: Publisher, year (IEEE Reference Guide: Books). Add location = {City, ST, USA} or {City, Country} from the book.'},
+    ieeeUsa: {severity: 'wrong', guide: 'ieee', fix: 'For a place in the United States, IEEE writes USA after the city and state (IEEE Reference Guide: Books; Conferences and Conference Proceedings).'},
+    ieeePreprint: {severity: 'wrong', guide: 'ieee', fix: 'IEEE cites a preprint as: Author, “Title,” year, arXiv number (IEEE Reference Guide: Unpublished). Use @unpublished with eprint = {the arXiv number} and eprinttype = {arxiv}. If the work has since been published, cite the published version instead.'},
+    ieeeArxivNote: {severity: 'wrong', guide: 'ieee', fix: 'Once a work is published, IEEE cites the published version, not the arXiv version (IEEE Reference Guide: Periodicals). Remove this note about the preprint.'},
+    ieeeArxivEprint: {severity: 'advice', guide: 'ieee', fix: 'This published work also prints its arXiv number. IEEE cites the published version, not the arXiv version (IEEE Reference Guide: Periodicals). Remove the eprint fields unless your advisor wants both.'},
+    ieeeTitleCase: {severity: 'advice', guide: 'ieee', fix: 'Braces keep the capitals of {detail}, so this title prints in Title Case. The IEEE Reference Guide’s examples give titles of articles and papers in sentence case, which the ieee style makes from unbraced words. Keep braces only around proper names and acronyms, such as {NASA}.'}
   }
 };
 
@@ -343,14 +440,16 @@ function commaEdit(span) {
 // again to see what remains.
 export function applyFixes(text, fixes) {
   let out = text, floor = Infinity, applied = 0;
+  const done = [];
   for (const fix of [...fixes].sort((a, b) => b.start - a.start)) {
     // A fix applies only to the text it was made for.
     if (fix.end > floor || text.slice(fix.start, fix.end) !== fix.source) continue;
     out = out.slice(0, fix.start) + fix.text + out.slice(fix.end);
     floor = fix.start;
     applied++;
+    done.push(fix);
   }
-  return {text: out, applied};
+  return {text: out, applied, done: done.reverse()};
 }
 
 // Several .bib files share the box, each after a marker comment. These give a
@@ -377,9 +476,14 @@ export function sourceLine(text, line) {
   return {name: null, line};
 }
 
-export function detectStyle(preamble = '') {
+// The style comes from the biblatex line in preamble.tex, else from
+// citation-style = ... in metadata.tex (or pasted with the preamble), else
+// the starter's numeric style when no preamble is given.
+export function detectStyle(preamble = '', metadata = '') {
   const text = stripComments(preamble);
-  let style = preamble.trim() ? '' : 'numeric', options = '';
+  const setting = /(?:^|[\s,{])citation-style\s*=\s*{?\s*([\w-]+)/i;
+  const chosen = (setting.exec(stripComments(metadata)) || setting.exec(text))?.[1].toLowerCase() || '';
+  let style = '', options = '';
   const packages = /\\usepackage\s*(?:\[([^\]]*)\])?\s*{([^}]+)}/g;
   for (const m of text.matchAll(packages)) {
     if (m[2].split(',').map(s => s.trim()).includes('biblatex-chicago')) {
@@ -403,9 +507,15 @@ export function detectStyle(preamble = '') {
       if (setting[1] === 'style' || setting[1] === 'bibstyle') style = value;
     }
   }
+  const source = style ? 'preamble' : chosen ? 'metadata' : preamble.trim() ? 'preamble' : 'default';
+  style ||= chosen || (preamble.trim() ? '' : 'numeric');
   const profile = RULES.profiles.find(p => new RegExp(p.match).test(style));
   const disabled = RULES.visibilityFields.filter(field => values[field] === 'false');
-  return {style: style || 'unknown', profile: profile || null, disabled};
+  // The author-list options in force: preamble.tex, else the style's defaults.
+  const rule = profile?.names && RULES.nameRules[profile.names];
+  const number = (...keys) => keys.map(key => parseInt(values[key], 10)).find(n => !Number.isNaN(n));
+  const names = rule && {...rule, max: number('maxbibnames', 'maxnames') ?? rule.max, min: number('minbibnames', 'minnames') ?? rule.min};
+  return {style: style || 'unknown', profile: profile || null, disabled, source, names};
 }
 
 function validDate(value, full) {
@@ -564,6 +674,107 @@ const bareDoi = doi => doi.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|do
 // Letters in a title or journal name, without commands and braces.
 const plain = text => text.replace(/\\[A-Za-z]+/g, ' ').replace(/[{}]/g, '');
 
+// Fixes that change more than one field value. Each cut is {start, end,
+// text} in the source; one fix covers them all and keeps what lies between.
+function combine(bib, cuts, label, before, after) {
+  cuts = cuts.filter(Boolean).sort((a, b) => a.start - b.start);
+  if (!cuts.length) return null;
+  const start = cuts[0].start, end = Math.max(...cuts.map(c => c.end));
+  let text = '', at = start;
+  for (const cut of cuts) {
+    if (cut.start >= at) text += bib.slice(at, cut.start) + cut.text;
+    at = Math.max(at, cut.end);
+  }
+  text += bib.slice(at, end);
+  return {label, start, end, text, source: bib.slice(start, end), before, after};
+}
+// Removing a field takes its comma too: the one after it, or before the
+// last field. A field alone on its line goes with the line.
+function fieldCut(bib, entry, name) {
+  const span = entry.spans[name];
+  if (!span) return null;
+  let start = span.start, end = span.end;
+  const comma = /^\s*,/.exec(bib.slice(end));
+  if (comma) {
+    end += comma[0].length;
+    const indent = /[ \t]*$/.exec(bib.slice(0, start))[0].length, rest = /^[ \t]*(?:\r?\n|$)/.exec(bib.slice(end));
+    if (rest && (start - indent === 0 || bib[start - indent - 1] === '\n')) { start -= indent; end += rest[0].length; }
+    else end += /^[ \t]*/.exec(bib.slice(end))[0].length;
+  } else {
+    const before = /,\s*$/.exec(bib.slice(entry.start, start));
+    if (!before) return null;
+    start = entry.start + before.index;
+  }
+  return {start, end, text: ''};
+}
+const shown = (bib, entry, names) => names.filter(n => entry.spans[n]).map(n => (entry.spans[n].name + ' = ' + entry.spans[n].raw).replace(/\s+/g, ' ')).join(', ');
+function removeFields(bib, entry, names, label) {
+  const present = names.filter(n => entry.spans[n]);
+  const cuts = present.map(n => /^\s*,/.test(bib.slice(entry.spans[n].end)) ? fieldCut(bib, entry, n) : null);
+  // The last field has no comma after it: take the comma before it instead,
+  // looking past fields that go too, so no comma is left dangling.
+  for (const [n, name] of present.entries()) {
+    if (cuts[n]) continue;
+    const span = entry.spans[name];
+    let at = span.start;
+    for (;;) {
+      while (at > entry.start && /\s/.test(bib[at - 1])) at--;
+      const covered = cuts.find(cut => cut && cut.start < at && cut.end >= at);
+      if (!covered) break;
+      at = covered.start;
+    }
+    if (bib[at - 1] !== ',') return null;
+    cuts[n] = {start: at - 1, end: span.end, text: ''};
+  }
+  return cuts.length ? combine(bib, cuts, label, shown(bib, entry, present), '(removed)') : null;
+}
+// The @type at the start of an entry, as a cut that writes another type.
+function typeCut(bib, entry, type) {
+  const old = /^@\w+/.exec(bib.slice(entry.start))[0];
+  return {start: entry.start, end: entry.start + old.length, text: '@' + type, old};
+}
+
+// IEEE's abbreviation of a journal or conference name: listed words
+// abbreviated, connecting words left out, everything else kept as written,
+// including braced or command text. changed lists the words it touched.
+export function abbreviateName(name, rules = RULES) {
+  const words = splitTop(name.trim(), ' ').filter(Boolean), out = [], changed = [];
+  for (const [n, word] of words.entries()) {
+    if (rules.ieee.connectors.includes(word.toLowerCase()) && n > 0 && n < words.length - 1) { changed.push(word); continue; }
+    if (n === 0 && /^the$/i.test(word) && words.length > 1) { changed.push(word); continue; }
+    const m = /^([(\[]*)([A-Za-z]+)([).,:;\]]*)$/.exec(word);
+    const short = m && !/^[A-Z]{2,}$/.test(m[2]) && rules.ieee.words[m[2].toLowerCase()];
+    if (short) {
+      out.push(m[1] + short + m[3].replace(/^\./, ''));
+      changed.push(word);
+    } else out.push(word);
+  }
+  // A one-word name, such as Nature, is not abbreviated.
+  if (plain(name).trim().split(/\s+/).length < 2) return {text: name, changed: []};
+  return {text: out.join(' '), changed};
+}
+
+// Words a pair of braces keeps capitalized in a title: Title-like words
+// (Capital then lowercase), not acronyms; command arguments do not count.
+function bracedTitleWords(text) {
+  const words = [];
+  let depth = 0, buffer = '';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (escaped(text, i)) { if (depth) buffer += c; continue; }
+    if (c === '{') {
+      const command = depth === 0 && /\\[A-Za-z@]+\s*$/.test(text.slice(0, i));
+      depth += command ? 0 : 1;
+      if (command) { const end = valueEnd(text.slice(i)); if (end > 0) i += end; }
+      continue;
+    }
+    if (c === '}') { depth = Math.max(0, depth - 1); if (!depth) buffer += ' '; continue; }
+    if (depth) buffer += c;
+  }
+  for (const word of buffer.split(/[\s-]+/)) if (/^\p{Lu}\p{Ll}/u.test(word)) words.push(word.replace(/[^\p{L}]+$/u, ''));
+  return words;
+}
+
 // Findings that say the same thing (same check, field, and advice) about
 // several entries, as one group each, in the order they first appear.
 export function groupFindings(findings) {
@@ -592,8 +803,97 @@ function consistency(entries, rules) {
   };
 }
 
-export function checkReferences({bib = '', preamble = '', tex = [], unused = false, allEntries = false} = {}, rules = RULES) {
-  const parsed = parseBib(bib), style = detectStyle(preamble), findings = [];
+// Author lists: how many names print with the options in force, against
+// the style's rule (RULES.nameRules).
+function authorCount(entry, note, names) {
+  const list = splitTop(entry.fields.author, ' and ').map(s => s.trim()).filter(Boolean);
+  const others = list.at(-1)?.toLowerCase() === 'others';
+  const count = list.length - (others ? 1 : 0);
+  if (!count) return;
+  const printed = count > names.max ? Math.min(names.min, count) : count;
+  const enough = names.exact ? printed === names.first : printed >= names.first;
+  if (others) { if (!enough) note('others', 'author', names.rule); return; }
+  if (count <= names.all ? printed !== count : !enough) note('nameCount', 'author', names.rule + ' ' + names.setting);
+}
+
+// Checks against the IEEE Reference Guide (RULES.ieee), with safe fixes.
+function ieeeChecks(bib, entry, type, note, safe, rules) {
+  const f = entry.fields, ieee = rules.ieee, has = field => Boolean(f[field]?.trim());
+  const preprintJournal = ['journal', 'journaltitle'].find(field => new RegExp(ieee.arxivJournal, 'i').test(f[field] || ''));
+  const arxivEprint = has('eprint') && /^arxiv$/i.test((f.eprinttype || f.archiveprefix || '').trim());
+  const published = !preprintJournal && (has('journal') || has('journaltitle') || has('booktitle'));
+  const preprint = !published && (preprintJournal || arxivEprint || /^10\.48550\/arxiv\./i.test(f.doi?.trim() || '') ||
+    (['misc', 'online'].includes(type) && /arxiv\.org\/(?:abs|pdf)\//i.test(f.url || '')));
+  // Journal and conference names: abbreviate with IEEE's list.
+  const nameFields = [];
+  if (type === 'article' && !preprintJournal) nameFields.push(['journaltitle', 'ieeeJournal'], ['journal', 'ieeeJournal']);
+  if (type === 'inproceedings') nameFields.push(['booktitle', 'ieeeConference']);
+  if (has('eventtitle')) nameFields.push(['eventtitle', 'ieeeConference']);
+  for (const [field, id] of nameFields) {
+    if (!has(field)) continue;
+    const short = abbreviateName(f[field], rules);
+    if (!short.changed.length) continue;
+    const span = entry.spans[field], inner = span && single(span);
+    const edit = typeof inner === 'string' && abbreviateName(inner, rules);
+    note(id, field, '', safe(edit && edit.text !== inner && fixField(span, 'Abbreviate the name', rewrap(span, edit.text))));
+  }
+  if (type === 'article' && !preprint && !has('month') && !/^\d{4}-\d{2}/.test(f.date?.trim() || '')) note('ieeeMonth', 'month');
+  if (type === 'article' && /^\d{5,}$/.test(f.number?.trim() || '') && !has('pages') && !has('eid')) {
+    note('ieeeArticleNumber', 'number', '', safe(fixField(entry.spans.number, 'Move it to eid', entry.spans.number.raw, 'eid')));
+  }
+  if (type === 'article' && /^\d{5,}$/.test(f.pages?.trim() || '') && !has('eid')) {
+    note('ieeePages', 'pages', '', safe(fixField(entry.spans.pages, 'Move it to eid', entry.spans.pages.raw, 'eid')));
+  }
+  if (type === 'inproceedings') {
+    for (const field of ['publisher', 'organization']) {
+      if (has(field)) note('ieeePublisher', field, field, safe(removeFields(bib, entry, [field], 'Remove ' + field)));
+    }
+    if (has('series')) {
+      if (new RegExp(ieee.acronymSeries).test(f.series)) note('ieeeSeries', 'series', '', safe(removeFields(bib, entry, ['series'], 'Remove series')));
+      else note('ieeeSeriesTitle', 'series');
+    }
+  }
+  if (ieee.doiTypes.includes(type) && has('doi') && has('url')) {
+    note('ieeeUrl', 'url', '', safe(removeFields(bib, entry, ['url', 'urldate'], has('urldate') ? 'Remove url and urldate' : 'Remove url')));
+  }
+  if (ieee.bookTypes.includes(type) && !has('location') && !has('address')) note('ieeeLocation', 'location');
+  const states = ieee.usStates.split(' ');
+  for (const field of ieee.locationFields) {
+    const span = entry.spans[field], inner = span && single(span);
+    const state = /,\s*([A-Z]{2})\s*$/.exec(f[field] || '')?.[1];
+    if (state && states.includes(state)) {
+      note('ieeeUsa', field, '', safe(typeof inner === 'string' && fixField(span, 'Add USA', rewrap(span, inner.replace(/\s*$/, '') + ', USA'))));
+    }
+  }
+  if (preprint && type !== 'unpublished') {
+    let edit = null;
+    const span = preprintJournal && entry.spans[preprintJournal];
+    const id = new RegExp(ieee.arxivId, 'i').exec((f[preprintJournal] || '') + ' ' + (/^abs\//i.test(f.volume || '') ? 'arxiv:' + f.volume.slice(4) : ''))?.[1];
+    if (!span) {
+      const cut = typeCut(bib, entry, 'unpublished');
+      edit = combine(bib, [cut], 'Make it @unpublished', cut.old + '{' + entry.key, '@unpublished{' + entry.key);
+    } else if (has('eprint') || id) {
+      // The journal line becomes the arXiv number; the type becomes @unpublished.
+      const cut = typeCut(bib, entry, 'unpublished');
+      const eprint = has('eprint') ? fieldCut(bib, entry, preprintJournal)
+        : {start: span.start, end: span.end, text: 'eprint' + span.eq + '{' + id + '},' + (span.eq.includes('\n') ? '\n' : ' ') + 'eprinttype' + span.eq + '{arxiv}'};
+      const volume = /^abs\//i.test(f.volume || '') ? fieldCut(bib, entry, 'volume') : null;
+      edit = eprint && combine(bib, [cut, eprint, volume], 'Make it an IEEE preprint',
+        cut.old + '{' + entry.key + ', ' + shown(bib, entry, [preprintJournal, ...(volume ? ['volume'] : [])]),
+        '@unpublished{' + entry.key + ', ' + (has('eprint') ? 'eprint = {' + f.eprint.trim() + '}' : 'eprint = {' + id + '}, eprinttype = {arxiv}'));
+    }
+    note('ieeePreprint', 'entry type', '', safe(edit));
+  }
+  if (published) {
+    for (const field of ['note', 'addendum']) {
+      if (new RegExp(ieee.arxivNote, 'i').test(f[field] || '')) note('ieeeArxivNote', field, '', safe(removeFields(bib, entry, [field], 'Remove the ' + field)));
+    }
+    if (arxivEprint) note('ieeeArxivEprint', 'eprint', '', safe(removeFields(bib, entry, ieee.eprintFields, 'Remove the eprint fields')));
+  }
+}
+
+export function checkReferences({bib = '', preamble = '', metadata = '', tex = [], unused = false, allEntries = false} = {}, rules = RULES) {
+  const parsed = parseBib(bib), style = detectStyle(preamble, metadata), findings = [];
   // A finding points at the field when the entry has it, else at the entry.
   // Location: line, and start/end offsets in bib (or file and line for .tex).
   const place = (entry, field) => {
@@ -622,6 +922,8 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
     const here = field => place(entry, field === 'key' ? null : field);   // a key finding is about the entry, not a key field
     const note = (id, field, detail, extra) => add(id, key, field, detail, {...here(field), entry: place(entry)}, extra);
     const also = other => ({related: place(other)});
+    // An edit for this entry, when it has one and the entry parsed cleanly.
+    const safe = edit => edit && !entry.broken ? {edit} : {};
     if (keys.has(key)) note('duplicate', 'key', '', also(keys.get(key)));
     else keys.set(key, entry);
     const twin = folded.get(key.toLowerCase());
@@ -652,7 +954,9 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
         }
       }
     }
-    if (f.url && !f.urldate) note('access', 'urldate');
+    // Under IEEE, a URL next to a DOI gets one point (ieeeUrl): remove it, or keep it with urldate.
+    const doiFirst = style.profile?.ieee && f.doi?.trim() && rules.ieee.doiTypes.includes(type);
+    if (f.url && !f.urldate && !doiFirst) note('access', 'urldate');
     const linked = !f.url && rules.urlTextFields.find(field => f[field] && new RegExp(rules.urlText, 'i').test(f[field]));
     if (linked) note('urlText', linked, linked);
     if (f.urldate && !validDate(f.urldate)) note('urldate', 'urldate');
@@ -671,8 +975,15 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
     if (f.url) {
       if (!matches('url', f.url)) note('url', 'url');
       if (matches('http', f.url)) note('http', 'url');
-      if (f.doi && matches('doiUrl', f.url) && f.url.replace(new RegExp(rules.checks.doiUrl.pattern, 'i'), '').toLowerCase() === f.doi.toLowerCase()) note('doiUrl', 'url');
+      // Under IEEE, ieeeUrl below covers a URL next to a DOI.
+      if (!doiFirst && f.doi && matches('doiUrl', f.url) && f.url.replace(new RegExp(rules.checks.doiUrl.pattern, 'i'), '').toLowerCase() === f.doi.toLowerCase()) note('doiUrl', 'url');
     }
+    if (f.urldate && !f.url && !linked) note('urldateAlone', 'urldate', '', safe(removeFields(bib, entry, ['urldate'], 'Remove the access date')));
+    for (const field of rules.articleNumberFields) {
+      if (f[field]?.trim()) note('articleNumber', field, field, safe(!f.eid && entry.spans[field] && fixField(entry.spans[field], 'Rename it eid', entry.spans[field].raw, 'eid')));
+    }
+    if (style.names && f.author) authorCount(entry, note, style.names);
+    if (style.profile?.ieee) ieeeChecks(bib, entry, type, note, safe, rules);
     for (const field of rules.ignoredFields) if (f[field]) note('ignored', field);
     for (const field of style.disabled) if (f[field]) note('disabled', field, field);
     if (type === 'misc' && (f.journal || f.journaltitle)) note('miscArticle', 'entry type');
@@ -704,6 +1015,13 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
         const words = [...raw.matchAll(new RegExp(rules.checks.capitals.pattern, 'g'))]
           .filter(m => raw.slice(0, m.index).trim() || new RegExp(rules.checks.capitals.firstWordPattern).test(m[0])).map(m => m[0]);
         if (words.length) note('capitals', field, [...new Set(words)].join(', '));
+        if (style.profile.ieee && field === 'title') {
+          // Title Case kept by braces: the whole title in a second pair, or many braced words.
+          const first = plain(f.title).trim().split(/\s+/)[0].replace(/[^\p{L}]+$/u, '');
+          const kept = bracedTitleWords(f.title).filter((word, n) => n > 0 || word !== first);
+          const whole = /^\s*{/.test(f.title) && valueEnd(f.title.trim()) === f.title.trim().length - 1;
+          if ((whole && kept.length >= 2) || kept.length >= 4) note('ieeeTitleCase', 'title', [...new Set(kept)].join(', '));
+        }
       }
     }
     for (const [field, value] of Object.entries(f)) {
@@ -728,7 +1046,8 @@ export function checkReferences({bib = '', preamble = '', tex = [], unused = fal
   const order = Object.keys(rules.severities);
   findings.sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
   const skipped = parsed.entries.length - checked.length;
-  return {style: style.style, entries: parsed.entries.length, checked: checked.length, skipped, findings,
+  return {style: style.style, styleSource: style.source, ieee: style.profile?.ieee ? {url: rules.ieee.url, version: rules.ieee.version} : null,
+    entries: parsed.entries.length, checked: checked.length, skipped, findings,
     consistency: consistency(checked, rules), citedOnly,
     coverage: (tex.length ? 'Only the supplied files were checked for citations.' : 'No chapters or main.bcf supplied; citation coverage was not checked.') +
       (citedOnly && skipped ? ' Fields were checked only in the ' + checked.length + ' cited ' + (checked.length === 1 ? 'entry' : 'entries') + '.' : '')};

@@ -21,16 +21,33 @@ BOOK = '@book{key, author={Alice Smith}, title={An example}, date={2024}, publis
 ARTICLE = '@article{key, author={Alice Smith}, title={An example}, date={2024}, journaltitle={Example Journal}, volume={1}, pages={1--9}}'
 NUMERIC = r'\usepackage[style=numeric]{biblatex}'
 FIXTURE_DIR = Path(__file__).resolve().parent / 'bibcheck_fixtures'
+ACM_PAPER, ACM_ARTICLE = '10.5555/3313831.3376000', '10.5555/3450000'
 # Expected (finding id, key) pairs for each synthetic export, with no preamble
 # and no chapters (bibcheck_fixtures/README.txt says what each imitates).
 FIXTURES = {
     'zotero': {('language', 'smith_example_2021'), ('exportNote', 'smith_example_2021'), ('ignored', 'smith_example_2021'),
                ('language', 'garcia_methods_2018'), ('urldate', 'noauthor_example_nodate'), ('language', 'noauthor_example_nodate'),
                ('exportNote', 'noauthor_example_nodate'), ('recommended', 'noauthor_example_nodate')},
-    'betterbibtex': {('access', 'exampleMaterialsDatabase'), ('ignored', 'smithExampleThinfilmGrowth2021')},
+    'betterbibtex': {('access', 'exampleMaterialsDatabase'), ('ignored', 'smithExampleThinfilmGrowth2021'),
+                     ('urldateAlone', 'smithExampleThinfilmGrowth2021')},
     'scholar': {('nameTwice', 'patel2020preprint'), ('urlText', 'example2020data'), ('noIdentifier', 'smith2021example'),
                 ('noIdentifier', 'lee2019sample'), ('noIdentifier', 'patel2020preprint'), ('recommended', 'patel2020preprint')},
     'ieee': {('month', '9123456'), ('doi', '8765432'), ('ignored', '9123456'), ('ignored', '8765432')},
+    'acm': {('access', ACM_PAPER), ('access', ACM_ARTICLE), ('doiUrl', ACM_PAPER), ('doiUrl', ACM_ARTICLE),
+            ('ignored', ACM_PAPER), ('ignored', ACM_ARTICLE), ('articleNumber', ACM_ARTICLE), ('recommended', ACM_ARTICLE)},
+}
+IEEE = r'\usepackage[backend=biber,style=ieee]{biblatex}'
+# What style=ieee adds to each fixture (the IEEE Reference Guide checks), and
+# the general points that ieeeUrl replaces there.
+IEEE_REPLACED = {('doiUrl', ACM_PAPER), ('doiUrl', ACM_ARTICLE), ('access', ACM_PAPER), ('access', ACM_ARTICLE)}
+IEEE_FIXTURES = {
+    'zotero': {('ieeeJournal', 'smith_example_2021'), ('ieeeUrl', 'smith_example_2021'), ('ieeeUsa', 'garcia_methods_2018')},
+    'betterbibtex': {('ieeeJournal', 'smithExampleThinfilmGrowth2021'), ('capitals', 'smithExampleThinfilmGrowth2021')},
+    'scholar': {('ieeeConference', 'lee2019sample'), ('ieeePublisher', 'lee2019sample'), ('ieeeJournal', 'smith2021example'),
+                ('ieeeMonth', 'smith2021example'), ('ieeePreprint', 'patel2020preprint')},
+    'ieee': {('ieeeJournal', '9123456'), ('ieeeConference', '8765432'), ('capitals', '9123456'), ('capitals', '8765432')},
+    'acm': {('ieeeConference', ACM_PAPER), ('ieeePublisher', ACM_PAPER), ('ieeeSeries', ACM_PAPER), ('ieeeUrl', ACM_PAPER),
+            ('ieeeUrl', ACM_ARTICLE), ('capitals', ACM_PAPER), ('capitals', ACM_ARTICLE)},
 }
 BCF = '''<?xml version="1.0" encoding="UTF-8"?>
 <bcf:controlfile version="3.10" bltxversion="3.19" xmlns:bcf="https://sourceforge.net/projects/biblatex">
@@ -339,6 +356,223 @@ class BibCheck(unittest.TestCase):
             with self.subTest(fixture=name):
                 report = self.check((FIXTURE_DIR / (name + '.bib')).read_text(encoding='utf-8'))
                 self.assertEqual({(f['id'], f['key']) for f in report['findings']}, expected)
+
+    def test_golden_export_fixtures_with_ieee(self):
+        for name, added in IEEE_FIXTURES.items():
+            with self.subTest(fixture=name):
+                report = self.check((FIXTURE_DIR / (name + '.bib')).read_text(encoding='utf-8'), preamble=IEEE)
+                # Under IEEE, the URL-next-to-DOI point (ieeeUrl) replaces doiUrl and access.
+                expected = {f for f in FIXTURES[name] if f not in IEEE_REPLACED} | added
+                self.assertEqual({(f['id'], f['key']) for f in report['findings']}, expected)
+
+    def ieee(self, bib, **options):
+        return {f['id'] for f in self.check(bib, preamble=IEEE, **options)['findings']}
+
+    def ieee_edit(self, bib, check):
+        """The one fix the check offers for bib with style=ieee, as (edit, text after it)."""
+        found = [f for f in self.check(bib, preamble=IEEE)['findings'] if f['id'] == check]
+        self.assertEqual(len(found), 1, found)
+        edit = found[0].get('edit')
+        if not edit:
+            return None, bib
+        return edit, self.browser.evaluate('api.applyFixes(' + json.dumps(bib) + ', ' + json.dumps([edit]) + ').text')
+
+    def test_ieee_style_comes_from_preamble_or_metadata(self):
+        for metadata in ('citation-style = ieee,', 'citation-style = {ieee}', '\\thesissetup{\n  citation-style=IEEE, % or apa\n}'):
+            with self.subTest(metadata=metadata):
+                report = self.check(ARTICLE, metadata=metadata)
+                self.assertEqual((report['style'], report['styleSource']), ('ieee', 'metadata'))
+                self.assertIn('ieeeMonth', {f['id'] for f in report['findings']})
+        self.assertEqual(self.check(ARTICLE, metadata='% citation-style = ieee')['style'], 'numeric')
+        self.assertEqual(self.check(ARTICLE, preamble='citation-style = ieee')['style'], 'ieee')
+        # A biblatex style in preamble.tex comes first.
+        report = self.check(ARTICLE, preamble=NUMERIC, metadata='citation-style = ieee')
+        self.assertEqual((report['style'], report['styleSource']), ('numeric', 'preamble'))
+        self.assertEqual(self.check(ARTICLE)['styleSource'], 'default')
+        self.assertEqual(self.check(ARTICLE, preamble=IEEE)['ieee']['version'], 'V 3.28.2025')
+        self.assertIsNone(self.check(ARTICLE, preamble=NUMERIC)['ieee'])
+
+    def test_ieee_abbreviates_journal_and_conference_names(self):
+        cases = [
+            ('IEEE Transactions on Antennas and Propagation', 'IEEE Trans. Antennas Propag.'),
+            ('Journal of Applied Physics', 'J. Appl. Phys.'),
+            ('Proceedings of the IEEE', 'Proc. IEEE'),
+            ('The Journal of Chemical Physics', 'J. Chem. Phys.'),
+            ('{IEEE} Journal of Selected Topics in Signal Processing', '{IEEE} J. Sel. Topics Signal Process.'),
+            ('International Journal of Heat \\& Mass Transfer', 'Int. J. Heat Mass Transfer'),
+        ]
+        for full, short in cases:
+            with self.subTest(journal=full):
+                bib = ARTICLE.replace('Example Journal', full)[:-1] + ', month={3}, doi={10.1234/x}}'
+                edit, text = self.ieee_edit(bib, 'ieeeJournal')
+                self.assertIn('journaltitle={' + short + '}', text)
+                self.assertNotIn('ieeeJournal', self.ieee(text))
+                self.assertEqual(next(f for f in self.check(bib, preamble=IEEE)['findings'] if f['id'] == 'ieeeJournal')['severity'], 'wrong')
+        for name in ('Nature', 'IEEE Trans. Antennas Propag.', 'J. Appl. Phys.', 'Physical Rev. B'):
+            with self.subTest(journal=name):
+                self.assertNotIn('ieeeJournal', self.ieee(ARTICLE.replace('Example Journal', name)))
+        self.assertNotIn('ieeeJournal', self.ids(ARTICLE.replace('Example Journal', 'Journal of Applied Physics'), preamble=NUMERIC))
+        paper = '@inproceedings{k, author={A B}, title={T}, booktitle={Proceedings of the 2019 IEEE International Conference on Robotics and Automation (ICRA)}, date={2019}, pages={1--2}, doi={10.1234/x}}'
+        edit, text = self.ieee_edit(paper, 'ieeeConference')
+        self.assertIn('booktitle={Proc. 2019 IEEE Int. Conf. Robot. Automat. (ICRA)}', text)
+        self.assertEqual(self.ieee(text), set())
+        self.assertIn('ieeeConference', self.ieee(BOOK[:-1] + ', eventtitle={Annual Symposium on Example Methods}}'))
+
+    def test_ieee_month_and_article_numbers(self):
+        self.assertIn('ieeeMonth', self.ieee(ARTICLE))
+        for field in ('month={6}', 'month=jun', 'date={2024-06}'):
+            with self.subTest(field=field):
+                bib = ARTICLE.replace('date={2024}', field if field.startswith('date') else 'date={2024}, ' + field)
+                self.assertNotIn('ieeeMonth', self.ieee(bib))
+        self.assertNotIn('ieeeMonth', self.ieee(BOOK))
+        self.assertNotIn('ieeeMonth', self.ids(ARTICLE, preamble=NUMERIC))
+        # An unreadable month keeps its own point and fix.
+        edit, text = self.ieee_edit(ARTICLE[:-1] + ', month={June}}', 'month')
+        self.assertIn('month={6}', text)
+        number = ARTICLE.replace(', pages={1--9}', ', number={104123}')[:-1] + ', month={6}}'
+        edit, text = self.ieee_edit(number, 'ieeeArticleNumber')
+        self.assertIn('eid={104123}', text)
+        self.assertNotIn('number=', text)
+        self.assertNotIn('ieeeArticleNumber', self.ieee(ARTICLE[:-1] + ', number={3}}'))
+        edit, text = self.ieee_edit(ARTICLE.replace('1--9', '104123'), 'ieeePages')
+        self.assertIn('eid={104123}', text)
+        self.assertEqual(next(f for f in self.check(ARTICLE.replace('1--9', '104123'), preamble=IEEE)['findings'] if f['id'] == 'ieeePages')['severity'], 'advice')
+        # Exported article-number fields never print, in any style.
+        for field in ('articleno', 'article-number'):
+            with self.subTest(field=field):
+                bib = ARTICLE.replace(', pages={1--9}', ', ' + field + '={14}')
+                found = [f for f in self.check(bib)['findings'] if f['id'] == 'articleNumber']
+                self.assertEqual(len(found), 1)
+                self.assertIn('eid={14}', self.browser.evaluate('api.applyFixes(' + json.dumps(bib) + ', ' + json.dumps([found[0]['edit']]) + ').text'))
+
+    def test_ieee_conference_papers_have_no_publisher_or_name_series(self):
+        paper = """@inproceedings{k,
+  author = {A B},
+  title = {T},
+  booktitle = {Proc. IEEE Int. Conf. Commun.},
+  series = {ICC '20},
+  publisher = {IEEE},
+  organization = {Example Society},
+  pages = {1--2},
+  date = {2020},
+  doi = {10.1234/x}
+}"""
+        self.assertEqual(self.ieee(paper), {'ieeePublisher', 'ieeeSeries'})
+        fixes, text = self.fixed(paper, preamble=IEEE)
+        self.assertEqual(len(fixes), 3)
+        self.assertEqual(text, paper.replace("  series = {ICC '20},\n  publisher = {IEEE},\n  organization = {Example Society},\n", ''))
+        for series in ("CHI '20", 'MobiCom ’19', 'ICSE 2021'):
+            with self.subTest(series=series):
+                self.assertIn('ieeeSeries', self.ieee(paper.replace("ICC '20", series)))
+        lncs = paper.replace("ICC '20", 'Lecture Notes in Computer Science')
+        self.assertIn('ieeeSeriesTitle', self.ieee(lncs))
+        self.assertIsNone(self.ieee_edit(lncs, 'ieeeSeriesTitle')[0])
+        # A book series is part of IEEE's book format.
+        self.assertFalse({'ieeeSeries', 'ieeeSeriesTitle'} & self.ieee(BOOK[:-1] + ', location={Troy, NY, USA}, series={Applied Mathematics Series}}'))
+
+    def test_ieee_url_next_to_a_doi_and_access_dates_alone(self):
+        article = ARTICLE.replace('2024', '2024-06').replace('Example Journal', 'J. Example')[:-1] + ',\n  doi={10.1234/x},\n  url={https://example.org/a},\n  urldate={2024-01-02}\n}'
+        edit, text = self.ieee_edit(article, 'ieeeUrl')
+        self.assertEqual(edit['after'], '(removed)')
+        self.assertTrue(text.endswith('doi={10.1234/x}\n}'), text)
+        self.assertEqual(self.ieee(text), set())
+        self.assertNotIn('ieeeUrl', self.ieee('@online{k, title={T}, url={https://a.org}, urldate={2024-01-02}, doi={10.1234/x}}'))
+        self.assertNotIn('ieeeUrl', self.ids(article, preamble=NUMERIC))
+        # An access date with no url prints alone, in any style.
+        alone = BOOK[:-1] + ', doi={10.1234/x}, urldate={2024-01-02}}'
+        found = [f for f in self.check(alone)['findings'] if f['id'] == 'urldateAlone']
+        self.assertEqual([f['severity'] for f in found], ['wrong'])
+        fixes, text = self.fixed(alone)
+        self.assertEqual(text, BOOK[:-1] + ', doi={10.1234/x}}')
+        self.assertNotIn('urldateAlone', self.ids(BOOK[:-1] + ', note={https://a.org}, urldate={2024-01-02}}'))
+
+    def test_ieee_books_give_a_city_with_usa(self):
+        self.assertIn('ieeeLocation', self.ieee(BOOK))
+        self.assertNotIn('ieeeLocation', self.ids(BOOK, preamble=NUMERIC))
+        for place in ('London, U.K.', 'Troy, NY, USA', 'Berlin, Germany'):
+            with self.subTest(place=place):
+                self.assertFalse({'ieeeLocation', 'ieeeUsa'} & self.ieee(BOOK[:-1] + ', location={' + place + '}}'))
+        edit, text = self.ieee_edit(BOOK[:-1] + ', address={Hoboken, NJ}}', 'ieeeUsa')
+        self.assertIn('address={Hoboken, NJ, USA}', text)
+        self.assertEqual(self.ieee(text), set())
+
+    def test_ieee_preprints_and_published_versions(self):
+        scholar = '@article{k, title={A preprint}, author={A B}, journal={arXiv preprint arXiv:2001.00001}, year={2020}}'
+        edit, text = self.ieee_edit(scholar, 'ieeePreprint')
+        self.assertEqual(text, '@unpublished{k, title={A preprint}, author={A B}, eprint={2001.00001}, eprinttype={arxiv}, year={2020}}')
+        self.assertFalse(self.ieee(text) & {'ieeePreprint', 'ieeeMonth', 'ieeeJournal', 'recommended'})
+        dblp = '@article{k, title={A preprint}, author={A B}, journal={CoRR}, volume={abs/2001.00001}, year={2020}, eprint={2001.00001}, eprinttype={arXiv}}'
+        edit, text = self.ieee_edit(dblp, 'ieeePreprint')
+        self.assertEqual(text, '@unpublished{k, title={A preprint}, author={A B}, year={2020}, eprint={2001.00001}, eprinttype={arXiv}}')
+        for bib in ('@misc{k, title={A preprint}, author={A B}, year={2020}, eprint={2001.00001}, archivePrefix={arXiv}}',
+                    '@online{k, title={A preprint}, author={A B}, year={2020}, doi={10.48550/arXiv.2001.00001}}'):
+            with self.subTest(bib=bib):
+                edit, text = self.ieee_edit(bib, 'ieeePreprint')
+                self.assertTrue(text.startswith('@unpublished{k,'))
+                self.assertEqual(text[text.index(','):], bib[bib.index(','):])
+        self.assertNotIn('ieeePreprint', self.ieee('@unpublished{k, title={A preprint}, author={A B}, year={2020}, eprint={2001.00001}, eprinttype={arxiv}}'))
+        published = ARTICLE[:-1] + ', month={6}, doi={10.1234/x}, note={First published as arXiv:2001.00001}}'
+        edit, text = self.ieee_edit(published, 'ieeeArxivNote')
+        self.assertEqual(text, ARTICLE[:-1] + ', month={6}, doi={10.1234/x}}')
+        self.assertNotIn('ieeeArxivNote', self.ieee(ARTICLE[:-1] + ', note={In Spanish}}'))
+        eprint = ARTICLE[:-1] + ', month={6}, eprint={2001.00001}, eprinttype={arxiv}, eprintclass={cs.LG}}'
+        edit, text = self.ieee_edit(eprint, 'ieeeArxivEprint')
+        self.assertEqual(text, ARTICLE[:-1] + ', month={6}}')
+
+    def test_ieee_title_case_kept_by_braces(self):
+        for title in ('{An Example of Thin-Film Growth on Glass}', 'An {Example} of {Thin-Film} {Growth} on {Glass}'):
+            with self.subTest(title=title):
+                found = [f for f in self.check(ARTICLE.replace('{An example}', '{' + title + '}'), preamble=IEEE)['findings'] if f['id'] == 'ieeeTitleCase']
+                self.assertEqual([f['severity'] for f in found], ['advice'])
+                self.assertIn('Growth', found[0]['fix'])
+                self.assertNotIn('edit', found[0])
+        for title in ('An Example of Thin-Film Growth', '{Monte Carlo} methods in {Python}', '{NASA} and the {ESA} {GPS}', '\\emph{Some Words In Here} again'):
+            with self.subTest(title=title):
+                self.assertNotIn('ieeeTitleCase', self.ieee(ARTICLE.replace('{An example}', '{' + title + '}')))
+        self.assertNotIn('ieeeTitleCase', self.ids(ARTICLE.replace('{An example}', '{{An Example Of Growth}}'), preamble=NUMERIC))
+
+    def test_author_lists_follow_the_style_count(self):
+        names = lambda n: ' and '.join('Person{} Example'.format(chr(65 + i)) for i in range(n))
+        article = lambda authors: ARTICLE.replace('Alice Smith', authors)[:-1] + ', month={6}}'
+        self.assertIn('others', self.ieee(article('Alice Smith and Bob Jones and others')))
+        self.assertIn('others', self.ieee(article(names(6) + ' and others')))
+        self.assertNotIn('others', self.ieee(article('Alice Smith and others')))
+        self.assertNotIn('others', self.ids(article('Alice Smith and Bob Jones and others'), preamble=NUMERIC))
+        self.assertFalse({'others', 'nameCount'} & self.ieee(article(names(7))))
+        found = [f for f in self.check(article(names(7)), preamble=r'\usepackage[style=ieee,maxbibnames=99]{biblatex}')['findings'] if f['id'] == 'nameCount']
+        self.assertEqual(len(found), 1)
+        self.assertIn('six', found[0]['fix'])
+        self.assertIn('nameCount', self.ids(article(names(3)), preamble=IEEE + r'\ExecuteBibliographyOptions{maxnames=2}'))
+        acs = r'\usepackage[style=chem-acs]{biblatex}'
+        self.assertIn('nameCount', self.ids(article(names(16)), preamble=acs))
+        self.assertNotIn('nameCount', self.ids(article(names(12)), preamble=acs))
+        self.assertNotIn('nameCount', self.ids(article(names(16)), preamble=r'\usepackage[style=chem-acs,maxbibnames=10,minbibnames=10]{biblatex}'))
+        self.assertIn('maxbibnames=10', next(f['fix'] for f in self.check(article(names(16)), preamble=acs)['findings'] if f['id'] == 'nameCount'))
+        apa = r'\usepackage[style=apa]{biblatex}'
+        self.assertNotIn('nameCount', self.ids(article(names(21)), preamble=apa))
+        self.assertIn('nameCount', self.ids(article(names(21)), preamble=r'\usepackage[style=apa,maxbibnames=99]{biblatex}'))
+        self.assertNotIn('nameCount', self.ids(article(names(30)), preamble=NUMERIC))
+
+    def test_ieee_fixes_never_change_authors_titles_or_keys(self):
+        library = '\n'.join((FIXTURE_DIR / (name + '.bib')).read_text(encoding='utf-8') for name in IEEE_FIXTURES)
+        text = library
+        for _ in range(5):
+            report = self.check(text, preamble=IEEE)
+            result = self.browser.evaluate('api.applyFixes(' + json.dumps(text) + ', ' + json.dumps([f['edit'] for f in report['findings'] if f.get('edit')]) + ')')
+            if not result['applied']:
+                break
+            self.assertEqual(len(result['done']), result['applied'])
+            text = result['text']
+        before = self.browser.evaluate('api.parseBib(' + json.dumps(library) + ')')
+        after = self.browser.evaluate('api.parseBib(' + json.dumps(text) + ')')
+        self.assertEqual(after['errors'], [])
+        self.assertEqual([e['key'] for e in after['entries']], [e['key'] for e in before['entries']])
+        for old, new in zip(before['entries'], after['entries']):
+            for field in ('author', 'title', 'editor'):
+                self.assertEqual(old['fields'].get(field), new['fields'].get(field))
+        left = {f['id'] for f in self.check(text, preamble=IEEE)['findings']}
+        self.assertFalse(left & {'ieeeJournal', 'ieeeConference', 'ieeePublisher', 'ieeeSeries', 'ieeeUrl', 'ieeeUsa',
+                                 'ieeePreprint', 'articleNumber', 'urldateAlone', 'month', 'doi', 'language'}, left)
 
     def test_later_visibility_options_win(self):
         bib = BOOK[:-1] + ', doi={10.1234/x}}'
@@ -673,6 +907,48 @@ class PageControls(unittest.TestCase):
         self.js("const box = document.querySelector('[data-every]'); box.checked = true; box.dispatchEvent(new Event('input')); true")
         self.run_check()
         self.assertIn('Escape', self.text())
+
+    def test_ieee_from_metadata_review_changes_and_copy(self):
+        bib = ARTICLE.replace('Example Journal', 'Journal of Applied Physics')[:-1] + ', month={June}}'
+        self.choose([('references.bib', bib), ('metadata.tex', '\\thesissetup{\n  citation-style = ieee,\n}'), ('chapter.tex', r'\cite{key}')])
+        self.run_check()
+        self.assertIn('style: ieee', self.text())
+        self.assertIn('citation-style setting in metadata.tex', self.text())
+        self.assertIn('IEEE Reference Guide', self.text())
+        self.assertTrue(self.js("document.querySelector('[data-results] a[href*=\"ieeeauthorcenter\"]') !== null"))
+        # metadata.tex is a setting, not a chapter: the citation in chapter.tex still counts.
+        self.assertNotIn('metadata.tex, line', self.text())
+        self.js("document.querySelector('[data-fix-all]').click(); true")
+        box = self.js("document.querySelector('[data-bib]').value")
+        self.assertIn('journaltitle={J. Appl. Phys.}', box)
+        self.assertIn('month={6}', box)
+        changes = self.js("[...document.querySelectorAll('[data-changes] li')].map(li => li.textContent)")
+        self.assertEqual(len(changes), 2)
+        self.assertTrue(all(c.startswith('key: ') for c in changes))
+        self.assertIn('journaltitle = {Journal of Applied Physics} became journaltitle = {J. Appl. Phys.}', ' '.join(changes))
+        self.assertIn('Review the 2 changes', self.text())
+        copied = self.js("""new Promise(resolve => {
+            Object.defineProperty(navigator, 'clipboard', {value: {writeText: text => { resolve(text); return Promise.resolve(); }}, configurable: true});
+            document.querySelector('[data-copy]').click();
+        })""")
+        self.assertEqual(copied, box)
+        self.wait("/Copied the corrected text/.test(document.querySelector('[role=status]').textContent)")
+        self.js("document.querySelector('[data-undo]').click(); true")
+        self.assertFalse(self.js("Boolean(document.querySelector('[data-changes]'))"))
+        self.js("document.querySelector('[data-clear]').click(); true")
+        self.paste(bib)
+        self.run_check()
+        self.assertIn('style: numeric', self.text())
+
+    def test_copy_without_clipboard_selects_the_text(self):
+        self.paste(BOOK.replace('An example', 'A & B'))
+        self.run_check()
+        self.js("document.querySelector('[data-fix-all]').click(); true")
+        self.js("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); document.querySelector('[data-copy]').click(); true")
+        self.wait("/is selected/.test(document.querySelector('[role=status]').textContent)")
+        self.assertTrue(self.js("document.activeElement === document.querySelector('[data-bib]')"))
+        self.assertEqual(self.js("(b => b.selectionEnd - b.selectionStart)(document.querySelector('[data-bib]'))"),
+                         len(self.js("document.querySelector('[data-bib]').value")))
 
     def test_javascript_disabled_leaves_checklist_route(self):
         self.browser.call('Emulation.setScriptExecutionDisabled', value=True)
