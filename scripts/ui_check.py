@@ -221,6 +221,13 @@ function details(win, doc, add) {
   if (actions.length > 1 && Math.max(...lefts) - Math.min(...lefts) > 1) {
     note("action buttons do not share a column: " + actions.map(describe).join(" / "));
   }
+  // A sticky column that scrolls uses the whole screen once stuck: the same gap above and below.
+  for (const col of doc.querySelectorAll(".guide-sidebar, .page-toc-wide")) {
+    const cs = win.getComputedStyle(col);
+    if (cs.position !== "sticky" || cs.maxHeight === "none" || !shown(col, cs)) continue;
+    const top = parseFloat(cs.top), room = win.innerHeight - top - parseFloat(cs.maxHeight);
+    if (Math.abs(room - top) > 1) note("sticky column ends " + Math.round(room) + " px above the screen bottom, not " + top + " px like its top (use --sticky-gap): " + describe(col));
+  }
   // In short labels ("You'll:", "You need:") fit their column on one line.
   for (const label of doc.querySelectorAll(".in-short li > strong:first-child")) {
     const ls = win.getComputedStyle(label);
