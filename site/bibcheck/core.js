@@ -24,7 +24,8 @@ export const RULES = {
     capitals: ['check-references.html#checklist-capitals', 'Checklist: capitals'],
     exists: ['citations.html#if-you-cant-use-zotero-paste-an-entry-by-hand', 'Where entries should come from'],
     exported: ['check-references.html#checklist-export', 'Checklist: export leftovers'],
-    ieee: ['check-references.html#checklist-ieee', 'Checklist: IEEE references']
+    ieee: ['check-references.html#checklist-ieee', 'Checklist: IEEE references'],
+    list: ['check-references.html#checklist-pasted-list', 'Checklist: a pasted reference list']
   },
   monthNames: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
   // A value that holds a link keeps its characters; escaping would break it.
@@ -161,6 +162,39 @@ export const RULES = {
   titleFields: ['title', 'subtitle', 'booktitle'],
   verbatimFields: ['url', 'doi', 'file', 'eprint', 'crossref', 'xref', 'xdata', 'related', 'entryset', 'ids'],
   ignoredFields: ['abstract', 'keywords', 'file', 'annote'],
+  // A pasted reference list (list.js): text copied from a PDF or a Word
+  // document, checked with text heuristics. IEEE checks follow RULES.ieee
+  // and the IEEE Reference Guide sections named in each fix; the universal
+  // checks (access dates, numbering, repeats) run for every style.
+  list: {
+    // Lines that are not part of a reference: page numbers and running heads.
+    pageNumber: '^(?:\\d{1,4}|(?=[ivxlc]+$)c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3}))$',
+    heads: '^(?:references|bibliography|works cited|literature cited|reference list|cited references)(?:\\s*\\(continued\\))?$',
+    // How a month prints in an IEEE reference, as biblatex-ieee prints it
+    // (ieee.bbx: Jun., Jul., Sep.).
+    // TODO(verify): compare June, July, and September with the month list in
+    // the IEEE Reference Guide (V 3.28.2025), Useful Abbreviations. Until then
+    // a written-out June or July, and Sept., are not flagged.
+    ieeeMonths: ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'],
+    spelledOut: ['january', 'february', 'march', 'april', 'august', 'september', 'october', 'november', 'december'],
+    // Words that start an access date in any style (manual §3.4 p. 34).
+    accessWords: '\\b(?:accessed|retrieved|visited|viewed|consulted|last checked)\\b',
+    // Publishers named after a conference paper. Definite: a publishing
+    // house. Unsure: a society that is also part of many conference names.
+    publishers: ['IEEE Press', 'ACM Press', 'IEEE Computer Society Press', 'Curran Associates', 'Curran Associates, Inc.', 'Curran Associates Inc.',
+      'Springer', 'Springer Nature', 'Springer International Publishing', 'Springer-Verlag', 'Springer Berlin Heidelberg', 'Elsevier',
+      'Morgan Kaufmann', 'Omnipress', 'AAAI Press', 'PMLR', 'OpenReview.net', 'Association for Computing Machinery', 'MIT Press'],
+    sponsors: ['IEEE', 'ACM', 'SPIE', 'ISCA', 'IFAC', 'USENIX Association'],
+    // Words that mark a book's publisher when no city is given.
+    bookPublisher: '\\b(?:Press|Publishers?|Publishing|Wiley|Springer|Elsevier|Pearson|McGraw-Hill|Prentice[- ]Hall|Addison-Wesley|CRC|O[\'’]Reilly|Artech House|Cengage|Routledge|Academic)\\b',
+    // A conference paper's entry: "in Proc. ..." or a conference word after "in".
+    conferenceWords: '\\b(?:Proc\\.|Proceedings|Conf\\.|Conference|Symp\\.|Symposium|Workshop|Congress|Colloquium|Summit|Meeting)',
+    // Not a journal, conference paper, book, or web page: generic checks only.
+    otherTypes: '\\b(?:Ph\\.\\s?D\\.|M\\.\\s?S\\.|dissertation|thesis|Tech\\.\\s*Rep\\.|technical report|white paper|patent|standard|datasheet)\\b',
+    // Shown with every result: what a text check cannot see.
+    notChecked: 'Not checked: abbreviations that are not in IEEE’s list of common abbreviations, author name forms (initials, order, spelling), italics, the order of the parts within a reference, and whether the details match the source.',
+    notCheckedOther: 'Not checked: anything particular to your style, such as name forms, capitals, italics, abbreviations, or punctuation, and whether the details match the source.'
+  },
   checks: {
     syntax: {severity: 'break', guide: 'entry', fix: 'Check commas, quotes, and balanced braces here. Details: {detail}.'},
     empty: {severity: 'break', guide: 'entry', fix: 'Paste at least one complete entry from references.bib.'},
@@ -223,7 +257,37 @@ export const RULES = {
     ieeePreprint: {severity: 'wrong', guide: 'ieee', fix: 'IEEE cites a preprint as: Author, “Title,” year, arXiv number (IEEE Reference Guide: Unpublished). Use @unpublished with eprint = {the arXiv number} and eprinttype = {arxiv}. If the work has since been published, cite the published version instead.'},
     ieeeArxivNote: {severity: 'wrong', guide: 'ieee', fix: 'Once a work is published, IEEE cites the published version, not the arXiv version (IEEE Reference Guide: Periodicals). Remove this note about the preprint.'},
     ieeeArxivEprint: {severity: 'advice', guide: 'ieee', fix: 'This published work also prints its arXiv number. IEEE cites the published version, not the arXiv version (IEEE Reference Guide: Periodicals). Remove the eprint fields unless your advisor wants both.'},
-    ieeeTitleCase: {severity: 'advice', guide: 'ieee', fix: 'Braces keep the capitals of {detail}, so this title prints in Title Case. The IEEE Reference Guide’s examples give titles of articles and papers in sentence case, which the ieee style makes from unbraced words. Keep braces only around proper names and acronyms, such as {NASA}.'}
+    ieeeTitleCase: {severity: 'advice', guide: 'ieee', fix: 'Braces keep the capitals of {detail}, so this title prints in Title Case. The IEEE Reference Guide’s examples give titles of articles and papers in sentence case, which the ieee style makes from unbraced words. Keep braces only around proper names and acronyms, such as {NASA}.'},
+    // A pasted reference list (list.js). title: the one-line action, also the
+    // line of the copied checklist; many: the summary's name for the point.
+    listEtAl: {severity: 'wrong', guide: 'list', title: 'List only the first author, then et al.', many: 'more than six authors listed', fix: 'IEEE lists every author up to six; with more, the first author and et al. (IEEE Reference Guide; OGE “Common STEM Citation Styles”). This entry lists {detail} authors.'},
+    listEtAlNames: {severity: 'wrong', guide: 'list', title: 'Keep only the first author before et al.', many: 'several names before et al.', fix: 'IEEE writes et al. only after the first author; with six or fewer authors it lists them all (IEEE Reference Guide; OGE “Common STEM Citation Styles”). Check the source for the number of authors.'},
+    listEtAlDot: {severity: 'wrong', guide: 'list', title: 'Write et al. with one period, after al', many: 'et al. spelled another way', fix: 'IEEE writes et al., with no period after et and one after al.'},
+    listMonth: {severity: 'wrong', guide: 'list', title: 'Abbreviate the month', many: 'months not abbreviated', fix: 'IEEE abbreviates months in references, such as Jan., Mar., and Dec.; May stays whole (IEEE Reference Guide: Periodicals; Useful Abbreviations).'},
+    listNumericDate: {severity: 'wrong', guide: 'list', title: 'Write the date with the month as a word', many: 'dates written in numbers', fix: 'IEEE writes a date as Abbrev. Month day, year, such as Accessed: Jan. 5, 2024 (IEEE Reference Guide: Websites). For a date with slashes, check which number is the month.'},
+    listNoMonth: {severity: 'wrong', guide: 'list', title: 'Add the month of the issue', many: 'journal articles with no month', fix: 'IEEE journal references give the month of the issue: ..., Abbrev. Month, year (IEEE Reference Guide: Periodicals). Take it from the article or the journal’s page; leave it out only if the source gives none.'},
+    listDoiUrl: {severity: 'wrong', guide: 'list', title: 'Write the DOI without the link', many: 'DOIs written as links', fix: 'IEEE prints a DOI as doi: 10.xxxx/xxxxx, not as a https://doi.org/ link and without [Online]. Available: (IEEE Reference Guide: Periodicals; Conferences and Conference Proceedings).'},
+    listDoiCase: {severity: 'advice', guide: 'list', title: 'Check: write doi: in lower case', many: 'DOI labels in capitals', fix: 'The IEEE Reference Guide’s examples write doi: in lower case, followed by the DOI.'},
+    listUrlDoi: {severity: 'wrong', guide: 'list', title: 'Remove the URL and keep the DOI', many: 'URLs next to a DOI', fix: 'IEEE’s formats for a journal article or conference paper with a DOI end with the DOI and have no URL (IEEE Reference Guide: Periodicals; Conferences and Conference Proceedings). If you keep the URL, it needs an access date (OGE manual §3.4 p. 34).'},
+    listAccess: {severity: 'wrong', guide: 'list', title: 'Add the date you accessed this URL', many: 'URLs with no access date', fix: 'OGE requires an access date for every URL, though not for a DOI, written the way your citation style writes it (OGE manual §3.4 p. 34).{detail}'},
+    listAccessWord: {severity: 'wrong', guide: 'list', title: 'Start the access date with a capital A', many: 'access dates not written Accessed:', fix: 'IEEE writes the access date as Accessed: Abbrev. Month day, year., with a capital A, before [Online]. Available: and the URL (IEEE Reference Guide: Websites).'},
+    listJournal: {severity: 'wrong', guide: 'list', title: 'Abbreviate the journal name', many: 'journal names not abbreviated', fix: 'IEEE abbreviates journal names with its list of common abbreviations and leaves out words such as of, the, and on (IEEE Reference Guide: Periodicals; Useful Abbreviations). Words not in the list stay as they are; compare the suggestion with the abbreviation the journal itself gives.'},
+    listConference: {severity: 'wrong', guide: 'list', title: 'Abbreviate the conference name', many: 'conference names not abbreviated', fix: 'IEEE writes in Proc. and abbreviates conference names with its list of common abbreviations, writes out the other words, and leaves out most articles and prepositions, such as of the and on (IEEE Reference Guide: Conferences and Conference Proceedings).'},
+    listPublisher: {severity: 'wrong', guide: 'list', title: 'Remove the publisher', many: 'conference papers with a publisher', fix: 'IEEE conference references have no publisher or sponsoring organization (IEEE Reference Guide: Conferences and Conference Proceedings). Remove {detail}, and the publisher’s city if it is not where the conference met.'},
+    listSponsor: {severity: 'advice', guide: 'list', title: 'Check: remove the publisher or sponsor', many: 'conference papers that may name a publisher', fix: '{detail} after the conference name looks like a publisher or sponsor, which IEEE conference references leave out (IEEE Reference Guide: Conferences and Conference Proceedings). Keep it only if it is part of the conference name.'},
+    listLocation: {severity: 'wrong', guide: 'list', title: 'Add the publisher’s city', many: 'books with no city', fix: 'IEEE book references give the publisher’s city: City, ST, USA: Publisher, year, or City, Country: Publisher, year (IEEE Reference Guide: Books). Take it from the book’s title page.'},
+    listUsa: {severity: 'wrong', guide: 'list', title: 'Add USA after the state', many: 'U.S. places without USA', fix: 'For a place in the United States, IEEE writes USA after the city and state (IEEE Reference Guide: Books; Conferences and Conference Proceedings).'},
+    listSeries: {severity: 'wrong', guide: 'list', title: 'Remove the series', many: 'conference short names as a series', fix: 'This series only repeats the conference’s short name. IEEE conference references have a series only for a published series title (IEEE Reference Guide: Conferences and Conference Proceedings).'},
+    listPreprint: {severity: 'wrong', guide: 'list', title: 'Write the preprint as year, arXiv:number', many: 'preprints in another form', fix: 'IEEE cites a preprint as: Author, “Title,” year, arXiv number (IEEE Reference Guide: Unpublished). If the work has since been published, cite the published version instead.'},
+    listArxivNote: {severity: 'wrong', guide: 'list', title: 'Remove the arXiv details', many: 'published works with arXiv details', fix: 'Once a work is published, IEEE cites the published version, not the arXiv version, and adds no note about it (IEEE Reference Guide: Periodicals).'},
+    listArticleNumber: {severity: 'advice', guide: 'list', title: 'Check: this may be an article number', many: 'possible article numbers after pp.', fix: 'A single long number after pp. is usually an article number, which IEEE writes as Art. no. after the date, without pages (IEEE Reference Guide: Periodicals). Check the source.'},
+    listTitleCase: {severity: 'advice', guide: 'list', title: 'Check: write the title in sentence case', many: 'titles that may be in Title Case', fix: 'Most words of this title start with a capital. The IEEE Reference Guide’s examples give titles of articles and papers in sentence case: a capital only for the first word, proper names, and acronyms.'},
+    listNumberForm: {severity: 'wrong', guide: 'list', title: 'Number the references [1], [2], [3]', many: 'references not numbered in brackets', fix: 'IEEE numbers references in square brackets, in the order they are first cited (IEEE Reference Guide). In Word, change the list’s number format; in LaTeX, the ieee style does this.'},
+    listUnnumbered: {severity: 'wrong', guide: 'list', title: 'Number the references [1], [2], [3]', many: 'references not numbered', fix: 'No numbers were found at the start of the references. IEEE numbers them in square brackets, in the order they are first cited (IEEE Reference Guide). If your list is numbered, paste it with the numbers.'},
+    listGap: {severity: 'wrong', guide: 'list', title: 'Check the numbering: {detail} is missing before this entry', many: 'gaps in the numbering', fix: 'Numbered references count up without gaps, in the order they are first cited. If you pasted only part of the list, check that the gap is not just a missing line.'},
+    listRepeatNumber: {severity: 'wrong', guide: 'list', title: 'Renumber: {detail} is used twice', many: 'numbers used twice', fix: 'Each reference has its own number. Check the citations in your text after renumbering.'},
+    listOrder: {severity: 'wrong', guide: 'list', title: 'Check the numbering: {detail}', many: 'numbers out of order', fix: 'Numbered references count up in order, 1, 2, 3. Check the citations in your text after renumbering.'},
+    listRepeat: {severity: 'advice', guide: 'list', title: 'Check: the same reference as {detail}', many: 'references that may be listed twice', fix: 'This entry has the same title as another one. Keep one, cite it in both places, and renumber.'}
   }
 };
 

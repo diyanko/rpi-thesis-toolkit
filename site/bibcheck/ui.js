@@ -5,6 +5,7 @@
 const script = document.currentScript;
 if (!script) return;
 const {checkReferences, applyFixes, groupFindings, joinSources, splitSources, sourceLine, RULES} = await import(new URL('core.js', script.src));
+const {checkList, checklist} = await import(new URL('list.js', script.src));
 
 const root = document.querySelector('[data-bibcheck]');
 if (root) {
@@ -185,16 +186,19 @@ if (root) {
   }
   function jump(loc) {
     if (bib.value !== checked) { say('The text changed. Choose Check references again to update the results.'); return; }
-    // Put the start of the place near the top of the box, then select it.
-    bib.focus({preventScroll: true});
-    bib.setSelectionRange(loc.start, loc.start);
-    bib.scrollTop = Math.max(0, offsetTop(loc.start) - bib.clientHeight / 4);
-    bib.setSelectionRange(loc.start, loc.end, 'backward');
-    bib.scrollIntoView({block: 'nearest'});
+    select(bib, loc);
+  }
+  // Put the start of the place near the top of the box, then select it.
+  function select(box, loc) {
+    box.focus({preventScroll: true});
+    box.setSelectionRange(loc.start, loc.start);
+    box.scrollTop = Math.max(0, offsetTop(loc.start, box) - box.clientHeight / 4);
+    box.setSelectionRange(loc.start, loc.end, 'backward');
+    box.scrollIntoView({block: 'nearest'});
   }
   // The height of the text before offset, as the box wraps it: a hidden copy
   // with the same width and font.
-  function offsetTop(offset) {
+  function offsetTop(offset, bib) {
     const style = getComputedStyle(bib), copy = document.createElement('div');
     for (const name of ['font', 'letterSpacing', 'lineHeight', 'tabSize', 'paddingTop', 'paddingRight', 'paddingLeft', 'borderLeftWidth', 'borderRightWidth', 'boxSizing'])
       copy.style[name] = style[name];
@@ -526,6 +530,199 @@ if (root) {
       clearResults();
       say('Input changed. Choose Check references again to update the results.');
     });
+  }
+
+  // The second input: a reference list copied from a PDF or a Word
+  // document, for anyone without a .bib file. Text heuristics (list.js);
+  // the results name each entry by its number, with a copyable checklist.
+  const bibPanel = root.querySelector('[data-bib-input]'), listPanel = root.querySelector('[data-list-input]');
+  const list = root.querySelector('[data-list]'), listRun = root.querySelector('[data-list-run]');
+  let listReport = null, listChecked = null;
+  const EXAMPLE_LIST = `REFERENCES
+[1] A. Kumar, B. Singh, C. Wong, D. Ruiz, E. Okoye, F. Haas, and G. Ivanova, “Deep
+learning for example sensing,” IEEE Transactions on Geoscience and Remote Sens-
+ing, vol. 58, no. 4, pp. 2101–2115, April 2020.
+[2] W. Chen and A. Patel, “Thin-film growth at low temperature,” J. Example Mater.,
+vol. 12, no. 2, pp. 101–118, Mar. 2021, doi: https://doi.org/10.5555/jem.2021.012.
+[3] M. Garcia and J. Lee, “Learning to Grasp Unknown Objects With a Soft Gripper,” in
+Proceedings of the International Conference on Example Robotics, Boston, MA, 2019,
+pp. 101–108.
+[4] National Aeronautics and Space Administration. “Earth observatory data.” [Online].
+Available: https://example.org/earth-observatory/data
+12
+[5] H. Kim, “Graph methods for sparse sensing,” arXiv preprint arXiv:2001.01234, 2020.
+[6] J. Smith, Introduction to Example Systems, 3rd ed. Example Press, 2018.
+`;
+  const listStyle = () => root.querySelector('input[name=bibcheck-list-style]:checked')?.value || 'ieee';
+  function setMode(mode, quiet) {
+    bibPanel.hidden = mode !== 'bib';
+    listPanel.hidden = mode === 'bib';
+    revision++;
+    clearResults();
+    listReport = null;
+    if (!quiet) State.set(root, status, '', '');
+  }
+  for (const radio of root.querySelectorAll('input[name=bibcheck-mode]')) radio.addEventListener('change', () => setMode(radio.value));
+  function runList() {
+    if (State.busy && State.busy(listRun)) return;
+    revision++;
+    clearResults();
+    listReport = null;
+    if (!list.value.trim()) {
+      State.set(root, status, '', 'Paste your reference list in the box first, from the first reference to the last.');
+      list.focus();
+      return;
+    }
+    if (list.value.length > maxBytes) {
+      fail('Too much to check at once', 'Paste less than 5 MB of text: the reference list on its own.');
+      return;
+    }
+    State.set(root, status, 'working', 'Checking the list…', listRun);
+    const version = revision;
+    setTimeout(() => { if (version === revision) checkPasted(); }, 30);
+  }
+  function listSummary() {
+    const r = listReport, n = r.entries.length, whole = r.findings.some(f => f.entry === null);
+    if (!r.findings.length) return 'No problems found in ' + plural(n, 'reference', 'references') + '.';
+    const top = r.common[0];
+    return (r.flagged ? r.flagged + ' of ' + plural(n, 'reference needs', 'references need') + ' a look' : 'The list as a whole needs a look') +
+      (whole && r.flagged ? ', and so does the list as a whole' : '') + (top.count > 1 ? '; most common: ' + top.many + ' (' + top.count + ').' : '.');
+  }
+  function checkPasted() {
+    listReport = checkList(list.value, {style: listStyle()});
+    listChecked = list.value;
+    if (!listReport.entries.length) {
+      listReport = null;
+      fail('No references found', 'Paste the reference list as text, from the first reference to the last. A list numbered [1], [2], ... works best. What the check reads:',
+           '#paste-a-reference-list', 'Paste a reference list');
+      list.focus();
+      return;
+    }
+    drawList();
+    State.set(root, status, 'done', listSummary() + ' Nothing was uploaded.', listRun);
+    results.querySelector('h2').focus();
+  }
+  const preview = text => text.length > 60 ? text.slice(0, 60).replace(/\s+\S*$/, '') + '…' : text;
+  function listItem(f, parent) {
+    const li = node('li', undefined, parent, 'bibcheck-item');
+    node('strong', f.title, li);
+    li.append(': ');
+    node('span', f.fix, li);
+    if (!f.before && !f.after) return;
+    const change = node('div', undefined, li, 'bibcheck-change');
+    if (f.before) {
+      const now = node('p', undefined, change);
+      node('span', f.after ? 'Now' : 'In the list', now, 'bibcheck-change-label');
+      node('code', f.before, now);
+    }
+    if (f.after) {
+      const after = node('p', undefined, change);
+      node('span', 'Suggested', after, 'bibcheck-change-label');
+      node('code', f.after, after);
+    }
+  }
+  function drawList() {
+    const r = listReport;
+    results.replaceChildren();
+    const heading = node('h2', 'Reference list results', results);
+    heading.tabIndex = -1;
+    const first = r.entries[0].label, last = r.entries.at(-1).label;
+    node('p', 'Read ' + plural(r.entries.length, 'reference', 'references') + (r.form ? ', ' + first + ' to ' + last : '') + '. ' + listSummary(), results);
+    if (!r.form) {
+      node('p', 'No numbers such as [1] were found at the start of the references, so each ' + (r.paragraphs ? 'paragraph' : 'line') +
+        ' counts as one reference. If that split them wrongly, paste the list with its numbers.', results);
+    }
+    if (r.skipped.length) node('p', 'Left out, before the first number: “' + preview(r.skipped.join(' ')) + '”', results);
+    const note = node('p', undefined, results);
+    if (r.ieee) {
+      note.append('IEEE checks follow the ');
+      node('a', 'IEEE Reference Guide', note).href = r.ieee.url;
+      note.append(' (' + r.ieee.version + '). OGE checks every reference against the official guide. This page reads the pasted text only, so it can miss a problem or flag a reference that is right; points that start with Check are the least certain. ');
+    } else {
+      note.append('Only the checks for every style ran: an access date for each URL (OGE manual §3.4 p. 34), the numbering, and references listed twice. ');
+    }
+    note.append((r.ieee ? RULES.list.notChecked : RULES.list.notCheckedOther) + ' ');
+    node('a', 'What the check reads', note).href = '#paste-a-reference-list';
+    note.append('.');
+    if (!r.findings.length) {
+      node('p', 'Looks fine: these checks found nothing to flag. Still compare a few references with your style’s official guide.', results);
+      return;
+    }
+    const actions = node('p', undefined, results, 'tool-actions');
+    const copy = node('button', 'Copy as checklist', actions, 'button button-secondary');
+    copy.dataset.icon = 'copy';
+    copy.type = 'button';
+    copy.setAttribute('data-list-copy', '');
+    copy.addEventListener('click', copyChecklist);
+    const whole = r.findings.filter(f => f.entry === null);
+    if (whole.length) {
+      node('h3', 'The whole list', results);
+      const ul = node('ul', undefined, results);
+      for (const f of whole) listItem(f, ul);
+    }
+    for (const entry of r.entries.filter(e => e.findings.length)) {
+      const h = node('h3', undefined, results);
+      const button = node('button', entry.label, h, 'bibcheck-line');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Show ' + entry.label + ' in the box');
+      button.addEventListener('click', () => {
+        if (list.value !== listChecked) { State.set(root, status, '', 'The text changed. Choose Check the list again to update the results.'); return; }
+        select(list, entry);
+      });
+      h.append(' ' + preview(entry.text));
+      const ul = node('ul', undefined, results);
+      for (const f of entry.findings) listItem(f, ul);
+    }
+  }
+  // The checklist on the clipboard, or shown and selected for the keyboard.
+  async function copyChecklist() {
+    const text = checklist(listReport), count = listReport.findings.length;
+    try {
+      await navigator.clipboard.writeText(text);
+      State.set(root, status, 'done', 'Copied a checklist of ' + plural(count, 'point', 'points') + '. Paste it into a note and tick off each point as you fix it in your document.');
+    } catch {
+      let box = results.querySelector('[data-list-checklist]');
+      if (!box) {
+        box = node('pre', text, undefined, 'tool-output');
+        box.tabIndex = 0;
+        box.setAttribute('data-list-checklist', '');
+        box.setAttribute('aria-label', 'Checklist');
+        results.querySelector('[data-list-copy]').parentElement.after(box);
+      }
+      box.focus();
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      State.set(root, status, '', 'The checklist is selected below. Copy it with Ctrl+C (Cmd+C on a Mac).');
+    }
+  }
+  listRun.addEventListener('click', runList);
+  root.querySelector('[data-list-clear]').addEventListener('click', () => {
+    revision++;
+    list.value = '';
+    clearResults();
+    listReport = null;
+    State.set(root, status, '', 'Cleared. Nothing was saved.');
+    list.focus();
+  });
+  root.querySelector('[data-list-example]').addEventListener('click', () => {
+    list.value = EXAMPLE_LIST;
+    root.querySelector('input[name=bibcheck-list-style][value=ieee]').checked = true;
+    runList();
+  });
+  for (const input of [list, ...root.querySelectorAll('input[name=bibcheck-list-style]')]) {
+    input.addEventListener(input === list ? 'input' : 'change', () => {
+      revision++;
+      clearResults();
+      listReport = null;
+      if (list.value.trim()) State.set(root, status, '', 'Input changed. Choose Check the list again to update the results.');
+    });
+  }
+  // From another page: check-references.html#paste opens the second input.
+  if (location.hash === '#paste') {
+    root.querySelector('input[name=bibcheck-mode][value=list]').checked = true;
+    setMode('list', true);
   }
   root.hidden = false;
   const nojs = document.querySelector('[data-bibcheck-nojs]');
