@@ -314,9 +314,9 @@ citation keys, and image quality with the original. Without AI:
 
 | You want to change… | Edit | Notes |
 | --- | --- | --- |
-| Details shown on the title page | `metadata.tex` | Every setting is in the table below |
+| Details shown on the title page, and the citation style | `metadata.tex` | Every setting is in the table below |
 | Document order, chapters, optional sections | `main.tex` | References stay before appendices |
-| Packages and citation style | `preamble.tex` | Loaded after the class |
+| Packages and `.bib` files | `preamble.tex` | Loaded after the class and `metadata.tex` |
 | Formatting rules | `rpi-thesis.cls` | Avoid: [updating the class](update-your-thesis.md) overwrites edits. Check [the requirements map](project/requirements.md) first |
 
 Prefer the documented settings to extra layout packages: a changed paper
@@ -350,6 +350,8 @@ does a setting name the class does not know.
 | `copyright-page` | `true`, `false` (default) | Adds the optional copyright page (ii); read that part of the current OGE manual before choosing |
 | `list-of-tables` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a table caption (appendices included); `true` always prints it, `false` never |
 | `list-of-figures` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a figure caption (appendices included); `true` always prints it, `false` never |
+| `citation-style` | `ieee` (starter), `numeric`, `apa`, `chicago`, `acs`, `mla`, `custom` | The style your advisor or field expects ([choose a style](citations.md#change-the-citation-style)). `custom`: you load biblatex or natbib yourself in `preamble.tex` |
+| `separate-citation-brackets` | `true` (default), `false` | In numbered styles, each number in its own brackets, [1], [2], as OGE asks; `false` keeps the style's own [1, 2] |
 
 ### Math in the title
 
@@ -379,7 +381,7 @@ Other class commands:
   it right after `\chapter` (see
   [writing basics](writing.md#chapters-based-on-published-papers)).
 - `\thesisreferences`: the reference list, single-spaced, titled REFERENCES,
-  and listed in the contents (needs biblatex, which `preamble.tex` loads).
+  and listed in the contents (needs biblatex, which `citation-style` loads).
 - `\referencesname`: the reference list's title; change it with
   `\renewcommand{\referencesname}{...}` in `preamble.tex`.
 - `\appendicesname`: the APPENDICES line the contents shows before the first

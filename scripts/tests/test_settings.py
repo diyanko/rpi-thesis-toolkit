@@ -49,7 +49,9 @@ def png_fixture():
 class Schema(unittest.TestCase):
     def test_guide_table_and_class_share_schema(self):
         data = settings.load()
-        self.assertEqual(len(data["keys"]), 11)
+        self.assertEqual(len(data["keys"]), 13)
+        self.assertEqual(data["keys"]["citation-style"]["starter"], "ieee")
+        self.assertNotIn("default", data["keys"]["citation-style"])
         self.assertEqual(data["chairRoles"], ["Chair", "Co-Chair"])
         self.assertIn("| `degree-name` |", data["table"])
         self.assertEqual(json.loads(settings.javascript(data).split("export default ")[1][:-2]), data)
@@ -162,6 +164,7 @@ class Browser(unittest.TestCase):
                                      ("degree-name", " ", "Missing degree in metadata.tex"),
                                      ("list-of-tables", "True", 'Unknown list-of-tables choice "True"'),
                                      ("list-of-figures", "yes", 'Unknown list-of-figures choice "yes"'),
+                                     ("citation-style", "IEEE", 'Unknown citation style "IEEE"'),
                                      ("Title", "a title", 'Unknown setting "Title"'),
                                      ("toString", "value", 'Unknown setting "toString"')):
             with self.subTest(key=key, value=value):
@@ -266,7 +269,7 @@ class Browser(unittest.TestCase):
             self.assertTrue(self.browser.evaluate("document.querySelector('[data-settings-builder]').hidden"))
             self.assertFalse(self.browser.evaluate("document.querySelector('[data-settings-nojs]').hidden"))
             self.assertIn("engineering-doctorate", self.browser.evaluate("document.querySelector('table').textContent"))
-            self.assertEqual(self.browser.evaluate("document.querySelector('table').rows.length"), 12)
+            self.assertEqual(self.browser.evaluate("document.querySelector('table').rows.length"), 14)
         finally:
             self.browser.call("Emulation.setScriptExecutionDisabled", value=False)
             self.browser.open(self.server.url + "/guide/settings-builder.html?js")
@@ -287,6 +290,8 @@ class Browser(unittest.TestCase):
         }})()""")
         self.assertFalse(result["disabled"])
         self.assertIn('<script>', result["output"])
+        # The form starts from the starter's citation style, so a copied block keeps it.
+        self.assertIn("citation-style = {ieee},", result["output"])
         self.assertFalse(self.browser.evaluate("!!window.alerted"))
         self.browser.evaluate("Object.defineProperty(navigator, 'clipboard', {value:{writeText:async()=>{throw Error('denied')}}}); document.querySelector('[data-settings-copy]').click()")
         self.assertEqual(self.browser.evaluate("document.querySelector('[data-settings-status]').textContent"), "Select and copy the block below.")
@@ -335,6 +340,8 @@ class Browser(unittest.TestCase):
           return {{found, again: core.generate(found.settings, found.committee, schema)}};
         }})()""")
         self.assertEqual(found["found"]["settings"]["degree"], "doctoral")
+        self.assertEqual(found["found"]["settings"]["citation-style"], "ieee")
+        self.assertIn("  citation-style = {ieee},\n", found["again"]["text"])
         self.assertEqual([m["role"] for m in found["found"]["committee"]], ["Chair", "", ""])
         self.assertEqual(found["again"]["errors"], [])
         tricky = (r"\thesissetup{ title = {With \texorpdfstring{$\alpha$}{alpha} and 50\%}, author = {A.~B {Doe}},"

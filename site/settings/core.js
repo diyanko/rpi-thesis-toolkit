@@ -66,8 +66,11 @@ export function generate(settings, committee, schema, kept = {}) {
   const path = keeps("seal-file") ? undefined : settings["seal-file"]?.replace(/\\/g, "/");
   const encodedPath = path === undefined ? undefined : escapePath(path);
   const expandPath = path !== encodedPath;
-  const lines = Object.keys(schema.keys).filter(key => key in settings || keeps(key)).map(key => {
-    const value = keeps(key) ? kept[key] : key === "seal-file" ? encodedPath : escapeText(settings[key]);
+  // A setting the starter's metadata.tex has (citation-style) is always written,
+  // so the copied block can replace the starter's whole block.
+  const lines = Object.keys(schema.keys).filter(key => key in settings || keeps(key) || "starter" in schema.keys[key]).map(key => {
+    const value = keeps(key) ? kept[key] : key === "seal-file" ? encodedPath
+      : escapeText(key in settings ? settings[key] : schema.keys[key].starter);
     return [key, `  ${key} = {${value}},`];
   });
   let setup;

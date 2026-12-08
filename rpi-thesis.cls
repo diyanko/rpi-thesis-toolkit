@@ -118,12 +118,12 @@
 \counterwithout{footnote}{chapter}
 % URLs in the text font: one font throughout (OGE checklist).
 \urlstyle{same}
-% Reference lists (biblatex, loaded in preamble.tex): one blank line between
-% entries, single-spaced inside them (manual 2.1, p. 16), left-aligned, and long
-% URLs wrap inside the margins. Set right after the preamble line that loads
-% biblatex, so a student's own setting on a later line still wins. When another
-% package loads biblatex (biblatex-chicago does, then sets its own spacing),
-% wait until that package has finished.
+% Reference lists (biblatex, loaded for citation-style or in preamble.tex):
+% one blank line between entries, single-spaced inside them (manual 2.1,
+% p. 16), left-aligned, and long URLs wrap inside the margins. Set right
+% after biblatex loads, so a student's own setting on a later line still
+% wins. When another package loads biblatex (biblatex-chicago does, then sets
+% its own spacing), wait until that package has finished.
 \def\rpi@bibdefaults{%
   \setlength{\bibitemsep}{\baselineskip}%
   \setcounter{biburlnumpenalty}{9000}%
@@ -162,6 +162,213 @@
   \appto\@openbib@code{\itemsep\baselineskip\parsep\z@}}% report's own list
 \AtEndPreamble{\@ifpackageloaded{biblatex}{\appto\bibsetup{\raggedright}}
   {\AtBeginEnvironment{thebibliography}{\rpi@thebibliography}}}
+
+% Citation style (setting citation-style in metadata.tex, section 10). The
+% student chooses the style (manual 3.2, pp. 32-34); the starter presets
+% ieee. For each value the class loads biblatex with Biber, then that style's
+% settings below, so a student's own \ExecuteBibliographyOptions,
+% \DeclareSourcemap, or format in preamble.tex, read later, still wins. With
+% custom, or with no citation-style at all (projects made before the
+% setting), the class loads nothing: a biblatex or natbib line in
+% preamble.tex decides, as before.
+\ExplSyntaxOn
+\tl_new:N \g_rpi_cite_tl                % the setting; empty if never set
+\tl_new:N \g_rpi_cite_done_tl           % the value already acted on
+\bool_new:N \g_rpi_cite_brackets_bool   % separate-citation-brackets
+% Called by \thesissetup after reading its settings.
+\cs_new_protected:Npn \rpi_cite_load:
+  {
+    \tl_if_empty:NF \g_rpi_cite_tl
+      {
+        \tl_if_empty:NTF \g_rpi_cite_done_tl
+          {
+            \tl_gset_eq:NN \g_rpi_cite_done_tl \g_rpi_cite_tl
+            \str_if_eq:VnF \g_rpi_cite_tl { custom }
+              {
+                \IfPackageLoadedTF { biblatex } { \rpi_cite_unused:n { biblatex } }
+                  {
+                    \IfPackageLoadedTF { natbib } { \rpi_cite_unused:n { natbib } }
+                      { \use:c { rpi@cite@ \g_rpi_cite_tl } }
+                  }
+              }
+          }
+          {
+            \tl_if_eq:NNF \g_rpi_cite_tl \g_rpi_cite_done_tl
+              {
+                \ClassError{rpi-thesis}{citation-style~is~set~twice~in~
+                    metadata.tex:~\tl_to_str:N \g_rpi_cite_done_tl\c_space_tl
+                    and~\tl_to_str:N \g_rpi_cite_tl}
+                  {Keep~one~citation-style~line~in~metadata.tex.}
+              }
+          }
+      }
+  }
+% An older preamble.tex loads biblatex (or natbib) before metadata.tex is read.
+\cs_new_protected:Npn \rpi_cite_unused:n #1
+  {
+    \ClassWarningNoLine{rpi-thesis}{citation-style~=~\tl_to_str:N \g_rpi_cite_tl
+      \c_space_tl in~metadata.tex~is~not~used:~preamble.tex~already~loads~#1,~
+      and~that~line~decides~the~citation~style.~To~use~the~setting,~delete~
+      the~line~that~loads~#1~from~preamble.tex.~To~keep~your~own~line,~
+      write~citation-style~=~custom}
+  }
+\AddToHook{begindocument/before}
+  {
+    \tl_if_empty:NF \rpi@bibqueue
+      {
+        \IfPackageLoadedF { biblatex }
+          {
+            \ClassError{rpi-thesis}{No~citation~style~loads~biblatex,~so~
+                \token_to_str:N \addbibresource\c_space_tl cannot~work}
+              {Add~citation-style~=~ieee~(or~your~style)~inside~the~
+               thesissetup~braces~of~metadata.tex.~With~citation-style~=~
+               custom,~load~biblatex~yourself~in~preamble.tex.}
+          }
+      }
+    \IfPackageLoadedT { biblatex }
+      {
+        \bool_if:NT \g_rpi_cite_brackets_bool
+          {
+            \clist_if_in:NVT \c_rpi_cite_bracketed_clist \blx@cbxfile
+              { \rpi@cite@separate }
+          }
+      }
+  }
+% Styles that print numbers in square brackets: OGE asks for each number in
+% its own brackets, [1], [2], [3] (manual 3.3, p. 34; OGE, Common STEM
+% Citation Styles, IEEE row). Author-date and superscript styles are left alone.
+\clist_const:Nn \c_rpi_cite_bracketed_clist
+  { numeric, numeric-comp, numeric-verb, ieee, ieee-comp,
+    trad-plain, trad-unsrt, trad-abbrv }
+\ExplSyntaxOff
+% \addbibresource before biblatex is loaded (a preamble.tex read before
+% metadata.tex): remembered, then passed on once biblatex loads.
+\let\rpi@bibqueue\@empty
+\newcommand*{\addbibresource}[2][]{\g@addto@macro\rpi@bibqueue{\addbibresource[#1]{#2}}}
+\AddToHook{package/biblatex/before}{\let\addbibresource\@undefined}
+\AddToHook{package/biblatex/after}{\rpi@bibqueue\global\let\rpi@bibqueue\@empty}
+% One number per pair of brackets: [1], [2, p. 5] rather than [1, 2, p. 5]
+% or [1-3]. A note before or after the numbers stays inside the first or last
+% brackets. Applies to \cite, \parencite, \autocite, \textcite and their
+% multi-source forms (\cites, ...), in captions and tables too. Opt out:
+% separate-citation-brackets = false.
+\def\rpi@cite@separate{%
+  \providebool{bbx:subentry}%
+  \renewcommand*{\iffinalcitedelim}{\iflastcitekey}%
+  \newbibmacro*{rpi:cite}{%
+    \printtext[bibhyperref]{%
+      \printfield{labelprefix}%
+      \printfield{labelnumber}%
+      \ifbool{bbx:subentry}{\printfield{entrysetcount}}{}}}%
+  \newbibmacro*{rpi:textcite}{%
+    \ifnameundef{labelname}
+      {\printfield[citetitle]{labeltitle}}
+      {\printnames{labelname}}%
+    \printdelim{namelabeldelim}\bibopenbracket
+    \ifnumequal{\value{citecount}}{1}{\usebibmacro{prenote}}{}%
+    \usebibmacro{rpi:cite}}%
+  \DeclareCiteCommand{\cite}
+    {\bibopenbracket\usebibmacro{prenote}}
+    {\usebibmacro{citeindex}%
+     \ifnumgreater{\value{citecount}}{1}{\bibopenbracket}{}%
+     \usebibmacro{rpi:cite}}
+    {\bibclosebracket\multicitedelim}
+    {\usebibmacro{postnote}\bibclosebracket}%
+  \DeclareCiteCommand{\parencite}
+    {\bibopenbracket\usebibmacro{prenote}}
+    {\usebibmacro{citeindex}%
+     \ifnumgreater{\value{citecount}}{1}{\bibopenbracket}{}%
+     \usebibmacro{rpi:cite}}
+    {\bibclosebracket\multicitedelim}
+    {\usebibmacro{postnote}\bibclosebracket}%
+  \DeclareCiteCommand{\textcite}
+    {}
+    {\usebibmacro{citeindex}%
+     \iffirstcitekey
+       {\setcounter{textcitetotal}{1}}
+       {\stepcounter{textcitetotal}\textcitedelim}%
+     \usebibmacro{rpi:textcite}}
+    {\bibclosebracket}
+    {\usebibmacro{postnote}\bibclosebracket}%
+  \DeclareMultiCiteCommand{\cites}{\cite}{\multicitedelim}%
+  \DeclareMultiCiteCommand{\parencites}{\parencite}{\multicitedelim}%
+  \DeclareMultiCiteCommand{\textcites}{\textcite}{\multicitedelim}}
+% The styles. csquotes sets the quotation marks biblatex uses in titles.
+\def\rpi@cite@load#1{\RequirePackage{csquotes}\RequirePackage[backend=biber,#1]{biblatex}}
+% ieee: the IEEE Reference Guide as OGE reads it. biblatex-ieee already
+% shortens more than six authors to the first and "et al.", abbreviates
+% months (Dec.), and prints "Accessed: Jan. 1, 2024." before a URL. Added
+% here: a DOI replaces the URL and its access date (not for web pages); no
+% series for books and conference papers, and no publisher or sponsoring
+% organization for conference papers; an article number (eid) replaces the
+% pages and follows the date; "doi:" in plain letters; and arXiv preprints as
+% author, "title," year, arXiv:number in italics, with no URL.
+\def\rpi@cite@ieee{%
+  \rpi@cite@load{style=ieee,isbn=false}%
+  \DeclareSourcemap{\maps[datatype=bibtex]{%
+    \map{\pernottype{online}\pernottype{www}\pernottype{electronic}%
+      \step[fieldsource=doi,final]%
+      \step[fieldset=url,null]\step[fieldset=urldate,null]}%
+    \map{\pertype{book}\pertype{mvbook}\pertype{proceedings}\pertype{mvproceedings}%
+      \pertype{inproceedings}\pertype{conference}%
+      \step[fieldset=series,null]}%
+    \map{\pertype{inproceedings}\pertype{conference}%
+      \step[fieldset=publisher,null]\step[fieldset=organization,null]}%
+    \map{\step[fieldsource=eid,final]\step[fieldset=pages,null]}%
+    \map{\step[fieldsource=eprinttype,matchi=arxiv,final]%
+      \step[fieldsource=eprint,final]%
+      \step[typesource=online,typetarget=unpublished]%
+      \step[typesource=misc,typetarget=unpublished]%
+      \step[fieldset=url,null]\step[fieldset=urldate,null]}}}%
+  \DefineBibliographyStrings{english}{artno={Art\adddot\addnbspace no\adddot}}%
+  \DeclareFieldFormat{doi}{doi\addcolon\space
+    \ifhyperref{\href{https://doi.org/##1}{\nolinkurl{##1}}}{\nolinkurl{##1}}}%
+  \DeclareFieldFormat{eprint:arxiv}{%
+    \ifhyperref{\href{https://arxiv.org/abs/##1}{\mkbibemph{arXiv:##1}}}
+      {\mkbibemph{arXiv:##1}}}%
+  \renewbibmacro*{eprint}{%
+    \iffieldequalstr{eprinttype}{arxiv}{\setunit{\addcomma\space}}{}%
+    \iffieldundef{eprinttype}
+      {\printfield{eprint}}
+      {\printfield[eprint:\strfield{eprinttype}]{eprint}}}}
+% numeric: numbers in order of first citation, access date "(Accessed Jan.
+% 1, 2024)" instead of "(visited on 01/01/2024)".
+\def\rpi@cite@numeric{%
+  \rpi@cite@load{style=numeric,sorting=none,urldate=long}%
+  \DefineBibliographyStrings{english}{urlseen={Accessed}}}
+% apa: biblatex-apa prints "Retrieved October 14, 2026, from" before a URL.
+\def\rpi@cite@apa{\rpi@cite@load{style=apa}}
+% \fullcite for chapter attributions and captions (manual 2.8, pp. 27-29):
+% the whole reference with the author's name first, every time. biblatex-mla
+% printed nothing, and Chicago author-date "id." or a bare year, for a source
+% cited before.
+\def\rpi@cite@fullcite#1{%
+  \DeclareCiteCommand{\fullcite}{\usebibmacro{prenote}}
+    {#1\usedriver{\DeclareNameAlias{sortname}{default}}{\thefield{entrytype}}#1}
+    {\multicitedelim}{\usebibmacro{postnote}}}
+% chicago: author-date, with biblatex-chicago ("Accessed October 14, 2026.").
+\def\rpi@cite@chicago{%
+  \RequirePackage{csquotes}\RequirePackage[authordate,backend=biber]{biblatex-chicago}%
+  \rpi@cite@fullcite{}}
+% mla: biblatex-mla ("Accessed 14 Oct. 2026."). \csgundef stops MLA's
+% repeated-author dash in captions and the reference list.
+\def\rpi@cite@mla{%
+  \rpi@cite@load{style=mla}%
+  \rpi@cite@fullcite{\csgundef{bbx@lasthash}}}
+% acs: biblatex-chem's chem-acs. Superscript numbers, the most common ACS form
+% (OGE, Common STEM Citation Styles), for \parencite and \cite too; the first
+% ten authors, then "et al." (same sheet); DOIs and URLs printed, a DOI
+% replacing the URL; access date "(accessed 2023-06-21)" as in the manual's
+% ACS example (manual 3.4, Figure 3.4, p. 36).
+\def\rpi@cite@acs{%
+  \rpi@cite@load{style=chem-acs,doi=true,eprint=true,url=true,urldate=iso,
+    maxbibnames=10,minbibnames=10}%
+  \DeclareSourcemap{\maps[datatype=bibtex]{%
+    \map{\pernottype{online}\pernottype{www}\pernottype{electronic}%
+      \step[fieldsource=doi,final]%
+      \step[fieldset=url,null]\step[fieldset=urldate,null]}}}%
+  \let\cite\supercite\let\parencite\supercite
+  \let\cites\supercites\let\parencites\supercites}
 
 % A change to the paper, margins, page-number distance, or text size (by
 % \geometry, \newgeometry, or a \setlength in preamble.tex or a chapter)
@@ -421,6 +628,23 @@
     list-of-figures / true .code:n = { \tl_gset:Nn \g_rpi_figures_tl {true} },
     list-of-figures / false .code:n = { \tl_gset:Nn \g_rpi_figures_tl {false} },
     list-of-figures / unknown .code:n = { \rpi_list_unknown: },
+    % The citation style and its settings: section 4.
+    citation-style .choice:,
+    citation-style / ieee .code:n = { \tl_gset:Nn \g_rpi_cite_tl {ieee} },
+    citation-style / numeric .code:n = { \tl_gset:Nn \g_rpi_cite_tl {numeric} },
+    citation-style / apa .code:n = { \tl_gset:Nn \g_rpi_cite_tl {apa} },
+    citation-style / chicago .code:n = { \tl_gset:Nn \g_rpi_cite_tl {chicago} },
+    citation-style / acs .code:n = { \tl_gset:Nn \g_rpi_cite_tl {acs} },
+    citation-style / mla .code:n = { \tl_gset:Nn \g_rpi_cite_tl {mla} },
+    citation-style / custom .code:n = { \tl_gset:Nn \g_rpi_cite_tl {custom} },
+    citation-style / unknown .code:n =
+      { \ClassError{rpi-thesis}{Unknown~citation~style~
+          "\tl_to_str:N \l_keys_value_tl"~in~metadata.tex:~use~ieee,~numeric,~
+          apa,~chicago,~acs,~mla,~or~custom~(lower~case)}
+          {Use~one~of~ieee,~numeric,~apa,~chicago,~acs,~mla,~or~custom,~in~
+           lower~case.~custom~means~you~load~biblatex~or~natbib~yourself~in~
+           preamble.tex.} },
+    separate-citation-brackets .bool_gset:N = \g_rpi_cite_brackets_bool,
     unknown .code:n =
       { \ClassError{rpi-thesis}{Unknown~setting~
           "\l_keys_key_str"~in~metadata.tex.~Check~its~spelling~against~
@@ -438,7 +662,8 @@
 % Defaults
 \keys_set:nn { rpi/thesis }
   { degree=doctoral, seal-file=assets/rpi-seal.jpg,
-    copyright-page=false, list-of-tables=auto, list-of-figures=auto }
+    copyright-page=false, list-of-tables=auto, list-of-figures=auto,
+    separate-citation-brackets=true }
 
 % Blank lines may group the settings, and a comma after the last one is fine.
 \NewDocumentCommand \thesissetup { +m }
@@ -446,6 +671,7 @@
     \tl_set:Nn \l_rpi_setup_tl {#1}
     \tl_replace_all:Nnn \l_rpi_setup_tl { \par } { }
     \keys_set:nV { rpi/thesis } \l_rpi_setup_tl
+    \rpi_cite_load:
   }
 % \committeemember[Chair]{Name}, [Co-Chair], or no role for other members.
 \NewDocumentCommand \committeemember { O{} m }
@@ -722,8 +948,9 @@
 
 % \thesisreferences: the reference list, single-spaced, titled REFERENCES
 % (to change it: \renewcommand{\referencesname}{...} in preamble.tex),
-% and listed in the contents. With biblatex (preamble.tex loads it) it
-% prints the files named by \addbibresource. With BibTeX, name the .bib
+% and listed in the contents. With biblatex (citation-style in metadata.tex,
+% or a biblatex line in preamble.tex) it prints the files named by
+% \addbibresource. With BibTeX, name the .bib
 % files: \thesisreferences[references] is \bibliography{references}, laid
 % out by the thebibliography settings in section 4.
 \NewDocumentCommand{\thesisreferences}{o}{%
@@ -731,8 +958,9 @@
     {\IfNoValueTF{#1}
       {\ClassError{rpi-thesis}{\string\thesisreferences\space needs biblatex,
         or your .bib file name for BibTeX}
-        {Keep the biblatex line in preamble.tex. With BibTeX, write
-          \string\thesisreferences[references] for references.bib.}}
+        {Set citation-style in metadata.tex (or load biblatex in preamble.tex).
+          With BibTeX, write \string\thesisreferences[references] for
+          references.bib.}}
       {\bibliography{#1}}}
     {\IfValueT{#1}{\ClassWarning{rpi-thesis}{\string\thesisreferences[#1]:
         biblatex ignores the file name and reads the files named by
