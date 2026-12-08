@@ -114,6 +114,16 @@ class HeadingOutline(unittest.TestCase):
             page.write_text(region + region + "<dialog>" + region + "</dialog>")
             self.assertEqual(PageLinks(page).regions, ['"Wide table"', '"Wide table"'])
 
+    def test_a_hidden_tool_needs_a_no_javascript_note(self):
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "page.html"
+            page.write_text('<div class="tool search-list" hidden></div><div class="tool">always on</div>')
+            found = PageLinks(page)
+            self.assertEqual((found.hidden_tools, found.nojs_notes), (1, 0))
+            page.write_text('<p class="tool-nojs">Needs JavaScript.</p><div class="tool" hidden></div>')
+            found = PageLinks(page)
+            self.assertEqual((found.hidden_tools, found.nojs_notes), (1, 1))
+
     def test_card_titles_take_the_level_under_the_heading_above(self):
         card = '<div class="help-text"><h3>Card</h3></div>'
         html = Site.card_headings(card + "<h2>Section</h2>" + card + "<h3>Part</h3>" + card)

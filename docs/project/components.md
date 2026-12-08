@@ -387,7 +387,8 @@ doodle from the home page before the title. The classes live in section 12 of `s
 6. **No JavaScript:** `<p class="tool-nojs" data-NAME-nojs>`: "The X needs
    JavaScript, which is off or not available in this browser", then what to
    use instead (a table or checklist further down the page). The note waits
-   a moment before showing, so a slow load does not flash it.
+   a moment before showing, so a slow load does not flash it. The site check
+   fails a page whose hidden `.tool` has no such note.
 
 Wording: each result says what is wrong, why it matters in one clause, and
 the fix, with a guide link. Every tool has a short message for empty input,

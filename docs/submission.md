@@ -80,8 +80,9 @@ The toolkit follows the manual edition in the
 
 Paste the comments from OGE's email. Each becomes a line of a to-do list
 with the part of this guide that helps, to tick off as you go and download
-as a checklist. Nothing is uploaded or kept. Without JavaScript, search the
-guide for each comment.
+as a checklist. Nothing is uploaded or kept.
+
+<p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="#what-oge-commonly-flags">what OGE commonly flags</a> above, or find it from the <a href="help.md">Help</a> page.</p>
 
 <div class="tool search-list" data-search-list hidden><label class="tool-label" for="oge-comments">OGE's comments</label><textarea id="oge-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
 
