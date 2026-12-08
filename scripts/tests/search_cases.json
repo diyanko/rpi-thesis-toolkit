@@ -75,7 +75,7 @@
  ["latexmk: command not found", ["latexmk, pdflatex, or biber not found, or spawn latexmk ENOENT"]],
  ["spawn latexmk ENOENT", ["latexmk, pdflatex, or biber not found, or spawn latexmk ENOENT"]],
  ["Timed out. Sorry, your compile took too long to run and timed out.", ["Overleaf says the compile timed out"]],
- ["! LaTeX Error: Missing \\begin{document}.", ["Read an error message", "When a compile stops", "Ask for help", "Environment ... undefined, or \\begin{...} ended by \\end{...}"], "Explain this error"],
+ ["! LaTeX Error: Missing \\begin{document}.", ["Can be used only in preamble, or Missing \\begin{document}", "Read an error message", "When a compile stops", "Ask for help", "Environment ... undefined, or \\begin{...} ended by \\end{...}"], "Explain this error"],
  ["! Package fontspec Error: The font \"Times New Roman\" cannot be found.", ["Package fontspec Error: The font \"...\" cannot be found"], "Explain this error"],
  ["This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023)\n(./main.tex\nLaTeX2e <2023-06-01>\n(./rpi-thesis.cls\n! LaTeX Error: File `figures/plot.pdf' not found.\n\nType X to quit or <RETURN> to proceed,", ["LaTeX Error: File `figures/...' not found"], "Explain this error"],
  ["@article{smith2020,\n  title={Deep learning},\n  author={Smith, John},\n  journal={Nature},\n  year={2020}\n}", ["Check your references", "If you can't use Zotero: paste an entry by hand"], "Check this reference"],
