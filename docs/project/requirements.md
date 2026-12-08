@@ -5,7 +5,7 @@ does it, and how it is checked. OGE's current manual always wins; this map
 belongs to an unofficial, community-made project and is not OGE approval.
 
 > [!NOTE]
-> Last checked against OGE's documents <time datetime="2026-10-14" data-ago>on 14 Oct 2026</time>.
+> Last checked against OGE's documents <time datetime="2026-12-08" data-ago>on 8 Dec 2026</time>.
 > Start from the [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation)
 > for the current versions.
 
@@ -15,7 +15,10 @@ belongs to an unofficial, community-made project and is not OGE approval.
   versions, same text); the *Thesis/Dissertation Formatting Checklist*
   (**FC**), the master's and doctoral checklists, and *LaTeX Formatting Tips
   & Tricks* (**LT**), all September 2025; and the Fall 2026 preparation
-  workshop. Versions and fingerprints are in [sources.json](sources.json).
+  workshop; OGE's *Common STEM Citation Styles* and *Common Non-STEM
+  Citation Styles* (**CS**, September 2025); and, for IEEE, the IEEE
+  Reference Guide (V 3.28.2025). Versions and fingerprints are in
+  [sources.json](sources.json).
 - **Manual:** section and printed page of the manual (printed p. 1 = PDF
   p. 10). FC and LT are named where they add something.
 - **Where:** the macro, key, or package in `rpi-thesis.cls` that does it;
@@ -69,7 +72,7 @@ The tables follow the class's structure, one row per rule.
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
 | `page-size` US letter, 1 in margins on every page | §2.2 p. 16; FC | cls §4: `geometry` options; layout guard (`\rpi_layout_check:n`) warns once if the paper, a margin, the page-number distance, or the text size differs at `\begin{document}` or on any page (pages in a `landscape` environment are skipped) | check (paper size); regressions `layout-guard` (`\geometry{left=0.8in}` and a smaller `\normalsize` in the preamble, `\newgeometry` in a chapter: one warning naming each change; the starter and a `pdflscape` page: none); visual |
-| `heading-top` Level-1 headings start at the top margin, not lower | §2.2; LT ("known glitch") | cls §5: `\titleformat{\chapter}` | check (heading baseline 84 pt on every opening page) |
+| `heading-top` Level-1 headings start at the top margin, not lower | §2.2; LT ("known glitch") | cls §5: `\titleformat{\chapter}` | check (heading baseline 84 pt on every opening page); regressions `contents-stress` (first baseline of a continued contents page); browser checker (other PDFs: a heading lower than `heading-limit` is Look at this) |
 | `double-spacing` Body double spaced (≤ 4 lines/in) | §2.1 p. 16; FC | cls §4: `\doublespacing` at `\begin{document}` | check (line pitch on a body page, `line-pitch`); browser checker (median body line pitch); visual |
 | `single-spacing` Single spaced: captions, footnotes, block quotes, chapter attributions; references single with a blank line between | §2.1 p. 16 | cls §4, §7: `\AtBeginEnvironment` (`\singlespacing`); cls §12: `\chapterattribution`, `\thesisreferences`; cls §4: `\bibitemsep` set once biblatex has loaded, or once a package that loads it (such as `biblatex-chicago`) has finished, so a student's later line still wins; without biblatex, `thebibliography` (BibTeX, natbib's `\bibsep` set once natbib has loaded, or typed by hand) single spaced with `\itemsep` one line | regressions `contents-stress` (measured row pitch in a `longtable` and a rotated table); visual; regressions `bib-output` (measured gap between entries = one line, numeric, APA, MLA, Chicago author-date; a later `\bibitemsep` line still wins); regressions `bib-bibtex` (natbib with IEEEtran.bst, and a list typed by hand: pitch 14.5 pt inside entries, one line between) |
 
@@ -79,7 +82,7 @@ The tables follow the class's structure, one row per rule.
 | --- | --- | --- | --- |
 | `font` Same font for text and page numbers; text ≥ 10 pt (12 pt Times-like) | §2.1 p. 16; FC | cls §2: `newtxtext` (pdfLaTeX), `\setmainfont` (LuaLaTeX, XeLaTeX); cls §8: `\ps@rpibody`; cls §4: layout guard warns if `\normalsize` is not 12 pt | regressions `layout-guard`; check (every font Times-like, or a typewriter font for code, and embedded; three engines); visual |
 | `black-text` All text black, including URLs and links | §2.1 p. 16; §1.3 p. 4; FC | cls §13: `hyperref` option `hidelinks` | check (no link has a visible border); visual |
-| `url-font` URLs in the text font | FC ("same font throughout") | cls §4: `\urlstyle{same}` | visual |
+| `url-font` URLs in the text font, everywhere: body, footnotes, captions, attributions, reference list | §2.1 p. 16; FC ("same font throughout") | cls §4: `\urlstyle{same}`, set again when the document starts; `build.py` hint for a web address in `\texttt` | regressions `url-font`; browser checker (web addresses in a monospaced font) |
 
 ### Page numbers
 
@@ -104,9 +107,9 @@ The tables follow the class's structure, one row per rule.
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
 | `front-matter-order` Front-matter order: title, copyright, contents, tables, figures, (nomenclature), preface/acknowledgment, abstract | Table 1.1 p. 15; FC | cls §12: `\thesisfrontmatter`; `main.tex` | check (order) |
-| `contents-entries` Contents lists all front matter except title, copyright, itself; all chapters, sections, references, appendices; plain weight; numbers right aligned; text clear of number column | §1.3 p. 4; FC | cls §6 "Contents and lists"; `\frontchapter`; cls §4: REFERENCES contents line without biblatex | regressions `bib-bibtex` (one REFERENCES line, page number matches); check (entries; the first entry is the page after the contents); regressions `contents-stress` (numbers to 12.10.10.10 at least 3.5 pt from their text, measured; contents over two pages) |
+| `contents-entries` Contents lists all front matter except title, copyright, itself; all chapters, sections, references, appendices; plain weight (bold typed in a heading prints plain here); numbers right aligned; text clear of number column; an APPENDICES line has a dot leader and a page number | §1.3 p. 4; FC | cls §6 "Contents and lists" (`\rpi@plainweight`); `\frontchapter`; cls §4: REFERENCES contents line without biblatex | regressions `bib-bibtex` (one REFERENCES line, page number matches); check (entries; the first entry is the page after the contents); regressions `contents-stress` (numbers to 12.10.10.10 at least 3.5 pt from their text, measured; contents over two pages); check (APPENDICES line with dots and appendix A's page); regressions `plain-weight`; browser checker (bold lines; APPENDICES line without a page number) |
 | `contents-match` Contents entries identical to body headings | §1.3 p. 4 | cls §6: `\cftchapaftersnum` ("1." and "A.") | check |
-| `lists` Lists of tables/figures when present; full caption; entries separated by a space; appendix objects included | §§1.4-1.5 pp. 7-10; FC | cls §6 "Contents and lists"; cls §10: `list-of-tables`, `list-of-figures` (default `auto`: a list prints only if the previous compile wrote an entry to its `.lot` or `.lof` file, appendices and chapters left out by `\includeonly` included; `true` or `false` forces it); cls §12: `\thesisfrontmatter` (`\rpi_list:nNNN`, `\listoftables`, `\listoffigures`); `build.py` short-caption hint | check (full captions; the `minimal` variant has no tables or figures and no lists); regressions `lists-auto` (no tables, no figures, a table only in an appendix, `\includeonly`, `true` forcing an empty list; after latexmk, no rerun request and every contents page number matches its page); browser checker (a list with no entries); visual |
+| `lists` Lists of tables/figures when present; full caption; entries separated by a space; appendix objects included; plain weight like the contents (see confirmation list) | §§1.4-1.5 pp. 7-10; FC | cls §6 "Contents and lists"; cls §10: `list-of-tables`, `list-of-figures` (default `auto`: a list prints only if the previous compile wrote an entry to its `.lot` or `.lof` file, appendices and chapters left out by `\includeonly` included; `true` or `false` forces it); cls §12: `\thesisfrontmatter` (`\rpi_list:nNNN`, `\listoftables`, `\listoffigures`); `build.py` short-caption hint; cls §6 `\rpi@plainweight` | regressions `plain-weight`; browser checker (bold list entries); check (full captions; the `minimal` variant has no tables or figures and no lists); regressions `lists-auto` (no tables, no figures, a table only in an appendix, `\includeonly`, `true` forcing an empty list; after latexmk, no rerun request and every contents page number matches its page); browser checker (a list with no entries); visual |
 | `nomenclature` Nomenclature/list of equations optional, after lists, in contents, formatted like the lists | §1.6 p. 13; FC | `main.tex` comment; cls §12: `\frontchapter`; recipe in `docs/going-further.md` (`longtable`, single spaced by the class, 10 pt between entries like the lists) | visual (recipe, three engines); student |
 | `abstract` Abstract required; no length limit; no figures, references, attributions | §1.8 p. 14 | `frontmatter/abstract.tex` | student |
 
@@ -114,13 +117,14 @@ The tables follow the class's structure, one row per rule.
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `headings` Level-1 titles formatted alike in body and contents; levels 2-4 one case; every level distinct; none smaller than text | §2.3 pp. 17-18; FC | cls §5 "Headings"; level 4 italic `\titleformat{\subsubsection}` | visual; student (case) |
+| `headings` Level-1 titles formatted alike in body and contents; levels 2-4 one case; every level distinct; none smaller than text | §2.3 pp. 17-18; FC | cls §5 "Headings"; level 4 italic, number included, body only `\titleformat{\subsubsection}` | visual; browser checker (numbered contents entries mixing Title Case and Sentence case); student (case) |
 
 ### Captions, tables and figures
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `captions` Tables/figures centered; table captions above, figure captions below; bold; one alignment; colon delimiter; chapter numbering with periods; no color | §§2.4-2.5 pp. 18-22; FC | cls §7: `\captionsetup`; sample floats | visual |
+| `captions` Tables/figures centered; table captions above, figure captions below; bold; one alignment; colon delimiter; chapter numbering with periods; no color; one case for all captions, and in sentence case every caption ends with a period | §§2.4-2.5 pp. 18-22; §1.4 p. 7; FC | cls §7: `\captionsetup`; cls §7 caption-period warning ("Captions end in two ways"); `build.py` hint; sample floats | regressions `caption-period`; browser checker (list entries that end differently); visual |
+| `continued-tables` A table fits on one page when possible; a table that continues repeats its column headings, not its caption | §2.4 p. 18 (one page); caption: see confirmation list | `docs/writing.md` ("Tables longer than a page"); `build.py` hint for a caption in a repeated heading | regressions `longtable-recipe` |
 | `landscape` Landscape table: caption "above" (left); page number placement | §2.4 p. 19, Fig. 2.4 | cls §7: `rotating` `sidewaystable`; top-right number stays in place | regressions `contents-stress` (rotated table single spaced, page number top right); visual; see confirmation list |
 | `lettered-parts` Lettered figure parts: only the letter in the figure, explanation in the caption, one letter style throughout | §2.5 pp. 22-23 | subfigure recipe in `docs/going-further.md` (`subcaption`, empty sub-captions print "(a)"); only the main caption enters the list of figures | visual (recipe, three engines); student (letter style) |
 | `reproduced` Reproduced tables/figures: full citation and permission or license wording in caption | §2.6 pp. 24-25 | `chapters/02-research.tex` example | student |
@@ -129,7 +133,7 @@ The tables follow the class's structure, one row per rule.
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `equations` Equations centered, numbered right in parentheses, multi-line number centered, every display numbered | §2.7 pp. 26-27; FC | amsmath defaults; sample `split`; cls §4: space around displays scaled once by the line spacing (`setspace`) | check (space above and below a display, `display-skip`); visual; student |
+| `equations` Equations centered, numbered right in parentheses, multi-line number centered, every display numbered | §2.7 pp. 26-27; FC | amsmath defaults; sample `split`; cls §4: space around displays scaled once by the line spacing (`setspace`); `build.py` hint (multline, or one numbered line that is not the middle line) | check (space above and below a display, `display-skip`); regressions `equation-number` (number within 3 pt of the lines' middle; this project's tolerance); visual; student |
 | `unnumbered-displays` Displays inside a lemma, algorithm, theorem, or proof may be unnumbered | §2.7 p. 27 | theorem and algorithm recipes in `docs/going-further.md` (`amsthm`, `algorithm`, `algpseudocode`; lines commented out in `preamble.tex`); `package/amsthm/before` hook lets `amsthm` load after `newtxmath` (pdfLaTeX) | visual (recipe, three engines) |
 
 ### Chapter attributions
@@ -152,9 +156,11 @@ citation in the chosen style:
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `citation-style` Citation style suited to the field, checked against the official guide | §3.2 pp. 32-34 | style isolated in `preamble.tex` | student |
-| `in-text-citations` In-text citations follow the chosen style; sequential numbers for styles such as IEEE, non-sequential numbers for SIAM (alphabetical list), author-year for APA | §3.3 p. 34 | style isolated in `preamble.tex`; `docs/citations.md` ("Numbered styles: check delayed figures and tables") | student |
-| `access-dates` Access date for every URL (not DOIs), in the style's format | §3.4 p. 34; FC | `references.bib` example; `build.py` hint | build hint; tested: numeric, IEEE, APA, MLA, Chicago author-date, chem-acs print it (numeric, APA, MLA, Chicago: regressions `bib-output`) |
+| `citation-style` Citation style suited to the field, the student's choice, checked against the style's official, most recent guide (OGE checks every reference) | §3.2 pp. 32-34; CS | `metadata.tex` `citation-style` (ieee preset in the starter; numeric, apa, chicago, acs, mla, custom); cls §4 "Citation style" loads biblatex with Biber; `custom` or no setting leaves `preamble.tex`'s own line in charge | regressions `bib-output` (each preset), `fullcite-styles`, `cite-style:old-preamble`, `cite-style:preamble-first`; check (`citation-style-case`, `no-citation-style`); student |
+| `citation-brackets` Numbered styles in square brackets: each reference in its own brackets, separated by commas, [1], [2], [3], in the text and in tables; never [1, 2], [1-3], [1]-[3] | §3.3 p. 34 ("[1], [2]"); CS (IEEE) | cls §4 `\rpi@cite@separate` for numeric, numeric-comp, numeric-verb, ieee, ieee-comp, trad-plain, trad-unsrt, trad-abbrv; opt-out `separate-citation-brackets = false` | regressions `cite-brackets:ieee`, `:numeric`, `:opt-out`, `:old-project`; browser checker (several numbers in one bracket) |
+| `ieee-references` IEEE references as the IEEE Reference Guide gives them: more than 6 authors gives the first author and et al.; abbreviated months, journal and conference names; "Accessed:"; no URL next to a DOI except web pages; no series or publisher for conference papers; a book's city, state, USA; an article number as "Art. no." after the date, without pages; preprints as author, "title," year, arXiv number | §3.4 pp. 34-36 (Figs. 3.1-3.3); CS (IEEE: official guide, et al. after 6); IEEE Reference Guide | cls §4 `\rpi@cite@ieee` (biblatex-ieee with source maps); `site/bibcheck/core.js` (IEEE rules and safe fixes) | regressions `cite-style:ieee-entries`, `bib-output:ieee`; `scripts/tests/test_bibcheck.py`; student (abbreviations not in IEEE's list) |
+| `in-text-citations` In-text citations follow the chosen style; sequential numbers for styles such as IEEE, non-sequential numbers for SIAM (alphabetical list), author-year for APA | §3.3 p. 34 | `metadata.tex` `citation-style`; acs prints superscripts (CS: most common for ACS); brackets per `citation-brackets`; `docs/citations.md` ("Numbered styles: check delayed figures and tables") | student |
+| `access-dates` Access date for every URL (not DOIs), in the style's format | §3.4 p. 34; FC | `references.bib` example; `build.py` hint; each `citation-style` preset prints it (ieee "Accessed: Oct. 14, 2026.", numeric "(Accessed Oct. 14, 2026)", apa "Retrieved ...", chicago "Accessed ...", mla "Accessed 14 Oct. 2026.", acs "(accessed 2026-10-14)" as in Fig. 3.4 p. 36) | build hint; regressions `bib-output` (all six presets); browser checker ("visited on" or lowercase "accessed" in a bracket-numbered list) |
 | `sequential-numbering` Sequential numbered styles: reference 1 is the first citation in Chapter 1; a caption's citation numbered where its table or figure appears in the body, not in the front matter | FC (does not apply to non-sequential styles such as SIAM, §3.3 p. 34) | See note below | student (delayed floats) |
 
 Note on the sequential-numbering row: the sample uses `sorting=none`, so
@@ -211,10 +217,9 @@ reference; these bounds say how far a difference may go before it is
 | `page-number-near` Shortest page-number distance from the edge reported as differing rather than to look at (0.3 in; tolerance for PDF measurement, OGE confirmation pending) | 21.6 | `page-number-position` |
 | `page-number-far` Longest page-number distance from the edge reported as differing rather than to look at (1.2 in; tolerance for PDF measurement, OGE confirmation pending) | 86.4 | `page-number-position` |
 | `margin-overrun` Farthest text may reach into a side margin and be reported as differing rather than to look at (0.125 in; tolerance for PDF measurement, OGE confirmation pending) | 9 | `page-size` |
-| `heading-far` Lowest level-1 heading baseline, on a PDF from another program or class, reported as differing rather than to look at (1.5 in; tolerance for PDF measurement, OGE confirmation pending) | 108 | `heading-top` |
 
 <!-- TODO(verify): the 96 pt limit, single-pitch, pitch-floor, and the tolerances (paper-tolerance, margin-tolerance, margin-band, page-number-tolerance, page-number-center, heading-tolerance, heading-size-tolerance, contents-column) are this project's choices for the browser PDF checker (site/pdf-check/core.js), not numbers from the manual. -->
-<!-- TODO(verify): the bounds of "Differs from the manual's wording" (page-number-near, page-number-far, margin-overrun, heading-far) are this project's choices; OGE has not said how far it accepts these differences. -->
+<!-- TODO(verify): the bounds of "Differs from the manual's wording" (page-number-near, page-number-far, margin-overrun) are this project's choices; OGE has not said how far it accepts these differences. -->
 
 ## Differences from RPI's official LaTeX template
 
@@ -283,10 +288,11 @@ naming no one ([private OGE feedback](../../AGENTS.md#private-oge-feedback)).
   Question: is a line or equation that reaches slightly (about 0.1 in) into
   a side margin acceptable? The checker reports up to `margin-overrun` as
   "Differs from the manual's wording".
-- **Level-1 heading slightly below the top margin**: question: is a heading
-  that starts somewhat lower than the 1 in top margin acceptable? The checker
-  reports one up to `heading-far` (PDFs from other programs) as "Differs from
-  the manual's wording".
+- **Level-1 heading slightly below the top margin**: Confirmed (Dec 2026):
+  not acceptable. OGE asks for the heading at the top margin on the first
+  page of every front-matter section and chapter, and calls the lower
+  position of RPI's original template a glitch. The browser checker reports
+  a lower heading as **Look at this**.
 - **Copyright wording**: RPI's official template prints "© Copyright year /
   by / Name / All Rights Reserved"; §1.2 p. 3 shows "© year / By / Name /
   All rights reserved" (this class follows the manual). Question: is the
@@ -299,9 +305,17 @@ naming no one ([private OGE feedback](../../AGENTS.md#private-oge-feedback)).
   Question: is Computer Modern acceptable?
 - **Co-chairs** printed as "Name, Co-Chair" (as in RPI's official template); the manual shows only
   "Chair".
-- **APPENDICES** contents line: with one appendix, is the APPENDICES line
-  needed, or only the appendix's own entry? With several, does it carry a
-  page number (this class gives it one)?
+- **APPENDICES** contents line: Confirmed (Dec 2026): give it a dot leader
+  and a page number, or leave the line out. This class gives it both.
+- **Bold in the lists**: Confirmed (Dec 2026): caption text that is bold in
+  the body prints plain in the list of tables and the list of figures, unless
+  it must be bold (as bold math does). The class does this (`lists`).
+- **Continued tables**: Confirmed (Dec 2026): a table continued onto another
+  page does not repeat its caption; the guide's recipe repeats only the
+  column headings (`continued-tables`).
+- **Title Case details**: Confirmed (Dec 2026): in Title Case headings OGE
+  capitalizes words such as "Under" and "Over" and lowercases "is" and "it"
+  unless they come first.
 - **Copyright year**: the class prints the graduation year.
 - **Monospaced code** in appendices (FC: same font throughout). The code
   listing recipe in `docs/going-further.md` uses a typewriter font and documents

@@ -502,8 +502,10 @@ same letter style in every caption (§2.5).
 \end{figure}
 ```
 
-Each empty `\caption{}` prints only its letter; `\ref{fig:sample-side}`
-prints "2.1b". Only the main caption is in the list of figures.
+Each empty `\caption{}` prints only its letter, (a) or (b). In the main
+caption, name the parts as (a) and (b), not "Figure 2.1a". In the text,
+`Figure~\ref{fig:sample}\subref{fig:sample-side}` prints "Figure 2.1(b)".
+Only the main caption is in the list of figures.
 
 </details>
 
