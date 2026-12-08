@@ -1,18 +1,13 @@
 % !TEX root = main.tex
-% preamble.tex: extra packages and your citation style. You can leave it as
+% preamble.tex: your references file and extra packages. You can leave it as
 % it is until you need something extra.
 
-% ---- Citations (biblatex with Biber) ----
-% This numeric style is an example, not an official one. Use the style your
-% advisor or field expects (guide: Citations, "Change the citation style");
-% change it here, never in rpi-thesis.cls.
-\usepackage{csquotes}
-\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+% ---- References ----
+% The citation style is a setting in metadata.tex (citation-style). Add more
+% .bib files with more \addbibresource lines.
 \addbibresource{references.bib}
-% OGE requires an access date for every URL; this style prints urldate.
-% After changing the style, check that access dates still appear.
-% With style=mla, \fullcite prints nothing, and with Chicago author-date it
-% can print "id."; the guide's Citations page has a tested setup for each.
+% OGE requires an access date for every URL: add urldate to each entry with
+% a url (guide: Citations, "Web sources need an access date").
 % To change the reference-list title (default REFERENCES):
 % \renewcommand{\referencesname}{References}
 
