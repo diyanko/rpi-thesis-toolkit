@@ -1269,6 +1269,9 @@ class Site:
                 body = self.offline_bibcheck(body, source)
             if Path(source).stem == "settings-builder" and self.offline:
                 body = self.offline_settings(body, source)
+            if self.offline and self.site_url:  # these tools run only on the website: so do their examples
+                body = re.sub(r'href="((?:settings-builder|check-references|check-pdf)\.html#example)"',
+                              lambda m: f'href="{escape(self.site_url, quote=True)}/guide/{m[1]}"', body)
             # Update your thesis names the newest release, from CHANGELOG.md.
             news = whats_new() if 'data-newest-version' in body else None
             if news:

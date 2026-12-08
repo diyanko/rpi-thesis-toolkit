@@ -46,6 +46,7 @@
     if (!core) return;
     Array.prototype.forEach.call(document.querySelectorAll("[data-convert-nojs]"), function (node) { node.hidden = true; });
     root.hidden = false;
+    if (location.hash === "#example") root.querySelector(".convert-example").click();   // from the Toolbox page
   };
   document.head.appendChild(tag);
 

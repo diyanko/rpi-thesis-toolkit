@@ -15,6 +15,7 @@ description: Fill in your title page details and copy the settings block for met
 
 <div class="tool settings-builder" data-settings-builder hidden>
 <label class="tool-drop tool-file settings-load" for="settings-load"><span class="tool-file-button" data-icon="file">Start from your metadata.tex</span> <span class="tool-file-or">or drop it here. Optional: it fills in the form, read in your browser.</span></label><input class="visually-hidden" id="settings-load" type="file" accept=".tex,text/plain" data-settings-load>
+<p class="tool-actions"><button type="button" class="button button-secondary" id="example" data-settings-example data-icon="eye">Show an example</button></p>
 <p class="tool-file-names" data-settings-loaded aria-live="polite"></p>
 <div class="settings-layout">
 <form autocomplete="off" novalidate>

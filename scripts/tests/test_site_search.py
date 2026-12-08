@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Indexing regressions: inspect built HTML and discovery files. Stdlib only."""
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -91,6 +92,21 @@ class PageWeight(unittest.TestCase):
             page = root / "guide/a.html"
             page.write_text('<link rel="stylesheet" href="../site.css"><script src="../search.js" defer></script>')
             self.assertEqual(page_weight(page), len(page.read_bytes()) + 1500)
+
+
+class ExampleLinks(unittest.TestCase):
+    def test_every_see_an_example_link_runs_one(self):
+        # "or see an example" on the Toolbox opens a tool at #example; the
+        # page needs the button with that id and the script that clicks it.
+        root = Path(__file__).resolve().parents[2]
+        tools = re.findall(r'href="([a-z-]+)\.md#example"', (root / "docs/tools.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(tools), 5)
+        scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-references": "bibcheck",
+                   "explain-my-error": "explain", "check-pdf": "pdf-check"}
+        for tool in tools:
+            with self.subTest(tool=tool):
+                self.assertRegex((root / f"docs/{tool}.md").read_text(encoding="utf-8"), r'<button[^>]*id="example"')
+                self.assertIn("#example", (root / f"site/{scripts[tool]}/ui.js").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
