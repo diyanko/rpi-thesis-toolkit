@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/08 v0.12.0 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/08 v0.12.1 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -299,6 +299,13 @@
   \DeclareMultiCiteCommand{\textcites}{\textcite}{\multicitedelim}}
 % The styles. csquotes sets the quotation marks biblatex uses in titles.
 \def\rpi@cite@load#1{\RequirePackage{csquotes}\RequirePackage[backend=biber,#1]{biblatex}}
+% A DOI replaces the URL and its access date, except for web pages, so a
+% reference prints one link (IEEE Reference Guide; Chicago and ACS prefer
+% the DOI too).
+\def\rpi@cite@doionly{\DeclareSourcemap{\maps[datatype=bibtex]{%
+  \map{\pernottype{online}\pernottype{www}\pernottype{electronic}%
+    \step[fieldsource=doi,final]%
+    \step[fieldset=url,null]\step[fieldset=urldate,null]}}}}
 % ieee: the IEEE Reference Guide as OGE reads it. biblatex-ieee already
 % shortens more than six authors to the first and "et al.", abbreviates
 % months (Dec.), and prints "Accessed: Jan. 1, 2024." before a URL. Added
@@ -350,9 +357,16 @@
 % 1, 2024)" instead of "(visited on 01/01/2024)".
 \def\rpi@cite@numeric{%
   \rpi@cite@load{style=numeric,sorting=none,urldate=long}%
+  \rpi@cite@doionly\uspunctuation
   \DefineBibliographyStrings{english}{urlseen={Accessed}}}
 % apa: biblatex-apa prints "Retrieved October 14, 2026, from" before a URL.
-\def\rpi@cite@apa{\rpi@cite@load{style=apa}}
+% It prints a @misc preprint without its arXiv number, so preprints become
+% @online.
+\def\rpi@cite@apa{%
+  \rpi@cite@load{style=apa}%
+  \DeclareSourcemap{\maps[datatype=bibtex]{%
+    \map{\step[fieldsource=eprinttype,matchi=arxiv,final]%
+      \step[typesource=misc,typetarget=online]}}}}
 % \fullcite for chapter attributions and captions (manual 2.8, pp. 27-29):
 % the whole reference with the author's name first, every time. biblatex-mla
 % printed nothing, and Chicago author-date "id." or a bare year, for a source
@@ -364,11 +378,11 @@
 % chicago: author-date, with biblatex-chicago ("Accessed October 14, 2026.").
 \def\rpi@cite@chicago{%
   \RequirePackage{csquotes}\RequirePackage[authordate,backend=biber]{biblatex-chicago}%
-  \rpi@cite@fullcite{}}
+  \rpi@cite@doionly\rpi@cite@fullcite{}}
 % mla: biblatex-mla ("Accessed 14 Oct. 2026."). \csgundef stops MLA's
 % repeated-author dash in captions and the reference list.
 \def\rpi@cite@mla{%
-  \rpi@cite@load{style=mla}%
+  \rpi@cite@load{style=mla}\uspunctuation
   \rpi@cite@fullcite{\csgundef{bbx@lasthash}}}
 % acs: biblatex-chem's chem-acs. Superscript numbers, the most common ACS form
 % (OGE, Common STEM Citation Styles), for \parencite and \cite too; the first
@@ -378,10 +392,14 @@
 \def\rpi@cite@acs{%
   \rpi@cite@load{style=chem-acs,doi=true,eprint=true,url=true,urldate=iso,
     maxbibnames=10,minbibnames=10}%
-  \DeclareSourcemap{\maps[datatype=bibtex]{%
-    \map{\pernottype{online}\pernottype{www}\pernottype{electronic}%
-      \step[fieldsource=doi,final]%
-      \step[fieldset=url,null]\step[fieldset=urldate,null]}}}%
+  \rpi@cite@doionly
+  % chem-acs prints a conference paper without its title, and an
+  % organization's name or a web page's title without the period after it.
+  \renewbibmacro*{in:}{%
+    \ifentrytype{inproceedings}{\printfield{title}\setunit{\addperiod\space}}{}%
+    \bibstring{in}\printunit{\intitlepunct}}%
+  \renewcommand*{\labelnamepunct}{\addperiod\space}%
+  \DeclareFieldFormat[online]{title}{##1\adddot}%
   \let\cite\supercite\let\parencite\supercite
   \let\cites\supercites\let\parencites\supercites}
 

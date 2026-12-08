@@ -997,6 +997,55 @@ def case_ieee_entries(proj, work):
           and "accessed" not in entries["preprint"], "preprint form: " + entries["preprint"])
 
 
+
+PRESET_BIB = r"""
+@article{doiurl,
+  author = {Quill, Ada}, title = {Halyard measurements},
+  journal = {J. Odd Results}, volume = {3}, pages = {1--9}, year = {2022},
+  doi = {10.1000/halyard.2022}, url = {https://doi.org/10.1000/halyard.2022},
+}
+@misc{preprintp,
+  author = {Lee, Lin}, title = {Grommet preprint}, year = {2023},
+  eprint = {2301.00002}, eprinttype = {arxiv},
+}
+@inproceedings{confpaper,
+  author = {Moss, Kai}, title = {Bollard conference paper},
+  booktitle = {Proc. Int. Conf. Odd Syst.}, address = {Troy, NY, USA},
+  pages = {11--19}, year = {2022},
+}
+@online{orgweb,
+  author = {{Lanyard Office}}, title = {Toggle web page},
+  url = {https://example.org/toggle}, urldate = {2026-10-14}, year = {2026},
+}
+"""
+
+
+def make_preset_entries(style):
+    def case(proj, work):
+        """Kit review (Dec 2026): presets printed the URL next to a DOI (numeric,
+        chicago), dropped a @misc preprint's arXiv number (apa), put the period
+        after a closing quote (mla), or printed a conference paper without its
+        title and an organization without its period (acs)."""
+        set_style(proj, style)
+        append(proj / "references.bib", PRESET_BIB)
+        append(proj / "chapters/02-research.tex",
+               "\nPreset fixture \\parencite{doiurl,preprintp,confpaper,orgweb}.\n")
+        code, out = latexmk(proj, work)
+        check(code == 0, "latexmk (%s) exited %d: %s" % (style, code, tail(out)))
+        text = re.sub(r"\s+", "", pdf_text(proj / "main.pdf")).lower()
+        refs = text   # the fixture's words appear only in its reference entries
+        if style in ("numeric", "chicago", "acs"):
+            check(refs.count("halyard.2022") == 1, "%s: URL printed next to the DOI" % style)
+        if style == "apa":
+            check("2301.00002" in refs, "apa: preprint printed without its arXiv number")
+        if style in ("mla", "numeric"):
+            check("measurements.\u201d" in refs and "measurements\u201d." not in refs,
+                  "%s: period after the closing quotation mark" % style)
+        if style == "acs":
+            check("bollardconferencepaper.inproc." in refs, "acs: conference paper title missing")
+            check("lanyardoffice.togglewebpage." in refs, "acs: organization or web title without its period")
+    return case
+
 # ---- reference lists without biblatex (audit) --------------------------------
 # BibTeX (natbib with IEEEtran.bst) and a thebibliography list typed by hand
 # must get the biblatex route's layout: single spaced inside entries, one
@@ -1146,6 +1195,8 @@ register("cite-brackets:opt-out", case_brackets_opt_out, needs_pdf_text=True)
 register("cite-brackets:old-project", case_brackets_old_project, needs_pdf_text=True)
 register("cite-style:old-preamble", case_style_with_old_preamble, needs_pdf_text=True)
 register("cite-style:ieee-entries", case_ieee_entries, needs_pdf_text=True)
+for _style in ("numeric", "apa", "chicago", "mla", "acs"):
+    register("cite-style:preset-entries:" + _style, make_preset_entries(_style), needs_pdf_text=True)
 register("bib-bibtex:natbib", case_bib_bibtex_natbib,
          tools=("latexmk", "pdflatex", "bibtex"), needs_pdf_text=True)
 register("bib-bibtex:thebibliography", case_bib_thebibliography,
