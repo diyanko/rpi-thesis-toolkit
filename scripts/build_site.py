@@ -422,7 +422,7 @@ def keep_short_code(body):
         if match[1]:
             return match[0]
         text = match[2]
-        mark = "/" if "/" in text else "-" if len(text) > 20 and "-" in text else ""
+        mark = "/" if "/" in text else "-" if len(text) > 24 and "-" in text else ""
         if mark:
             pieces = [f'<span class="nowrap">{part}</span>' if part else "" for part in text.split(mark)]
             return '<code class="keep-path">' + f"{mark}<wbr>".join(pieces) + "</code>"
