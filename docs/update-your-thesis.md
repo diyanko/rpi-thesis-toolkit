@@ -39,7 +39,8 @@ Close to a deadline? Update only if a change fixes something that affects you.
 
 1. Download the project's **source ZIP** and the PDF first
    ([Overleaf: downloading a project](https://docs.overleaf.com/managing-projects-and-files/downloading-a-project)).
-   Overleaf's **History** also keeps older versions.
+   Overleaf's **History** keeps older versions too, but only recent ones on
+   the free plan.
 2. Click **Upload**, choose the new `rpi-thesis.cls`, and confirm that it
    replaces the old one. Make any other edit the changelog named.
 3. Open **Settings** (the gear icon) and check that the **TeX Live version**

@@ -75,6 +75,13 @@ recompile → repeat.
 4. Recompile and send the next dated PDF; after big revisions, add a
    [changes PDF](#show-what-changed-between-drafts).
 
+On Overleaf, you can instead invite your advisor or committee as
+**viewers**: they always see the latest PDF, and
+[viewers are not limited on any plan](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features).
+Comments come back on the PDF as before.
+Still send a dated PDF at milestones, so everyone knows which version they
+read.
+
 </details>
 
 <details id="an-advisor-wants-word-with-track-changes"><summary>An advisor wants Word with track changes</summary>
@@ -122,9 +129,9 @@ the command for your system ([AI help](#use-ai-for-technical-help)).
 `latexdiff`, included in full TeX Live, makes a PDF with additions and
 deletions marked.
 
-1. Keep the version your committee last saw (a dated backup ZIP; on Overleaf,
-   [History](https://docs.overleaf.com/writing-and-editing/history-and-versioning)
-   can download it).
+1. Keep the version your committee last saw: download a dated source ZIP
+   when you send each draft (Overleaf's free plan keeps only recent
+   [History](https://docs.overleaf.com/writing-and-editing/history-and-versioning)).
 2. Run latexdiff on your computer (below), or follow
    [Overleaf's latexdiff article](https://www.overleaf.com/learn/latex/Articles/How_to_use_latexdiff_on_Overleaf).
 3. Check the changes PDF before sending it: changed equations, tables, and
@@ -169,10 +176,11 @@ with this starter.
 
 <details id="co-authors-and-lab-mates"><summary>Co-authors and lab-mates</summary>
 
-1. Share **one** project: your Overleaf project (check
-   [Overleaf's plans](https://docs.overleaf.com/getting-started/free-and-premium-plans)
-   for collaborator limits) or a
-   [private GitHub repository](#use-a-private-github-repository).
+1. Share **one** project: your Overleaf project or a
+   [private GitHub repository](#use-a-private-github-repository). On
+   Overleaf's free plan, a project has room for one other editor and any
+   number of viewers; track changes need a paid plan
+   ([Overleaf's plans](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).
 2. Agree who edits which chapter.
 3. Prefer comments for suggestions; it is your thesis. Word users can still
    [share sources](citations.md#if-co-authors-use-word).
@@ -238,7 +246,9 @@ Keep your thesis in two places, one off your computer:
 
 - **A cloud-synced folder** (OneDrive, Google Drive, Dropbox, or iCloud).
 - **A [private GitHub repository](#use-a-private-github-repository)**, never public.
-- **Overleaf:** its **History**, plus the **source ZIP** downloaded regularly.
+- **Overleaf:** download the **source ZIP** regularly; on the free plan,
+  **History** reaches back only a short time
+  ([plan limits](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).
 - **Your computer's own backup** (Time Machine, File History, an external drive).
 
 Watch for these:
