@@ -33,6 +33,17 @@ not the one spot where it showed up.
   two (`.task-blurb` reserves two lines); Help and Learn more hold the same
   number of links with short hints. `ui_check.py` fails a row whose cards
   differ by half a line (`ROW_CARDS`).
+- **One reading width.** The guide column is 68ch wide (a tool page: the
+  whole column); every block in it spans that width or is centered in it,
+  so text, boxes, tables, code and drawings share both edges. `ui_check.py`
+  fails a block that ends short.
+- **One button column.** Action-row buttons share a minimum width, so their
+  left edges line up down the page; `ui_check.py` fails a ragged column.
+- **One outline per drawing.** Hover and focus over a drawing light a wash
+  behind it, never a second ring on top; `ui_check.py` fails a
+  pseudo-element with an edge that overlaps a picture.
+- **In short labels fit one line.** Keep them to a word or two
+  ("You need:"); `ui_check.py` fails a label that wraps.
 - **One current pill.** The current page, or the part of the site it is in,
   is bold text on sage with hand-drawn corners in the header, the journey
   strip and the sidebar; the footer marks it with a wavy underline instead.

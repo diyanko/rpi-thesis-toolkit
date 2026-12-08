@@ -8,7 +8,7 @@ description: Paste a LaTeX error or the whole log from Overleaf or your editor, 
 
 - **You'll:** paste the error, or the whole log, from Overleaf or your editor.
 - **You get:** the first real error, what it means, and how to fix it.
-- **With a whole log:** the other errors, and the warnings worth a look.
+- **Whole log:** the other errors, and the warnings worth a look.
 
 </div>
 

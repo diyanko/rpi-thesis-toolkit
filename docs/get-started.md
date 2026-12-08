@@ -17,7 +17,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 **Where do you want to work?**
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Free, works offline, no compile time limit, and your files stay with you. A one-time install of about an hour, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-your-computer-route">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Free, works offline, no compile time limit, and your files stay with you. A one-time install of about an hour, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-3a-on-your-computer">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan has a compile time limit, and your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-overleaf-route">Use Overleaf</a></p></li>
 </ul>
 
@@ -71,7 +71,7 @@ Reading this in `START-HERE.html`? You already have the files.
 - **Overleaf:** keep the ZIP as it is. (Safari unzipped it? Right-click the
   folder → **Compress**.)
 
-## Step 3a: Your-computer route
+## Step 3a: On your computer
 
 You need **LaTeX** (the programs that make the PDF) and **an editor with a
 LaTeX extension** (it compiles when you save and shows the PDF). This guide
@@ -204,7 +204,7 @@ computer** can do Step 3a for you. Use one you already have, paste this, and
 stay at the screen: it should ask before it installs anything.
 
 ```prompt
-Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starter for RPI theses and dissertations) on this computer, following the "Your-computer route" of https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. Before you install or download anything, tell me what it is, where it goes, and how big it is, and wait for my OK.
+Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starter for RPI theses and dissertations) on this computer, following "Step 3a: On your computer" of https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. Before you install or download anything, tell me what it is, where it goes, and how big it is, and wait for my OK.
 
 1. Find out my operating system. If latexmk and biber do not already work, install a full TeX Live (MacTeX on macOS, TeX Live on Windows, the full TeX Live package on Linux).
 2. Install VS Code and its LaTeX Workshop extension (James-Yu.latex-workshop) if they are missing.
@@ -267,7 +267,7 @@ repository, and GitHub's free plan includes a monthly allowance of hours
    On macOS, press Cmd+Shift+. in Finder to show them.
 2. On the repository's page, choose **Code → Codespaces → Create codespace on
    main**. The first start takes several minutes.
-3. Open `main.tex` and save it, as in [Step 3a](#step-3a-your-computer-route).
+3. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
    To add the seal later, drag it into the `assets` folder.
 4. **Send your work to GitHub** each time you stop: **Source Control** →
    **Commit** → **Sync Changes**. GitHub deletes a codespace left unused for
