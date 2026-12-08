@@ -27,9 +27,12 @@ OK, DIFFERS, CHECK, UNKNOWN, INFO = "ok", "differs", "check", "unknown", "info"
 # The starter keeps its sample title page and text, so "starter-text" flags it.
 STARTER = {"paper": OK, "same-size": OK, "numbering": OK, "position": OK, "distance": OK, "headings": OK, "margins": OK,
            "contents": OK, "listed": OK, "spacing": OK, "empty-lists": OK, "starter-text": CHECK, "references": OK,
-           "heading-numbers": OK, "fonts": OK, "blank": OK, "size": INFO, "version": OK}
+           "heading-numbers": OK, "heading-case": OK, "appendices-line": OK, "list-periods": OK, "list-bold": OK,
+           "citations": OK, "access-date": OK, "url-font": OK, "fonts": OK, "blank": OK, "size": INFO, "version": OK}
 TEXT_CHECKS = ["numbering", "position", "distance", "headings", "margins", "contents", "listed",
-               "spacing", "empty-lists", "starter-text", "references", "heading-numbers"]
+               "spacing", "empty-lists", "starter-text", "references", "heading-numbers",
+               "heading-case", "appendices-line", "list-periods", "list-bold", "citations", "access-date", "url-font"]
+NO_CONTENTS = {"heading-case": UNKNOWN, "appendices-line": UNKNOWN, "list-bold": UNKNOWN}
 
 # fixture -> the result of every check (check ids as in check_pdfs.ORDER).
 EXPECTED = {
@@ -44,9 +47,9 @@ EXPECTED = {
     "blank-page": {**STARTER, "numbering": CHECK, "blank": CHECK},
     "font-not-embedded": {**STARTER, "numbering": CHECK, "position": UNKNOWN, "distance": UNKNOWN,
                           "headings": UNKNOWN, "contents": UNKNOWN, "spacing": UNKNOWN, "starter-text": OK,
-                          "listed": UNKNOWN, "fonts": CHECK, "version": INFO},
+                          "listed": UNKNOWN, "fonts": CHECK, "version": INFO, **NO_CONTENTS},
     "report-class": {**STARTER, "numbering": CHECK, "position": CHECK, "distance": DIFFERS, "headings": CHECK,
-                     "spacing": CHECK, "starter-text": OK, "version": INFO},
+                     "spacing": CHECK, "starter-text": OK, "version": INFO, "list-bold": CHECK},
     "no-text": {**STARTER, **{name: UNKNOWN for name in TEXT_CHECKS}, "version": INFO},
     # Audit: a superscript, an accent, and numbers ending the title and its first
     # contents line once hid the chapter and made "2026" a page number.
@@ -66,6 +69,15 @@ EXPECTED = {
     "doubled-numbers": {**STARTER, "heading-numbers": CHECK},
     "empty-list": {**STARTER, "empty-lists": CHECK},
     "one-half-spacing": {**STARTER, "spacing": CHECK},
+    # Review of two OGE reviews (Dec 2026): points the checker missed.
+    "citation-groups": {**STARTER, "citations": CHECK},
+    "citation-lookalikes": STARTER,
+    "caption-periods": {**STARTER, "list-periods": CHECK},
+    "bold-list": {"list-bold": CHECK, "list-periods": OK, "url-font": OK},
+    "mixed-heading-case": {**STARTER, "heading-case": CHECK},
+    "appendices-line": {**STARTER, "appendices-line": CHECK},
+    "typewriter-url": {**STARTER, "url-font": CHECK},
+    "access-visited": {**STARTER, "access-date": CHECK},
     # Audit: /UserUnit 2 on half-size pages is US letter in physical size.
     "user-unit": {"paper": OK, "same-size": OK},
     "many-pages": {"paper": OK, "same-size": OK},  # for Upload
@@ -93,6 +105,17 @@ DETAILS = [
     ("doubled-numbers", "heading-numbers", "\"3. CHAPTER 3: CONCLUSION\""),
     ("empty-list", "empty-lists", "LIST OF TABLES has no entries"),
     ("one-half-spacing", "spacing", "lines 17.9 pt apart"),
+    ("citation-groups", "citations", "has [1, 2]."),
+    ("citation-groups", "citations", "has [1,2]."),
+    ("citation-groups", "citations", "has [1–2]."),
+    ("citation-groups", "citations", "has [1]–[2]."),
+    ("caption-periods", "list-periods", "\"2.1 Illustrative values for three example groups\" has no period at the end."),
+    ("bold-list", "list-bold", "1 line of the list in bold, such as \"1.1 A caption set in bold"),
+    ("mixed-heading-case", "heading-case", "Title Case: \"3.2 Limitations of the Present Study\""),
+    ("mixed-heading-case", "heading-case", "Sentence case: \"1.1 Research question\""),
+    ("appendices-line", "appendices-line", "the contents line \"APPENDICES\" has no page number"),
+    ("typewriter-url", "url-font", "https://example.org/data"),
+    ("access-visited", "access-date", "(visited on"),
 ]
 # Words a flagged check's summary must use (fixture, check id, text).
 SUMMARIES = [
@@ -170,14 +193,20 @@ class CheckPdf(unittest.TestCase):
                         self.assertGreater(len(f["summary"]), 40)
 
 
-def item(text, x, y, size=11.96, width=None):
-    """One pdf.js text item, upright."""
+def item(text, x, y, size=11.96, width=None, font=None):
+    """One pdf.js text item, upright, in the font with that id (see FONTS)."""
     return {"str": text, "transform": [size, 0, 0, size, x, y],
-            "width": width if width is not None else len(text) * size * 0.5, "height": size}
+            "width": width if width is not None else len(text) * size * 0.5, "height": size, "font": font}
 
 
-def page(items):
-    return {"width": 612, "height": 792, "rotate": 0, "items": items, "fonts": [], "drawn": True}
+# Fonts as core.read lists them for a page: id, name, embedded.
+FONTS = [{"id": "f1", "name": "TimesNewRomanPSMT", "embedded": True},
+         {"id": "f2", "name": "TimesNewRomanPS-BoldMT", "embedded": True},
+         {"id": "f3", "name": "CourierNewPSMT", "embedded": True}]
+
+
+def page(items, fonts=()):
+    return {"width": 612, "height": 792, "rotate": 0, "items": items, "fonts": list(fonts), "drawn": True}
 
 
 def body_page(label, text, number=None, extra=()):
@@ -378,6 +407,82 @@ class Measurements(unittest.TestCase):
             if depth == 101:
                 self.assertIn("1.40 in from the top edge", found["pages"][0])
                 self.assertIn("Move each heading up", found["summary"])
+
+    def test_several_references_in_one_bracket(self):
+        # Only with a reference list numbered [1], [2], ...; whole numbers in
+        # that list's range; a page number, an interval, or an index is not a citation.
+        refs = page([item("REFERENCES", 250, 708, size=14.35)] +
+                    [item("[%d] A. Author, \u201cA title,\u201d 2020." % k, 72, 680 - 30 * k) for k in (1, 2, 3)] +
+                    [item("3", 534, 738, width=5.98)])
+        lines = [("Two studies [1, 2] agree.", True), ("Joined [1]\u2013[3] too.", True), ("Studies [2-3] agree.", True),
+                 ("Mixed [1, 2\u20133] as well.", True), ("The right form [1], [2], [3].", False),
+                 ("A page [1, p. 23].", False), ("Out of range [4, 5].", False), ("An interval [0, 1].", False),
+                 ("For x \u2208 [1, 2] it holds.", False), ("The array a[1, 2] is zero.", False),
+                 ("On the interval [1, 3] it holds.", False), ("Years [1990\u20132000].", False)]
+        for text, flagged in lines:
+            with self.subTest(text=text):
+                found = self.analyse(document([body_page("2", text), refs]))["citations"]
+                self.assertEqual(found["state"], CHECK if flagged else OK, found)
+        found = self.analyse(document([body_page("2", "Two studies [1, 2] agree.")]))["citations"]
+        self.assertEqual(found["state"], OK)
+        self.assertIn("No reference list numbered in square brackets", found["summary"])
+
+    def test_access_dates_in_a_bracketed_list(self):
+        for text, state in (("[1] Site. Accessed: Jan. 1, 2024.", OK), ("[1] Site. accessed: Jan. 1, 2024.", CHECK),
+                            ("[1] Site. (visited on 01/01/2024).", CHECK), ("[1] How data are accessed in 2020.", OK)):
+            with self.subTest(text=text):
+                refs = page([item("REFERENCES", 250, 708, size=14.35), item(text, 72, 680), item("[2] B. Author, 2021.", 72, 650),
+                             item("3", 534, 738, width=5.98)])
+                self.assertEqual(self.analyse(document([body_page("2", "Text."), refs]))["access-date"]["state"], state)
+
+    def test_list_captions_end_alike(self):
+        # Leaders after a space, or none; a caption running into the dots cannot be told.
+        def listing(*entries):
+            items = [item("LIST OF TABLES", 244, 708, size=14.35), item("iii", 301, 54, width=8)]
+            for k, text in enumerate(entries):
+                items += [item(text, 72, 668 - 24 * k), item(str(k + 2), 534, 668 - 24 * k, width=5.98)]
+            data = document([body_page("2", "Ordinary body text.")])
+            data["pages"].insert(2, page(items))
+            return self.analyse(data)["list-periods"]
+        self.assertEqual(listing("1.1 Values in Sentence case. . . . .", "1.2 Other values. . . .")["state"], OK)
+        self.assertEqual(listing("1.1 Values In Title Case . . . . .", "1.2 Other Values . . . .")["state"], OK)
+        found = listing("1.1 Values in Sentence case. . . . .", "1.2 Other values . . . .", "1.3 More values.")
+        self.assertEqual(found["state"], CHECK, found)
+        self.assertEqual(found["pages"], ["PDF page 3 (printed iii): \"1.2 Other values\" has no period at the end."])
+        self.assertEqual(listing("1.1 Values in Sentence case.........", "1.2 Other values . . . .")["state"], OK)
+
+    def test_mixed_case_needs_both_kinds_to_be_common(self):
+        sentence = [("1.%d Results of the %s study" % (k, w), "1") for k, w in enumerate(["first", "second", "third", "fourth", "fifth", "sixth"], 1)]
+        proper = [("1.7 Visits to Brookhaven National Laboratory", "1")]
+        title = [("1.%d Results of the %s Study" % (k, w), "1") for k, w in enumerate(["Seventh", "Eighth", "Ninth"], 8)]
+        for contents, state in ((sentence + proper, OK), (sentence + proper + title, CHECK)):
+            found = self.analyse(document([], contents=[("1. INTRODUCTION", "1")] + contents))["heading-case"]
+            self.assertEqual(found["state"], state, found)
+
+    def test_bold_entries_and_typewriter_urls(self):
+        # Fonts are told by name; the contents title may be bold, the entries not.
+        data = document([body_page("2", "Ordinary body text.")])
+        data["pages"][1]["fonts"] = FONTS
+        data["pages"][1]["items"][0]["font"] = "f2"
+        self.assertEqual(self.analyse(data)["list-bold"]["state"], OK)
+        data["pages"][1]["items"][2]["font"] = "f2"  # the entry "1. INTRODUCTION"
+        found = self.analyse(data)["list-bold"]
+        self.assertEqual(found["state"], CHECK, found)
+        self.assertIn("1 line of the contents in bold", found["pages"][0])
+        url = page([item("The data set described in this chapter is at", 72, 708, font="f1"), item("https://example.org", 340, 708, font="f3"),
+                    item("2", 534, 738, width=5.98, font="f1")], FONTS)
+        found = self.analyse(document([url]))["url-font"]
+        self.assertEqual(found["state"], CHECK, found)
+        self.assertIn("CourierNewPSMT, a typewriter font", found["pages"][0])
+        # A thesis set in Courier throughout: its web addresses are in the text font.
+        mono = page([item("All of this text is in Courier, and so is https://example.org", 72, 708, font="f3"),
+                     item("2", 534, 738, width=5.98, font="f3")], FONTS)
+        self.assertEqual(self.analyse(document([mono, mono]))["url-font"]["state"], OK)
+
+    def test_a_bare_appendices_line_in_the_contents(self):
+        found = self.analyse(document([body_page("2", "Ordinary body text.")], contents_extra=[item("APPENDICES", 72, 620)]))
+        self.assertEqual(found["appendices-line"]["state"], CHECK, found["appendices-line"])
+        self.assertEqual(found["contents"]["state"], OK, found["contents"])
 
     def test_tiny_capitals_open_nothing(self):
         # Labels inside a figure (4.5 pt capitals) once counted as a chapter opening.
