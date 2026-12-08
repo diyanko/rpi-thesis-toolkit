@@ -9,6 +9,14 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## Unreleased
+
+**Changes your PDF?** No.
+
+- **Check your references** also reads a reference list copied from a PDF
+  or Word document, with no `.bib` file: IEEE problems by entry number,
+  access dates and numbering in any style, and a checklist you can copy.
+
 ## 0.12.0 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.0`.
