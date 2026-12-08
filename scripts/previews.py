@@ -12,7 +12,8 @@ It saves:
   chapter 1 paragraph with a citation, before and after the reference
   resolves (shown in docs/how-it-works.md);
 - anatomy-NAME.png for each page in PAGES: the whole page, small, for "What
-  you get" on the home page;
+  you get" on the home page, and page-NAME.png, the same page large, which
+  opens over the home page when its small picture is clicked;
 - sample-thesis.pdf: the finished sample itself, unless assets/ holds the
   seal (then none), for the home page and the PDF checker's example;
 - class-demo-ams.png and class-demo-ieee.png: the first page of the same
@@ -50,6 +51,7 @@ GENERATED = (".aux", ".bbl", ".bcf", ".blg", ".toc", ".lof", ".lot", ".out", ".r
              ".fls", ".fdb_latexmk", ".synctex.gz", ".log")
 CROP_DPI = 192   # about 1250 pixels across the text column: sharp at 2x on screen
 THUMB_DPI = 40   # anatomy-NAME.png: whole page, 340 pixels wide (shown about 120 wide)
+PAGE_DPI = 130   # page-NAME.png: the same page, 1105 pixels wide, readable when opened large
 FULL_DPI = 180   # class-demo pictures: a whole page, 1530 pixels wide, sharp when opened large
 META = b"rpi-thesis-preview"   # PNG text chunk keyword for the picture's details
 
@@ -337,9 +339,10 @@ def anatomy(pdf, folder, temp):
         printed = lines[-1].text if lines and re.fullmatch(r"[ivxlc]+|\d+", lines[-1].text) else str(index + 1)
         meta = {"page": index + 1, "printed": printed,
                 "alt": f"{WHAT[name][0].upper()}{WHAT[name][1:]} of the sample thesis, page {printed}"}
-        width, height, rgb = render(pdf, index + 1, THUMB_DPI, temp)
-        width, height = save_png(folder / f"anatomy-{name}.png", width, height, rgb, None, shades=16, meta=meta)
-        made[f"anatomy-{name}"] = {"width": width, "height": height, **meta}
+        for prefix, dpi in (("anatomy", THUMB_DPI), ("page", PAGE_DPI)):
+            width, height, rgb = render(pdf, index + 1, dpi, temp)
+            width, height = save_png(folder / f"{prefix}-{name}.png", width, height, rgb, None, shades=16, meta=meta)
+            made[f"{prefix}-{name}"] = {"width": width, "height": height, **meta}
     return made
 
 

@@ -257,6 +257,12 @@ function details(win, doc, add) {
       note("concept loop without Pause or caption: " + describe(loop));
     }
   }
+  // A "view larger" link opens its picture on the page (viewer.js); the picture loads only then.
+  for (const link of doc.querySelectorAll("a[data-viewer]")) {
+    const dialog = doc.getElementById(link.dataset.viewer);
+    if (!dialog || dialog.tagName !== "DIALOG") note("viewer link without its dialog: " + describe(link));
+    else if (Array.from(dialog.querySelectorAll("img")).some((img) => !img.src.endsWith(".svg") && img.loading !== "lazy")) note("viewer picture loads before it is opened: " + describe(link));
+  }
   // A drawing has one outline: a pseudo-element with an edge must not sit over a picture,
   // or hover and focus draw a second ring over the drawn one. Light it with a wash instead.
   const pictures = Array.from(doc.querySelectorAll("img, svg")).map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width > 40);

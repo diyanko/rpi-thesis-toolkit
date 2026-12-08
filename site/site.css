@@ -695,14 +695,6 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-top.center :is(h1, .lead) { margin-inline: auto; }
 .home-actions { margin: 0 0 10px; }
 .home-top.center .home-actions { justify-content: center; }
-.button-tag {   /* "ZIP" on the download button: the file kind, said quietly */
-  padding: 0 6px;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
-  border: 1.5px solid color-mix(in srgb, currentColor 60%, transparent);
-  border-radius: 6px;
-}
 .home-more { margin: 0 0 12px; font-size: 1rem; color: var(--ink-soft); }
 .home-more a { display: inline-block; padding: 6px 0; }
 .home-more .sep, .home-news .sep { margin: 0 0.7em; color: var(--muted); }
@@ -712,11 +704,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
 .home-sample { max-width: var(--page-max); margin: 10px auto 0; padding: 0 var(--gutter); text-align: center; }
-.sample-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 0 0 6px; }
+.sample-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 0; }
 .sample-page { display: grid; justify-items: center; gap: 6px; width: 7.5rem; font-size: 0.9rem; color: var(--ink-soft); text-decoration: none; }
 .sample-page img { display: block; width: 100%; height: auto; background: var(--page-paper); border: 1.5px solid var(--line-strong); }
 .sample-page:is(:hover, :focus-visible) span { text-decoration: underline; }
-.home-figure-link { margin: 0; font-size: 1rem; color: var(--ink-soft); }
 .section-title { margin: 0 0 16px; }
 .section-title:has(+ .section-lead) { margin-bottom: 4px; }
 .section-lead { margin: 0 0 16px; color: var(--ink-soft); }
@@ -760,9 +751,15 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 .journey-stops a::before {   /* hover and focus: a wash glows behind the drawn ring, never a second outline */
   content: ""; position: absolute; top: 0; left: 50%; aspect-ratio: 1; transform: translateX(-50%) scale(1.22);
-  border-radius: 50%; background: var(--terra-wash); opacity: 0;
+  border-radius: 50%; background: var(--stop-wash); opacity: 0;
 }
 .journey-stops a:is(:hover, :focus-visible)::before { opacity: 1; }
+/* each stop glows in its own ring's color (scripts/drawings.py STOPS), so the wash and the drawn shadow agree */
+.journey-stops li:nth-child(1) { --stop-wash: var(--blue-wash); }
+.journey-stops li:nth-child(2) { --stop-wash: var(--sage-wash); }
+.journey-stops li:nth-child(3) { --stop-wash: var(--terra-wash); }
+.journey-stops li:nth-child(4) { --stop-wash: var(--butter-wash); }
+.journey-stops li:nth-child(5) { --stop-wash: var(--plum-wash); }
 .journey-stops a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 /* journey positions: scripts/drawings.py journey */
 .journey-stops { margin-top: -0.6%; }   /* names 10 units under the rings; counts the map's width */
@@ -1244,7 +1241,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 .viewer-pan:focus-visible { outline: 3px solid var(--overlay-ink); outline-offset: 2px; }
 .viewer img[src$=".svg"] { width: min(100%, 1400px); object-fit: contain; padding: clamp(8px, 2vw, 20px); }
-.viewer-close {
+:is(.viewer-close, .viewer-more) {   /* Close top right; a link to more (the whole sample PDF) top left */
   display: inline-flex; align-items: center; min-height: var(--control-h);
   position: fixed; top: 14px; right: clamp(12px, 3vw, 28px);
   padding: 6px 16px;
@@ -1253,8 +1250,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent);
   border-radius: 999px;
 }
-.viewer-close:hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
-.viewer-close:focus-visible { outline: 2px solid var(--overlay-ink); outline-offset: 3px; }
+.viewer-more { right: auto; left: clamp(12px, 3vw, 28px); }
+:is(.viewer-close, .viewer-more):hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
+:is(.viewer-close, .viewer-more):focus-visible { outline: 2px solid var(--overlay-ink); outline-offset: 3px; }
 @media (max-width: 600px) {   /* phones: each table row becomes a small card, nothing hidden off to the side */
   .guide-content .table-wrap { overflow: visible; }
   .guide-content .table-wrap :is(table, tbody, tr, td) { display: block; width: auto; }
@@ -1289,6 +1287,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     text-align: left;
   }
   dialog.viewer { padding-top: 120px; }
+  /* a page of the sample thesis fits the screen's width: scroll down, nothing sideways */
+  .viewer img[src*="previews/page-"] { width: 100%; }
+  dialog.viewer:has(img[src*="previews/page-"]) { padding-top: 72px; }
+  dialog.viewer:has(img[src*="previews/page-"]) .viewer-hint { display: none; }
 }
 
 /* Pictures of the sample PDF (scripts/previews.py), left-aligned under their text */
