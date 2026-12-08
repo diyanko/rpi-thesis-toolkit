@@ -20,6 +20,21 @@ not the one spot where it showed up.
   `--control-h` (44 px); tool fields and primary tool buttons use
   `--control-h-lg` (48 px). Borders and padding fit inside that height
   (`box-sizing: border-box`, one line of text at `line-height: 1.4`).
+- **One spacing scale.** Gaps, padding and the space between blocks use
+  `--space-1` to `--space-6`, `--space-block` (inside a section) and
+  `--space-section` (between sections). The last two shrink on phones by
+  themselves, so a page needs no phone-only margins.
+- **One type scale.** Text that is not a heading uses `--text-xs` to
+  `--text-2xl`; `test_site_css.py` fails any other size.
+- **Named widths.** Media queries use only the widths listed in section 2
+  of `site/site.css` (480, 600, 860, 1000, 1100, 1180, 1440);
+  `test_site_css.py` fails any other.
+- **Actions stack on phones.** A `.hero-actions` row stacks into buttons of
+  one width, the primary on top, below 600 px; an action row's button keeps
+  its own width under its text. Pages set no phone-only button widths.
+- **Phone visitors can send a page on.** The home page, Get started and the
+  tools show "On a phone?" with a button that shares or copies the page's
+  address, on touch phones only (`PHONE_NOTE` in `scripts/build_site.py`).
 - **One field style.** Tool fields and the search field share one rule:
   2 px edge, hand-drawn corners, `--lift`, the site focus ring.
 - **One small button.** `.paper-button` (Copy, Back to top, Close) with an

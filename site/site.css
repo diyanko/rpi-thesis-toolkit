@@ -181,13 +181,44 @@
   --sticky-gap: 24px;   /* a sticky column's gap to the top and bottom of the screen */
   --page-max: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
+
+  /* Spacing: one scale for gaps, padding and the space between blocks. A
+     component picks a step; it never invents a number. The two fluid steps
+     shrink on phones by themselves, so no page needs a phone-only margin. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-block: clamp(16px, 2.4vw, 26px);     /* between blocks of one section */
+  --space-section: clamp(28px, 4.5vw, 52px);   /* between sections of a page */
+
+  /* Type: one scale for everything that is not a heading (h1 to h4 in
+     section 3) or the body size. */
+  --text-xs: 0.8rem;     /* uppercase labels, fine print in tight spots */
+  --text-sm: 0.9rem;     /* captions, hints, footnotes, the footer */
+  --text-md: 0.95rem;    /* secondary text, card blurbs, small buttons */
+  --text-lg: 1.1rem;     /* emphasised lines, primary buttons */
+  --text-xl: 1.25rem;    /* card titles, the lead */
+  --text-2xl: 1.4rem;    /* big card titles, stamps */
+
+  /* Widths: CSS cannot read variables in @media, so the site uses only these
+     (site_checks enforces it). Name the reason in the rule's comment.
+       480   small phones
+       600   phones: one column, stacked actions, compact header
+       860   tablets: no sidebar, stacked drawings
+       1000  the header fits on one row
+       1100  tool panes side by side
+       1180  "On this page" rail
+       1440  wide frame (and 2560+ for very large monitors) */
 }
 /* Large screens: one frame just wide enough for the sidebar, the text and
    "On this page" side by side (82rem); any extra width becomes even margins,
    as on most documentation sites. Header, sidebar and footer sit in the same
    place on the home page, guide pages and tools. The frame is in rem, so it
    grows with the type on very large monitors below. */
-@media (min-width: 1440px) { :root { --page-max: 82rem; } }
+@media (min-width: 1440px) { :root { --page-max: 82rem; --rail: 13rem; } }   /* and "On this page" gets room for its names */
 /* Very large monitors (2560 and up, 4K at 1x): everything scales a step, type
    and spacing together, so the page is not a narrow island in a wide void.
    Text keeps its measure because it is set in ch. */
@@ -403,17 +434,22 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 
 /* ---------- 4. Header ---------------------------------------------------- */
-.site-header {
+.site-header {   /* one grid at every width; only the areas move (wide: one row; tablet: two; phone: two, the tag beside the links) */
   position: relative;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 20px var(--gutter) 18px;
+  padding: clamp(var(--space-3), 2.5vw, 20px) var(--gutter) clamp(var(--space-2), 2vw, 18px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "mark tag tools" "nav nav nav";
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
+  gap: var(--space-3);
 }
+.brand { display: contents; }   /* the name and the tag are grid items of the header */
+.wordmark { grid-area: mark; }
+.unofficial-tag { grid-area: tag; justify-self: start; }
+.header-tools { grid-area: tools; }
+.site-nav { grid-area: nav; }
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -422,7 +458,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   text-decoration: none;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.3rem;
+  font-size: var(--text-xl);
   font-variation-settings: "SOFT" 100;
 }
 /* The mark is inline (a copy of site/logo.svg) so it follows the chosen theme
@@ -430,8 +466,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .wordmark-logo { width: 28px; height: 28px; flex: none; overflow: visible; }
 .wordmark-logo .brace { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .wordmark-logo .dot { fill: var(--logo-dot); }
-.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.header-tools { display: flex; align-items: center; gap: 10px; }
+.header-tools { display: flex; align-items: center; gap: var(--space-2); }
 .appearance {
   position: relative; z-index: 20;
 }
@@ -460,7 +495,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border: 1.5px solid var(--control-edge); border-radius: 14px;
   box-shadow: 0 8px 24px var(--scroll-hint);
 }
-.appearance-menu p { margin: 4px 10px 8px; color: var(--muted); font-size: 0.875rem; }
+.appearance-menu p { margin: 4px 10px 8px; color: var(--muted); font-size: var(--text-sm); }
 .appearance-menu button {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--control-h); padding: 8px 12px;
   font: inherit; font-size: 1rem; text-align: left;
@@ -468,7 +503,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: 8px; cursor: pointer;
 }
 .appearance-menu button .choice { display: block; line-height: 1.25; }
-.appearance-menu button .choice span { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+.appearance-menu button .choice span { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
 .appearance-menu .theme-icon { flex: none; width: 20px; height: 20px; color: var(--ink-soft); }
 .appearance-menu button { min-height: var(--control-h-lg); }
 .appearance-menu button:hover { background: var(--paper-2); }
@@ -477,18 +512,21 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .unofficial-tag {   /* "not an RPI resource", said calmly next to the name */
   display: inline-block;
   padding: 1px 10px;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   line-height: 1.6;
   white-space: nowrap;
   color: var(--muted);
   border: 1.5px dashed var(--line-strong);
   border-radius: 999px;
 }
-.site-nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 4px; margin-left: -10px; }   /* the first name lines up with the wordmark */
-@media (min-width: 1000px) {   /* one row: the name, Start, Toolbox and Help, search and appearance (narrower: two rows) */
-  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 24px; }
-  .header-tools { grid-column: 3; grid-row: 1; }
-  .site-nav { grid-column: 2; grid-row: 1; justify-self: center; margin-left: 0; }
+.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: -10px; }   /* the first name lines up with the wordmark */
+@media (min-width: 1000px) {   /* the header fits on one row: the name, its tag, the links, search and appearance */
+  .site-header { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "mark tag nav tools"; }
+  .site-nav { justify-self: center; margin-left: 0; }
+}
+@media (max-width: 600px) {   /* phones: the name and the buttons, then the links with the tag at their right */
+  .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mark tools" "nav tag"; gap: var(--space-2) var(--space-3); }
+  .unofficial-tag { justify-self: end; }
 }
 /* Link states, the same in the header, the sidebar and the footer:
    hover underlines the text; the current page, or the part of the site it
@@ -512,7 +550,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .eyebrow {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
   color: var(--terra);
   margin: 0 0 0.5rem;
 }
@@ -523,7 +561,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
      .text-link                 tertiary: a bold link with an arrow ("Start on Overleaf →")
    Paper-card feel: hover lifts the card (shadow grows), pressing pushes it flat.
    Disabled: add aria-disabled="true" (links) or the disabled attribute. */
-.hero-actions { display: flex; flex-wrap: wrap; gap: 14px 16px; margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; }
+@media (max-width: 600px) {   /* phones: the actions stack, one width, the primary on top */
+  .hero-actions { flex-direction: column; align-items: stretch; max-width: 24rem; margin-inline: auto; }
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -533,7 +574,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   padding: 12px 22px;
   font: inherit;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
@@ -621,7 +662,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   display: inline-block;
   padding: 1px 12px;
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   font-style: normal;
   letter-spacing: 0.01em;
@@ -634,7 +675,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: 999px;
 }
 /* The change log (website copy): each release's PDF answer as a tag, its links under the heading. */
-.release-meta { margin: -0.3rem 0 0.9rem; font-size: 0.95rem; color: var(--ink-soft); }
+.release-meta { margin: -0.3rem 0 0.9rem; font-size: var(--text-md); color: var(--ink-soft); }
 .release-meta .sep { margin: 0 0.6em; }
 /* "Changes your PDF?": the answer as a hand-drawn stamp, then what it means.
    Colors from the callouts: No sage, Yes terra, Some plum, the first version blue. */
@@ -655,12 +696,12 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .release-pdf-word {
   flex: none; display: grid; place-items: center;
   width: 4.2rem; height: 4.2rem;
-  font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; color: var(--c);
+  font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); color: var(--c);
   background: var(--card);
   border: 2px solid var(--c); border-radius: var(--wobble);
   transform: rotate(-4deg);
 }
-.release-pdf-q { font-family: var(--font-display); font-style: italic; font-size: 1.1rem; color: var(--c); }
+.release-pdf-q { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); color: var(--c); }
 .release-pdf code { background: var(--card); }
 
 
@@ -676,7 +717,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7'%3E%3Cpath d='M-1 4.2 C 2 1.6, 6 1.4, 10 3.5 S 17 5.6, 21 2.9' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 0.4em 100%;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7'%3E%3Cpath d='M-1 4.2 C 2 1.6, 6 1.4, 10 3.5 S 17 5.6, 21 2.9' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 0.4em 100%;
 }
-.lead { font-size: 1.25rem; line-height: 1.55; color: var(--ink-soft); max-width: 36ch; margin-bottom: 1.5em; }
+.lead { font-size: var(--text-xl); line-height: 1.55; color: var(--ink-soft); max-width: 36ch; margin-bottom: 1.5em; }
 
 .kicker { margin: 0; color: var(--muted); font-size: 1rem; }
 
@@ -685,56 +726,78 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    stacked on phones (Get started, Toolbox, Help, Contribute). */
 .guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 1.6rem 0 2.2rem; padding: 0; }
 .guide-content .action-rows .help-card { display: flex; align-items: center; gap: 20px; padding: 12px 18px; }
-.action-rows .help-text > :is(h2, h3, h4) { margin: 0 0 2px; font-size: 1.15rem; }   /* the build sets the level */
+.action-rows .help-text > :is(h2, h3, h4) { margin: 0 0 2px; font-size: var(--text-xl); }   /* the build sets the level */
 .action-rows .help-text { flex: 1 1 auto; min-width: 0; }
-.action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
+.action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: var(--text-md); }
 .action-rows .help-action { flex: none; min-width: 14rem; }   /* one button column on every page (ui_check) */
 .action-rows .help-action .button { width: 100%; }
-.action-rows .help-action .text-link { display: block; margin-top: 6px; text-align: center; font-size: 0.95rem; }
-.action-rows .help-card .tool-peek { margin-top: 6px; font-size: 0.92rem; color: var(--muted); }
+.action-rows .help-action .text-link { display: block; margin-top: 6px; text-align: center; font-size: var(--text-md); }
+.action-rows .help-card .tool-peek { margin-top: 6px; font-size: var(--text-sm); color: var(--muted); }
 .tool-peek > span:first-child { font-weight: 700; }
 .action-rows .button { white-space: nowrap; }
 .help-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--ink) 45%, var(--line-strong)); }
 @media (max-width: 600px) {
-  .guide-content .action-rows .help-card { flex-direction: column; align-items: stretch; gap: 12px; }
-  .action-rows .help-action { min-width: 0; }
+  .guide-content .action-rows .help-card { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); }
+  .action-rows .help-action { min-width: 0; }   /* the button keeps its own width, under the words: a card, not a slab */
+  .action-rows .help-action .text-link { text-align: start; }
+  .action-rows .help-action { max-width: 100%; }
+  .action-rows .button { white-space: normal; }   /* large text: the label wraps inside its button */
 }
 
 /* Home page: the message with the two ways to start and one drawing; six
    task cards ("What are you working on?"); the journey map; the Help and Learn more
    cards; then feedback, "What's new" and "Share this guide". */
-.home-top { max-width: var(--page-max); margin: 0 auto; padding: clamp(14px, 3vw, 36px) var(--gutter) 0; }
+.home-top { max-width: var(--page-max); margin: 0 auto; padding: var(--space-block) var(--gutter) 0; }
 .home-top h1 { max-width: 20ch; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem); margin-bottom: 0.3em; }
 .home-top .lead { max-width: 44ch; margin-bottom: 0.9em; }
 .home-top.center { text-align: center; }
 .home-top.center h1 { max-width: 26ch; }
 .home-top.center .lead { max-width: 66ch; }
 .home-top.center :is(h1, .lead) { margin-inline: auto; }
-.home-actions { margin: 0 0 10px; }
+.home-actions { margin: 0 0 var(--space-3); }
 .home-top.center .home-actions { justify-content: center; }
-.home-more { margin: 0 0 12px; font-size: 1rem; color: var(--ink-soft); }
+.home-local { max-width: 66ch; margin: 0 auto var(--space-4); font-size: var(--text-md); line-height: 1.5; color: var(--ink-soft); }
+/* Four more ways in: a row on wide screens, a 2 by 2 grid on phones, each a
+   short question with its link. */
+.home-more { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-5); margin: 0 0 var(--space-3); padding: 0; font-size: var(--text-md); color: var(--ink-soft); }
+.home-more li { margin: 0; }
 .home-more a { display: inline-block; padding: 6px 0; }
-.home-more .sep, .home-news .sep { margin: 0 0.7em; color: var(--muted); }
-.home-phone { display: none; margin: 0 0 12px; font-size: 1rem; line-height: 1.5; color: var(--ink-soft); }
-@media (max-width: 600px) and (pointer: coarse) { .home-phone { display: block; } }
-.home-figure { max-width: var(--page-max); margin: clamp(14px, 2.4vw, 26px) auto 0; padding: 0 var(--gutter); }
+@media (max-width: 860px) {   /* tablets: two by two rather than three and one */
+  .home-more { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; column-gap: var(--space-6); }
+}
+.home-news .sep { margin: 0 0.7em; color: var(--muted); }
+/* "On a phone?" (the home page, Get started, the tools): a visitor from a
+   poster's QR code sends the page to the computer they will use. Touch phones
+   only; on the home page it takes the place of the setup line. */
+.phone-note { display: none; }
+@media (max-width: 600px) and (pointer: coarse) {
+  .home-local { display: none; }
+  .phone-note {
+    display: grid; justify-items: center; gap: var(--space-2);
+    margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4);
+    font-size: var(--text-md); line-height: 1.45; text-align: center; color: var(--ink-soft);
+    border: 1.5px dashed var(--line-strong); border-radius: var(--sketch);
+  }
+}
+.home-figure { max-width: var(--page-max); margin: var(--space-block) auto 0; padding: 0 var(--gutter); }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
 .home-sample { max-width: var(--page-max); margin: 10px auto 0; padding: 0 var(--gutter); text-align: center; }
 .sample-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 0; }
-.sample-page { display: grid; justify-items: center; gap: 6px; width: 7.5rem; font-size: 0.9rem; color: var(--ink-soft); text-decoration: none; }
+.sample-page { display: grid; justify-items: center; gap: 6px; width: 7.5rem; font-size: var(--text-sm); color: var(--ink-soft); text-decoration: none; }
 .sample-page img { display: block; width: 100%; height: auto; background: var(--page-paper); border: 1.5px solid var(--line-strong); }
 .sample-page:is(:hover, :focus-visible) span { text-decoration: underline; }
 .section-title { margin: 0 0 16px; }
 .section-title:has(+ .section-lead) { margin-bottom: 4px; }
 .section-lead { margin: 0 0 16px; color: var(--ink-soft); }
 
-.toolkit-isnt { max-width: 72ch; margin: 18px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--ink-soft); }
+.toolkit-isnt { max-width: 72ch; margin: 18px 0 0; font-size: var(--text-md); line-height: 1.5; color: var(--ink-soft); }
 .toolkit-isnt strong { color: var(--ink); }
 
 /* Task cards: a doodle, the task, one line, and what opens (guide or tool).
    The whole card is the link; it lifts and presses like the pager. */
-.tasks { padding-top: clamp(26px, 3.4vw, 40px); }
+/* The home page's sections, one rhythm: --space-section between them. */
+.tasks { padding-top: var(--space-section); }
 .task-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 20px 22px; }   /* three across on laptops, two on tablets, one on phones */
 .task-grid li { margin: 0; }
 .task-card {
@@ -746,17 +809,18 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
 .task-card .tk-icon { grid-row: 1 / span 3; width: 44px; height: 44px; margin-top: 2px; }
-.task-name { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.25; }
+.task-name { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); line-height: 1.25; }
 .task-name .nw { white-space: nowrap; }   /* the arrow never wraps alone */
 .task-name .nw::after { content: "→" / ""; display: inline-block; margin-left: 0.35em; color: var(--terra); transition: transform .15s ease; }
 .task-card:is(:hover, :focus-visible) .nw::after { transform: translateX(3px); }
-.task-blurb { min-height: 2lh; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.45; }   /* two lines, so the cards of a row match whatever the width */
-.task-kind { margin-top: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.task-blurb { min-height: 2lh; color: var(--ink-soft); font-size: var(--text-md); line-height: 1.45; }   /* two lines, so the cards of a row match whatever the width */
+.task-kind { margin-top: 6px; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 /* The journey map: a decorative drawing (site/art/home-journey*.svg) with the
    stops' names laid over it as links. scripts/drawings.py journey draws it
    and writes where each name sits (the marked block below). */
-.journey { margin-top: clamp(36px, 5vw, 56px); }
+.journey { margin-top: var(--space-section); }
+.journey + .side-cards { margin-top: var(--space-section); }
 .journey-map { position: relative; isolation: isolate; max-width: 65rem; margin: 0 auto; }
 .journey-map img { position: relative; z-index: 1; display: block; width: 100%; height: auto; pointer-events: none; }   /* above the halo; the links take the pointer */
 .journey-stops { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; }   /* one column per ring; long names wrap in place */
@@ -782,7 +846,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .journey-stops { margin-top: -0.6%; }   /* names 10 units under the rings; counts the map's width */
 .journey-stops a { margin-top: -47.1%; padding-top: 47.1%; }   /* the link reaches up over its ring; counts a column */
 .journey-stops a::before { width: 42.3%; }   /* the ring, lit on hover and focus */
-@media (max-width: 860px) {   /* the stacked drawing: one row per stop, names right of the rings */
+@media (max-width: 600px) {   /* the stacked drawing: one row per stop, names right of the rings */
   .journey-stops li:nth-child(n) a { left: 0; width: 100%; height: 20%; margin: 0; padding: 0 0 0 36.1%; }
   .journey-stops li:nth-child(1) a { top: 0%; }
   .journey-stops li:nth-child(2) a { top: 20%; }
@@ -791,8 +855,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   .journey-stops li:nth-child(5) a { top: 80%; }
 }
 /* end of journey positions */
-.journey-stop-name { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; }
-.journey-stop-hint { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.35; }
+.journey-stop-name { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); line-height: 1.2; }
+.journey-stop-hint { color: var(--ink-soft); font-size: var(--text-sm); line-height: 1.35; }
 .journey-stops a:hover .journey-stop-name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
 
 /* Help and Learn more: two cards, each a doodle, a kicker, a title, and links
@@ -800,34 +864,38 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .side-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .side-card { padding: 18px 22px 10px; }
 .side-card > .tk-icon { position: absolute; top: 16px; right: 18px; width: 44px; height: 44px; }
-.side-card .kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.side-card .kicker { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .side-help .kicker { color: var(--sage); }
 .side-learn .kicker { color: var(--terra); }
-.side-card h2 { margin: 0 0 4px; padding-right: 52px; font-size: 1.45rem; }
+.side-card h2 { margin: 0 0 4px; padding-right: 52px; font-size: var(--text-2xl); }
 .side-card > p { margin: 0 0 8px; color: var(--ink-soft); }
 .side-card ul { list-style: none; margin: 0; padding: 0; }
 .side-card li { margin: 0; padding: 8px 0; border-top: 1.5px dashed var(--line-strong); line-height: 1.4; }
 .side-card li a { font-weight: 700; }
 .side-card li span { color: var(--ink-soft); }
 .side-card li span::before { content: "· " / ""; color: var(--muted); }
+@media (max-width: 860px) {   /* tablets: two narrower cards, each hint on its own line, so the cards stay level */
+  .side-card li span { display: block; font-size: var(--text-md); }
+  .side-card li span::before { content: none; }
+}
 
 
 .home-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 10px 28px;
-  margin-bottom: clamp(28px, 4vw, 48px);
+  margin-bottom: var(--space-section);
   padding-top: 14px;
   border-top: 1.5px dashed var(--line-strong);
 }
 /* "Help shape it": the feedback ask, a quiet card */
 .home-feedback {
-  margin-top: clamp(24px, 3vw, 34px); padding: 18px 22px 4px;
+  margin-top: var(--space-section); padding: 18px 22px 4px;
   background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
 }
 .home-feedback .section-title { margin-bottom: 8px; }
 .home-feedback p { max-width: 64ch; margin: 0 0 14px; }
 .home-feedback .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.home-feedback + .home-foot { margin-top: clamp(24px, 3vw, 34px); }
+.home-feedback + .home-foot { margin-top: var(--space-block); }
 .home-news { margin: 0; flex: 1 1 30rem; max-width: 60rem; color: var(--ink-soft); }
 .home-news .tag { margin-right: 0.4em; }
 .home-news a { white-space: nowrap; }   /* "All changes" and "How to update" stay whole */
@@ -874,13 +942,13 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 .button-quiet:is(:hover, :focus-visible) { color: var(--terra); border-color: currentColor; background: var(--terra-wash); }
 .button-quiet:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.button-small { min-height: var(--control-h); padding: 8px 16px; font-size: 0.98rem; gap: 8px; box-shadow: var(--lift-btn); }
+.button-small { min-height: var(--control-h); padding: 8px 16px; font-size: var(--text-md); gap: 8px; box-shadow: var(--lift-btn); }
 .button-small svg { width: 18px; height: 18px; }
-.share-status { font-weight: 700; font-size: 0.95rem; color: var(--sage); }
+.share-status { font-weight: 700; font-size: var(--text-md); color: var(--sage); }
 .share-status:empty { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 600px) {   /* phones: one card per row, and the stacked journey drawing */
   .side-cards { grid-template-columns: minmax(0, 1fr); }
-  .journey-map { max-width: 26rem; margin: 0 0 1.5rem; }   /* the stacked drawing: one row per stop */
+  .journey-map { max-width: 26rem; margin: 0; }   /* the stacked drawing: one row per stop */
   .journey-stops { position: absolute; inset: 0; display: block; margin: 0; }
   .journey-stops a { position: absolute; justify-content: center; align-items: flex-start; text-align: left; }   /* beside the rings: positions above */
   .journey-stops a::before { content: none; }
@@ -891,9 +959,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   .task-card .tk-icon { width: 36px; height: 36px; }
   .side-card { padding: 16px 16px 8px; }
   .home-top br { display: none; }   /* the message wraps naturally on phones */
-  .home-top .lead { margin-bottom: 0.7em; }
-  .home-actions .button { flex: 1 1 100%; }   /* both ways to start, full width */
-  .home-more .sep { display: block; height: 0; overflow: hidden; }   /* one link per line */
+  .home-top .lead { margin-bottom: var(--space-4); }
+  .home-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); line-height: 1.35; }
+  .home-more li { display: grid; justify-items: center; font-size: var(--text-sm); }   /* the question above its link */
+  .home-more a { padding: 4px 0; font-size: var(--text-md); }
   .home-foot { justify-content: flex-start; }
 }
 
@@ -930,13 +999,13 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .journey-strip a {
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
   min-width: var(--control-h); max-width: 100%; padding: 4px 10px;
-  font-size: 0.9rem; line-height: 1.3; color: var(--ink-soft); text-decoration: none;
+  font-size: var(--text-sm); line-height: 1.3; color: var(--ink-soft); text-decoration: none;
   border-radius: var(--sketch);
 }
 .journey-name { max-width: 100%; overflow-wrap: anywhere; }   /* large text on a phone: a name may break rather than widen the page */
 .journey-num {
   display: grid; place-items: center; width: 28px; height: 28px;
-  font-family: var(--font-display); font-size: 0.9rem; color: var(--ink);
+  font-family: var(--font-display); font-size: var(--text-sm); color: var(--ink);
   background: var(--card); border: 1.5px solid var(--ink-soft); border-radius: var(--wobble);
 }
 .journey-strip a:hover .journey-name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
@@ -977,7 +1046,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-num, .guide-group:not(:has(.guide-num))::before {   /* the marker column: a number, or a ring */
   display: grid; place-items: center; flex: none;
   width: 1.6rem; height: 1.6rem;
-  font-family: var(--font-display); font-size: 0.875rem; color: var(--muted);
+  font-family: var(--font-display); font-size: var(--text-sm); color: var(--muted);
   border: 1.5px solid var(--line-strong); border-radius: var(--wobble);
 }
 .guide-group:not(:has(.guide-num))::before {
@@ -989,7 +1058,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-group[aria-current] .guide-num { color: var(--ink); background: var(--butter-wash); border-color: var(--ink); }
 .guide-nav { list-style: none; margin: 0 0 6px calc(1.6rem + 10px); padding: 0; }   /* under the group's name, past its marker */
 .guide-nav li { margin: 1px 0; }
-.guide-nav-label { margin: 4px 0 0 calc(1.6rem + 20px); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.guide-nav-label { margin: 4px 0 0 calc(1.6rem + 20px); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .guide-nav .nav-text, .guide-group .nav-text { min-width: 0; }
 :is(.guide-group, .guide-nav a):hover { color: var(--ink); }
 :is(.guide-group, .guide-nav a):hover .nav-text { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.22em; }
@@ -1005,11 +1074,11 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-content { --measure: 68ch; min-width: 0; max-width: var(--measure); padding-bottom: 8px; }   /* one reading width: text, boxes, tables and drawings share both edges (ui_check) */
 .page-tool .guide-content { max-width: none; }   /* a tool page: the tool and wide tables take the whole column */
 /* ...and its text keeps the reading measure, so a line stays about 70 characters. */
-.page-tool .guide-content > :is(p, ul, ol, h2, h3, details, .in-short, .note, .tip, .warning, .important, .tool-privacy) { max-width: var(--measure); }
+.page-tool .guide-content > :is(p, ul, ol, h2, h3, details, .in-short, .note, .tip, .warning, .important, .tool-privacy, .pdf-check-eye) { max-width: var(--measure); }
 .guide-content > h1 { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
-.guide-content > h1 + p { font-size: 1.2rem; color: var(--ink-soft); line-height: 1.6; }
+.guide-content > h1 + p { font-size: var(--text-xl); color: var(--ink-soft); line-height: 1.6; }
 /* Breadcrumb above the title: the page's group, then the page. */
-.crumbs { margin: 30px 0 0; font-size: 0.92rem; color: var(--muted); }
+.crumbs { margin: var(--space-block) 0 0; font-size: var(--text-sm); color: var(--muted); }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; }
 /* Lists that are navigation, not text, also inside a page (the component gallery). */
 .guide-content :is(.crumbs ol, .journey-strip ol, .task-grid, .journey-stops, .side-card ul) { margin: 0; padding: 0; }
@@ -1038,7 +1107,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .heading-link.is-copied::after {
   content: "Copied"; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
   margin-left: 4px; padding: 2px 8px; white-space: nowrap;
-  font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; color: var(--ink);
+  font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700; color: var(--ink);
   background: var(--card); border: 1.5px solid var(--control-edge); border-radius: var(--sketch);
 }
 @media print { .heading-link { display: none; } }
@@ -1066,7 +1135,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
      on pages without "On this page", so text never jumps between pages. */
   /* The text column grows only a little past the 68ch measure, so
      "On this page" stays next to the text. */
-  .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 74ch) 11rem; gap: 44px; }
+  .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 74ch) var(--rail, 11rem); gap: 44px; }
   .guide-sidebar { grid-column: 1; grid-row: 1; }
   .guide-content { grid-column: 2; grid-row: 1; }
   .has-toc .guide-content .page-toc { display: none; }
@@ -1077,7 +1146,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
     padding: 30px 8px 8px 0;   /* room for the focus ring, which overflow would clip */
     max-height: calc(100dvh - 2 * var(--sticky-gap));
     overflow-y: auto;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
   }
   .page-toc-wide li { border-left: 1.5px dashed var(--line-strong); padding-left: 12px; }
   .page-toc-wide a { color: var(--ink-soft); text-decoration: none; padding: 5px 0; }
@@ -1121,7 +1190,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: var(--sketch);
   box-shadow: var(--lift);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
   line-height: 1.35;
   text-decoration: none;
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
@@ -1140,7 +1209,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .pager-prev .pager-label::before { content: "← " / ""; }
 .pager-next .pager-label::after { content: " →" / ""; }
 .pager-next { grid-column: 2; text-align: right; }
-.guide-content :is(.page-feedback, .tool-feedback) { margin: 2.2rem 0 0.6rem; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+.guide-content :is(.page-feedback, .tool-feedback) { margin: 2.2rem 0 0.6rem; font-size: var(--text-md); line-height: 1.45; color: var(--muted); }
 .guide-content .tool-feedback { margin-top: 0.8rem; }
 .guide-content .to-top { margin: 0 0 1.1rem; text-align: right; }
 
@@ -1232,7 +1301,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   min-height: var(--control-h);
   margin: 2px auto 0;
   padding: 0 6px;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 /* Full-size pictures (viewer_dialog in scripts/build_site.py, and the class
@@ -1292,7 +1361,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     content: attr(data-label);
     display: block;
     margin-top: 6px;
-    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
     color: var(--muted);
   }
 }
@@ -1309,7 +1378,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     color: var(--overlay-ink);
     background: var(--overlay-bg);
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     text-align: left;
   }
   dialog.viewer { padding-top: 120px; }
@@ -1323,7 +1392,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content figure.shot { margin: 0.4rem 0 1.4rem; }
 .guide-content details.looks-like { margin: -0.4rem 0 1.4rem; }   /* "What it looks like": belongs to the code above */
 .guide-content .looks-like img { width: auto; max-width: 100%; height: auto; margin-bottom: 10px; }
-.guide-content figure.shot figcaption { max-width: none; margin: 0.45rem 0 0; font-size: 0.95rem; text-align: left; }
+.guide-content figure.shot figcaption { max-width: none; margin: 0.45rem 0 0; font-size: var(--text-md); text-align: left; }
 .guide-content figure.shot img,
 .guide-content .looks-like img {
   display: block;
@@ -1353,7 +1422,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.15rem;
+  font-size: var(--text-xl);
   color: var(--c);
 }
 :is(.note, .tip, .important, .warning, .caution) > .title::before {
@@ -1386,7 +1455,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   margin: 0 0 2px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
   color: var(--terra);
 }
 .guide-content .in-short ul { list-style: none; margin: 0; padding: 0; }
@@ -1462,7 +1531,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   padding: 16px 20px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   line-height: 1.65;
   tab-size: 2;
 }
@@ -1493,7 +1562,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   border-bottom: 1px solid var(--line);
   line-height: 1.2;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 .guide-content .code-block > pre {
   margin: 0;
@@ -1508,7 +1577,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   flex: none;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 6px 14px;
-  font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1.2;
+  font: inherit; font-size: var(--text-sm); font-weight: 700; line-height: 1.2;
   color: var(--ink-soft); text-decoration: none;
   background: var(--card);
   border: 1.5px solid var(--control-edge);
@@ -1522,7 +1591,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .paper-button:focus-visible { outline-offset: 2px; }
 .paper-button[data-icon]::before { width: 16px; height: 16px; }
 .paper-button:empty { width: 40px; padding: 0; }   /* icon only: a square */
-.paper-button-sm { min-height: 30px; padding: 2px 12px; font-size: 0.8rem; gap: 6px; }
+.paper-button-sm { min-height: 30px; padding: 2px 12px; font-size: var(--text-xs); gap: 6px; }
 .paper-button-sm[data-icon]::before { width: 14px; height: 14px; }
 
 /* Tables: the build wraps each one in .table-wrap, which scrolls if needed */
@@ -1543,7 +1612,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   text-align: left;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.02rem;
+  font-size: 1rem;
   padding: 11px 14px;
   background: var(--table-head);
   border-bottom: 2px solid var(--line-strong);
@@ -1561,7 +1630,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content td code.long { overflow-wrap: anywhere; }
 .page-project .guide-content td code { white-space: normal; overflow-wrap: anywhere; }   /* maintainer tables carry long identifiers */
 .guide-content th:empty { padding: 0; }
-@media (max-width: 640px) {   /* narrow screens or large text: a long name wraps rather than widening the page */
+@media (max-width: 600px) {   /* narrow screens or large text: a long name wraps rather than widening the page */
   /* A short name moves to the next line whole, and breaks inside only when
      it is wider than the whole line (large text on a phone). */
   .guide-content code.keep, .guide-content td:first-child code.keep {
@@ -1584,15 +1653,15 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   gap: 24px 56px;
 }
 .footer-name { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.footer-name strong { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; color: var(--ink); }
-.footer-note { margin: 0 0 14px; max-width: 42ch; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); }
+.footer-name strong { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); color: var(--ink); }
+.footer-note { margin: 0 0 14px; max-width: 42ch; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-soft); }
 
 /* The edition line, styled as a calm "last checked" stamp */
 .edition {
   display: inline-block;
   margin: 0;
   padding: 6px 12px 6px 34px;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
   border: 1.5px dashed var(--line-strong);
@@ -1608,15 +1677,15 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.5 C 3 7.5, 4.5 9, 5.8 10.5 C 8 6.5, 11 3.5, 14.5 1.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.5 C 3 7.5, 4.5 9, 5.8 10.5 C 8 6.5, 11 3.5, 14.5 1.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
 }
-.updated { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); }
-.footer-fine { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }   /* license, privacy, source: one quiet line */
+.updated { margin: 0.6rem 0 0; font-size: var(--text-sm); color: var(--muted); }
+.footer-fine { margin: 0.8rem 0 0; font-size: var(--text-sm); color: var(--muted); }   /* license, privacy, source: one quiet line */
 .footer-fine a { display: inline-block; padding: 6px 0; color: var(--ink-soft); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .footer-fine .sep { margin: 0 0.5em; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; }
 .footer-head {
   margin: 0 0 4px;
   font-family: var(--font-body);
-  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--muted);
 }
 .footer-col { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }   /* a heading on two lines keeps the lists level */
@@ -1625,19 +1694,19 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .footer-col li { margin: 0; line-height: 1.35; overflow-wrap: anywhere; }   /* a long name in bold, at large text sizes */
 .footer-col a {
   display: inline-block; padding: 6px 0;
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   color: var(--ink-soft);
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);   /* underline in the text's own color */
 }
 .footer-col a:hover { color: var(--link); }
-.footer-aside { display: block; margin-top: -4px; font-size: 0.85rem; color: var(--muted); }
+.footer-aside { display: block; margin-top: -4px; font-size: var(--text-sm); color: var(--muted); }
 .site-footer a[aria-current="page"] {   /* on the tan band a pill clashes: bold, with a hand-drawn wave */
   color: var(--ink); font-weight: 700;
   text-decoration: underline wavy var(--terra);
   text-decoration-thickness: 1.5px; text-underline-offset: 5px;
 }
-@media (max-width: 1080px) { .footer-inner { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .footer-inner { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Optional guide search: the same paper and ink in both themes. */
 .search-open {
@@ -1645,7 +1714,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   color: var(--ink); background: var(--card);
   border: 2px solid var(--btn-edge-2); border-radius: var(--sketch);   /* as .appearance-toggle */
   box-shadow: var(--lift-btn);
-  font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; min-height: var(--control-h);
+  font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; min-height: var(--control-h);
   padding: 8px 13px; text-align: left;
 }
 .search-open:hover { color: var(--ink); background: var(--paper-2); }
@@ -1663,7 +1732,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .search-dialog[open] { display: flex; flex-direction: column; }
 @media screen { html:has(.search-dialog[open]) { overflow: hidden; } }
 .search-dialog-bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.search-dialog-bar > span { font-family: var(--font-display); font-size: 1.3rem; font-style: italic; }
+.search-dialog-bar > span { font-family: var(--font-display); font-size: var(--text-2xl); font-style: italic; }
 .guide-search { margin: 0 0 24px; }
 .search-dialog .guide-search { display: flex; flex-direction: column; min-height: 0; margin: 0; }
 .search-dialog .guide-search > :not(.search-results) { flex-shrink: 0; }
@@ -1676,7 +1745,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-search label[data-icon]::before { width: 20px; height: 20px; }
 .guide-search input::-webkit-search-cancel-button { display: none; }
 .guide-search input::placeholder { color: var(--muted); opacity: 1; }
-.guide-search .search-hint, .guide-search .search-status { color: var(--muted); font-size: 0.9rem; line-height: 1.4; margin: 10px 0; }
+.guide-search .search-hint, .guide-search .search-status { color: var(--muted); font-size: var(--text-sm); line-height: 1.4; margin: 10px 0; }
 .guide-search .search-status { margin: 12px 0 8px; }
 .guide-search .search-results { list-style: none; padding: 0; margin: 0; }
 .guide-search .search-results li { margin: 0; border-top: 1px solid var(--line); }
@@ -1684,9 +1753,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .search-result:hover, .search-result:focus-visible { background: var(--paper-2); }
 .search-result:focus-visible { outline-offset: -3px; }
 .search-result span { display: block; }
-.search-result-page { color: var(--muted); font-size: 0.8rem; }
+.search-result-page { color: var(--muted); font-size: var(--text-xs); }
 .search-result-title { font-weight: 700; line-height: 1.35; margin: 3px 0 5px; }
-.search-result .search-result-text { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.search-result .search-result-text { color: var(--ink-soft); font-size: var(--text-sm); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .search-result mark { color: inherit; background: var(--butter-wash); border-radius: 2px; margin: 0 -2px; }   /* the highlight adds no space between letters */
 .guide-content tr:target { outline: 2px solid var(--focus); outline-offset: 2px; scroll-margin-top: 24px; }
 @media (max-width: 600px) {
@@ -1730,30 +1799,26 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics .guide-nav { margin-left: calc(1.6rem + 8px); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   body { font-size: 1.0625rem; }   /* 17px */
-  .site-header { padding-top: 16px; padding-bottom: 12px; }
-  .site-header { gap: 10px 12px; }
-  .wordmark { font-size: 1.15rem; gap: 8px; }
+  .wordmark { font-size: var(--text-lg); gap: var(--space-2); }
   .wordmark-logo { width: 24px; height: 24px; }
-  .brand { column-gap: 8px; }
-  .header-tools { gap: 6px; align-self: start; }
   .search-header { width: 44px; padding: 10px; justify-content: center; }
   .search-header > span { display: none; }
   .site-nav { gap: 0 2px; margin-left: -8px; }
-  .site-nav a { font-size: 0.95rem; padding: 2px 8px; }
+  .site-nav a { font-size: var(--text-md); padding: 2px 8px; }
   .guide-topics-here { display: none; }   /* the breadcrumb just below already names the group */
   .guide-topics-here::before { content: none; }
   .unofficial-more { display: none; }   /* phones: just "Unofficial" */
-  .lead { font-size: 1.15rem; }
-  .guide-content > h1 + p { font-size: 1.1rem; }
+  .lead { font-size: var(--text-xl); }
+  .guide-content > h1 + p { font-size: var(--text-lg); }
   .guide-content :is(p:has(> :is(img, picture.theme-pick):only-child), figure.diagram) { margin-inline: -10px; }   /* diagrams get a little more room */
   /* PDF crops keep a readable size and scroll sideways inside their box */
   .guide-content .shot-scroll { overflow-x: auto; scrollbar-width: thin; }
   .guide-content figure.shot img { width: 480px; max-width: none; }
   .note, .tip, .important, .warning, .caution { padding: 12px 16px 14px; }
   .guide-content details { padding: 0 16px; }
-  .guide-content pre { padding: 12px 14px; font-size: 0.85rem; }
+  .guide-content pre { padding: 12px 14px; font-size: var(--text-sm); }
   .code-toolbar { padding-left: 14px; }
   .paper-button-sm { min-height: 36px; }
   .guide-content th, .guide-content td { padding: 9px 11px; }
@@ -1762,9 +1827,6 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .pager-next { grid-column: 1; }
 }
 
-@media (max-width: 420px) {
-  .hero-actions .button { width: 100%; }   /* stack the main buttons full width */
-}
 
 /* ---------- 11. Motion and print ---------------------------------------- */
 /* Moving between pages: a short cross-fade instead of a blink (browsers that
@@ -1870,21 +1932,21 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   justify-content: start; gap: 0; background: var(--card); border: 1.5px solid var(--line-strong);
   border-radius: 12px;
 }
-.class-demo legend { max-width: 100%; padding: 0 8px; font-weight: 700; font-size: 0.95rem; line-height: 1.4; }
+.class-demo legend { max-width: 100%; padding: 0 8px; font-weight: 700; font-size: var(--text-md); line-height: 1.4; }
 /* A segmented control: the native radios stay (keyboard, arrow keys) but are
    visually hidden; each label is a segment, same look as the appearance menu. */
 .class-demo > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .class-demo > label {
   display: flex; align-items: center; justify-content: center;
   min-height: var(--control-h); padding: 6px 12px; text-align: center;
-  font-family: var(--font-mono); font-size: 0.9rem; color: var(--ink); background: var(--card); cursor: pointer;
+  font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink); background: var(--card); cursor: pointer;
   border: 1.5px solid var(--control-edge);
   box-shadow: 0 2px 0 var(--line-strong);
 }
 .class-demo > label + input + label { border-left-width: 0; border-radius: 0 18px 13px 0 / 0 13px 18px 0; box-shadow: var(--lift); }
 .class-demo > label:first-of-type { border-radius: 14px 0 0 17px / 17px 0 0 14px; }
 .class-demo > label:hover { background: var(--paper-2); }
-@media (max-width: 400px) { .class-demo { padding: 12px; } }
+@media (max-width: 480px) { .class-demo { padding: 12px; } }
 .class-demo > input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
 .class-demo-panels { grid-column: 1 / -1; min-width: 0; margin-top: 8px; }
 .guide-content .class-demo-line { margin: 10px 0 14px; text-align: center; }
@@ -1894,7 +1956,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content .class-demo-panel > figure img {
   width: 100%; max-width: 560px; height: auto; border: 1px solid #888; background: #fff;
 }
-.guide-content .class-demo-panel figcaption { margin: 10px 0; font-size: 0.8rem; color: var(--muted); }
+.guide-content .class-demo-panel figcaption { margin: 10px 0; font-size: var(--text-xs); color: var(--muted); }
 @media (max-width: 600px) {
   .class-demo { padding: 0; border: 0; background: none; }
   .class-demo legend { padding: 0; margin-bottom: 6px; }
@@ -1947,7 +2009,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     background: none; height: 0; bottom: -0.08em;
     border-bottom: 2px solid var(--rpi-red);
   }
-  .lead { font-size: 1.1rem; max-width: 36ch; }
+  .lead { font-size: var(--text-lg); max-width: 36ch; }
   .guide-content > h1 + p { font-size: 1em; max-width: 68ch; }
   .guide-content pre { white-space: pre-wrap; overflow: visible; }
   .table-wrap { overflow: visible; }
@@ -2011,18 +2073,18 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 .loop-file { text-align: left; }
 .loop-page { background: var(--page-paper); color: var(--page-ink); align-items: center; text-align: center; }
-.loop-name { margin-bottom: 6px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.loop-name { margin-bottom: 6px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
 .loop-page .loop-name { color: var(--page-muted); }
-.loop-file code { display: block; height: var(--row); padding: 0; border: 0; background: none; font-size: 0.78rem; line-height: var(--row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loop-file code { display: block; height: var(--row); padding: 0; border: 0; background: none; font-size: var(--text-xs); line-height: var(--row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .loop-stage i { display: block; width: 88%; height: 6px; margin-top: 9px; border-radius: 3px; background: var(--line); }
 .loop-stage i + i { width: 72%; }
-.loop-page .loop-row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); width: 100%; height: var(--row); line-height: var(--row); font-size: 0.85rem; text-align: left; }
+.loop-page .loop-row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); width: 100%; height: var(--row); line-height: var(--row); font-size: var(--text-sm); text-align: left; }
 .loop-row > b { font-weight: 400; }
 .loop-swap { display: inline-grid; }
 .loop-swap > span { grid-area: 1 / 1; }
 .loop-swap > span:first-child { opacity: 0; }   /* still frame: the change already made */
 .loop-head { margin: 4px 0 2px; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; }
-.loop-arrow { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--terra); white-space: nowrap; }
+.loop-arrow { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); color: var(--terra); white-space: nowrap; }
 .loop-arrow::after { content: " \2192" / ""; }
 /* Swap two chapters: the last frame has them swapped; the contents' numbers never move. */
 .loop-chapters .loop-a { transform: translateY(var(--row)); }
@@ -2041,7 +2103,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 /* These concept previews fit the phone drawing instead of requiring sideways pan. */
 dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
-.benefit-preview .viewer-hint { display: block; position: static; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.4; text-align: center; }
+.benefit-preview .viewer-hint { display: block; position: static; margin: 0; padding: 0; font-size: var(--text-sm); line-height: 1.4; text-align: center; }
 .benefit-preview .viewer-pan { max-width: 1000px; }
 .benefit-preview picture { display: block; width: 100%; }
 .benefit-preview img, .benefit-preview img[src$=".svg"] { width: 100%; max-width: 100%; max-height: none; padding: 0; }
@@ -2111,7 +2173,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   background: var(--card) var(--chevron) no-repeat right 14px center / 16px 16px;
 }
 .tool :where(textarea) { padding: 14px 16px; font: 0.88rem/1.6 var(--font-mono); tab-size: 2; resize: vertical; }
-@media (pointer: coarse) { .tool :where(textarea) { font-size: max(16px, 0.88rem); } }   /* under 16px, phones zoom in on tap */
+@media (pointer: coarse) { .tool :where(textarea) { font-size: max(16px, var(--text-sm)); } }   /* under 16px, phones zoom in on tap */
 .tool ::placeholder { color: var(--muted); opacity: 1; font-family: var(--font-body); }
 .tool :where(input, select, textarea):focus-visible, .guide-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
@@ -2181,7 +2243,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
-.tool legend { padding: 0 6px; margin-left: -6px; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
+.tool legend { padding: 0 6px; margin-left: -6px; font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); }
 .tool fieldset fieldset:not(.convert-options) { margin: 1rem 0 0; background: var(--paper); border-style: dashed; box-shadow: none; }
 .tool fieldset fieldset legend { font-family: var(--font-body); font-weight: 700; font-size: 1rem; }
 
@@ -2205,7 +2267,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 .tool-file-button {
   display: inline-flex; align-items: center; min-height: var(--control-h-lg); padding: 12px 22px;
-  font-weight: 700; font-size: 1.05rem; line-height: 1.25;
+  font-weight: 700; font-size: var(--text-lg); line-height: 1.25;
   background: var(--card); color: var(--ink);
   border: 2px solid var(--btn-edge-2); border-radius: var(--sketch);
   box-shadow: var(--lift-btn);
@@ -2216,7 +2278,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .tool .tool-file:hover { background: var(--paper-2); }
 .tool-file:has(+ input:focus-visible) .tool-file-button { outline: 3px solid var(--focus); outline-offset: 4px; }
 .tool-file-or { color: var(--muted); }
-.tool-file-names { margin: 8px 0 0; font-size: 0.92rem; color: var(--muted); overflow-wrap: anywhere; }
+.tool-file-names { margin: 8px 0 0; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
 .tool-file-names:empty { display: none; }
 .tool .tool-drop.is-over { border-color: var(--blue); border-style: dashed; background: var(--blue-wash); }
 .guide-content .tool .tool-output {
@@ -2232,7 +2294,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 @media (max-width: 480px) {   /* phones: a row of actions becomes full-width buttons of one size */
   .guide-content .tool-actions > .button:not(.button-small) { flex: 1 1 100%; }
 }
-.tool-hint { margin: 6px 0 0; font-size: 0.92rem; color: var(--muted); }
+.tool-hint { margin: 6px 0 0; font-size: var(--text-sm); color: var(--muted); }
 /* States (docs/project/components.md, "Tool states"; ToolState in
    site/tools-highlight.js). The status line keeps one line of room even when
    empty, so a message never pushes the page down. */
@@ -2276,7 +2338,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border-radius: var(--sketch);
 }
 /* Results start at h2 under the page title; they keep the size of a small heading. */
-.tool-results h2 { margin: 1.1rem 0 0.4rem; font-size: 1.1rem; }
+.tool-results h2 { margin: 1.1rem 0 0.4rem; font-size: var(--text-lg); }
 .tool-results h2:focus { outline: none; }
 .tool-results h3 { margin: 1.2rem 0 0.3rem; font-size: 1rem; }
 .tool-results li { margin: 0 0 0.45rem; }
@@ -2301,7 +2363,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   .settings-preview { position: sticky; top: 1.5rem; }
 }
 .guide-content .settings-preview { container-type: inline-size; width: 100%; max-width: 340px; margin: 0.5rem 0 0; }
-.settings-preview figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.settings-preview figcaption { margin-top: 0.5rem; font-size: var(--text-sm); color: var(--muted); }
 .settings-page {   /* 100cqw is the page's width: its figure is the container */
   box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center;
@@ -2416,13 +2478,13 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .convert-preview p, .guide-content .convert-preview :is(ul, ol, blockquote) { margin: 0 0 0.8em; }
 .guide-content .convert-preview .convert-preview-note {
   margin: 0 0 1em; padding-bottom: 8px; border-bottom: 1.5px dashed var(--line-strong);
-  font-family: var(--font-body); font-size: 0.85rem; color: var(--muted);
+  font-family: var(--font-body); font-size: var(--text-sm); color: var(--muted);
 }
 .guide-content .convert-preview .convert-heading { margin: 1.2em 0 0.5em; font-weight: 700; }
 .convert-heading .convert-number { margin-right: 0.8em; }
-.convert-preview .convert-chapter { text-align: center; font-size: 1.15rem; }
+.convert-preview .convert-chapter { text-align: center; font-size: var(--text-xl); }
 .convert-chapter .convert-number { margin-right: 0.4em; }
-.convert-preview .convert-section { font-size: 1.05rem; }
+.convert-preview .convert-section { font-size: var(--text-lg); }
 .convert-preview .convert-subsubsection { font-weight: 400; font-style: italic; }
 .convert-preview .convert-math { color: var(--code-math); }
 .guide-content .convert-preview blockquote { margin-left: 1.5em; font-style: normal; color: var(--ink); }
@@ -2431,7 +2493,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .convert-equation { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: 1em; margin: 0 0 0.8em; }
 .convert-equation > .convert-math { grid-column: 2; }
 .convert-equation > .convert-number { grid-column: 3; justify-self: end; }
-.convert-preview .convert-picture { font-family: var(--font-body); font-size: 0.92rem; color: var(--muted); }
+.convert-preview .convert-picture { font-family: var(--font-body); font-size: var(--text-sm); color: var(--muted); }
 .guide-content .convert-preview p.convert-picture { padding: 8px 14px; border: 1.5px dashed var(--line-strong); border-radius: 10px; }
 .convert-preview .convert-placeholder { font-weight: 400; font-style: italic; color: var(--muted); }
 /* Tables as booktabs draws them: caption above, a heavy rule at the top and
@@ -2451,7 +2513,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .convert-preview .is-number { text-align: right; }
 .convert-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .convert-results section { padding: 12px 18px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.convert-results h2 { margin-top: 0.2rem; font-size: 1.05rem; }
+.convert-results h2 { margin-top: 0.2rem; font-size: var(--text-lg); }
 .convert-results ol, .convert-results ul { margin: 0 0 0.4rem; padding-left: 1.3rem; }
 @media (max-width: 1100px) {   /* below about 360px a pane is too narrow: stack (tablets in landscape too) */
   .convert-panes, .convert-results { grid-template-columns: minmax(0, 1fr); }
@@ -2524,9 +2586,9 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-actions button[hidden] { display: none; }
 .pdf-check-actions:not(:has(button:not([hidden]))) { display: none; }
 .pdf-check-results .tool-card { margin: 0.6rem 0 0.4rem; padding: 12px 18px; }
-.pdf-check-results .pdf-check-verdict { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.pdf-check-results .pdf-check-verdict { margin: 0; font-size: var(--text-xl); font-weight: 700; }
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
-.pdf-check-results .pdf-check-summary { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.pdf-check-results .pdf-check-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
 .pdf-check-results .tool-card .tool-actions { margin: 0.7rem 0; }
 /* One to-do card for Check your PDF's points and OGE's comments (search.js):
    an even edge, a Done tick at the right, and a done card that fades to dashes. */
@@ -2545,7 +2607,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-item.is-differs { --c: var(--blue); --w: var(--blue-wash); }
 .pdf-check-item p { margin: 0 0 0.4em; }
 .pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 0.4em; }
-.tool-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--muted); cursor: pointer; }
+.tool-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
 .pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; }
 .pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
 .pdf-check-body[hidden] { display: none; }
@@ -2561,10 +2623,10 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .pdf-check-fine ul { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; }
 .guide-content .pdf-check-fine li { margin: 0 0 0.35rem; }
 .pdf-check-state {
-  font-size: 0.85rem; font-weight: 700; color: var(--c);
+  font-size: var(--text-sm); font-weight: 700; color: var(--c);
   padding: 1px 8px; background: var(--w); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 999px;
 }
-.pdf-check-source, .pdf-check-item .pdf-check-coverage { font-size: 0.92rem; color: var(--muted); }
+.pdf-check-source, .pdf-check-item .pdf-check-coverage { font-size: var(--text-sm); color: var(--muted); }
 .guide-content .pdf-check-item details { margin: 0.5rem 0; padding: 0 14px; }
 .pdf-check-item .pdf-check-show { margin: 0.6rem 0; }
 .pdf-check-viewer {
@@ -2591,7 +2653,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-mark.is-number { stroke: var(--sage); stroke-dasharray: 2 3; }
 .pdf-check-mark.is-box { stroke: var(--terra); stroke-width: 2.5; }
 .pdf-check-viewer-status:empty { display: none; }
-.guide-content .pdf-check-legend { list-style: none; margin: 0 0 0.4rem; padding: 0; font-size: 0.92rem; }
+.guide-content .pdf-check-legend { list-style: none; margin: 0 0 0.4rem; padding: 0; font-size: var(--text-sm); }
 .pdf-check-legend[hidden], .pdf-check-viewer button[hidden] { display: none; }
 .guide-content .pdf-check-legend li { display: flex; align-items: baseline; gap: 10px; margin: 0 0 0.3rem; }
 .pdf-check-key { flex: none; display: inline-block; box-sizing: border-box; width: 1.6em; height: 0.75em; }

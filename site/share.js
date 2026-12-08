@@ -1,4 +1,4 @@
-// "Share this guide" on the home page, and "Send yourself the link" for phones.
+// "Share this guide" on the home page, and "Send to your computer" for phones (home, Get started, tools).
 // An extra only: with JavaScript off each button is a plain e-mail link. With
 // it on, phones and tablets open the device's share sheet; elsewhere the
 // button copies the link and says so. Nothing is counted or sent anywhere: the
