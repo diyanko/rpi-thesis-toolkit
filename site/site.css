@@ -664,17 +664,18 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* Action rows (.guide-list.action-rows of .card.help-card): one row per way
    of doing something, what it is on the left and its button on the right;
    stacked on phones (Get started, Toolbox, Help, Contribute). */
-.guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: none; margin: 1.6rem 0 2.2rem; padding: 0; }
+.guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 1.6rem 0 2.2rem; padding: 0; }
 .guide-content .action-rows .help-card { display: flex; align-items: center; gap: 20px; padding: 12px 18px; box-shadow: 3px 3px 0 var(--line-strong); }
 .action-rows .help-card h3 { margin: 0 0 2px; font-size: 1.15rem; }
 .action-rows .help-text { flex: 1 1 auto; min-width: 0; }
 .action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; }
-.action-rows .help-action { flex: none; }
+.action-rows .help-action { flex: none; min-width: 14rem; }   /* one button column on every page (ui_check) */
+.action-rows .help-action .button { width: 100%; }
 .action-rows .button { white-space: nowrap; }
 .help-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--ink) 45%, var(--line-strong)); }
 @media (max-width: 600px) {
   .guide-content .action-rows .help-card { flex-direction: column; align-items: stretch; gap: 12px; }
-  .action-rows .button { width: 100%; }
+  .action-rows .help-action { min-width: 0; }
 }
 
 /* Home page: the message with the two ways to start and one drawing; six
@@ -742,8 +743,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    stops' names laid over it as links. scripts/drawings.py journey draws it
    and writes where each name sits (the marked block below). */
 .journey { margin-top: clamp(36px, 5vw, 56px); }
-.journey-map { position: relative; max-width: 65rem; margin: 0 auto; }
-.journey-map img { display: block; width: 100%; height: auto; }
+.journey-map { position: relative; isolation: isolate; max-width: 65rem; margin: 0 auto; }
+.journey-map img { position: relative; z-index: 1; display: block; width: 100%; height: auto; pointer-events: none; }   /* above the halo; the links take the pointer */
 .journey-stops { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; }   /* one column per ring; long names wrap in place */
 .journey-stops li { margin: 0; }
 .journey-stops a {
@@ -751,11 +752,11 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   color: var(--ink); text-align: center; text-decoration: none; border-radius: var(--sketch);
 }
-.journey-stops a::before {   /* the ring lights up on hover and focus */
-  content: ""; position: absolute; top: 0; left: 50%; aspect-ratio: 1; transform: translateX(-50%);
-  border: 2.5px solid transparent; border-radius: var(--wobble);
+.journey-stops a::before {   /* hover and focus: a wash glows behind the drawn ring, never a second outline */
+  content: ""; position: absolute; top: 0; left: 50%; aspect-ratio: 1; transform: translateX(-50%) scale(1.22);
+  border-radius: 50%; background: var(--terra-wash); opacity: 0;
 }
-.journey-stops a:is(:hover, :focus-visible)::before { border-color: var(--terra); }
+.journey-stops a:is(:hover, :focus-visible)::before { opacity: 1; }
 .journey-stops a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 /* journey positions: scripts/drawings.py journey */
 .journey-stops { margin-top: -0.6%; }   /* names 10 units under the rings; counts the map's width */
@@ -980,9 +981,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-topics { display: none; }
 
 /* Reading column */
-.guide-content { min-width: 0; padding-bottom: 8px; }
-.guide-content > * { max-width: 68ch; }   /* comfortable lines of text */
-.guide-content > :is(.table-wrap, figure, p:has(> :is(img, picture.theme-pick):only-child)) { max-width: none; }   /* tables and drawings may use the whole column */
+.guide-content { min-width: 0; max-width: 68ch; padding-bottom: 8px; }   /* one reading width: text, boxes, tables and drawings share both edges (ui_check) */
+.page-tool .guide-content { max-width: none; }   /* a tool page: the tool takes the whole column, and the text goes with it */
 .guide-content > h1 { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
 .guide-content > h1 + p { font-size: 1.2rem; color: var(--ink-soft); line-height: 1.6; }
 /* Breadcrumb above the title: the page's group, then the page. */
@@ -1908,17 +1908,15 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 /* Picture cards: each shows its drawing small and opens it in the optional
    image viewer (How it works, "Why LaTeX for a thesis"). */
 .benefit-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 1.4em 0; }
-.guide-content .benefit-card { display: block; min-width: 0; padding: 17px 19px; color: var(--ink); text-decoration: none; border: 1.8px solid var(--ink-soft); border-radius: 11px 14px 10px 13px / 14px 10px 13px 11px; background: var(--card); }
+.guide-content .benefit-card { display: flex; flex-direction: column; min-width: 0; padding: 17px 19px; color: var(--ink); text-decoration: none; border: 1.8px solid var(--ink-soft); border-radius: 11px 14px 10px 13px / 14px 10px 13px 11px; background: var(--card); }
 .benefit-card strong { display: block; color: var(--link); font-size: 1.08em; line-height: 1.35; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .benefit-card span { display: block; margin-top: 7px; line-height: 1.45; }
 .guide-content .benefit-card:hover { background: var(--paper-2); }
 .guide-content .benefit-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-.guide-content .benefit-card { display: flex; flex-direction: column; }
 .guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 12px; padding: 0; border: 0; background: none; }
 @media (max-width: 600px) {
   .benefit-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .guide-content .benefit-card { display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 12px 14px; }
-  .guide-content img.benefit-thumb { grid-row: span 2; margin: 0; aspect-ratio: 4 / 3; }
+  .guide-content .benefit-card { padding: 12px 14px; }   /* one column: the picture keeps its full width */
 }
 @media print {
   .benefit-cards { display: block; }
@@ -1959,7 +1957,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   .tool-nojs:not([hidden], .tool-offline) { animation: tool-nojs-wait 2.5s step-end; }
 }
 @keyframes tool-nojs-wait { from, to { display: none; } }
-.guide-content > .tool { max-width: none; margin: 1.8rem 0; }
+.guide-content > .tool { margin: 1.8rem 0; }
 .guide-content .tool-privacy {   /* drawn like a tip: an even edge all round, no colored bar */
   margin: 1.2rem 0;
   padding: 10px 18px;
@@ -1967,8 +1965,6 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border: 1.5px solid color-mix(in srgb, var(--sage) 40%, transparent);
   border-radius: 6px 18px 8px 16px / 16px 8px 18px 6px;
 }
-.page-tool .guide-content > .tool-privacy { max-width: none; }   /* the privacy box lines up with the tool */
-.guide-content > .guide-end { max-width: none; }   /* previous / next span the column on every page */
 .guide-content .tool-nojs {
   padding: 12px 16px;
   background: var(--paper-2);

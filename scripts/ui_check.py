@@ -201,6 +201,45 @@ function details(win, doc, add) {
     const theme = (img.currentSrc.match(/\/themes\/(light|dark)\//) || [])[1];
     if (theme && theme !== (dark ? "dark" : "light")) note("drawing in the " + theme + " theme on a " + (dark ? "dark" : "light") + " page: " + describe(img));
   }
+  // One reading width: every block in the guide column spans it, or is centered in it
+  // (captions, drawings that bleed a little), so boxes, tables, code and drawings
+  // never end at three different places.
+  for (const col of doc.querySelectorAll(".guide-content")) {
+    const cr = col.getBoundingClientRect(), cs = win.getComputedStyle(col);
+    const left = cr.left + parseFloat(cs.paddingLeft), right = cr.right - parseFloat(cs.paddingRight);
+    for (const el of col.children) {
+      if (el.matches(COLUMN_SHORT)) continue;
+      const ecs = win.getComputedStyle(el), r = el.getBoundingClientRect();
+      if (!shown(el, ecs) || !r.width || ecs.display.startsWith("inline") || ecs.position === "absolute") continue;
+      const gapL = r.left - left, gapR = right - r.right;
+      if (Math.abs(gapR) > 1 && Math.abs(gapL - gapR) > 1) note("block ends " + Math.round(gapR) + " px short of the reading column: " + describe(el));
+    }
+  }
+  // Action rows: the buttons form one column, so their left edges line up across the page.
+  const actions = Array.from(doc.querySelectorAll(".action-rows .help-action")).filter((a) => shown(a, win.getComputedStyle(a)));
+  const lefts = actions.map((a) => a.getBoundingClientRect().left);
+  if (actions.length > 1 && Math.max(...lefts) - Math.min(...lefts) > 1) {
+    note("action buttons do not share a column: " + actions.map(describe).join(" / "));
+  }
+  // In short labels ("You'll:", "You need:") fit their column on one line.
+  for (const label of doc.querySelectorAll(".in-short li > strong:first-child")) {
+    const ls = win.getComputedStyle(label);
+    if (ls.cssFloat !== "left") continue;   // stacked on phones
+    if (label.getBoundingClientRect().height > parseFloat(ls.lineHeight) * 1.5) note("In short label wraps (shorten it): " + describe(label));
+  }
+  // A drawing has one outline: a pseudo-element with an edge must not sit over a picture,
+  // or hover and focus draw a second ring over the drawn one. Light it with a wash instead.
+  const pictures = Array.from(doc.querySelectorAll("img, svg")).map((x) => [x, x.getBoundingClientRect()]).filter(([, b]) => b.width > 40);
+  for (const el of doc.body.querySelectorAll("a, button, label, summary")) {
+    for (const pseudo of ["::before", "::after"]) {
+      const ps = win.getComputedStyle(el, pseudo);
+      if (ps.content === "none" || ps.borderTopStyle === "none" || !parseFloat(ps.borderTopWidth)) continue;
+      const r = el.getBoundingClientRect();
+      if (pictures.some(([x, b]) => !el.contains(x) && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)) {
+        note("an edge drawn over a picture (" + pseudo + "): " + describe(el));
+      }
+    }
+  }
   // Paired panes side by side (input and result): their boxes share top and bottom edges.
   for (const panes of doc.querySelectorAll("[class*='-panes']")) {
     const boxes = Array.from(panes.children).map((pane) => Array.from(pane.children)   // each pane's tallest child
@@ -281,6 +320,8 @@ function measure(win, doc, width, opts, add) {
     });
   }
 }
+// Guide-column blocks meant to be narrower than the reading width.
+const COLUMN_SHORT = ".crumbs, .page-feedback, .journey-map";   // the stacked journey map keeps its drawing's width
 // Cards laid out side by side whose rows must not stretch one card with empty space.
 const ROW_CARDS = ".task-card, .side-card";
 // Components that must look the same wherever they appear (measured at one width).

@@ -8,7 +8,7 @@ description: For a thesis or dissertation that already compiles. Share drafts, b
 
 - **You'll:** pick the one task you need; each section stands alone.
 - **You need:** a thesis that compiles ([get started](get-started.md)). Git, AI, and the extra packages are optional.
-- **Updating the formatting?** See [update your thesis](update-your-thesis.md).
+- **Updating?** See [update your thesis](update-your-thesis.md).
 
 </div>
 
@@ -28,7 +28,7 @@ Pick yours; each opens with its steps. Bringing in a draft? See
    and copy only `scripts/build.py`, `latexmkrc`, and the `.vscode` folder
    into your thesis folder (show hidden files to see `.vscode`).
 3. No LaTeX on your computer yet? Follow
-   [the your-computer route](get-started.md#step-3a-your-computer-route).
+   [Step 3a: On your computer](get-started.md#step-3a-on-your-computer).
 4. Compile `main.tex` and compare the PDF with Overleaf's.
 
 </details>
