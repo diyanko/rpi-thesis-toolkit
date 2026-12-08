@@ -113,6 +113,11 @@
     if (text) node.textContent = text;
     return node;
   }
+  // The to-do meter under "2 of 5 done" (site.css: .todo-progress).
+  function meter(node, n, total) {
+    node.style.setProperty("--done", total ? n / total : 0);
+    node.toggleAttribute("data-complete", n > 0 && n === total);
+  }
   function counts(found) {
     return tally(found).map(function (t) { return t.text; }).join(", ") + ".";
   }
@@ -303,12 +308,13 @@
     var points = todo(found), look = points.length - EYE.length;
     var overview = element("div", "pdf-check-overview tool-card");
     var verdict = element("p", "pdf-check-verdict");
-    var progress = element("p", "pdf-check-progress");
+    var progress = element("p", "pdf-check-progress todo-progress");
     progress.setAttribute("aria-live", "polite");
     function count() {
       var n = points.filter(function (f) { return ticked[key(f)]; }).length;
       progress.textContent = n === points.length ? "All " + n + " done. Check again after your last changes."
         : n + " of " + points.length + " done.";
+      meter(progress, n, points.length);
     }
     verdict.textContent = (look ? look + (look === 1 ? " point" : " points") + " to look at"
       : "Nothing to look at") + (EYE.length ? ", then " + EYE.length + " to check by eye." : ".");
@@ -796,7 +802,9 @@
     }).then(function (bytes) {
       latest();
       return tools.checks.read(tools.pdfjs, new Uint8Array(bytes), function (page, total) {
-        if (mine === run) say("Reading page " + page + " of " + total + "…", "working");
+        if (mine !== run) return;
+        say("Reading page " + page + " of " + total + "…", "working");
+        status.style.setProperty("--done", total ? page / total : 0);
       }, myJob);
     }).then(function (data) {
       latest();

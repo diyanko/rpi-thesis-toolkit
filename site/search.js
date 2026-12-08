@@ -672,10 +672,12 @@
           return {title: result.entry.title, page: result.entry.page, href: api.href(result.entry)};
         })};
       });
-      var progress = node("p", "search-list-progress");
+      var progress = node("p", "search-list-progress todo-progress");
       function count() {
         var n = made.filter(function (item) { return item.done; }).length;
         progress.textContent = n + " of " + made.length + " done.";
+        progress.style.setProperty("--done", made.length ? n / made.length : 0);
+        progress.toggleAttribute("data-complete", n > 0 && n === made.length);
       }
       var card = out.appendChild(node("div", "tool-card"));
       card.appendChild(node("p", "search-list-verdict", made.length + (made.length === 1 ? " comment" : " comments") + ", each with where to look."));

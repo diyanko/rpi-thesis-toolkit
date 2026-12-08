@@ -427,7 +427,8 @@ so nothing jumps.
    need complete input are disabled (flat paper), and the others say what is
    missing when pressed.
 2. **Working:** `data-state="working"` puts a small ring before the text
-   (it turns only when motion is allowed); the tool gets `aria-busy="true"`,
+   (it turns only when motion is allowed), and a long job sets `--done`
+   (0 to 1) on the status line for a thin meter; the tool gets `aria-busy="true"`,
    old results fade back, and the busy button gets `aria-disabled` and
    `data-busy`, so a second press does nothing.
 3. **Error:** `data-state="error"` holds one `.tool-error` box: a short title,
@@ -435,6 +436,9 @@ so nothing jumps.
    focus stays where the student is, or moves to the field to fix.
 4. **Done:** a one-line summary with counts in the status line, then the
    results; buttons that work on results move focus to the results heading.
+   A to-do list of results has a `.todo-progress` line ("2 of 5 done") with
+   the same meter; when every item is ticked it gets `data-complete` and a
+   tick.
    A clean result says what was checked, never that OGE will accept it.
 
 Start over is always the last button in the tool's actions row: "Clear" on

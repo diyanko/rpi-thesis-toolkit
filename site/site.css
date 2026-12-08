@@ -112,6 +112,7 @@
   --page-paper: #fffdf8;   /* a printed page (title page sketch, PDF page view): paper in both themes */
   --page-ink:   #2d2620;
   --page-muted: #625547;
+  --page-mark:  #f7e8b3;   /* a highlighter stroke on that paper */
   --overlay-ink: #f4efe6;   /* the picture viewer and search: always dark, in both themes */
   --overlay-bg:  #181511;
 
@@ -1755,7 +1756,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
         working ring turns while it works (the one loop; it stops when done)
      5. a switch's knob slides
      6. a journey stop's wash fades in on hover
-     7. concept loops (.loop) play their scene, with a Pause button */
+     7. concept loops (.loop) play their scene, with a Pause button
+     8. a ticked box's mark grows in; progress meters glide; a finished to-do
+        list draws its tick once
+     9. the settings sketch briefly marks the line you are typing */
 @media (prefers-reduced-motion: no-preference) {
   .home-top .squiggle::after { animation: draw-in .8s .35s ease-out both; }
 
@@ -1780,6 +1784,11 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
   .journey-stops a::before { transition: opacity .18s ease; }
 
+  :is(.task-list, .tool) input[type="checkbox"]:checked:not(.tool-switch input) { animation: tick-pop .18s ease-out; }
+  :is(.tool-status, .todo-progress)::after { transition: background-size .25s ease-out; }
+  .todo-progress[data-complete]::before { animation: draw-in .3s ease-out both; }
+  .settings-page .is-changed { animation: ink-dry .3s ease-out; }
+
   /* Concept loops: about 7 s, then again; Pause holds the frame. */
   .loop-stage, .loop-stage * { animation-duration: 7s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
   .loop-pause:checked ~ .loop-stage, .loop-pause:checked ~ .loop-stage * { animation-play-state: paused; }
@@ -1796,6 +1805,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 @keyframes draw-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tick-pop { from { background-size: 0%; } }
+@keyframes ink-dry { from { background-color: var(--page-mark); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 /* Concept loops: before (0-15%), the edit (15-25%), compile (30-45%), the PDF follows (50-60%), hold, then fade back. */
 @keyframes loop-blink { 0%, 90%, 100% { opacity: 1; } 95% { opacity: 0.2; } }
@@ -2201,6 +2212,18 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border-radius: var(--wobble);
 }
 .tool[aria-busy="true"] .tool-results { opacity: 0.55; }
+/* Progress meter: a thin bar under "Reading page 3 of 40" and under a to-do
+   list's "2 of 5 done" (JS sets --done from 0 to 1). A finished to-do list
+   ([data-complete]) gets a tick. */
+:is(.tool-status[data-state="working"][style*="--done"], .todo-progress)::after {
+  content: ""; display: block; max-width: 14rem; height: 4px; margin-top: 6px; border-radius: 2px;
+  background: linear-gradient(var(--sage) 0 0) left / calc(var(--done, 0) * 100%) 100% no-repeat, var(--line);
+}
+.todo-progress[data-complete] { font-weight: 600; }
+.todo-progress[data-complete]::before {
+  content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.35em; vertical-align: -0.2em;
+  background: var(--checkmark) no-repeat center / 100%;
+}
 .tool-error {   /* an even edge all round on a soft wash; the title says it in words */
   margin: 0; padding: 10px 18px;
   font-weight: 400;
