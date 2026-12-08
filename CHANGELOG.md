@@ -35,6 +35,9 @@ Built from the formatting comments OGE returned on real theses in December
   and the lists of tables and figures; bold math is unchanged.
 - **URLs** stay in the text font even if `preamble.tex` or a package sets
   `\urlstyle`.
+- **Level 2-4 headings at the top of a page** now start at the top margin,
+  like body text, instead of up to 0.12 in lower. Spacing elsewhere is the
+  same.
 
 Everything else does not change your PDF:
 

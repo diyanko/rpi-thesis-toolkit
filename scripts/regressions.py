@@ -1658,6 +1658,46 @@ def case_equation_number(proj, work):
           " not across from the middle" % (tag[1], middle))
 
 
+HEADING_PAGES = r"""
+\clearpage
+\section{HTOPA section at the top}
+HBODYA after the section.
+\section{HMIDA section in the page}
+HBODYB after the section.
+\clearpage
+\subsection{HTOPB subsection at the top}
+HBODYC after the subsection.
+\clearpage
+\subsubsection{HTOPC subsubsection at the top}
+HBODYD after the subsubsection.
+"""
+
+
+def case_heading_levels_top(proj, work):
+    """Review: a level 2-4 heading at the top of a page sat up to 0.12 in below
+    the top margin (titlesec's stretched strut), the same glitch OGE flags on
+    chapter pages. Each now starts at the body text's first baseline (84 pt),
+    and the gap from a heading to its text is the same at the top and in mid-page."""
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    append(proj / "chapters/03-conclusion.tex", HEADING_PAGES)
+    code, out = latex(proj, work)
+    check(code == 0, "pdflatex exited %d: %s" % (code, tail(out)))
+    baseline = {}
+    for page in PdfReader(str(proj / "main.pdf")).pages:
+        height = float(page.mediabox.height)
+        for text, _, _, y in word_fonts(page):
+            for word in ("HTOPA", "HMIDA", "HTOPB", "HTOPC", "HBODYA", "HBODYB", "HBODYC", "HBODYD"):
+                if word in text:
+                    baseline.setdefault(word, height - y)
+    check(len(baseline) == 8, "fixture drift: found only %s" % sorted(baseline))
+    for word in ("HTOPA", "HTOPB", "HTOPC"):
+        check(abs(baseline[word] - 84) < 0.5, "%s baseline %.2f pt from the top edge, not 84"
+              % (word, baseline[word]))
+    top, mid = baseline["HBODYA"] - baseline["HTOPA"], baseline["HBODYB"] - baseline["HMIDA"]
+    check(abs(top - mid) < 0.1, "heading-to-text gap %.2f pt at the top, %.2f pt in mid-page" % (top, mid))
+
+
 CAPTION_ENDINGS = r"""
 \begin{figure}[h]\centering\rule{1cm}{2mm}
 \caption{Ends with a citation~\parencite{lamport1994}.}\end{figure}
@@ -1741,6 +1781,7 @@ for _engine in ("pdflatex", "lualatex"):
     register("plain-weight:" + _engine, make_plain_weight(_engine),
              tools=("latexmk", _engine, "biber"), needs_pdf_text=True)
 register("url-font", case_url_font, needs_pdf_text=True)
+register("heading-levels-top", case_heading_levels_top, tools=("pdflatex",), needs_pdf_text=True)
 register("equation-number", case_equation_number, tools=("pdflatex",), needs_pdf_text=True)
 register("caption-period", case_caption_period)
 register("longtable-recipe", case_longtable_recipe, needs_pdf_text=True)

@@ -117,7 +117,7 @@ The tables follow the class's structure, one row per rule.
 
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
-| `headings` Level-1 titles formatted alike in body and contents; levels 2-4 one case; every level distinct; none smaller than text | §2.3 pp. 17-18; FC | cls §5 "Headings"; level 4 italic, number included, body only `\titleformat{\subsubsection}` | visual; browser checker (numbered contents entries mixing Title Case and Sentence case); student (case) |
+| `headings` Level-1 titles formatted alike in body and contents; levels 2-4 one case; every level distinct; none smaller than text | §2.3 pp. 17-18; FC | cls §5 "Headings"; level 4 italic, number included, body only `\titleformat{\subsubsection}`; `\nostruts` so a level 2-4 heading at the top of a page starts at the top margin | regressions `heading-levels-top`; visual; browser checker (numbered contents entries mixing Title Case and Sentence case); student (case) |
 
 ### Captions, tables and figures
 

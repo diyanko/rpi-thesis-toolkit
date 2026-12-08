@@ -465,10 +465,13 @@
   {\vskip-\baselinestretch\dimexpr18pt\relax\centering\normalfont\large\bfseries}
   {\thechapter.}{0.4em}{}
 \titlespacing*{\chapter}{0pt}{0pt}{15pt}
-\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+% \nostruts: a heading that lands at the top of a page starts at the top
+% margin like body text; titlesec's stretched strut pushed levels 2-4 down by
+% up to 0.12 in. Spacing in mid-page is unchanged (regressions heading-levels-top).
+\titleformat{\section}{\nostruts\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\nostruts\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
 % Level 4 is italic, so that every heading level looks different (OGE manual).
-\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{1em}{}
+\titleformat{\subsubsection}{\nostruts\normalfont\normalsize\itshape}{\thesubsubsection}{1em}{}
 \titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{.5ex plus .3ex}
 \titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{.3ex plus .2ex}
 \titlespacing*{\subsubsection}{0pt}{3.25ex plus 1ex minus .2ex}{.2ex plus .1ex}
