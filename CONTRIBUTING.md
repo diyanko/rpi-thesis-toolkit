@@ -75,7 +75,7 @@ saying that you used AI is fine.
   [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation)
   and the [requirements map](docs/project/requirements.md).
 - **Differences from RPI's official LaTeX template** (from RPI ITS's
-  [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation))
+  [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation))
   need a reason: a clear mistake in it, or a better match to the manual.
 - **Third-party material** names its source and terms.
 

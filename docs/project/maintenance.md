@@ -8,7 +8,7 @@ student ZIP.
 Also in this folder: `sources.json` (OGE documents and helper websites
 reviewed, with dates) and `upstream-files.json` (hashes of RPI's original
 template, compared by `scripts/check.py` when `_local/legacy/` holds a copy
-from RPI ITS's [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation)).
+from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation)).
 
 ## Layout notes
 

@@ -34,7 +34,7 @@ belongs to an unofficial, community-made project and is not OGE approval.
 ## RPI's official LaTeX template and this class
 
 RPI ITS offers an official LaTeX template on its
-[Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation)
+[Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation)
 (files dated 2018). This class was written independently and takes that
 template as its baseline: it keeps the template's formatting except where the
 2026 manual asks for something else or the template has a clear bug. Every
@@ -255,7 +255,7 @@ from RPI ITS; files dated 2018); it is not part of this project.
 
 - **Seal**: the maintainer has decided that the toolkit uses the current
   seal supplied on RPI ITS's
-  [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation),
+  [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation),
   which students download themselves. This is a project decision, not OGE
   approval and not permission to redistribute the seal: it is never in the
   repository, the starter ZIP, the website artwork, or this project's license.

@@ -306,7 +306,7 @@ compile and review. After a section moves, revise its `.tex` file.
 win over anything here ([submitting](submission.md)). `rpi-thesis.cls` is
 this toolkit's reading of those rules, starting from RPI's official LaTeX
 template on RPI ITS's
-[Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation),
+[Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation),
 so you still check the PDF ([what OGE commonly flags](submission.md#what-oge-commonly-flags)).
 Everything else, from drafting apps and Zotero to
 [optional helpers](writing.md#helpers-for-common-tasks), is a convenience.

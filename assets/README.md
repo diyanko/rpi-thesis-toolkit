@@ -9,7 +9,7 @@ you add the seal.
 ## Download and save the seal
 
 1. Open RPI ITS's
-   [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation)
+   [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation)
    and download the current RPI seal image from it. (The sample title page in
    the OGE manual shows an older design; use the one from the Thesis
    Preparation page.)

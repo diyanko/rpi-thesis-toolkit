@@ -9,6 +9,16 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.9 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.9`.
+
+**Changes your PDF?** No.
+
+- RPI moved its Thesis Preparation page (official template and seal) to
+  the ITS service portal; `assets/README.md` and the guide link the new
+  address.
+
 ## 0.12.8 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.8`.
