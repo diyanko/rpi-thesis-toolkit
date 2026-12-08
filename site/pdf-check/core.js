@@ -43,7 +43,7 @@
   var PDFJS_VERSION = "6.3.289";
   var INCH = 72;
   // build_site.py reads these two lists as JSON: keep each on one line, in double quotes.
-  var RULE_IDS = ["page-size", "front-roman", "body-arabic", "page-number-position", "heading-top", "contents-match", "contents-entries", "double-spacing", "lists"];
+  var RULE_IDS = ["page-size", "front-roman", "body-arabic", "page-number-position", "heading-top", "contents-match", "contents-entries", "double-spacing", "lists", "headings", "captions", "in-text-citations", "access-dates", "url-font"];
   var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-size-tolerance", "line-pitch", "pitch-tolerance", "single-pitch", "pitch-floor"];
 
   // The numbers the checks compare with, from the Measurements table of the
@@ -153,7 +153,8 @@
           out.items.push({ str: item.str,
                            transform: [t[0] * unit, t[1] * unit, t[2] * unit, t[3] * unit,
                                        (t[4] - view[0]) * unit, (t[5] - view[1]) * unit],
-                           width: item.width * unit, height: (item.height || 0) * unit });
+                           width: item.width * unit, height: (item.height || 0) * unit,
+                           font: typeof item.fontName === "string" ? item.fontName : null });
         });
         // The operator list names the fonts and shows whether anything is
         // drawn. If it cannot be read, fonts and drawn stay null (unknown).
@@ -186,6 +187,7 @@
         done = true;
         var known = font && typeof font === "object" && "missingFile" in font;
         resolve({
+          id: id,
           name: String((known && font.name) || id).replace(/^[A-Z]{6}\+/, ""),
           // Type 3 fonts draw their letters inside the PDF, so they count as embedded.
           embedded: known ? Boolean(font.isType3Font || !font.missingFile) : null
@@ -232,6 +234,14 @@
     if (/^[0-9]{1,4}$/.test(token) || (token && token.length < 12 && ROMAN.test(token))) return token;
     return null;
   }
+  // A bold or monospaced (typewriter) font, told by its name: Times New
+  // Roman Bold, TeXGyreTermesX-Bold, NimbusRomNo9L-Medi, CMBX12, SFBX1200;
+  // Courier New, CMTT12, txtt, LMMono10, Inconsolata, Consolas. (pdf.js's
+  // own fixed-pitch flag is set on some text and math fonts, so it is not used.)
+  var BOLD_FONT = /bold|black|heavy|demi|-medi$|^(?:cm|sf|ec|lmroman[0-9]*-?)bx/i;
+  var MONO_FONT = /mono|courier|consol|menlo|monaco|inconsolata|typewriter|sourcecode|firacode|^(?:cm(?:sl|i)?|sf|ec|t1x|tx|lm)tt/i;
+  function isBold(font) { return Boolean(font && BOLD_FONT.test(font.name || "")); }
+  function isMono(font) { return Boolean(font && MONO_FONT.test(font.name || "")); }
   function squash(text) { return text.normalize("NFKC").replace(/\s+/g, ""); }
   function plain(text) { return squash(text).toLowerCase().replace(/[^0-9a-zÀ-￿]/g, ""); }
   function inches(points) { return (points / INCH).toFixed(2) + " in"; }
@@ -302,7 +312,8 @@
   // Each page: text in the top and bottom margins (the page number), the
   // lines of the text block, top first, and the span of any sideways text.
   function prepare(page, index, limits) {
-    var margin = [], body = [], sideways = [], text = false;
+    var margin = [], body = [], sideways = [], text = false, fontById = {};
+    (page.fonts || []).forEach(function (font) { if (font && font.id) fontById[font.id] = font; });
     page.items.forEach(function (item) {
       if (!item.str || !item.str.trim()) return;
       text = true;
@@ -318,7 +329,8 @@
                         bottom: Math.min.apply(null, ys), top: Math.max.apply(null, ys) });
         return;
       }
-      var run = { x: t[4], y: t[5], width: item.width, size: Math.abs(t[3]) || item.height || 0, str: item.str };
+      var run = { x: t[4], y: t[5], width: item.width, size: Math.abs(t[3]) || item.height || 0, str: item.str,
+                  font: fontById[item.font] || null };
       (run.y < limits.band || run.y > page.height - limits.band ? margin : body).push(run);
     });
     margin = lines(margin);
@@ -644,7 +656,7 @@
       if (n && n.text && (!(n.text in byLabel) || (/^[0-9]+$/.test(n.text) && i >= body && byLabel[n.text] < body))) byLabel[n.text] = i;
     });
     pages.forEach(function (p, i) { if (!(numbers[i] && numbers[i].text) && !(label(i) in byLabel)) byLabel[label(i)] = i; });
-    var entries = [];
+    var entries = [], bareAppendices = [];
     if (tocStart >= 0) {
       var pending = "", column = numberColumn(pages[tocStart]);
       // Where the first contents page's entries start, and their type size:
@@ -673,10 +685,15 @@
           var match = entry(line.text);
           if (match && (LEADERS.test(line.text) || atColumn(line))) {
             var title = (pending + match.title).trim();
-            if (title) entries.push({ title: title, label: match.label });  // a lone number names no heading
+            // A lone number names no heading.
+            if (title) entries.push({ title: title, label: match.label, page: i, line: line });
             pending = "";
           } else if (!pending && /^[0-9]+$/.test(line.text)) {
             // A number alone (a stray superscript, say) starts no entry.
+          } else if (!pending && /^APPENDI(?:CES|X)$/i.test(line.text)) {
+            // An APPENDICES line with no page number (checked below): it
+            // is not the start of the next entry's title.
+            bareAppendices.push(show(i, where(i) + ": the contents line \"" + line.text + "\" has no page number.", line, "text", []));
           } else {
             pending += line.text + " ";
           }
@@ -1024,6 +1041,320 @@
     textCheck("heading-numbers", "Each heading numbered once", doubled,
       function (n) { return plural(n, "heading") + " with two numbers, as when a title typed with its own number (\"2.1 Data\" or \"Chapter 2: Methods\") is numbered again. Type the title without its number."; },
       "No heading with two numbers was found.");
+
+    // ---------- Contents, lists, citations, and web addresses ---------------
+    // Points OGE returns that can be read from the text: each is measured
+    // only where it is clear, and says so when there is nothing to measure.
+    function fontsUnread(indexes) {
+      return indexes.filter(function (index) { return pages[index].fonts === null || pages[index].fonts === undefined; });
+    }
+    function sample(text, at, length) {
+      var from = Math.max(0, at - 25), to = Math.min(text.length, at + length + 25);
+      return (from > 0 ? "..." : "") + text.slice(from, to) + (to < text.length ? "..." : "");
+    }
+    function firstFew(list, k) {
+      return list.slice(0, k).map(function (s) { return s.note; }).concat(list.length > k ? ["And " + (list.length - k) + " more."] : []);
+    }
+
+    // Level 2-4 headings in the contents in one case (manual §2.3 p. 17;
+    // §1.3 p. 4). An entry counts as Title Case when its longer words
+    // (four letters or more) are all capitalized, and as Sentence case when
+    // they are mostly lowercase. Left out: the first word, words after a
+    // colon or dash, acronyms and words such as pH, words with digits,
+    // hyphens, or apostrophes, and short and small words (articles,
+    // conjunctions, prepositions), which styles of Title Case treat
+    // differently. Proper nouns make some Sentence-case entries look like
+    // Title Case, so a mix is reported only when both kinds are common.
+    var SMALL = {};
+    ("about above across after against along among around before behind below beneath beside besides between beyond " +
+     "down during except from inside into like near onto outside over past since than that through throughout toward " +
+     "towards under until unto upon versus whether while with within without").split(" ").forEach(function (w) { SMALL[w] = true; });
+    function caseOf(title) {
+      var words = title.split(/\s+/), caps = 0, lows = 0;
+      for (var k = 1; k < words.length; k++) {
+        if (/[:;\u2013\u2014]$/.test(words[k - 1]) || /^[-\u2013\u2014]+$/.test(words[k - 1])) continue;
+        if (/^[(\[]/.test(words[k])) continue;
+        var w = words[k].replace(/^["'\u201c\u2018]+|["'\u201d\u2019),.;:?!]+$/g, "");
+        if (!/^[A-Za-z]{4,}$/.test(w) || SMALL[w.toLowerCase()] || /[A-Z]/.test(w.slice(1))) continue;
+        if (/^[A-Z]/.test(w)) caps++; else lows++;
+      }
+      return lows === 0 && caps >= 2 ? "title" : lows >= 1 && lows >= caps ? "sentence" : null;
+    }
+    var LOWER_ENTRY = /^(?:[0-9]+|[A-Z])(?:\.[0-9]+){1,3}\.?\s+(\S.*)$/;
+    var cased = { title: [], sentence: [] }, lowerEntries = 0;
+    entries.forEach(function (entry) {
+      var match = LOWER_ENTRY.exec(entry.title);
+      if (!match || entry.level1) return;
+      lowerEntries++;
+      var kind = caseOf(match[1]);
+      if (kind) cased[kind].push(entry);
+    });
+    var classified = cased.title.length + cased.sentence.length;
+    var fewer = Math.min(cased.title.length, cased.sentence.length);
+    var mixedCase = fewer >= 3 && fewer >= 0.15 * classified;
+    var caseShows = [];
+    if (mixedCase) {
+      [["title", "Title Case"], ["sentence", "Sentence case"]].forEach(function (kind) {
+        cased[kind[0]].slice(0, 3).forEach(function (entry) {
+          caseShows.push(show(entry.page, kind[1] + ": \"" + entry.title.slice(0, 70) + "\" (contents, " + where(entry.page) + ").", entry.line, "text", []));
+        });
+      });
+    }
+    found.push({
+      id: "heading-case", title: "Level 2-4 headings in one case", rules: ["headings"],
+      state: !anyText || tocStart < 0 || !entries.length ? "unknown" : mixedCase ? "check" : "ok",
+      summary: !anyText ? NO_TEXT
+        : tocStart < 0 ? NO_TOC
+        : !entries.length ? "The contents page was found, but no entries could be read."
+        : mixedCase ? "The numbered level 2-4 headings in the contents mix Title Case (" + cased.title.length + ") and Sentence case (" +
+          cased.sentence.length + "). Use one case for all of them, in the contents and in the body; the details give examples of each."
+        : classified ? "No mix of Title Case and Sentence case was found in the numbered level 2-4 headings of the contents (" + classified + " judged). " +
+          "Short words, proper nouns, and words such as \"Under\" or \"Over\" were not judged; check those by eye."
+        : lowerEntries ? "The level 2-4 headings in the contents are too short to tell their case; check by eye that they all use one case."
+        : "No numbered level 2-4 headings (such as 2.1 or 2.1.3) were found in the contents.",
+      pages: caseShows.map(function (s) { return s.note; }),
+      shows: byPage(caseShows)
+    });
+
+    // An APPENDICES line in the contents with no page number (found while
+    // reading the contents above). Manual §1.3 p. 4: every page number
+    // aligned to the right margin.
+    found.push({
+      id: "appendices-line", title: "An APPENDICES line in the contents has a page number", rules: ["contents-entries"],
+      state: !anyText || tocStart < 0 ? "unknown" : bareAppendices.length ? "check" : "ok",
+      summary: !anyText ? NO_TEXT
+        : tocStart < 0 ? NO_TOC
+        : bareAppendices.length ? "The contents has an APPENDICES line with no page number. Give it dot leaders and the page number of the first appendix, or remove the line."
+        : "The contents has no APPENDICES line without a page number.",
+      pages: bareAppendices.map(function (s) { return s.note; }),
+      shows: bareAppendices
+    });
+
+    // Lists of tables and figures: their pages and entries, read as the
+    // contents is: an entry ends with dot leaders and a page number, or a
+    // number in the page-number column; lines before it are its first lines.
+    var listRuns = [];
+    pages.forEach(function (p, start) {
+      if (!LIST_PAGE.test(top(p))) return;
+      var column = numberColumn(p), list = { pages: [], entries: [] }, pendingText = "", pendingLines = [];
+      for (var k = start; k < count; k++) {
+        var q = pages[k];
+        if (k > start && (!q.lines.length || opens(q) || LIST_PAGE.test(top(q)) ||
+            q.lines.filter(function (l) { return entryLike(l.text); }).length * 2 < q.lines.length)) break;
+        list.pages.push(k);
+        q.lines.forEach(function (line, n) {
+          if ((k === start && n === 0) || /^page$/i.test(line.text)) return;
+          var match = ENTRY.exec(line.text);
+          if (match && (LEADERS.test(line.text) || (column !== null && column - line.right <= limits.column))) {
+            list.entries.push({ text: (pendingText + line.text).trim(), number: match[2], page: k,
+                                line: line, lines: pendingLines.concat([line]) });
+            pendingText = "";
+            pendingLines = [];
+          } else {
+            pendingText += line.text + " ";
+            pendingLines.push(line);
+          }
+        });
+      }
+      listRuns.push(list);
+    });
+    var listEntries = [].concat.apply([], listRuns.map(function (l) { return l.entries; }));
+
+    // Captions that end with a period and captions that do not, in the
+    // lists (manual §2.4 p. 18: Sentence-case captions end with a period,
+    // and Title Case captions are consistent across all captions). The end
+    // of the caption is read before the dot leaders and the page number; a
+    // caption that runs straight into the dots cannot be told.
+    function captionEnd(entry) {
+      var t = entry.line.text.slice(0, entry.line.text.length - entry.number.length).replace(/\s+$/, "");
+      var leaders = /\s(?:\.\s*){2,}$/.exec(t);
+      if (leaders) t = t.slice(0, leaders.index);
+      else if (/\.{3,}$/.test(t)) return null;
+      t = t.replace(/\s+$/, "");
+      if (!t || /\.\.$/.test(t)) return null;
+      if (/\.$/.test(t)) return "period";
+      return /[A-Za-z0-9)\]'"\u2019\u201d%]$/.test(t) ? "none" : null;
+    }
+    var ends = { period: [], none: [] };
+    listEntries.forEach(function (entry) {
+      var end = captionEnd(entry);
+      if (end) ends[end].push(entry);
+    });
+    var mixedEnds = ends.period.length > 0 && ends.none.length > 0;
+    var oddEnd = ends.period.length < ends.none.length ? "period" : "none";
+    var endShows = mixedEnds ? ends[oddEnd].map(function (entry) {
+      return show(entry.page, where(entry.page) + ": \"" + entry.text.replace(LEADERS, " ").replace(/\s+[0-9ivxlcdm]+$/i, "").slice(-70) + "\" " +
+        (oddEnd === "period" ? "ends with a period." : "has no period at the end."), entry.line, "text", []);
+    }) : [];
+    found.push({
+      id: "list-periods", title: "Captions in the lists end alike", rules: ["captions"],
+      state: !anyText ? "unknown" : mixedEnds ? "check" : "ok",
+      summary: !anyText ? NO_TEXT
+        : mixedEnds ? "In the lists of tables and figures, " + plural(ends.period.length, "caption") + (ends.period.length === 1 ? " ends" : " end") +
+          " with a period and " + ends.none.length + (ends.none.length === 1 ? " does" : " do") + " not. Captions in Sentence case each end with a period; captions in Title Case may leave it out, the same way for all. The details name the " +
+          (ends[oddEnd].length === 1 ? "one that differs." : "ones that differ from most.")
+        : ends.period.length ? "Every caption in the lists whose end could be read ends with a period (" + ends.period.length + " of " + listEntries.length + ")."
+        : ends.none.length ? "No caption in the lists ends with a period (" + ends.none.length + " of " + listEntries.length + " read); with Title Case captions this is consistent."
+        : listEntries.length ? "The ends of the captions in the lists could not be read; check by eye that they all end alike."
+        : listRuns.length ? "No entries could be read in the lists of tables and figures."
+        : "No LIST OF TABLES or LIST OF FIGURES page was found.",
+      pages: firstFew(endShows, 15),
+      shows: endShows.slice(0, 15)
+    });
+
+    // The contents and the lists in regular type: nothing but the page
+    // title in bold (manual §1.3 p. 4; the lists are formatted like it,
+    // §1.5 p. 10). Bold is read from the font's name, such as
+    // TimesNewRomanPS-BoldMT or CMBX12.
+    var plainScope = [];
+    if (tocStart >= 0) for (i = tocStart; i <= tocEnd; i++) plainScope.push(i);
+    listRuns.forEach(function (list) { plainScope = plainScope.concat(list.pages); });
+    var unreadFonts = fontsUnread(plainScope), boldShows = [];
+    plainScope.forEach(function (index) {
+      if (unreadFonts.indexOf(index) >= 0) return;
+      var p = pages[index], bold = [];
+      p.lines.forEach(function (line, n) {
+        if ((n === 0 && (index === tocStart || LIST_PAGE.test(line.text))) || /^page$/i.test(line.text)) return;
+        if (line.runs.some(function (run) { return /[A-Za-z]/.test(run.str) && isBold(run.font); })) bold.push(line);
+      });
+      if (!bold.length) return;
+      var what = index >= tocStart && index <= tocEnd ? "contents" : "list";
+      boldShows.push(show(index, where(index) + ": " + plural(bold.length, "line") + " of the " + what + " in bold, such as \"" +
+        bold[0].text.replace(LEADERS, " ").replace(/\s+/g, " ").slice(0, 60) + "\".", bold[0], "text", []));
+    });
+    found.push({
+      id: "list-bold", title: "Contents and lists in regular type", rules: ["contents-entries", "lists"],
+      state: !anyText || tocStart < 0 && !listRuns.length ? "unknown" : boldShows.length ? "check" : unreadFonts.length ? "unknown" : "ok",
+      summary: !anyText ? NO_TEXT
+        : tocStart < 0 && !listRuns.length ? NO_TOC
+        : boldShows.length ? plural(boldShows.length, "page") + " of the contents or the lists of tables and figures with entries in bold. " +
+          "Apart from the page title, these pages are in regular type, even for captions that are bold in the body."
+        : unreadFonts.length ? "The fonts of " + pageList(unreadFonts) + " could not be read, so bold type could not be told; check by eye."
+        : "No entries in bold were found in the contents" + (listRuns.length ? " or the lists of tables and figures." : "."),
+      pages: boldShows.map(function (s) { return s.note; }),
+      shows: boldShows
+    });
+
+    // A numbered reference list in square brackets ([1], [2], ...): the
+    // labels that start lines, counted from 1 without a gap.
+    var labels = {}, refPages = [];
+    pages.forEach(function (p, index) {
+      if (index === 0 || index <= tocEnd) return;
+      var any = false;
+      p.lines.forEach(function (line) {
+        var m = /^\[([0-9]{1,4})\]\s*\S/.exec(line.text);
+        if (m) { labels[Number(m[1])] = true; any = true; }
+      });
+      if (any) refPages.push(index);
+    });
+    var refCount = 0;
+    while (labels[refCount + 1]) refCount++;
+    var numberedList = refCount >= 2;
+
+    // Several references in one pair of brackets in the text: [1, 2],
+    // [1-3], [1]-[3] (manual §3.3 p. 34 shows [1], [2]; OGE's "Common STEM
+    // Citation Styles" asks for every reference in its own brackets,
+    // separated by commas). Only whole numbers from 1 to the length of the
+    // reference list count, so [1, p. 23] and an interval such as [0, 1]
+    // after = or ∈ do not.
+    var GROUP = /\[\s*([0-9]{1,4})((?:\s*(?:,|[-\u2010-\u2014])\s*[0-9]{1,4})+)\s*\]|\[([0-9]{1,4})\]\s?[-\u2010-\u2014]\s?\[([0-9]{1,4})\]/g;
+    var citeShows = [];
+    if (numberedList) {
+      pages.forEach(function (p, index) {
+        if (index === 0 || index <= tocEnd || (body >= 0 && index < body)) return;
+        if (listRuns.some(function (list) { return list.pages.indexOf(index) >= 0; })) return;
+        p.lines.forEach(function (line) {
+          var text = line.text, m, hits = [];
+          GROUP.lastIndex = 0;
+          while ((m = GROUP.exec(text))) {
+            // After a space, an opening parenthesis, or a dash; not after a
+            // letter (an index such as x[1, 2]), a math sign, or a word
+            // that names an interval ("the interval [1, 2]").
+            if (m.index && !/[\s(\u2014]/.test(text.charAt(m.index - 1))) continue;
+            var before = text.slice(0, m.index);
+            if (/[=<>\u2208\u2209\u2282\u2286\u00d7\u222a\u2229\u2264\u2265]\s*$/.test(before) ||
+                /\b(?:intervals?|ranges?|domain|segment)\s*$/i.test(before)) continue;
+            var numbers = (m[1] ? [m[1]].concat(m[2].split(/[^0-9]+/).filter(Boolean)) : [m[3], m[4]]).map(Number);
+            if (numbers.some(function (n) { return n < 1 || n > refCount; })) continue;
+            if (!m[1] && numbers[0] >= numbers[1]) continue;
+            hits.push(m[0]);
+            if (hits.length === 1) {
+              citeShows.push(show(index, where(index) + ": \"" + sample(text, m.index, m[0].length) + "\" has " + m[0] + ".", line, "text", []));
+            }
+          }
+        });
+      });
+    }
+    found.push({
+      id: "citations", title: "One reference in each pair of brackets", rules: ["in-text-citations"],
+      state: !anyText ? "unknown" : citeShows.length ? "check" : "ok",
+      summary: !anyText ? NO_TEXT
+        : !numberedList ? "No reference list numbered in square brackets ([1], [2], ...) was found, so bracketed citations were not looked for."
+        : citeShows.length ? plural(citeShows.length, "line") + " with several references in one pair of brackets, such as [1, 2], [1-3], or [1]-[3]. " +
+          "OGE asks for each reference in its own brackets, separated by commas: [1], [2], [3]."
+        : "No citation with several references in one pair of brackets, such as [1, 2] or [1-3], was found.",
+      pages: firstFew(citeShows, 30),
+      shows: citeShows.slice(0, 30)
+    });
+
+    // The access date in a reference list numbered in square brackets, as
+    // IEEE numbers it: "Accessed: Jan. 1, 2024." with a capital A, not
+    // "accessed" or biblatex's default "visited on" (manual §3.4 p. 34: the
+    // access date in the style's own format).
+    var MONTHS = "(?:[Jj]an|[Ff]eb|[Mm]ar|[Aa]pr|[Mm]ay|[Jj]un|[Jj]ul|[Aa]ug|[Ss]ep|[Oo]ct|[Nn]ov|[Dd]ec)";
+    var LOWER_ACCESS = new RegExp("\\bvisited on\\b|(?:^|[\\s(,.;])accessed:?\\s+(?:on\\s+)?(?:[0-9]|" + MONTHS + ")");
+    var accessShows = [];
+    if (numberedList) {
+      refPages.forEach(function (index) {
+        pages[index].lines.forEach(function (line) {
+          var m = LOWER_ACCESS.exec(line.text);
+          if (m) accessShows.push(show(index, where(index) + ": \"" + sample(line.text, m.index, m[0].length) + "\".", line, "text", []));
+        });
+      });
+    }
+    found.push({
+      id: "access-date", title: "Access dates written as the style writes them", rules: ["access-dates"],
+      state: !anyText ? "unknown" : accessShows.length ? "check" : "ok",
+      summary: !anyText ? NO_TEXT
+        : !numberedList ? "No reference list numbered in square brackets ([1], [2], ...) was found, so its access dates were not looked at."
+        : accessShows.length ? plural(accessShows.length, "access date") + " written \"accessed\" or \"visited on\" in a reference list numbered in brackets. " +
+          "IEEE writes \"Accessed: Jan. 1, 2024.\" with a capital A; use the wording of your citation style."
+        : "No access date written \"accessed\" or \"visited on\" was found in the reference list.",
+      pages: firstFew(accessShows, 20),
+      shows: accessShows.slice(0, 20)
+    });
+
+    // Web addresses in a monospaced (typewriter) font, such as Courier or
+    // LaTeX's \texttt: the text, URLs included, is in one font (manual §2.1
+    // p. 16). Not looked for when the text font itself is monospaced.
+    var share = {}, mainFont = null;
+    pages.forEach(function (p) {
+      p.lines.forEach(function (line) {
+        line.runs.forEach(function (run) {
+          if (!run.font) return;
+          share[run.font.name] = (share[run.font.name] || 0) + run.str.length;
+          if (!mainFont || share[run.font.name] > share[mainFont.name]) mainFont = run.font;
+        });
+      });
+    });
+    var monoText = isMono(mainFont);
+    var monoUrls = monoText ? [] : search(function (line) {
+      var run = line.runs.filter(function (r) { return isMono(r.font) && /https?:\/\/|\bwww\.|doi\.org\//i.test(r.str); })[0];
+      return run ? "has a web address in " + run.font.name + ", a typewriter font." : "";
+    });
+    var allUnread = fontsUnread(pages.map(function (p) { return p.index; }));
+    found.push({
+      id: "url-font", title: "Web addresses in the text font", rules: ["url-font"],
+      state: !anyText ? "unknown" : monoUrls.length ? "check" : allUnread.length === count ? "unknown" : "ok",
+      summary: !anyText ? NO_TEXT
+        : monoUrls.length ? plural(monoUrls.length, "line") + " with a web address in a typewriter font. Set web addresses in the text font, " +
+          "in footnotes, attributions, and references too; in LaTeX, use \\url{...} with \\urlstyle{same} (this toolkit's class sets it), not \\texttt."
+        : allUnread.length === count ? "The fonts could not be read, so the font of web addresses could not be told; check by eye."
+        : monoText ? "The text itself is in a monospaced font, so web addresses were not looked at separately."
+        : "No web address in a typewriter font was found.",
+      pages: firstFew(monoUrls, 30),
+      shows: monoUrls.slice(0, 30)
+    });
 
     // Fonts embedded in the PDF. TODO(verify): no row of the requirements
     // map makes embedded fonts an OGE rule, so this is information only.

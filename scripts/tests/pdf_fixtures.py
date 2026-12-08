@@ -45,7 +45,7 @@ FIXTURES = {
 """}, {}),
     "sideways-table": ("pdf", True, {
         "preamble.tex": "\\usepackage{rotating}\n",
-        "chapters/02-research.tex": "\\begin{sidewaystable}\n\\centering\n\\caption{A long sideways table}\n"
+        "chapters/02-research.tex": "\\begin{sidewaystable}\n\\centering\n\\caption{A long sideways table.}\n"
                                     "\\begin{tabular}{lrr}\n" + ROWS + "\n\\end{tabular}\n\\end{sidewaystable}\n"}, {}),
     "section-at-top": ("pdf", True, {
         "chapters/01-introduction.tex": "\\clearpage\n\\section{METHODS AT THE TOP}\n" + FILLER + "\n"}, {}),
@@ -78,7 +78,7 @@ FIXTURES = {
     "figure-caps": ("pdf", True, {
         "chapters/01-introduction.tex": "\\clearpage\n\\begin{figure}[t]\n\\centering\n"
                                         "{\\tiny AXIS LABELS IN CAPITALS INSIDE A FIGURE}\n"
-                                        "\\caption{A figure whose labels are tiny capitals}\n\\end{figure}\n" + FILLER + "\n"}, {}),
+                                        "\\caption{A figure whose labels are tiny capitals.}\n\\end{figure}\n" + FILLER + "\n"}, {}),
     # An unnumbered notice page after the thesis, as ProQuest adds.
     "extra-last-page": ("pdf", True, {}, {
         "main.tex": [("\\end{document}", "\\clearpage\\thispagestyle{empty}\n"
@@ -104,6 +104,47 @@ FIXTURES = {
         "metadata.tex": [("list-of-tables = auto", "list-of-tables = true")]}),
     # and 1.5 line spacing in the body.
     "one-half-spacing": ("pdf", True, {"preamble.tex": "\\AtBeginDocument{\\onehalfspacing}\n"}, {}),
+    # Points from OGE reviews (docs/check-pdf.md): several references in
+    # one pair of brackets, typed as a student might,
+    "citation-groups": ("pdf", True, {"chapters/01-introduction.tex": "\n\n".join([
+        "Two studies agree [1, 2] on this point.", "Without a space [1,2] it is the same.",
+        "A range of studies [1--2] says so too.", "Joined brackets [1]--[2] say so as well."]) + "\n"}, {}),
+    # brackets that are not several citations: a page, an interval, an index, the right form,
+    "citation-lookalikes": ("pdf", True, {"chapters/01-introduction.tex": "\n\n".join([
+        "A page is cited as [1, p. 23] here.", "For $x \\in [1, 2]$ the bound holds.",
+        "On the interval [1, 2] it holds too.", "The array entry a[1, 2] is zero.",
+        "The usual form is [1], [2] in this style.", "A year range [1990--2000] is not a citation."]) + "\n"}, {}),
+    # captions in the lists that end alike except one,
+    "caption-periods": ("pdf", True, {}, {
+        "chapters/02-research.tex": [("\\caption{Illustrative values for three example groups.}",
+                                      "\\caption{Illustrative values for three example groups}")]}),
+    # a caption in bold in the body and so in the list of figures,
+    # (this class sets the lists in regular type, so another class),
+    "bold-list": ("pdf", None, r"""\documentclass[letterpaper,12pt]{report}
+\usepackage[margin=1in]{geometry}
+\begin{document}
+\listoffigures
+\chapter{RESULTS}
+\begin{figure}\centering\rule{1in}{1in}\caption{\textbf{A caption set in bold in the body.}}\end{figure}
+\begin{figure}\centering\rule{1in}{1in}\caption{A caption set in regular type.}\end{figure}
+\end{document}
+"""),
+    # level 2-4 headings in Title Case among headings in Sentence case,
+    "mixed-heading-case": ("pdf", True, {"chapters/03-conclusion.tex": "\n".join([
+        "\\section{Limitations of the Present Study}", FILLER, "\\section{Directions for Further Research}", FILLER,
+        "\\subsection{Broader Implications and Applications}", FILLER]) + "\n"}, {}),
+    # an APPENDICES line in the contents with no page number,
+    "appendices-line": ("pdf", True, {"preamble.tex": r"""\makeatletter
+\appto\appendix{\global\rpi@appendixlinefalse\addtocontents{toc}{\protect\noindent APPENDICES\protect\par}}
+\makeatother
+"""}, {}),
+    # a web address in a typewriter font,
+    "typewriter-url": ("pdf", True, {
+        "chapters/01-introduction.tex": "The data are at \\texttt{https://example.org/data} for anyone.\n"}, {}),
+    # and the access date written with biblatex's default words.
+    "access-visited": ("pdf", True, {}, {
+        "metadata.tex": [("citation-style = ieee", "citation-style = numeric")],
+        "rpi-thesis.cls": [("urlseen={Accessed}", "urlseen={visited on}")]}),
     # Long enough to cancel while it is read.
     "many-pages": ("pdf", None, "\\documentclass[letterpaper,12pt]{article}\n\\begin{document}\n"
                    + "\n\n".join([FILLER] * 1500) + "\n\\end{document}\n"),

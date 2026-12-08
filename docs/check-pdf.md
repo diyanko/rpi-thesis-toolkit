@@ -57,6 +57,13 @@ thesis.
 | Contents entries | Each contents entry matches a heading on the page it names, line for line, not words inside a paragraph. A title may wrap at different words, and a "CHAPTER 1" line above the title on the page matches "1. TITLE" in the contents. | §1.3 p. 4 |
 | Headings in the contents | Every level-1 heading after the contents has its own contents entry; an entry for its first section does not count. | §1.3 p. 4 |
 | Lists of tables and figures | A LIST OF TABLES or LIST OF FIGURES page has entries; a list belongs in the thesis only when there is something to list. | §§1.4-1.5 pp. 7-10 |
+| Heading case | The numbered level 2-4 headings in the contents (such as 2.1 or 2.1.3) do not mix Title Case and Sentence case. Short words, proper nouns, and acronyms are left out, and a mix is reported only when both kinds are common; check the rest by eye. | §2.3 p. 17; §1.3 p. 4 |
+| APPENDICES line | An APPENDICES line in the contents has a page number like every other line: give it dot leaders and the first appendix's page number, or remove the line. | §1.3 p. 4 |
+| Caption endings | The captions in the lists of tables and figures end alike: each with a period (Sentence case), or, in Title Case, all the same way. | §2.4 p. 18 |
+| Regular type in the contents and lists | Apart from the page title, no line of the contents or of a list is in bold, even when its caption is bold in the body. Bold is told from the font's name. | §1.3 p. 4; §1.5 p. 10 |
+| One reference in each pair of brackets | With a reference list numbered [1], [2], ..., the text has no citation such as [1, 2], [1-3], or [1]-[3]; OGE asks for [1], [2], [3]. Only whole numbers within the list count, so [1, p. 23] and an interval after = or ∈ are left out. | §3.3 p. 34 |
+| Access dates | In a reference list numbered [1], [2], ..., no access date is written "accessed" or "visited on" (a LaTeX default); IEEE writes "Accessed:". | §3.4 p. 34 |
+| Web-address font | No web address (http, www, doi.org) is in a typewriter font such as Courier, unless all the text is. | §2.1 p. 16 |
 | Sample text | Information: the starter's sample text left in, such as "Your thesis title", "Your full name", "Committee member two", the seal placeholder, or "Replace this paragraph with". | none |
 | References resolved | Information: `??` where a cross-reference goes, `[?]`, or a citation key in brackets such as `[lamport1994]`: a label or citation LaTeX could not find. Run [Check your references](check-references.md), then compile again. | none |
 | Heading numbers | Information: a heading numbered twice, such as `3.1 2.1 Data collection` or `3. CHAPTER 2: METHODS`, which happens when a title is typed with its own number. | none |
