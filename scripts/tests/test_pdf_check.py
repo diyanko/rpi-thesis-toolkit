@@ -241,10 +241,19 @@ def document(more, contents=(("1. INTRODUCTION", "1"),), contents_extra=(), chap
 class Measurements(unittest.TestCase):
     """The analysis alone, on page data written by hand."""
 
+    @classmethod
+    def setUpClass(cls):
+        cls.site = check_pdfs.server(check_pdfs.ROOT / "site")
+        cls.browser = Chrome(check_pdfs.find_chrome())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.site.close()
+
     def evaluate(self, expression):
-        with check_pdfs.server(check_pdfs.ROOT / "site") as site, Chrome(check_pdfs.find_chrome()) as browser:
-            browser.open(site.url + "/__pdf_check__.html")
-            return browser.evaluate(expression)
+        self.browser.open(self.site.url + "/__pdf_check__.html")  # a fresh page each time
+        return self.browser.evaluate(expression)
 
     def analyse(self, data):
         found = self.evaluate(f"PdfCheckCore.analyse({json.dumps(data)}, {{current: '0.7.0', rules: {check_pdfs.RULES}}})")

@@ -172,7 +172,7 @@ the full explanation in one bounded place
   [writing basics](../writing.md#helpers-for-common-tasks), with direct links
   from [Help](../help.md) and the relevant writing steps. Drafting
   choices stay in How it works; review and sharing help stay in
-  [Going further](../going-further.md#common-situations), and conversion help
+  [Share drafts](../share-drafts.md), and conversion help
   in [Bring your draft](../bring-your-draft.md).
   Each tool has one canonical explanation; link to it rather than repeating
   a catalog across pages.

@@ -32,7 +32,7 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 <li class="card help-card"><div class="help-text"><h3>Check your PDF</h3><p>Measures margins, page numbers, and the contents. It reads any PDF, so it helps if you write in Word too.</p><p class="tool-peek"><span>You get:</span> “16 look right, 1 to look at”, each with its page and the manual’s section.</p></div><p class="help-action"><a class="button button-secondary" href="check-pdf.md">Check a PDF</a> <a class="text-link" href="check-pdf.md#example">or see an example</a></p></li>
 </ul>
 
-The [before you submit](before-you-submit.md) checklist puts the last three
+The [before you submit](before-you-submit.md) checklist puts these two
 in order, with the steps between them.
 
 ## Other free tools that help

@@ -40,10 +40,12 @@ not the one spot where it showed up.
   two (`.task-blurb` reserves two lines); Help and Learn more hold the same
   number of links with short hints. `ui_check.py` fails a row whose cards
   differ by half a line (`ROW_CARDS`).
-- **One reading width.** The guide column is 68ch wide (a tool page: the
-  whole column); every block in it spans that width or is centered in it,
-  so text, boxes, tables, code and drawings share both edges. `ui_check.py`
-  fails a block that ends short.
+- **One reading width.** The guide column is `--measure` wide (68ch of body
+  text); every block in it spans that width or is centered in it, so text,
+  boxes, tables, code and drawings share both edges. On a tool page the tool
+  and tables use the whole column and the text keeps `--measure`, so lines
+  stay about 70 characters. `ui_check.py` fails a block that ends anywhere
+  else.
 - **One button column.** Action-row buttons share a minimum width, so their
   left edges line up down the page; `ui_check.py` fails a ragged column.
 - **One outline per drawing.** Hover and focus over a drawing light a wash

@@ -33,6 +33,11 @@
     if (theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", theme);
     pictures(theme);
+    // The phone's browser bar takes the page color: the chosen theme's, or the device's.
+    document.querySelectorAll("meta[data-theme-color]").forEach(function (meta) {
+      var own = meta.getAttribute("data-theme-color");
+      meta.media = theme === "system" ? "(prefers-color-scheme: " + own + ")" : theme === own ? "all" : "not all";
+    });
     if (control) {
       control.setAttribute("data-mode", theme);
       var label = theme.charAt(0).toUpperCase() + theme.slice(1);

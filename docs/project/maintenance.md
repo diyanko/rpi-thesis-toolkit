@@ -122,7 +122,9 @@ same to it; the change log says which versions work together.
 ### Compatibility
 
 Before 1.0, anything may change (settings, files, pages, addresses), with no
-aliases and no redirects, and the change log says what to do. The guide's
+aliases, and the change log says what to do. Renamed guide pages forward
+from their old address (`MOVED` in `build_site.py`), so printed links keep
+working. The guide's
 "Update your thesis" page and the README that
 `scripts/package.py` writes into both ZIPs say the same.
 
@@ -215,7 +217,8 @@ writes the ZIPs to `dist/`.
   change a working download route just to count it. See GitHub's
   [release asset API](https://docs.github.com/en/rest/releases/assets).
 - **JavaScript is optional.** The scripts in `site/` (`copy.js`, `viewer.js`,
-  `theme.js`, `search.js` and its index, `site/pdf-check/`) are enhancements;
+  `theme.js`, `dates.js`, `os-first.js`, `share.js`, `tools-highlight.js`,
+  `search.js` and its index, and each tool's folder) are enhancements;
   search sends nothing anywhere.
 - **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
   pattern Explain my error uses, and offers the tool that reads a paste
@@ -243,8 +246,10 @@ writes the ZIPs to `dist/`.
 The student ZIP (`rpi-thesis-starter-v<version>.zip`) holds the thesis files,
 `assets/README.md`, `scripts/build.py`, the `.vscode` settings, a student
 `.gitignore`, `README.md`, `LICENSE.md`, the offline guide (`START-HERE.html`),
-and the cheat sheet PDF. Maintainer pages, `AGENTS.md`, `CLAUDE.md`, site
-tooling, and every RPI file stay out; `package.py` refuses any seal file and
+the cheat sheet PDF, `latexmkrc`, `.devcontainer/`, and the student copies of
+`AGENTS.md` and `CLAUDE.md` from `starter/`. Maintainer pages, the
+repository's own `AGENTS.md` and `CLAUDE.md`, site tooling, and every RPI file
+stay out; `package.py` refuses any seal file and
 any other PDF, and requires `site_url` and `repository_url` in
 `site/site.json`. A relative link in a shipped Markdown file to a file the ZIP
 leaves out becomes a link to that file at the release tag; only those link
@@ -260,8 +265,9 @@ destinations are rewritten, and a broken or unfindable link stops the build.
   workflow on `main` redeploys.
 - **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu
   machines the way the guide says and compiles the starter: on pull requests
-  that change starter files, monthly, and on demand. It is not a required
-  check.
+  that change what a fresh install needs (the class, preamble, build files,
+  figures, the citation style in `metadata.tex`), monthly, and on demand. It
+  is not a required check.
 - **`health.yml`** runs monthly: external links (a failed one is tried once
   more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on

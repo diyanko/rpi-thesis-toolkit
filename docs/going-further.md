@@ -253,10 +253,6 @@ for your system ([AI help](#use-ai-for-technical-help)).
 
 </details>
 
-## Update the formatting safely
-
-Updating `rpi-thesis.cls` has its own page: [Update your thesis](update-your-thesis.md).
-
 ## Use AI for technical help
 
 Optional: an AI chat can make LaTeX and terminal steps much easier. Use a

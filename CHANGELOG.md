@@ -5,7 +5,7 @@ pre-release. Each one starts with **Changes your PDF?**: **Yes** means
 updating `rpi-thesis.cls` may change how your thesis looks, so recompile and
 compare every page; **No** means only the guide, website, scripts, or
 examples changed. Before updating, read
-[update the formatting safely](docs/going-further.md#update-the-formatting-safely).
+[update your thesis](docs/update-your-thesis.md).
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 

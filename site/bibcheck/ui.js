@@ -4,8 +4,8 @@
 (async function () {
 const script = document.currentScript;
 if (!script) return;
-const {checkReferences, applyFixes, groupFindings, joinSources, splitSources, sourceLine, RULES} = await import(new URL('core.js', script.src));
-const {checkList, checklist} = await import(new URL('list.js', script.src));
+const [{checkReferences, applyFixes, groupFindings, joinSources, splitSources, sourceLine, RULES}, {checkList, checklist}] =
+  await Promise.all([import(new URL('core.js', script.src)), import(new URL('list.js', script.src))]);
 
 const root = document.querySelector('[data-bibcheck]');
 if (root) {
