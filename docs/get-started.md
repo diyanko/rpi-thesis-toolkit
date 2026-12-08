@@ -86,9 +86,9 @@ It is your choice, not an OGE requirement, and you can
   or keep a copy on Overleaf for them and
   [move the files](going-further.md#use-your-computer-and-overleaf) when
   they are done. Edit in one place at a time.
-- **Can I start on Overleaf and move later?** Yes. **File → Download as
-  source (.zip)**, unzip it, and open the folder in Step 3a. Nothing in the
-  files changes.
+- **Can I start on Overleaf and move later?** Yes, any time
+  ([how to move](going-further.md#overleaf-to-your-computer)); your writing
+  stays the same.
 
 </details>
 
@@ -102,7 +102,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.2/rpi-thesis-starter-v0.12.2.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.3/rpi-thesis-starter-v0.12.3.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, this
 guide for offline reading (`START-HERE.html`), a cheat sheet, and
@@ -257,7 +257,7 @@ Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starte
 
 1. Find out my operating system. If latexmk and biber do not already work, install a full TeX Live (MacTeX on macOS, TeX Live on Windows, the full TeX Live package on Linux).
 2. Install VS Code and its LaTeX Workshop extension (James-Yu.latex-workshop) if they are missing.
-3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.2/rpi-thesis-starter-v0.12.2.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
+3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.3/rpi-thesis-starter-v0.12.3.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
 4. Compile main.tex once and tell me where the PDF is. If it fails, show me the first error and your suggested fix, and change no file without asking.
 
 Follow the starter's AGENTS.md: never edit rpi-thesis.cls, never change margins or spacing, and never invent references or OGE rules.
@@ -272,9 +272,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: Overleaf route
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.2%2Frpi-thesis-overleaf-v0.12.2.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.3%2Frpi-thesis-overleaf-v0.12.3.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.2/rpi-thesis-overleaf-v0.12.2.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.3/rpi-thesis-overleaf-v0.12.3.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a
@@ -289,8 +289,7 @@ the folder; it tells assistants which files they may change.
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
 the first into [Explain my error](explain-my-error.md). Timed out? The free
 plan stops a compile after 10 seconds, and large photos are the usual cause.
-For a lasting fix, move to your computer: **File → Download as source
-(.zip)**, then [Step 3a](#step-3a-on-your-computer) with that folder.
+For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
 
 ### Where things are in Overleaf

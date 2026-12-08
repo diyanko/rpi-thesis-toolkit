@@ -280,7 +280,8 @@ edit files should work on a backup, with every change reviewed.
 
 Replace the parts in [brackets], and leave out anything confidential.
 
-**Set up:**
+**Set up,** in a chat (an assistant that can run programs on your computer
+can do it for you with [this prompt](get-started.md#let-an-ai-assistant-set-it-up)):
 
 ```prompt
 I am setting up the RPI Thesis Toolkit, an unofficial, community-made LaTeX starter for RPI theses and dissertations. Its guide is https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. I use [Overleaf / my computer with Windows, macOS, or Linux]. Walk me through [installing LaTeX / opening the starter] one step at a time, following that guide. Do not change rpi-thesis.cls, and do not invent OGE rules: say when I should check OGE's own pages.

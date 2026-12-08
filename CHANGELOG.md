@@ -9,6 +9,23 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.3 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.3`.
+
+**Changes your PDF?** No. Only the AI-assistant rules, the guide, and the
+website changed.
+
+- **AGENTS.md** (rules for AI assistants in your thesis folder) now says
+  how to bring in a draft, that a reference list typed in your own draft
+  is a real source to copy and then check, and that an assistant without
+  a browser should ask you to run the checking tools.
+- **Bring your draft:** the Word command for Pandoc now makes chapters, and
+  the checks cover the title and author, typed `[1]` citations, and older
+  Pandoc's `\hypertarget` lines.
+- **Writing basics** shows `\nocite{key}` for listing a source you do not
+  cite in the text.
+
 ## 0.12.2 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.2`.
