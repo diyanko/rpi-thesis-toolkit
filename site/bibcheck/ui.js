@@ -19,8 +19,10 @@ if (root) {
   const everyBox = root.querySelector('[data-every]');
   // loaded: the .bib files read from disk, for download names. checked: the
   // box text the shown results describe. undo: the text before the first fix.
-  let chapters = [], loaded = [], revision = 0, report = null, checked = null;
-  let undo = null, fixed = false, view = 'severity';
+  // settings: metadata.tex, for its citation-style line. changes: the fixes
+  // made since the last check from new text, for review.
+  let chapters = [], loaded = [], settings = '', revision = 0, report = null, checked = null;
+  let undo = null, fixed = false, view = 'severity', changes = [];
   const maxBytes = 5 * 1024 * 1024;
   // "Show an example": made-up entries with the mistakes students meet most.
   const EXAMPLE_BIB = `@article{chen2021,
@@ -70,7 +72,7 @@ if (root) {
   function clear(quiet) {
     revision++;
     bib.value = ''; preamble.value = ''; tex.value = '';
-    files.value = ''; chapters = []; loaded = []; undo = null; fixed = false;
+    files.value = ''; chapters = []; loaded = []; settings = ''; undo = null; fixed = false; changes = [];
     if (names) names.textContent = '';
     unusedBox.checked = false; everyBox.checked = false;
     clearResults();
@@ -94,6 +96,10 @@ if (root) {
            ZOTERO, 'Collect and cite sources with Zotero');
       return;
     }
+    if (list.filter(file => /^metadata\.tex$/i.test(file.name)).length > 1) {
+      fail('Two metadata.tex files', 'The citation-style setting is in one metadata.tex. Choose just one, from the thesis you are checking.');
+      return;
+    }
     if (list.filter(file => /^preamble\.tex$/i.test(file.name)).length > 1) {
       fail('Two preamble.tex files', 'The citation style is set in one preamble.tex. Choose just one, from the thesis you are checking.');
       return;
@@ -104,10 +110,12 @@ if (root) {
       if (version !== revision) return;
       const bibs = read.filter(file => /\.bib$/i.test(file.name));
       const setup = read.find(file => /^preamble\.tex$/i.test(file.name));
-      const sources = read.filter(file => /\.(tex|bcf)$/i.test(file.name) && file !== setup);
+      const meta = read.find(file => /^metadata\.tex$/i.test(file.name));
+      const sources = read.filter(file => /\.(tex|bcf)$/i.test(file.name) && file !== setup && file !== meta);
       // Several .bib files share the box, each after a "% From the file" line.
-      if (bibs.length) { bib.value = joinSources(bibs); loaded = bibs; undo = null; fixed = false; }
+      if (bibs.length) { bib.value = joinSources(bibs); loaded = bibs; undo = null; fixed = false; changes = []; }
       if (setup) preamble.value = setup.text;
+      if (meta) settings = meta.text;
       if (sources.length) chapters = sources;
       say('Read ' + read.map(file => file.name).join(', ') + '. Choose Check references when ready.');
     } catch {
@@ -133,7 +141,7 @@ if (root) {
     setTimeout(() => { if (version === revision) check(); }, 30);
   }
   function compute() {
-    return checkReferences({bib: bib.value, preamble: preamble.value,
+    return checkReferences({bib: bib.value, preamble: preamble.value, metadata: settings,
       tex: [...chapters, ...(tex.value.trim() ? [{name: 'pasted chapter text', text: tex.value}] : [])],
       unused: unusedBox.checked, allEntries: everyBox.checked});
   }
@@ -270,7 +278,13 @@ if (root) {
     heading.tabIndex = -1;
     node('p', plural(report.entries, 'entry', 'entries') + '; style: ' + report.style + '. ' + report.coverage, results);
     consistency();
-    if (!preamble.value.trim()) node('p', 'No preamble.tex supplied. Using the starter’s numeric style for field advice.', results);
+    if (report.styleSource === 'default') node('p', 'No preamble.tex or metadata.tex supplied. Using the starter’s numeric style for field advice.', results);
+    if (report.styleSource === 'metadata') node('p', 'Style from the citation-style setting in metadata.tex.', results);
+    if (report.ieee) {
+      const p = node('p', 'IEEE checks follow the ', results);
+      node('a', 'IEEE Reference Guide', p).href = report.ieee.url;
+      p.append(' (' + report.ieee.version + '). OGE checks every reference against the official guide; these checks catch common problems, not all of them.');
+    }
     if (!report.findings.length) node('p', 'Looks fine: these checks found no problems. Still compare the references in your PDF with your style guide.', results);
     const fixes = report.findings.filter(f => f.edit);
     if (fixes.length || fixed) {
@@ -278,6 +292,24 @@ if (root) {
       if (fixes.length) {
         node('p', plural(fixes.length, 'point has a safe fix', 'points have a safe fix') +
           ', shown under the point. A fix changes only the text in the box, never the meaning or a key.', bar);
+      }
+      if (fixed && changes.length) {
+        const list = node('details', undefined, bar, 'bibcheck-keys bibcheck-changes');
+        list.setAttribute('data-changes', '');
+        list.open = true;
+        node('summary', 'Review the ' + plural(changes.length, 'change', 'changes'), list);
+        const items = node('ul', undefined, list);
+        for (const change of changes) {
+          const li = node('li', undefined, items);
+          node('strong', change.key, li);
+          li.append(': ' + change.label + ': ');
+          node('code', change.before, li);
+          // A removed field has nothing to show after the change.
+          if (change.after !== '(removed)') {
+            li.append(' became ');
+            node('code', change.after, li);
+          }
+        }
       }
       if (fixed) {
         const text = node('p', 'Your fixes are in the box. Download the corrected file and use it in place of the old one. If Zotero or another reference manager exports this file, make the same corrections there too, or the next export replaces them: ', bar);
@@ -300,6 +332,11 @@ if (root) {
           save.setAttribute('data-download', '');
           save.addEventListener('click', () => download(file));
         }
+        const copy = node('button', 'Copy the corrected text', actions, 'button button-secondary');
+        copy.dataset.icon = 'copy';
+        copy.type = 'button';
+        copy.setAttribute('data-copy', '');
+        copy.addEventListener('click', copyText);
         if (undo !== null) {
           const back = node('button', 'Undo the fixes', actions, 'button button-secondary');
           back.dataset.icon = 'undo';
@@ -385,7 +422,9 @@ if (root) {
     if (stale()) return;
     const index = [...results.querySelectorAll('[data-fix]')].indexOf(button);
     if (undo === null) undo = bib.value;
-    bib.value = applyFixes(bib.value, edits.map(g => g.edit)).text;
+    const result = applyFixes(bib.value, edits.map(g => g.edit));
+    bib.value = result.text;
+    record(result.done, edits);
     fixed = true;
     // Keep the student's place: the next fix button, else the fix bar.
     check('Fixed in ' + what + '. ', () => {
@@ -399,19 +438,28 @@ if (root) {
     let total = 0, current = report;
     // Overlapping fixes in one field wait for the next pass.
     for (let pass = 0; pass < 5; pass++) {
-      const result = applyFixes(bib.value, current.findings.filter(f => f.edit).map(f => f.edit));
+      const found = current.findings.filter(f => f.edit);
+      const result = applyFixes(bib.value, found.map(f => f.edit));
       if (!result.applied) break;
       bib.value = result.text;
+      record(result.done, found);
       total += result.applied;
       current = compute();
     }
     fixed = true;
     check('Applied ' + plural(total, 'fix', 'fixes') + '. ', () => results.querySelector('[data-download]'));
   }
+  // Each change made, by entry, for the review list.
+  function record(done, findings) {
+    for (const edit of done) {
+      const f = findings.find(g => g.edit === edit);
+      changes.push({key: f ? f.key : '', label: edit.label, before: edit.before, after: edit.after});
+    }
+  }
   function undoFixes() {
     if (undo === null) return;
     bib.value = undo;
-    undo = null; fixed = false;
+    undo = null; fixed = false; changes = [];
     check('Restored the text from before the fixes. ');
   }
   // One download per file: the box split at its "% From the file" lines, or
@@ -423,6 +471,18 @@ if (root) {
       return parts.filter(part => part.name && part.text !== original(part.name)).map(part => ({name: part.name, text: part.text}));
     }
     return [{name: loaded.length === 1 ? loaded[0].name : 'references.bib', text: bib.value}];
+  }
+  // Copy the box: the clipboard where the browser allows it, else select the
+  // text so the student can copy it with the keyboard.
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(bib.value);
+      say('Copied the corrected text. Paste it over the whole of references.bib in your editor, then compile and check the PDF.', 'done');
+    } catch {
+      bib.focus();
+      bib.select();
+      say('The text in the box is selected. Copy it with Ctrl+C (Cmd+C on a Mac) and paste it over references.bib.');
+    }
   }
   function download(file) {
     try {
