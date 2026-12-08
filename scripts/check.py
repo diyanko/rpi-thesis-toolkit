@@ -580,6 +580,11 @@ def main():
          'Unknown graduation month "may"'),
         ("chair-case", "[Chair]", "[chair]",
          "Committee chair is missing: roles given in metadata.tex were [chair]"),
+        ("citation-style-case", "citation-style = ieee", "citation-style = IEEE",
+         'Unknown citation style "IEEE"'),
+        # Without the setting, the starter's \addbibresource has no biblatex.
+        ("no-citation-style", "citation-style = ieee,", "",
+         "No citation style loads biblatex"),
         ("missing-title", "{Your thesis title}", "{}", "Missing title in metadata.tex"),
         ("missing-author", "{Your full name}", "{}", "Missing author in metadata.tex"),
         ("missing-department", "{Department of Your Full Department Name}", "{}",

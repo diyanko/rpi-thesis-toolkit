@@ -123,6 +123,17 @@ FIXTURES = {
         "./main.tex:28: Class rpi-thesis Error: \\thesisreferences needs biblatex, or your .bib"
         " file name for BibTeX.")
         + "\nl.28 \\thesisreferences\n", "references-without-biblatex", "main.tex", "28"),
+    "no-citation-style": (wrap(
+        "./main.tex:12: Class rpi-thesis Error: No citation style loads biblatex, so \\addbibresource"
+        " cannot work.")
+        + "\nl.12 \\begin{document}\n", "no-citation-style", "main.tex", "12"),
+    "unknown-citation-style": (wrap(
+        "./metadata.tex:22: Class rpi-thesis Error: Unknown citation style \"IEEE\" in metadata.tex:"
+        " use ieee, numeric, apa, chicago, acs, mla, or custom (lower case).")
+        + "\nl.22 }\n", "unknown-citation-style", "metadata.tex", "22"),
+    "biblatex-option-clash": (
+        "./preamble.tex:8: LaTeX Error: Option clash for package biblatex.\n"
+        "l.8 \\addbibresource\n", "biblatex-option-clash", "preamble.tex", "8"),
     "layout-changed": (wrap(
         "Class rpi-thesis Warning: Page layout changed: left margin 0.8 in instead of 1 in. The"
         " class sets US letter paper and 1 in margins (manual 2.2, p. 16), page numbers 0.75 in"
