@@ -1,7 +1,7 @@
 {
   "recorded_on": "2026-10-14",
-  "note": "Our own record (file names and SHA-256 hashes) of RPI's original LaTeX template files (thesis.cls, samples, and seal) supplied at the start of this project. RPI distributes its template through RPI ITS's Thesis Preparation page; these copies have not yet been compared byte for byte with the current download. None of these files is in the repository or the starter ZIP. Maintainers keep a reference copy in _local/legacy/ (ignored by Git); scripts/check.py compares its hashes when that folder exists and prints SKIP otherwise.",
-  "source": "https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation",
+  "note": "Our own record (file names and SHA-256 hashes) of RPI's original LaTeX template files (thesis.cls, samples, and seal) supplied at the start of this project. RPI distributes its template through RPI ITS's Thesis Preparation page (moved to the RPI Services Portal by Dec 2026); on 8 Dec 2026 all 17 files in its rpithesis.zip and the separate seal download matched these hashes byte for byte. None of these files is in the repository or the starter ZIP. Maintainers keep a reference copy in _local/legacy/ (ignored by Git); scripts/check.py compares its hashes when that folder exists and prints SKIP otherwise.",
+  "source": "https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation",
   "status": "RPI material; not distributed; not covered by this project's license",
   "files": [
     {

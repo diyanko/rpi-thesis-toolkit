@@ -112,7 +112,7 @@ the current **manual**, the **master's** and **doctoral** checklists,
 Resources** (citation guidance), **workshops**, OGE's Word and LaTeX tips
 sheets, and the current **deadlines**. RPI's official LaTeX template and the
 RPI seal are on RPI ITS's
-[Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation).
+[Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation).
 Start from these pages rather than bookmarking documents; links change.
 
 For the writing itself, RPI's Student Success Center runs a Writing Lab. For

@@ -24,7 +24,7 @@ The formatting rules come from RPI's Office of Graduate Education (OGE): the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
 The class was also compared with RPI's official LaTeX template, available
 from RPI ITS's
-[Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation),
+[Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation),
 whose files credit Harriet Borton (ITS) and Michael Sofka. This project is an
 independent implementation: it copies none of RPI's files and does not
 include the RPI seal, which each student downloads from RPI.

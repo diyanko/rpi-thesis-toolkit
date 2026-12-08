@@ -22,15 +22,15 @@ layout follow RPI's graduate rules, so check your own program's requirements.
 > The official requirements are on OGE's
 > [thesis and dissertation submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation),
 > and RPI's official LaTeX template and the RPI seal are on RPI ITS's
-> [Thesis Preparation page](https://itssc.rpi.edu/hc/en-us/articles/360010087512-Thesis-Preparation).
+> [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation).
 > This toolkit works alongside them; always check your document against
 > OGE's current requirements.
 
 ## Download
 
-**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.8/rpi-thesis-starter-v0.12.8.zip)**: the thesis files, the guide for
+**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.9/rpi-thesis-starter-v0.12.9.zip)**: the thesis files, the guide for
 offline reading, and the cheat sheet (no account needed). Prefer Overleaf?
-**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.8%2Frpi-thesis-overleaf-v0.12.8.zip)**. The
+**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.9%2Frpi-thesis-overleaf-v0.12.9.zip)**. The
 [get-started guide](docs/get-started.md) covers both your computer and Overleaf.
 
 ## Guide
