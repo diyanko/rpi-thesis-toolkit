@@ -298,6 +298,10 @@ class Measurements(unittest.TestCase):
         # Single-spaced references and captions among double-spaced text are left out.
         mixed = document([spaced_page("2", 23.91), spaced_page("3", 14.4), spaced_page("4", 23.91)])
         self.assertEqual(self.analyse(mixed)["spacing"]["state"], OK)
+        # A long single-spaced table (columns set apart) is not body text.
+        table = page([item("Row %d" % k, 72, 708 - 14.4 * k, width=30) for k in range(40)]
+                     + [item("%d.5" % k, 300, 708 - 14.4 * k, width=20) for k in range(40)] + [item("4", 534, 738, width=5.98)])
+        self.assertEqual(self.analyse(document([spaced_page("2", 23.91), spaced_page("3", 23.91), table]))["spacing"]["state"], OK)
 
     def test_text_signs_of_unfinished_work(self):
         # Each line on a body page, and the check that must flag it (or none).
@@ -434,6 +438,14 @@ class Measurements(unittest.TestCase):
                 refs = page([item("REFERENCES", 250, 708, size=14.35), item(text, 72, 680), item("[2] B. Author, 2021.", 72, 650),
                              item("3", 534, 738, width=5.98)])
                 self.assertEqual(self.analyse(document([body_page("2", "Text."), refs]))["access-date"]["state"], state)
+        # A web address with no access date; a DOI link needs none.
+        for text, state in (("[1] Site. [Online]. Available: https://example.org/data", CHECK),
+                            ("[1] A. Author, \"Paper,\" 2020, doi: https://doi.org/10.1/x", OK)):
+            with self.subTest(text=text):
+                refs = page([item("REFERENCES", 250, 708, size=14.35), item(text, 72, 680), item("[2] B. Author, 2021.", 72, 650),
+                             item("3", 534, 738, width=5.98)])
+                found = self.analyse(document([body_page("2", "Text."), refs]))["access-date"]
+                self.assertEqual(found["state"], state, found)
 
     def test_list_captions_end_alike(self):
         # Leaders after a space, or none; a caption running into the dots cannot be told.
@@ -455,7 +467,10 @@ class Measurements(unittest.TestCase):
         sentence = [("1.%d Results of the %s study" % (k, w), "1") for k, w in enumerate(["first", "second", "third", "fourth", "fifth", "sixth"], 1)]
         proper = [("1.7 Visits to Brookhaven National Laboratory", "1")]
         title = [("1.%d Results of the %s Study" % (k, w), "1") for k, w in enumerate(["Seventh", "Eighth", "Ninth"], 8)]
-        for contents, state in ((sentence + proper, OK), (sentence + proper + title, CHECK)):
+        plain = [("1.8 A Table That Is Too Wide", "1")]
+        lone = [("1.9 Results of the tenth study", "1")]
+        for contents, state in ((sentence + proper, OK), (sentence + proper + title, CHECK), (sentence + proper + plain, CHECK),
+                                (title + lone, CHECK), (title + proper, OK)):
             found = self.analyse(document([], contents=[("1. INTRODUCTION", "1")] + contents))["heading-case"]
             self.assertEqual(found["state"], state, found)
 
