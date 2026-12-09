@@ -11,7 +11,6 @@
         "-no-shell-escape",
         "-synctex=1",
         "-interaction=nonstopmode",
-        "-halt-on-error",
         "-file-line-error",
         "-outdir=%OUTDIR%",
         "%DOC%"
@@ -25,7 +24,6 @@
         "-no-shell-escape",
         "-synctex=1",
         "-interaction=nonstopmode",
-        "-halt-on-error",
         "-file-line-error",
         "-outdir=%OUTDIR%",
         "%DOC%"
@@ -39,7 +37,6 @@
         "-no-shell-escape",
         "-synctex=1",
         "-interaction=nonstopmode",
-        "-halt-on-error",
         "-file-line-error",
         "-outdir=%OUTDIR%",
         "%DOC%"
@@ -68,6 +65,7 @@
   ],
   "latex-workshop.view.pdf.viewer": "tab",
   "latex-workshop.latex.recipe.default": "lastUsed",
+  "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
   "latex-workshop.view.pdf.tab.editorGroup": "right",
   "latex-workshop.synctex.afterBuild.enabled": true,
   "latex-workshop.message.badbox.show": "overfull",
@@ -97,5 +95,6 @@
     "**/*.synctex.gz": true,
     "**/*.toc": true
   },
-  "files.autoSave": "onFocusChange"
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000
 }
