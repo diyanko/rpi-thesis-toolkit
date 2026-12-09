@@ -9,6 +9,17 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
+## 0.12.11 (beta), 8 Dec 2026
+
+Published as the pre-release `v0.12.11`.
+
+**Changes your PDF?** No.
+
+- **VS Code:** files now save a second after you stop typing, so the PDF
+  updates without pressing Save. A half-typed command no longer removes the
+  PDF or makes the next compile start from scratch; the error still shows
+  under **View → Problems**.
+
 ## 0.12.10 (beta), 8 Dec 2026
 
 Published as the pre-release `v0.12.10`.

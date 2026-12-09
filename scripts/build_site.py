@@ -124,7 +124,7 @@ OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 # from it; README.md and docs/get-started.md link the same files by hand, and the build
 # stops if they differ. --publish also requires the class version to match, so the site
 # never describes files the download does not contain (docs/project/maintenance.md).
-RELEASE_VERSION = "0.12.10"
+RELEASE_VERSION = "0.12.11"
 RELEASE_TAG = "v" + RELEASE_VERSION
 # Pictures the guide pages ask for; --publish fails without them.
 # The home page's "What you get" pages: previews.py picture name -> label.

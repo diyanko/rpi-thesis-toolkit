@@ -138,5 +138,14 @@ class EditorSettings(unittest.TestCase):
         self.assertNotIn("editor.fontFamily", latex)
         self.assertEqual(latex["editor.wordWrap"], "on")
 
+    def test_pdf_updates_while_typing_and_survives_errors(self):
+        # Auto-save builds half-typed text; -halt-on-error would delete the
+        # PDF each time, and clean-and-retry would throw away the aux files.
+        settings = self.load(".vscode/settings.json")
+        self.assertEqual(settings["files.autoSave"], "afterDelay")
+        self.assertFalse(settings["latex-workshop.latex.autoBuild.cleanAndRetry.enabled"])
+        for tool in settings["latex-workshop.latex.tools"]:
+            self.assertNotIn("-halt-on-error", tool["args"])
+
 if __name__ == "__main__":
     unittest.main()
