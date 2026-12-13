@@ -188,6 +188,19 @@ class SearchText(unittest.TestCase):
         self.assertEqual(entries[0]["text"], "Pick a route. On your computer Install TeX.")
 
 
+class OnThisPage(unittest.TestCase):
+    def test_named_folded_parts_are_listed_under_their_section(self):
+        body = ('<h1>T</h1><h2 id="a">Alpha</h2><details id="checks"><summary>Optional: every check</summary></details>'
+                '<details id="example-x"><summary>An example</summary></details>'
+                '<h2 id="b">Beta</h2><details class="tip" id="by-hand"><summary>If it does not run</summary></details>'
+                '<h2 id="c">Gamma</h2>')
+        _, toc = Site.page_top(body)
+        self.assertEqual([(e["href"], e["label"], e["sub"]) for e in toc],
+                         [("#a", "Alpha", False), ("#checks", "Every check", True), ("#b", "Beta", False),
+                          ("#by-hand", "If it does not run", True), ("#c", "Gamma", False)])
+        self.assertEqual(Site.page_top('<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5)[1], [])   # one section: no list
+
+
 class ServedFiles(unittest.TestCase):
     def test_stylesheet_ships_without_comments(self):
         css = "/* tokens */\n:root { --a: 1; }\n\n/* a note\n   on two lines */\na { b: url(\"x.svg\"); }\n"

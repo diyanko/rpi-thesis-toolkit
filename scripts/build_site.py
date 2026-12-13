@@ -1110,17 +1110,26 @@ class Site:
 
     @staticmethod
     def page_top(body):
-        """On a page with TOC_MIN or more ## sections, put an "On this page" list
-        after the opening paragraph and the "In short" box. Returns
-        (body, [{href, label}]); the template also shows the list beside the
-        text on wide screens."""
-        toc = [
-            {"href": "#" + anchor, "label": escape(unescape(re.sub(r"<[^>]+>", "", text)).strip())}
-            for anchor, text in re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body, flags=re.S)
-        ]
-        if len(toc) < TOC_MIN:
+        """On a page with TOC_MIN or more ## sections and named disclosures, put
+        an "On this page" list after the opening paragraph and the "In short" box.
+        A disclosure the source names (<details id="...">, not an example the
+        build names) is listed under its section, so what is folded away can
+        still be found; search.js opens it. Returns (body, [{href, label, sub}]);
+        the template also shows the list beside the text on wide screens."""
+        def label(html):
+            text = unescape(re.sub(r"<[^>]+>", "", html)).strip()
+            text = re.sub(r"^Optional:\s*", "", text)
+            return escape(text[:1].upper() + text[1:])
+        toc = []
+        for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>'
+                             r'|<details\b[^>]*\bid="(?!example-)([^"]+)"[^>]*>\s*<summary\b[^>]*>(.*?)</summary>',
+                             body, flags=re.S):
+            folded = bool(m[3])
+            toc.append({"href": "#" + (m[3] if folded else m[1]), "label": label(m[4] if folded else m[2]), "sub": folded})
+        if sum(not entry["sub"] for entry in toc) < 2 or len(toc) < TOC_MIN:
             return body, []
-        links = "".join(f'<li><a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
+        links = "".join(('<li class="toc-sub">' if entry["sub"] else "<li>")
+                        + f'<a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
         box = (f'<details class="page-toc"><summary>On this page</summary>'
                f'<nav aria-label="On this page"><ol role="list">{links}</ol></nav></details>')
         opening = re.search(r'</h1>\s*(?:<p>.*?</p>\s*)?(?:<div class="in-short">.*?</div>)?', body, flags=re.S)
