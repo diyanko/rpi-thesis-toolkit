@@ -102,10 +102,11 @@ strong { font-weight: 700; }
 .brand-name { font-family: var(--font-display); font-weight: 600; font-size: 11.5pt; letter-spacing: -0.01em; }
 .tag {
   display: inline-block;
-  padding: 0 7pt;
+  padding: 3pt 7pt;
   font-size: 7.5pt;
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;   /* capitals only: center them on their own height */
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--terra);
@@ -347,7 +348,7 @@ strong { font-weight: 700; }
 }
 .pv .brand svg { width: 22pt; height: 22pt; }
 .pv .brand-name { font-size: 14.5pt; }
-.pv .tag { font-size: 8.5pt; padding: 1pt 9pt; }
+.pv .tag { font-size: 8.5pt; padding: 4pt 9pt; }
 .pv .eyebrow { font-size: 10pt; letter-spacing: 0.08em; }
 .pv h1 { font-size: 48pt; line-height: 1.02; letter-spacing: -0.02em; }
 .pv .lead { font-size: 14pt; line-height: 1.42; color: var(--ink-soft); }
