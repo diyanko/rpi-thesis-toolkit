@@ -2,11 +2,11 @@
   <title id="t">From Markdown to LaTeX to the PDF</title>
   <desc id="d">One short passage in three forms. Left, the Markdown: a heading "## Field results", then "We visited **three sites** in *two seasons* [@lamport1994].", then the equation "$$y = mx + b$$". Middle, the LaTeX that Pandoc writes: \section{Field results}\label{field-results}, then "We visited \textbf{three sites} in \emph{two seasons} \autocite{lamport1994}.", then an equation environment, \begin{equation} y = mx + b \label{eq:line} \end{equation}. A note marks the equation lines as added by hand to give it a number and a label, because Pandoc writes an unnumbered equation. Right, the result in the PDF: the numbered section heading "2.1 Field results", the sentence with "three sites" in bold, "two seasons" in italics, and the citation [1], and the equation y = mx + b with its number (2.1) at the right margin.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

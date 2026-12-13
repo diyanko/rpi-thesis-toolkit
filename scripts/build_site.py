@@ -1977,6 +1977,11 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         if output.endswith(".css"):   # comments are for editors: a third of the file, sent on every first visit
             (destination / output).write_text(css_without_comments((ROOT / source).read_text(encoding="utf-8")),
                                               encoding="utf-8")
+        elif source.startswith("docs/diagrams/"):
+            # A diagram's own paper (.bg) keeps it readable on GitHub; on the website the
+            # page or box behind it shows through, so it matches a card as well as the page.
+            (destination / output).write_text((ROOT / source).read_text(encoding="utf-8").replace(
+                ".bg { fill: var(--bg); }", ".bg { fill: none; }"), encoding="utf-8")
         else:
             shutil.copyfile(ROOT / source, destination / output)
         if output in site.theme_assets:

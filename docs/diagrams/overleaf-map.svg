@@ -2,11 +2,11 @@
   <title id="t">Where things are in Overleaf</title>
   <desc id="d">A sketch of the Overleaf editor with seven numbered spots. 1: Upload, at the top of the file list. 2: Recompile, above the PDF. 3: the logs icon beside Recompile, with errors and the files a compile makes. 4: the download icon beside it, for the PDF. 5: History, top right. 6: Settings, the gear at the bottom left. 7: the File menu, top left, which also downloads the source as a ZIP.</desc>
   <style>
-    svg { --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --bg: #faf5ea; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --bg: #181614; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }
     .w-sage { fill: var(--sage-w); }

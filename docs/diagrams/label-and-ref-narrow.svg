@@ -2,11 +2,11 @@
   <title id="t">Label it, then refer to it by name</title>
   <desc id="d">A chapter file, chapters/02-research.tex, has the sentence As Figure~\ref{fig:my-plot} shows, the yields level off. Below it is a figure: \begin{figure}[htbp], \includegraphics{figures/my-plot}, \caption{Plot of yields.}, \label{fig:my-plot}, \end{figure}. The name fig:my-plot is marked in both \ref and \label: the same name links them. After compiling, the PDF page reads As Figure 2.1 shows, the yields level off, with the figure and its caption, Figure 2.1: Plot of yields. Never type the number: LaTeX fills it in, and renumbers it when chapters or figures move.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

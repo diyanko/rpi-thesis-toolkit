@@ -2,11 +2,11 @@
   <title id="t">One chapter at a time</title>
   <desc id="d">A chapter file named chapters/02-research.tex is open for editing, with your latest edit highlighted. An arrow labeled compile runs from that edit to the Research chapter of the whole thesis, between Introduction and Conclusion, followed by References. main.tex brings the files together. Edit one file. Compile the whole project.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --blue: #24518c; --blue-w: #e0e6ef; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --blue: #24518c; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --blue: #a2c8fb; --blue-w: #1d2c43; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --blue: #a2c8fb; --blue-w: #1d2c43; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }
