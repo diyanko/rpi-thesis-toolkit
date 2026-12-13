@@ -21,6 +21,7 @@ build_site(offline=True) to put the same guide into the starter ZIP.
 """
 import argparse
 import contextlib
+import hashlib
 from datetime import date
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -2158,6 +2159,30 @@ def moved_page(new):
             f'<body>\n<p>This page has moved to <a href="{new}.html">{new}.html</a>.</p>\n</body>\n</html>\n')
 
 
+# What the service worker (site/sw.js) saves for offline use on a first visit:
+# pages, styles, scripts, fonts and drawings. Not the light/dark copies of the
+# drawings (saved when shown), PDFs, downloads, or the plain copies for AI assistants.
+OFFLINE_SAVE = {".html", ".css", ".js", ".mjs", ".svg", ".woff2"}
+
+
+def write_service_worker(destination):
+    """Write sw.js with the files to save and a version that changes with them,
+    so a deploy that changes any of them replaces every visitor's saved copy."""
+    files = sorted(path.relative_to(destination).as_posix() for path in destination.rglob("*")
+                   if path.is_file() and path.suffix in OFFLINE_SAVE
+                   and path.parts[len(destination.parts)] != "themes" and path.name != "404.html")
+    digest = hashlib.sha256()
+    for name in files:
+        digest.update(name.encode() + b"\0" + (destination / name).read_bytes())
+    source = source_path("site/sw.js").read_text(encoding="utf-8")
+    for old, new in (('var VERSION = "";', f'var VERSION = "{digest.hexdigest()[:16]}";'),
+                     ("var FILES = [];", "var FILES = " + json.dumps(["./"] + files, separators=(",", ":")) + ";")):
+        if old not in source:
+            raise SystemExit(f"site/sw.js: keep the line {old} (scripts/build_site.py fills it in)")
+        source = source.replace(old, new)
+    (destination / "sw.js").write_text(source, encoding="utf-8")
+
+
 def build_into(destination, final, offline, previews, cheatsheet, publish, complete=False):
     """Write and check the site in `destination` (the staging folder); `final` is
     where it will end up."""
@@ -2276,6 +2301,8 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         write_sitemap(site, destination)
         write_llms(site, destination)
         site.errors.extend(validate_search(destination, site.url, site.meta))
+    if not offline:  # the offline guide opens from disk, where service workers never run
+        write_service_worker(destination)
     if site.build_id:  # read by the live check in .github/workflows/build.yml
         (destination / BUILD_FILE).write_text(f"commit={site.build_id}\nrelease={RELEASE_TAG}\n", encoding="utf-8")
     elif publish:
