@@ -190,7 +190,10 @@ the full explanation in one bounded place
 | master's, PhD, DEng | Masters, Ph.D., D.Eng. | Class options: `masters`, `doctoral`, `engineering-doctorate` |
 | Office of Graduate Education (OGE) | Graduate School, grad office | Spell out once per page, then OGE |
 | the manual | the OGE manual 2026 | First mention: the OGE *Dissertation and Thesis Manual*; no edition year in student pages |
-| RPI Thesis Toolkit | the repo | The whole project. "The starter" means the downloadable files; "the class" means `rpi-thesis.cls`. "The template" is fine in friendly, everyday wording (it's what students search for), but never "RPI's template". |
+| RPI Thesis Toolkit | the repo | The whole project: the thesis starter, the tools, and the guide. |
+| thesis starter | template, starter files | The files a student downloads. Say "thesis starter" on the home page and at first mention on a page; "the starter" after that. "Template" only where students search for it, never "RPI's template". |
+| the class | the template | `rpi-thesis.cls`, the one file that sets the formatting. |
+| Start on your computer, Start on Overleaf | Set up your computer, Open in Overleaf | The two ways in, as buttons; your computer first and recommended. |
 | Overleaf | overleaf, OverLeaf | |
 | your computer | locally, local machine | |
 | compile | build, typeset, render | Making the PDF. `build.py` is only the script's name. |
