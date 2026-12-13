@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 306" width="1040" height="306" role="img" aria-labelledby="t d">
-  <title id="t">Your words plus the starter make a formatted PDF</title>
+  <title id="t">Your words plus the thesis starter make a formatted PDF</title>
   <desc id="d">Your words, drafted anywhere, plus the starter's LaTeX files (main.tex, metadata.tex, and a chapters folder) compile, in your editor or on Overleaf, into a formatted PDF: margins, headings, spacing, and page numbers set the way RPI's thesis manual describes.</desc>
   <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --paper2: #f1e8d6; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --red: #c8102e; --plum: #70466a; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; --ontag: #ffffff; }
@@ -99,8 +99,8 @@
   <text class="m mid" x="95" y="100" style="font-size:13px">metadata.tex</text>
   <text class="m mid" x="95" y="118" style="font-size:13px">chapters/ …</text>
   </g>
-  <text class="hand mid hb" x="413" y="256" style="font-size:26px">the starter</text>
-  <text class="s mid" x="413" y="281" style="font-size:15px">free LaTeX files set up for RPI</text>
+  <text class="hand mid hb" x="413" y="256" style="font-size:26px">thesis starter</text>
+  <text class="s mid" x="413" y="281" style="font-size:15px">your thesis files, laid out for RPI</text>
   </g>
   <g class="a a4">
   <path class="ln terra" d="M548 126c8.5-2.3 35.8-12 51-14 15.2-2 24.8 0 40 2 15.2 2 42.5 8.3 51 10" marker-end="url(#at)"/>
