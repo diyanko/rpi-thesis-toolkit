@@ -203,8 +203,10 @@ class FormAnswers(unittest.TestCase):
     def test_a_renamed_answer_is_reported(self):
         import build_site
         entry, answers = build_site.FORM_PREFILL
-        page = "FB_PUBLIC_LOAD_DATA_ " + " ".join(a.replace("'", "&#39;") for a in answers.values()) + f' name="{entry}"'
+        page = "FB_PUBLIC_LOAD_DATA_ " + " ".join(a.replace("'", "&#39;") for a in answers.values()) + f' name="{entry}" name="{build_site.FORM_PAGE}"'
         self.assertEqual(health.form_answers(get=lambda url: (200, page)), [])
+        self.assertIn("question " + build_site.FORM_PAGE,
+                      health.form_answers(get=lambda url: (200, page.replace(build_site.FORM_PAGE, "entry.1")))[0])
         self.assertIn("no longer offers I have feedback", health.form_answers(get=lambda url: (200, page.replace("feedback", "notes")))[0])
         self.assertEqual(health.form_answers(get=lambda url: (0, "")), [])   # an unreachable form is the link check's
         self.assertEqual(health.form_answers(get=lambda url: (200, "a sign-in page")), [])   # not the form itself
