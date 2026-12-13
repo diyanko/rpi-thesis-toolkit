@@ -61,6 +61,36 @@ Everything is readable in black and white. Every page keeps at least 0.3 in
 between the text and the trim, and the website QR code is printed at least
 1 in wide with a quiet zone of four modules.
 
+## Design rules
+
+The same idea as the website's [design rules](../docs/project/components.md#design-rules):
+fix the rule a page breaks, in `outreach.css`, not the one spot.
+
+- **Reuse the website, draw nothing new.** Fonts and colors come from
+  `site/`; pictures are the website's drawings (`?print=1`, see below) and
+  the doodle icons in `icons.svg`. One large drawing per page at most;
+  lists get small icons.
+- **Lead with what a student needs.** In this order: a promise ("No LaTeX
+  or programming experience needed"), what is done for you, the tools, how
+  to start, and what to tell us (specific asks, not "feedback"). One short
+  line per item, a few words each; no class internals.
+- **One rhythm.** A page is a column of blocks spread evenly
+  (`justify-content: space-between`), never nudged with one-off margins.
+  Each section opens with the same dashed rule and a heading with an
+  optional italic note; cards side by side share one build: icon and
+  heading, dashed rule, content.
+- **Five text sizes.** Title, lead, heading, body, and small print, set
+  once per page as custom properties (the system card's `--sc-body`,
+  `--sc-small`, `--sc-fine`).
+- **QR codes say where they go.** The website code sits where a passer-by
+  looks first, at least 1 in wide, labeled "Scan for the website" above the
+  address; the form code sits with the asks.
+- **Badges say "Free · open source"; the fine print says unofficial.**
+  Capital-letter pills trim their line box to the capitals
+  (`text-box: trim-both cap alphabetic`), so the words sit centered.
+- **Check before sharing.** `scripts/outreach.py` must print no crowding
+  warning; look at the whole page and at close-ups of every block.
+
 ## Keep it from going stale
 
 The pages name no versions, dates, deadlines, or staff, and send readers to
