@@ -207,12 +207,14 @@
   // 2026/12/08 v0.12.11 ..."); with the version the page offers (current),
   // an older one gets a note that points to Update your thesis.
   function versionNote(lines, current) {
-    var found = /^Document Class: rpi-thesis \d{4}\/\d\d\/\d\d v(\d+\.\d+\.\d+)/m.exec(lines.join("\n"));
+    var found = /^Document Class: rpi-thesis (\d{4})\/(\d\d)\/(\d\d) v(\d+\.\d+\.\d+)/m.exec(lines.join("\n"));
     if (!found || !/^\d+\.\d+\.\d+$/.test(current || "")) return null;
-    var a = found[1].split(".").map(Number), b = current.split(".").map(Number);
+    var a = found[4].split(".").map(Number), b = current.split(".").map(Number);
+    var month = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[Number(found[2]) - 1] || found[2];
     for (var i = 0; i < 3 && a[i] === b[i]; i++);
     if (i === 3 || a[i] > b[i]) return null;
-    return { kind: "version", title: "Made with rpi-thesis v" + found[1] + "; this guide offers v" + current,
+    return { kind: "version", title: "Made with rpi-thesis v" + found[4] + " (" + Number(found[3]) + " " + month + " " + found[1] +
+               "); this guide offers v" + current,
              what: "Some messages are fixed in newer versions. If the fix above does not help, update rpi-thesis.cls.",
              count: 0, items: [], problem: "class-version" };
   }

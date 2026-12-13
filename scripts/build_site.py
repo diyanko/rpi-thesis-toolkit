@@ -234,6 +234,17 @@ def stamp(day):
     return f'<time datetime="{day.isoformat()}">on {day.day} {day:%b %Y}</time>'
 
 
+def manual_checked():
+    """{{manual-checked}} in a guide page: which manual the rules follow and when
+    they were last checked against it (docs/project/sources.json), so a reader
+    can tell how current the advice is."""
+    sources = json.loads((ROOT / "docs/project/sources.json").read_text(encoding="utf-8"))
+    manual = sources["documents"][0]
+    name = Path(manual["title"]).stem.removesuffix(manual["version"]).strip()
+    return (f"OGE&#8217;s {escape(manual['version'])} {escape(name)}, last checked "
+            f"{stamp(date.fromisoformat(sources['last_reviewed']))}")
+
+
 def edition():
     """Footer stamp, as HTML: when the formatting was last checked against OGE's
     manual, kept apart from when the toolkit was released (the two differ)."""
@@ -1337,6 +1348,7 @@ class Site:
             self.errors.extend(problems)
             if source == "docs/troubleshooting.md":
                 text = self.known_problems(text, source)
+            text = text.replace("{{manual-checked}}", manual_checked())
             # {{rule:id}}, {{cite:id}} and {{measure:id}} name a row of the requirements map (scripts/rules.py).
             text, problems, _ = rules.expand(text, source)
             self.errors.extend(problems)

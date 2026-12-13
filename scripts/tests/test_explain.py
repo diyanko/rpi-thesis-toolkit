@@ -405,7 +405,7 @@ class Page(unittest.TestCase):
             f"ExplainCore.explain({json.dumps(log)}, {self.problems}, {json.dumps(current)})")["notes"]
         notes = explain("0.12.11")
         self.assertEqual([n["kind"] for n in notes], ["version"])
-        self.assertIn("v0.7.1; this guide offers v0.12.11", notes[0]["title"])
+        self.assertIn("v0.7.1 (16 Oct 2026); this guide offers v0.12.11", notes[0]["title"])
         self.assertEqual(notes[0]["problem"]["id"], "class-version")
         self.assertEqual(explain("0.7.1"), [])
         self.assertEqual(explain(""), [])
