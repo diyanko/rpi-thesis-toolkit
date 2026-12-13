@@ -90,6 +90,9 @@ not the one spot where it showed up.
 - **One current pill.** The current page, or the part of the site it is in,
   is bold text on sage with hand-drawn corners in the header, the journey
   strip and the sidebar; the footer marks it with a wavy underline instead.
+- **Printed pages follow the same rules.** Posters, the handout, and the
+  system card reuse these fonts, colors, drawings and icons; their own
+  rules are in `outreach/README.md`, Design rules.
 - **No color media queries inside images.** Themed drawings come as fixed
   light and dark copies, chosen by the page; only reduced motion is left to
   the reader's system setting.
