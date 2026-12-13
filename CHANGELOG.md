@@ -13,8 +13,16 @@ Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 ## 0.12 (beta)
 
 Numbered citations and a new `citation-style` setting, a build helper that
-explains far more, VS Code settings that save and wrap for you, and `degree`
-is now required.
+explains far more, VS Code settings that save and wrap for you, a
+double-click setup for Mac and Windows, and `degree` is now required.
+
+### 0.12.13, 13 Dec 2026
+
+**Changes your PDF?** No.
+
+- **Setup in one double-click:** the starter has **Set up my Mac** and
+  **Set up my Windows PC**. Each installs what is missing (LaTeX, VS Code,
+  LaTeX Workshop), asks before every install, and opens the folder in VS Code.
 
 ### 0.12.12, 13 Dec 2026
 

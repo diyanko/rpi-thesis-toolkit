@@ -8,3 +8,5 @@
 *.svg text eol=lf
 *.png binary
 *.woff2 binary
+*.command text eol=lf
+*.cmd -text whitespace=cr-at-eol
