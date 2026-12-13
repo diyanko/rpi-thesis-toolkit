@@ -26,6 +26,18 @@ Your progress:
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan limits compile time, history, and collaborators (compared below). Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
+Not sure? Choose your computer: about an hour once, then no limits until
+you submit. You can switch later with the same files.
+
+- **New to LaTeX?** That is expected: follow the steps as written.
+  [If you know Word](from-word.md) shows what to type for what you already do.
+- **Have a draft?** Do these steps first, then [bring your draft](bring-your-draft.md).
+- **Used LaTeX before?** Download the starter in Step 2 and compile
+  `main.tex` with pdfLaTeX and Biber, or
+  [use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+
+<details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
+
 ![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
 
 <!-- Checked 8 Dec 2026 on Overleaf's own pages. Plans page: free plan has
@@ -47,17 +59,6 @@ but it sets the limits, and has
 twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
 with the same files.
 
-- **Never used LaTeX?** Follow the steps below;
-  [if you know Word](from-word.md) shows what to type for what you already
-  do there.
-- **Used LaTeX before?** Download the starter in Step 2 and compile
-  `main.tex` with pdfLaTeX and Biber.
-- **Already have a LaTeX thesis?**
-  [Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
-- **Other routes:** [let an AI assistant set up your computer](#let-an-ai-assistant-set-it-up)
-  or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
-
-<details><summary>Compare the two, and questions before you install</summary>
 
 ![Your thesis folder in the middle, linked to six things: any editor, such as VS Code, TeXShop, or Vim; AI assistants that edit files; Git and GitHub, with full history; Zotero, for your references; the backups you already use, such as OneDrive or Time Machine; and papers, slides, and posters in the same LaTeX.](diagrams/your-folder-your-tools.svg)
 
@@ -99,10 +100,13 @@ It is your choice, not an OGE requirement, and you can
   ([how to move](going-further.md#overleaf-to-your-computer)); your writing
   stays the same.
 
-</details>
 
-Have a draft? Do these steps first, then [bring your draft](bring-your-draft.md).
-Not sure LaTeX suits you? Read [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+**Other ways in:** let [an AI assistant](#let-an-ai-assistant-set-it-up)
+set up your computer, or use [GitHub Codespaces](#use-github-codespaces),
+VS Code in your browser. Not sure LaTeX suits you? Read
+[why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+
+</details>
 
 ## Step 2: Get the files
 
