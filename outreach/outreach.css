@@ -489,62 +489,61 @@ strong { font-weight: 700; }
 .handout .back .fb + .fine { margin-top: 10pt; }
 
 /* ---------- 13. System card: US letter, single-sided ---------------------
-   A poster on paper and a page to share online: the home page's drawing,
-   what the starter does for you, the tools with the website's doodle icons,
-   and three steps to start, with spare height shared out between blocks. */
-.sc .page { padding: 0.4in 0.5in 0.36in; gap: 0; }
+   A poster on paper and a page to share online. One rhythm: the blocks
+   (head, drawing, two sections, two cards, footer) are spread evenly down
+   the page, each section opens with the same dashed rule and heading, and
+   all text uses five sizes: title, lead, heading, body, small. */
+.sc .page { padding: 0.42in 0.5in 0.36in; justify-content: space-between; }
+.sc { --sc-body: 10.5pt; --sc-small: 9.2pt; --sc-fine: 8.4pt; --sc-rule: 1pt dashed var(--line-strong); }
 .tag-sage { color: var(--sage); background: var(--sage-wash); border-color: color-mix(in srgb, var(--sage) 40%, transparent); }
-.sc-title { display: flex; align-items: baseline; gap: 12pt; margin-top: 10pt; flex-wrap: wrap; }
-.sc h1 { font-size: 30pt; }
-.sc-title .hand { font-size: 13.5pt; }
-.sc .lead { margin-top: 6pt; font-size: 12pt; line-height: 1.42; }
-.sc-hero, .sc-sec, .sc-grid { margin: auto 0 0; padding-top: 8pt; }
-.sc-hero img { display: block; width: 86%; height: auto; margin: 0 auto; }
-.sc h2 { font-size: 13pt; margin-bottom: 4pt; }
-.sc h2 .hand { font-size: 10.5pt; font-weight: 400; margin-left: 6pt; }
-.sc-promise { display: inline-block; margin-top: 8pt; padding: 3pt 10pt; font-family: var(--font-display); font-weight: 600; font-size: 13pt; background: var(--butter-wash); border-radius: var(--sketch); }
-/* Done for you: what the starter handles, in two columns of checks. */
-.sc-done { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 20pt; margin-top: 4pt; }
-.sc-done li { display: flex; gap: 7pt; align-items: flex-start; }
-.sc-done p { font-size: 10.5pt; line-height: 1.34; color: var(--ink-soft); }
-.sc-done strong { color: var(--ink); }
-/* The tools: the website's doodle icons, as on its task cards. */
-.sc-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10pt; margin-top: 4pt; }
-.sc-tools li { display: flex; flex-direction: column; align-items: flex-start; gap: 4pt; }
-.sc-icon { width: 30pt; height: 30pt; overflow: visible; }
-.sc-tools strong { display: block; font-size: 10.2pt; line-height: 1.2; margin-bottom: 1pt; }
-.sc-tools p { font-size: 9.6pt; line-height: 1.3; color: var(--ink-soft); }
-/* Three steps to start. */
-.sc-steps { counter-reset: step; display: grid; gap: 5pt; margin-top: 2pt; }
-.sc-steps li { counter-increment: step; position: relative; padding-left: 20pt; font-size: 10.5pt; line-height: 1.34; color: var(--ink-soft); }
-.sc-steps li strong { color: var(--ink); }
-.sc-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 14pt; height: 14pt; border-radius: 50%; background: var(--butter-wash); border: 1pt solid var(--ink); font-size: 8.5pt; font-weight: 700; color: var(--ink); display: grid; place-items: center; }
-/* Two boxes: what it is built on, and how to help. */
-.sc-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 16pt; align-items: stretch; }
-.sc-box { padding: 9pt 11pt 9pt 12pt; display: flex; flex-direction: column; }
-.sc-list { display: grid; gap: 3pt; }
-.sc-list li { display: flex; gap: 6pt; align-items: flex-start; }
-.sc-list p { font-size: 10.5pt; line-height: 1.34; }
-.sc .ck { flex: none; width: 9pt; height: 8pt; margin-top: 3pt; overflow: visible; }
+.sc .ck { flex: none; width: 9pt; height: 8pt; margin-top: 3.5pt; overflow: visible; }
 .sc .ck path { fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sc-yours { margin-top: auto; padding-top: 7pt; border-top: 1pt dashed var(--line-strong); font-size: 10pt; line-height: 1.34; }
-.sc-box > .sc-list + .sc-yours { margin-top: 8pt; }
-.sc-ask { display: flex; align-items: center; gap: 14pt; margin-top: 2pt; flex: 1; }
-.sc-ask-note { margin-top: 5pt; font-size: 9.4pt; line-height: 1.34; color: var(--muted); }
-.sc-h-icon { flex: none; width: 20pt; height: 20pt; margin-right: 6pt; overflow: visible; }
-.sc-box h2 { display: flex; align-items: center; padding-bottom: 5pt; margin-bottom: 7pt; border-bottom: 1pt dashed var(--line-strong); }
-.sc-scan-label { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.sc-ask > div:first-child { flex: 1; min-width: 0; }
-.sc-ask-lead { font-size: 10.5pt; font-weight: 700; }
-.sc-bullets { margin-top: 2pt; }
-.sc-bullets li { position: relative; padding-left: 9pt; font-size: 10.5pt; line-height: 1.34; }
-.sc-bullets li::before { content: ""; position: absolute; left: 1pt; top: 0.55em; width: 4pt; height: 4pt; border-radius: 50%; background: var(--terra); }
-/* Head: the title, and the website QR code where a passer-by looks first. */
-.sc-head { display: flex; align-items: flex-end; gap: 16pt; }
+
+/* Head: title, lead, the promise; the website QR code where a passer-by looks first. */
+.sc-head { display: flex; align-items: center; gap: 18pt; margin-top: 6pt; }
 .sc-head > div:first-child { flex: 1; min-width: 0; }
+.sc-title { display: flex; align-items: baseline; gap: 12pt; flex-wrap: wrap; }
+.sc h1 { font-size: 30pt; }
+.sc-title .hand { font-size: 13pt; }
+.sc .lead { margin-top: 6pt; font-size: 12pt; line-height: 1.42; }
+.sc-promise { display: inline-block; margin-top: 9pt; padding: 3pt 10pt; font-family: var(--font-display); font-weight: 600; font-size: 12.5pt; background: var(--butter-wash); border-radius: var(--sketch); }
 .sc-scan { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3pt; }
-.sc-scan .url { font-weight: 700; font-size: 8.6pt; line-height: 1.2; text-align: center; }
-/* Footer: the facts and the disclaimer. */
-.sc-foot { margin-top: auto; padding-top: 6pt; }
-.sc-facts { border-top: 1.2pt dashed var(--line-strong); padding-top: 7pt; font-size: 9.2pt; line-height: 1.36; color: var(--ink-soft); text-align: center; }
-.sc .disclaimer { margin-top: 4pt; font-size: 8.6pt; text-align: center; }
+.sc-scan-label { font-size: var(--sc-fine); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sc-scan .url { font-weight: 700; font-size: var(--sc-fine); line-height: 1.25; text-align: center; }
+
+/* The drawing. */
+.sc-hero img { display: block; width: 84%; height: auto; margin: 0 auto; }
+
+/* Sections: the same rule, heading, and note each time. */
+.sc-sec { border-top: var(--sc-rule); padding-top: 10pt; }
+.sc h2 { font-size: 14pt; line-height: 1.2; margin-bottom: 8pt; }
+.sc h2 .hand { font-size: 11pt; font-weight: 400; margin-left: 6pt; }
+.sc-done { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt 22pt; }
+.sc-done li { display: flex; gap: 7pt; align-items: flex-start; }
+.sc-done p, .sc-tools p, .sc-steps li, .sc-bullets li { font-size: var(--sc-body); line-height: 1.36; color: var(--ink-soft); }
+.sc-done strong, .sc-steps strong { color: var(--ink); }
+.sc-tools { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 10pt; }
+.sc-tools li { display: flex; flex-direction: column; gap: 5pt; }
+.sc-icon { width: 30pt; height: 30pt; overflow: visible; }
+.sc-tools strong { display: block; font-size: 10pt; line-height: 1.25; color: var(--ink); white-space: nowrap; }
+
+/* Two cards side by side, built the same way: icon and heading, rule, content. */
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; align-items: stretch; }
+.sc-box { padding: 10pt 12pt 11pt 13pt; display: flex; flex-direction: column; }
+.sc-box h2 { display: flex; align-items: center; padding-bottom: 6pt; border-bottom: var(--sc-rule); }
+.sc-h-icon { flex: none; width: 20pt; height: 20pt; margin-right: 7pt; overflow: visible; }
+.sc-steps { counter-reset: step; display: grid; gap: 5pt; }
+.sc-steps li { counter-increment: step; position: relative; padding-left: 21pt; }
+.sc-steps li::before { content: counter(step); position: absolute; left: 0; top: 0.5pt; width: 14pt; height: 14pt; border-radius: 50%; background: var(--butter-wash); border: 1pt solid var(--ink); font-size: 8.5pt; font-weight: 700; color: var(--ink); display: grid; place-items: center; }
+.sc-ask { display: flex; align-items: center; gap: 14pt; flex: 1; }
+.sc-ask > div:first-child { flex: 1; min-width: 0; }
+.sc-ask-lead { font-size: var(--sc-body); font-weight: 700; }
+.sc-bullets { margin-top: 3pt; display: grid; gap: 1pt; }
+.sc-bullets li { position: relative; padding-left: 10pt; }
+.sc-bullets li::before { content: ""; position: absolute; left: 1pt; top: 0.58em; width: 4pt; height: 4pt; border-radius: 50%; background: var(--terra); }
+.sc-ask-note { margin-top: 6pt; font-size: var(--sc-small); line-height: 1.34; color: var(--muted); }
+
+/* Footer: one line of facts, then the disclaimer. */
+.sc-foot { border-top: var(--sc-rule); padding-top: 8pt; text-align: center; }
+.sc-facts { font-size: var(--sc-small); line-height: 1.36; color: var(--ink-soft); }
+.sc .disclaimer { margin-top: 3pt; font-size: var(--sc-fine); }
