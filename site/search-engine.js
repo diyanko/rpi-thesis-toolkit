@@ -410,6 +410,14 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       results.none = true;
     }
     results.log = request.log;
+    // A clear winner for a typed question shows its section's own opening
+    // words (or a message's fix) as a short answer; build_site.py marks which
+    // sections open with one. Never for a partial match, a close second, or
+    // a pasted log whose message is not one the guide names.
+    var top = results[0], named = top && new Set(words(top.entry.title).filter(function (word) { return !stop.has(word); }));
+    if (top && (!request.log || top.exact) && !results.related && !results.none && !results.unknownError && top.entry.answer && top.coverage >= 0.99
+        && (results.length === 1 || results[1].score <= top.score * 0.7    // well ahead, or the title is the question
+          || named.size === request.tokens.length && request.tokens.every(function (word) { return named.has(word); }))) results.answer = top.entry;
     // Highlight the words that actually matched, including aliases and
     // corrected spellings, not only the letters typed.
     results.highlight = new Set();
@@ -496,15 +504,25 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       }
       shown.forEach(function (result) {
         var entry = result.entry, item = element("li", "", ""), link = element("a", "search-result", "");
+        var answer = entry === results.answer;
         link.href = new URL(entry.href, root).href;
         var title = element("span", "search-result-title", "");
         title.appendChild(highlighted(entry.title, isMatch));
         link.appendChild(element("span", "search-result-page", entry.page + (entry.kind === "message" ? " / Common messages" : entry.kind === "row" ? " / " + entry.context : "")));
         link.appendChild(title);
-        var summary = element("span", "search-result-text", "");
-        summary.appendChild(highlighted(excerpt(entry.text, isMatch), isMatch));
-        link.appendChild(summary);
+        if (!answer) {
+          var summary = element("span", "search-result-text", "");
+          summary.appendChild(highlighted(excerpt(entry.text, isMatch), isMatch));
+          link.appendChild(summary);
+        }
         item.appendChild(link);
+        if (answer) {
+          // Outside the link, so the words and the example can be selected and copied.
+          item.className = "search-answer";
+          var words = item.appendChild(element("p", "search-answer-text", ""));
+          words.appendChild(highlighted(entry.text.slice(0, entry.answer), isMatch));
+          if (entry.code) item.appendChild(element("pre", "search-answer-code", "")).appendChild(element("code", "", entry.code));
+        }
         list.appendChild(item);
       });
       list.scrollTop = 0;

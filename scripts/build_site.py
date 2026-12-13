@@ -42,7 +42,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 from common import ROOT, class_version, site_config
 import drawings
 from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections,
-                         checker_ids, search_route_problems, validate, validate_search)
+                         answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
 
 SITE = ROOT / "site"
@@ -592,6 +592,10 @@ def highlight_code(body):
 GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your PDF measures, and what OGE commonly flags.
+NO_ANSWER = {"What OGE commonly flags", "Final PDF checklist", "If OGE asks for changes", "What it looks at",
+             "What it leaves for you", "Messages this page knows", "Settings reference", "Helpers for common tasks",
+             "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
+             "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
 SEARCH_ROWS = {"docs/check-pdf.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
@@ -1201,14 +1205,17 @@ class Site:
             problem = re.search(r'\sdata-problem="([^"]+)"', html)
             pattern = problem and next(entry["pattern"] for entry in build_helper.KNOWN_PROBLEMS
                                        if entry["id"] == problem[1])
+            text = " ".join(SearchText(cell).text for cell in cells[1:])
+            # A message's answer is its first line: what it means and what to try.
+            answer = answer_fields(text, SearchText(re.split(r"<br\s*/?>", cells[1])[0]).text) if kind == "message" else {}
             self.search.append({"page": title, "title": label, "context": context,
-                                "href": here + "#" + anchor, "kind": kind,
+                                "href": here + "#" + anchor, "kind": kind, **answer,
                                 # The pattern Explain my error uses, so a pasted log finds its row.
                                 **({"pattern": pattern} if pattern else {}),
                                 "signatures": [SearchText(code).text for code in re.findall(
                                     r"<code>(.*?)</code>", cells[0], flags=re.S)
                                     if len(SearchText(code).text) >= 10],
-                                "text": " ".join(SearchText(cell).text for cell in cells[1:])})
+                                "text": text})
             return re.sub(r'\sdata-problem="[^"]*"', "", html.replace("<tr", f'<tr id="{anchor}"', 1), count=1)
 
         groups = r"|<summary\b[^>]*>.*?</summary>" if kind == "message" else ""
@@ -2130,6 +2137,14 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
             (entry for entry in site.search if entry["href"].split("#")[0] == page), None)
         if target is not None:
             target["tasks"] = (target.get("tasks", "") + " " + task).strip()
+    # Sections whose opening paragraph introduces the section rather than
+    # answering a question: search shows no short answer for them.
+    for title in NO_ANSWER:
+        if not any(entry["title"] == title for entry in site.search):
+            site.warnings.append(f"build_site.py NO_ANSWER names {title!r}, which no guide section has")
+    for entry in site.search:
+        if entry["title"] in NO_ANSWER:
+            entry.pop("answer", None), entry.pop("code", None)
     site.warnings.extend(search_route_problems(site.search))
     # A classic script also loads from file: URLs, with no fetch or server.
     index = json.dumps(site.search, ensure_ascii=True, separators=(",", ":"))

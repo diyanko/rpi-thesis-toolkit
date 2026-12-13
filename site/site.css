@@ -1798,7 +1798,12 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .search-result-page { color: var(--muted); font-size: var(--text-xs); }
 .search-result-title { font-weight: 700; line-height: 1.35; margin: 3px 0 5px; }
 .search-result .search-result-text { color: var(--ink-soft); font-size: var(--text-sm); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.search-result mark { color: inherit; background: var(--butter-wash); border-radius: 2px; margin: 0 -2px; }   /* the highlight adds no space between letters */
+/* A clear winner's short answer, in its section's own words (search-engine.js). */
+.guide-search .search-results li.search-answer { padding-bottom: var(--space-3); background: var(--paper-2); border-radius: 6px; }
+.search-answer .search-result { padding-bottom: 0; }
+.search-answer-text { margin: 0 var(--space-2); font-size: var(--text-sm); line-height: 1.45; }
+.search-answer-code { margin: var(--space-2) var(--space-2) 0; font-size: var(--text-xs); }
+.search-answer mark, .search-result mark { color: inherit; background: var(--butter-wash); border-radius: 2px; margin: 0 -2px; }   /* the highlight adds no space between letters */
 /* The heading a link jumped to gets a hand-drawn wavy underline, so the eye lands on it. */
 .guide-content :is(h2, h3):target { text-decoration: underline wavy var(--terra) 2px; text-underline-offset: 7px; text-decoration-skip-ink: none; }
 /* Every box of a checklist ticked: a small stamp says so. */

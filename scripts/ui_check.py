@@ -523,6 +523,14 @@ def run_sweep(chrome: str, url: str, mode: str, dark: bool, timeout: int = 300) 
 # "file:NAME" pastes scripts/tests/NAME. Typed into the search box; anything
 # with a line break is pasted, as a person would.
 SEARCH_CASES = ROOT / "scripts" / "tests" / "search_cases.json"
+# Common questions that show a short answer from the section they name, and
+# searches that must not (a partial match, an unknown error).
+ANSWERS = {"how do i change citation style": "Change the citation style",
+           "undefined control sequence": "Undefined control sequence",
+           "how do i compile only one chapter": "Compile selected chapters",
+           "my figure is on the wrong page": "A figure floats to a different page",
+           "what does OGE check": None, "! Undefined control sequence, at \\foo l.3 \\foo": "Undefined control sequence",
+           "! Some error nobody has ever seen before": None}
 SEARCH_RUN = """(async cases => {
   document.querySelector("[data-search-open]").click();
   for (let i = 0; i < 100 && !window.GUIDE_SEARCH; i++) await new Promise(r => setTimeout(r, 100));
@@ -539,14 +547,16 @@ SEARCH_RUN = """(async cases => {
     }
     const titles = [...box.querySelectorAll(".search-result:not(.search-result-tool) .search-result-title")];
     const tool = box.querySelector(".search-result-tool .search-result-title");
-    return {titles: titles.slice(0, 3).map(t => t.textContent), tool: tool ? tool.textContent : null};
+    const answer = box.querySelector(".search-answer .search-result-title");
+    return {titles: titles.slice(0, 3).map(t => t.textContent), tool: tool ? tool.textContent : null,
+            answer: answer ? answer.textContent : null};
   });
 })(%s)"""
 
 
 def search_quality(chrome: str, url: str) -> list[str]:
     """Each case's answer in the top three, and the right tool offered."""
-    cases = json.loads(SEARCH_CASES.read_text(encoding="utf-8"))
+    cases = json.loads(SEARCH_CASES.read_text(encoding="utf-8")) + [[query, None] for query in ANSWERS]
     for case in cases:
         if case[0].startswith("file:"):
             case[0] = (SEARCH_CASES.parent / case[0][5:]).read_text(encoding="utf-8", errors="replace")
@@ -567,6 +577,10 @@ def search_quality(chrome: str, url: str) -> list[str]:
         misses.append(f"OGE comments to-do list: expected 5 comments with links from its example, got {todo}")
     for case, got in zip(cases, found):
         query = " ".join(case[0].split())[:60]
+        if case[1] is None:   # an ANSWERS case
+            if got["answer"] != ANSWERS[case[0]]:
+                misses.append(f"search {query!r}: short answer from {got['answer']!r}, not {ANSWERS[case[0]]!r}")
+            continue
         if not set(case[1]) & set(got["titles"]):
             misses.append(f"search {query!r}: none of {case[1]} in the top three, got {got['titles']}")
         if got["tool"] != (case[2] if len(case) > 2 else got["tool"]):
