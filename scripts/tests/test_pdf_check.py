@@ -860,7 +860,7 @@ class ThesisFolder(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         folder = Path(cls.tmp.name)
-        figure = folder / "figure.pdf"   # a larger PDF that is not main.pdf
+        figure = folder / "figure.pdf"   # a larger PDF
         figure.write_bytes(no_text_pdf(folder / "fig.pdf").read_bytes() + b"\n%" + b"x" * 4000 + b"\n")
         cls.server = check_pdfs.server(check_pdfs.ROOT / "site", [no_text_pdf(folder / "main.pdf"), figure])
         cls.browser = Chrome(check_pdfs.find_chrome())
@@ -881,27 +881,44 @@ class ThesisFolder(unittest.TestCase):
         return self.browser.evaluate("document.querySelector('.pdf-check-results').textContent")
 
     def test_the_pdf_and_the_references_in_one_result(self):
-        text = self.choose([["figure.pdf", "pdf", 1], ["main.pdf", "pdf", 0], ["references.bib", "bib", self.BIB],
+        text = self.choose([["fig.pdf", "pdf", 1], ["main.pdf", "pdf", 0], ["references.bib", "bib", self.BIB],
                             ["metadata.tex", "tex", "citation-style = ieee,\n"], ["chapter.tex", "tex", r"\autocite{web}"]])
         self.assertEqual(self.browser.evaluate("heading()"), "Results for main.pdf and references.bib")
-        self.assertIn("Checked: main.pdf (main.pdf of 2 PDFs), references.bib, metadata.tex and 1 other .tex file.",
+        self.assertIn("Checked: main.pdf (one of 2 PDFs), references.bib, metadata.tex and 1 other .tex file.",
                       self.browser.evaluate("document.querySelector('[data-file-names]').textContent"))
         # The missing access date may misprint the reference: a card to look at, with the entry and line.
         card = self.browser.evaluate("[...document.querySelectorAll('.pdf-check-item.is-check')].map(i => i.textContent).join('|')")
-        self.assertIn("References: urldate (web)", card)
+        self.assertIn("Web sources need an access date (web)", card)
         self.assertIn("web: references.bib, line 1", text)
-        self.assertIn("style ieee (from metadata.tex)", text)
+        self.assertIn("1 entry in references.bib, ieee style.", text)
         self.browser.evaluate("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); "
                               "document.querySelector('.pdf-check-copy-button').click(); true")
-        self.assertIn("References: urldate", self.browser.evaluate("document.querySelector('.pdf-check-summary-text').value"))
+        self.assertIn("Web sources need an access date", self.browser.evaluate("document.querySelector('.pdf-check-summary-text').value"))
+        # A one-page PDF from a folder may be a figure: the first card asks.
+        self.assertIn("Is this your thesis?", self.browser.evaluate("document.querySelector('.pdf-check-item').textContent"))
+
+    def test_several_pdfs_without_main_pdf_ask_which(self):
+        self.browser.evaluate(self.CHOOSE % json.dumps([["small.pdf", "pdf", 0], ["big.pdf", "pdf", 1]]))
+        self.browser.evaluate("settle(() => heading(), 'the question')")
+        self.assertEqual(self.browser.evaluate("heading()"), "Which PDF is your thesis?")
+        buttons = self.browser.evaluate("[...document.querySelectorAll('.pdf-check-which button')].map(b => b.textContent)")
+        self.assertTrue(buttons[0].startswith("big.pdf") and buttons[1].startswith("small.pdf"), buttons)
+        self.browser.evaluate("document.querySelector('.pdf-check-which button').click(); settle(() => /^Results/.test(heading()), 'results')")
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for big.pdf")
 
     def test_a_pdf_alone_runs_no_reference_checks(self):
         text = self.choose([["main.pdf", "pdf", 0]])
         self.assertEqual(self.browser.evaluate("heading()"), "Results for main.pdf")
         self.assertNotIn("References checked", text)
 
-    def test_no_pdf_says_so(self):
-        self.choose([["references.bib", "bib", self.BIB]])
+    def test_without_a_pdf_the_references_are_checked_alone(self):
+        text = self.choose([["references.bib", "bib", self.BIB], ["metadata.tex", "tex", "citation-style = ieee,\n"]])
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
+        self.assertIn("only the references were checked", text)
+        self.assertIn("Web sources need an access date (web)", text)
+
+    def test_nothing_to_check_says_so(self):
+        self.choose([["notes.txt", "txt", "hello"]])
         self.assertIn("No PDF here", self.browser.evaluate("statusText()"))
 
 

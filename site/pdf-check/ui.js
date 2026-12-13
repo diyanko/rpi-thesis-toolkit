@@ -171,7 +171,7 @@
   // (submission.md): margins and page numbers, headings and contents,
   // citations. A project choice, not a rule.
   var ORDER = ["check", "differs", "unknown", "ok", "advice", "info"];
-  var FIRST = ["version", "starter-text", "margins", "numbering", "position", "distance", "headings",
+  var FIRST = ["which-pdf", "no-pdf", "version", "starter-text", "margins", "numbering", "position", "distance", "headings",
                "contents", "listed", "list-bold", "appendices-line", "citations", "access-date",
                "heading-case", "list-periods", "empty-lists", "spacing", "url-font", "paper", "same-size"];
   function rank(f) { var k = FIRST.indexOf(f.id); return k < 0 ? FIRST.length : k; }
@@ -830,28 +830,26 @@
     return Array.prototype.map.call(list, function (file) { return { file: file, path: file.webkitRelativePath || file.name }; })
       .filter(function (c) { return !/(^|\/)\.[^/]*\//.test(c.path); });
   }
-  // The PDF: the only one, else main.pdf (the newest when there are several,
-  // such as main.pdf and build/main.pdf), else the largest, since figures
-  // are PDFs too.
-  function sortOut(chosen) {
+  // The PDF: the one picked, the only one, or main.pdf (the newest when there
+  // are several, such as main.pdf and build/main.pdf). Several PDFs and no
+  // main.pdf: no guess (figures are PDFs too); the page asks (askWhich).
+  function sortOut(chosen, picked) {
     var pdfs = chosen.filter(function (c) { return /\.pdf$/i.test(c.file.name) || c.file.type === "application/pdf"; });
     var mains = pdfs.filter(function (c) { return /^main\.pdf$/i.test(c.file.name); });
-    var pool = mains.length ? mains : pdfs;
-    var pdf = pool.slice().sort(function (a, b) {
-      return mains.length ? (b.file.lastModified || 0) - (a.file.lastModified || 0) : b.file.size - a.file.size;
-    })[0] || null;
+    var pool = picked ? [picked] : mains.length ? mains : pdfs.length === 1 ? pdfs : [];
+    var pdf = pool.slice().sort(function (a, b) { return (b.file.lastModified || 0) - (a.file.lastModified || 0); })[0] || null;
     var refs = chosen.filter(function (c) { return REF_FILE.test(c.file.name); });
-    return { pdf: pdf, pdfs: pdfs.length, refs: refs, bibs: refs.filter(function (c) { return /\.bib$/i.test(c.file.name); }),
+    return { pdf: pdf, pdfs: pdfs.length, list: pdfs, refs: refs, bibs: refs.filter(function (c) { return /\.bib$/i.test(c.file.name); }),
              other: chosen.length - pdfs.length - refs.length, chosen: chosen };
   }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
   // "Chosen: build/main.pdf, references.bib, metadata.tex, and 4 chapters."
   function chosenLine(set) {
-    var parts = [set.pdf.path + (set.pdfs > 1 ? " (" + (/^main\.pdf$/i.test(set.pdf.file.name) ? "main.pdf" : "the largest") +
-                                 " of " + set.pdfs + " PDFs)" : "")];
+    var parts = [set.pdf ? set.pdf.path + (set.pdfs > 1 ? " (one of " + set.pdfs + " PDFs)" : "") : ""];
     set.refs.forEach(function (c) { if (!/\.tex$/i.test(c.file.name) || /^(metadata|preamble)\.tex$/i.test(c.file.name)) parts.push(c.path); });
     var chapters = set.refs.filter(function (c) { return /\.tex$/i.test(c.file.name) && !/^(metadata|preamble)\.tex$/i.test(c.file.name); }).length;
     if (chapters) parts.push(plural(chapters, "other .tex file", "other .tex files"));
+    parts = parts.filter(Boolean);
     var line = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] || "";
     return "Checked: " + line + ".";
   }
@@ -889,9 +887,8 @@
       var names = bibs.map(function (f) { return f.name; }).join(", "), joined = refs.joinSources(bibs);
       var report = refs.checkReferences({ bib: joined, preamble: pre.length ? pre[0].text : "",
                                           metadata: meta.length ? meta[0].text : "", tex: chapters });
-      var about = plural(report.entries, "entry", "entries") + " in " + names + "; style " + report.style +
-        (report.styleSource === "metadata" ? " (from metadata.tex)" : report.styleSource === "default" ? " (no metadata.tex or preamble.tex chosen, so only general checks ran)" : "") +
-        ". " + report.coverage;
+      var about = plural(report.entries, "entry", "entries") + " in " + names + (report.styleSource === "default"
+        ? ". Add metadata.tex for the checks of your citation style." : ", " + report.style + " style.");
       var out = [{ id: "references-about", state: "info", title: "References checked", summary: about, pages: [], shows: [], rules: [] }];
       if (!report.findings.length) {
         out.push({ id: "references", state: "ok", title: "References", summary: "The reference checks found no problems. Still compare the reference list in the PDF with your style guide.",
@@ -901,7 +898,9 @@
         var f = group[0], many = group.length > 1, citation = f.field === "citation";
         var what = citation ? ["citation", "citations"] : ["entry", "entries"];
         out.push({ id: "ref-" + f.id + "-" + f.field, state: SEVERE.indexOf(f.severity) >= 0 ? "check" : "advice",
-                   title: "References: " + f.field.replace(/\|/g, " or ") + (many ? " (" + plural(group.length, what[0], what[1]) + ")" : " (" + f.key + ")"),
+                   // In words, not field names: "Web sources need an access date (3 entries)".
+                   title: f.guide.replace(/^Checklist: /, "").replace(/^./, function (c) { return c.toUpperCase(); }) +
+                          (many ? " (" + plural(group.length, what[0], what[1]) + ")" : " (" + f.key + ")"),
                    summary: refs.RULES.severities[f.severity] + ". " + f.fix,
                    pages: group.map(function (g) {
                      if (!g.line) return g.key;
@@ -916,24 +915,65 @@
     });
   }
 
-  function check(chosen) {
+  // Several PDFs and none named main.pdf: one button per PDF, largest first.
+  function askWhich(chosen, set) {
+    if (names) names.textContent = "Chosen: " + plural(set.pdfs, "PDF", "PDFs") + (set.refs.length ? " and " + plural(set.refs.length, "other file", "other files") : "") + ".";
+    say("");
+    var heading = element("h2", "", "Which PDF is your thesis?");
+    results.appendChild(heading);
+    results.appendChild(element("p", "", "The folder has several PDFs, and figures can be PDFs too."));
+    heading.tabIndex = -1;
+    var list = element("p", "tool-actions pdf-check-which");
+    set.list.slice().sort(function (a, b) { return b.file.size - a.file.size; }).forEach(function (c, k) {
+      var pick = element("button", "button button-secondary", c.path + " (" + Math.max(1, Math.round(c.file.size / 1024)) + " kB)");
+      pick.type = "button";
+      pick.setAttribute("data-icon", "file");
+      pick.addEventListener("click", function () { check(chosen, c); });
+      if (k) list.appendChild(document.createTextNode(" "));
+      list.appendChild(pick);
+    });
+    results.appendChild(list);
+    input.value = "";
+    if (folder) folder.value = "";
+    finished();
+    heading.focus();
+  }
+
+  // No PDF yet (not compiled): the references alone, and a point saying so.
+  function refsAlone(set) {
+    if (names) names.textContent = chosenLine(set);
+    var mine = ++run;
+    say("Checking the references…", "working");
+    checkRefs(set).then(function (refs) {
+      if (mine !== run) return;
+      var title = set.bibs.map(function (c) { return c.file.name; }).join(", ");
+      say("Checked " + title + ". No PDF was chosen.", "done");
+      showResults([{ id: "no-pdf", state: "unknown", title: "The PDF", pages: [], shows: [], rules: [],
+                     summary: "No PDF was chosen, so only the references were checked. Compile your thesis, then choose the folder again to check the PDF too." }].concat(refs), title);
+      input.value = "";
+      if (folder) folder.value = "";
+      finished();
+    });
+  }
+
+  function check(chosen, picked) {
     if (!chosen || !chosen.length) return;
     stop();
     removePrintout();
     clearResults();
     checked = null;
-    var set = sortOut(chosen);
+    var set = sortOut(chosen, picked);
     var file = set.pdf && set.pdf.file;
+    if (!file && set.pdfs > 1) return askWhich(chosen, set);
+    if (!file && set.bibs.length) return refsAlone(set);
     if (!file) {
       if (names) names.textContent = "Chosen: " + chosen.slice(0, 5).map(function (c) { return c.path; }).join(", ") + (chosen.length > 5 ? ", and " + (chosen.length - 5) + " more" : "");
       var zip = chosen.some(function (c) { return /\.zip$/i.test(c.file.name); });
-      var refsOnly = set.bibs.length && pageLink("check-references");
       fail(zip ? "Unzip it first" : "No PDF here",
            zip ? "A .zip file cannot be read here. Unzip it, then choose the folder, or the PDF your editor made."
-               : (chosen.length > 1 ? "What you chose has no PDF. " : chosen[0].file.name + " is not a PDF file. ") +
-                 "Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf" +
-                 (refsOnly ? ". To check only the references, use" : "."),
-           refsOnly ? refsOnly : checklist, refsOnly ? "Check your references" : "Final PDF checklist");
+               : (chosen.length > 1 ? "What you chose has no PDF or .bib file. " : chosen[0].file.name + " is not a PDF file. ") +
+                 "Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf. More in the",
+           checklist, "Final PDF checklist");
       input.value = "";
       if (folder) folder.value = "";
       finished();
@@ -968,6 +1008,11 @@
       latest();
       var found = tools.checks.analyse(data, { current: current, changes: changes, rules: oge });
       checked = { file: file, size: data.fileSize };
+      if (chosen.length > 1 && data.pages.length < 3) {   // from a folder: perhaps a figure
+        found.unshift({ id: "which-pdf", state: "check", title: "Is this your thesis?", pages: [], shows: [], rules: [],
+                        summary: set.pdf.path + " has only " + plural(data.pages.length, "page", "pages") +
+                                 ", so it may be a figure or another PDF. If so, choose the thesis PDF itself." });
+      }
       if (set.bibs.length) say("Checking the references…", "working");
       return checkRefs(set).then(function (refs) {
         latest();
