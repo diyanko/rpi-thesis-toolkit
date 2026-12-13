@@ -9,6 +9,11 @@ body:
         Thanks for helping the next student. Write in your own words; short is fine. Screenshots are welcome: paste or drag them into any box. Please leave out private research and personal details.
 
         Tips are welcome too: something that saved you time, a fix for an edge case, a note for your department, or a related document (a journal or conference version, slides, a poster).
+  - type: input
+    id: page
+    attributes:
+      label: Page (optional)
+      description: The guide page this is about, if any. Filled in for you when you start from a page's "open an issue" link.
   - type: textarea
     id: task
     attributes:

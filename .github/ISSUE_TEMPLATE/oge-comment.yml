@@ -1,0 +1,46 @@
+name: OGE asked for a change
+description: OGE's review asked for something the toolkit or its tools did not catch. Tell it once, and the next student gets it right.
+title: "OGE comment: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you: a comment from OGE's review is the most useful report there is. Once the toolkit handles it, the class, the guide, or a checking tool fixes it for every student after you.
+
+        This form is public. Describe the comment in your own words; please do not paste OGE's email, attach your thesis PDF, or name anyone (you, your reviewer, your advisor). A screenshot of one made-up or cropped page is fine. Prefer to share privately? Use the help and feedback form instead: no account needed.
+  - type: textarea
+    id: comment
+    attributes:
+      label: What did OGE ask you to change?
+      description: In your own words, and where in the PDF (for example, the title page, the table of contents, figure captions, or the references).
+      placeholder: For example, page numbers on landscape pages should be placed like the other pages.
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How was your thesis made?
+      options:
+        - With this toolkit's class (rpi-thesis.cls)
+        - With RPI's official LaTeX template
+        - In Word or another program
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Toolkit version and citation style (optional)
+      description: The version is in the first lines of rpi-thesis.cls; the style is citation-style in metadata.tex.
+      placeholder: For example, 0.12.11, IEEE.
+  - type: textarea
+    id: fix
+    attributes:
+      label: How did you fix it? (optional)
+      description: The setting or LaTeX you changed, if you found a way. Short is fine.
+      render: tex
+  - type: input
+    id: credit
+    attributes:
+      label: Public credit (optional)
+      description: If your report leads to a change, the name you would like listed in the project's credits. Leave blank for no credit. Do not enter an email address or student ID.

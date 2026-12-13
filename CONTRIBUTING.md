@@ -1,34 +1,61 @@
 # Make it better for everyone
 
-Made by students, for students. A question, a tip, or a fix you found the
-hard way makes it better for you and for everyone writing after you. None of
+Every student uses the same class file, tools, and guide. So when one
+person's problem gets fixed, the fix reaches everyone with the next update,
+like a software update. A question, a tip, or a fix you found the hard way
+saves the next student the same hours, and they return the favor. None of
 these needs LaTeX or GitHub skills, and everyone taking part follows the
 [code of conduct](CODE_OF_CONDUCT.md).
 
 <ul class="guide-list doors action-rows" role="list">
 <li class="card help-card"><div class="help-text"><h3>Send a note</h3><p>A question, an idea, a tip, or how it went on your computer.</p><p class="kicker">About a minute, no account</p></div><p class="help-action"><a class="button" data-form href="docs/troubleshooting.md#ask-for-help">Open the form</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>Open an issue</h3><p>A public note the maintainer answers: a bug or a suggestion.</p><p class="kicker">Free GitHub account</p></div><p class="help-action"><a class="button button-secondary" href="https://github.com/diyanko/rpi-thesis-toolkit/issues/new/choose">Open an issue</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>Propose a change</h3><p>A fix to the guide or the class, prepared for review.</p><p class="kicker">With your AI assistant</p></div><p class="help-action"><a class="button button-secondary" href="#three-ways-to-help">See how</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Open an issue</h3><p>A short form on GitHub: help, an idea, or a comment from OGE's review.</p><p class="kicker">Free GitHub account</p></div><p class="help-action"><a class="button button-secondary" href="https://github.com/diyanko/rpi-thesis-toolkit/issues/new/choose">Open an issue</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Suggest an edit</h3><p>Fix a sentence in the guide, right in your browser.</p><p class="kicker">Free GitHub account, nothing to install</p></div><p class="help-action"><a class="button button-secondary" href="#suggest-an-edit">See how</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Propose a bigger change</h3><p>A fix to the class or a tool, prepared for review.</p><p class="kicker">With your AI assistant</p></div><p class="help-action"><a class="button button-secondary" href="#propose-a-bigger-change">See how</a></p></li>
 </ul>
 
-## Three ways to help
+## Ways to help
 
-**1. Use the form (no account).** The help and feedback form, linked from
+**Use the form (no account).** The help and feedback form, linked from
 [ask for help](docs/troubleshooting.md#ask-for-help), takes questions,
 suggestions, tips, and test reports. It is a full contribution: much of the
 guide started as someone's question.
 
-**2. Open an issue.** An issue is a public note on the project's
+**Open an issue.** An issue is a public note on the project's
 [Issues tab](https://github.com/diyanko/rpi-thesis-toolkit/issues) (free
-GitHub account needed). Click **New issue** and pick **LaTeX help or bug** or
-**Suggest an improvement or share a tip**. Write in your own words,
-screenshots welcome, and leave out private research and personal details. The
-maintainer replies on the issue and may turn it into a change.
+GitHub account needed), and the answer stays there for the next person who
+searches. [Pick a form](https://github.com/diyanko/rpi-thesis-toolkit/issues/new/choose)
+and fill in only what you know:
 
-**3. Propose a change (a pull request), ideally with your own AI assistant.** A pull request
-is a proposed change the maintainer reviews before it goes in. You do not have
-to know the steps: give an assistant that can edit files and use GitHub this
-prompt:
+- **LaTeX help or bug:** an error, or a PDF page that does not look right.
+- **Suggest an improvement or share a tip:** an unclear step, a missing
+  example, or something that saved you time. The "open an issue" link at the
+  end of every guide page starts this form with the page filled in.
+- **OGE asked for a change:** something from OGE's review that the toolkit
+  or its tools did not catch. Describe it in your own words; do not paste
+  OGE's email or name anyone.
+
+Screenshots are welcome; leave out private research and personal details.
+
+### Suggest an edit
+
+Spotted a typo, an unclear sentence, or a missing step in the guide? Fix it
+yourself, in the browser:
+
+1. At the end of the guide page, click **suggest an edit**. GitHub opens the
+   page's text.
+2. Click **Fork this repository** if asked: GitHub makes your own copy, no
+   install or commands.
+3. Change the words, then click **Commit changes** and **Propose changes**,
+   and describe the change in a sentence.
+
+That is a pull request: a proposed change that is reviewed before it goes
+in. When it is merged, GitHub lists you among the project's contributors.
+
+### Propose a bigger change
+
+For a change to the class, a tool, or several pages, give an assistant that
+can edit files and use GitHub this prompt:
 
 ```prompt
 Read AGENTS.md in https://github.com/diyanko/rpi-thesis-toolkit and follow its "Contributing as an agent" steps. If you cannot fork or push, stop and show me the diff. Do not push or open the pull request until I approve. What I'd like changed: [describe it].
@@ -47,8 +74,8 @@ the short pull request template. The guide is Markdown in `docs/`; edit the
 `.md` file only. If you use a terminal, `python3 scripts/verify.py` (`py`
 instead of `python3` on Windows) prints a last line to paste into the pull
 request, and skips checks it cannot run on your computer. Automated checks
-run on every pull request anyway, and a failure is fine: the maintainer helps
-finish.
+run on every pull request anyway, and a failure is fine: help is there to
+finish it.
 
 Not sure how an issue should read? Ask any AI chat to help you write it, and
 leave out anything private from your thesis. Never include your own thesis
@@ -63,8 +90,10 @@ Windows, Linux, other editors, and Overleaf; and related academic formatting
 Interested in reviewing pull requests or helping maintain? Say so in an issue
 or the form; maintainers start with [AGENTS.md](AGENTS.md).
 
-When your help is used, the maintainer asks whether you would like a credit on
-the [credits page](CREDITS.md#people). Credit is optional. Much of this
+Want credit? Every issue form, and the help and feedback form, has an
+optional box for the name you would like on the
+[credits page](CREDITS.md#people); it is added when your help is used.
+Leave it blank to stay anonymous. Much of this
 project is drafted with AI agents; every change gets a human review, and
 saying that you used AI is fine.
 
