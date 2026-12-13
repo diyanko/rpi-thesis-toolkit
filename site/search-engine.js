@@ -119,8 +119,8 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]],
-    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Help"]],
-    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Help"]],
+    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Quick answers"]],
+    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Quick answers"]],
     [/^(compile|compiling|compiled|compilation) (mean|means|meaning)$|^compilation$/, ['What "compiling" does']],
     [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Leave out optional parts", "What each file does"]],
     // What OGE looks at, and why a PDF came back.
@@ -404,7 +404,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       results.unknownError = true;
     } else if (!results.length) {
       // Nothing matched: offer the task index and the troubleshooting page.
-      results = ["Help", "Fixing problems"].map(function (page) {
+      results = ["Quick answers", "Fixing problems"].map(function (page) {
         return entries.find(function (entry) { return entry.source.title === page && entry.source.page === page; });
       }).filter(Boolean).map(function (entry) { return {entry: entry.source, score: 0}; });
       results.none = true;
