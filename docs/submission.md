@@ -62,8 +62,9 @@ advisor and committee informed.
 
 ## What OGE commonly flags
 
-The toolkit follows the manual edition in the
-[requirements map](project/requirements.md); check these areas yourself.
+The toolkit follows {{manual-checked}} (see the
+[requirements map](project/requirements.md)); check these areas yourself.
+If OGE's current manual or OGE itself says otherwise, follow OGE.
 In the bracketed sources, § and p. point to the manual, FC to OGE's
 Formatting Checklist, and CS to its Common Citation Styles sheets.
 

@@ -201,6 +201,15 @@ class OnThisPage(unittest.TestCase):
         self.assertEqual(Site.page_top('<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5)[1], [])   # one section: no list
 
 
+class ManualChecked(unittest.TestCase):
+    def test_pages_say_which_manual_and_when_it_was_checked(self):
+        from build_site import manual_checked
+        sources = __import__("json").loads((Path(__file__).resolve().parents[2] / "docs/project/sources.json").read_text())
+        text = manual_checked()
+        self.assertIn(sources["documents"][0]["version"], text)
+        self.assertIn(f'<time datetime="{sources["last_reviewed"]}"', text)
+
+
 class ServedFiles(unittest.TestCase):
     def test_stylesheet_ships_without_comments(self):
         css = "/* tokens */\n:root { --a: 1; }\n\n/* a note\n   on two lines */\na { b: url(\"x.svg\"); }\n"

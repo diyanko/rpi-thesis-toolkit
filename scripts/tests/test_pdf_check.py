@@ -541,6 +541,7 @@ class Measurements(unittest.TestCase):
                       summary(["0.7.0", "0.6.0", "0.3.0"]))
         self.assertIn("none of the versions since yours changes the PDF", summary(["0.3.0"]))
         self.assertIn("Read its change notes", self.analyse(made)["version"]["summary"])
+        self.assertIn("Made with rpi-thesis v0.5.0 (1 Jan 2026)", self.analyse(made)["version"]["summary"])
 
     def test_unread_fonts_and_drawing_are_unknown(self):
         page = {"width": 612, "height": 792, "items": [], "fonts": None, "drawn": None}

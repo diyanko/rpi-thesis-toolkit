@@ -7,7 +7,7 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 <div class="in-short"><p class="in-short-title">In short</p>
 
 - **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` or `metadata.tex`, and chapters or `main.bcf`), or paste the reference list from your PDF or Word document, and get each problem with its fix.
-- **Finds:** repeated keys, missing fields, names, dates, access dates, and, for IEEE, problems OGE has returned in reference lists.
+- **Finds:** repeated keys, missing fields, names, dates, access dates, and, for IEEE, points from the IEEE Reference Guide that OGE checks.
 - **Then:** compile and look at the reference list in your PDF.
 
 </div>
@@ -136,15 +136,15 @@ files**, and download `main.bcf`.
 
 </details>
 
-<details id="ieee-references"><summary>If you use IEEE: the extra checks, from problems OGE has returned</summary>
+<details id="ieee-references"><summary>If you use IEEE: the extra checks, from the IEEE Reference Guide</summary>
 
 OGE checks every reference against the official guide of your citation
 style. For IEEE, that is the
 [IEEE Reference Guide](https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/)
 on the IEEE Author Center (these checks follow its version 3.28.2025).
 When `preamble.tex` loads `style=ieee`, or `metadata.tex` sets
-`citation-style = ieee`, the page also looks for problems OGE has
-returned in IEEE reference lists:
+`citation-style = ieee`, the page also checks these points from that
+guide:
 
 - a journal or conference name not abbreviated: IEEE writes
   `IEEE Trans. Antennas Propag.` rather than

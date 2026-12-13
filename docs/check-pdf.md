@@ -75,8 +75,10 @@ long PDF takes a while; **Cancel the check** stops it.
 
 ## What it looks at
 
-Each rule names the manual section and printed page it comes from; the
-[requirements map](project/requirements.md) has the details. The
+The rules come from {{manual-checked}}. Each names the manual section
+and printed page it comes from; the
+[requirements map](project/requirements.md) has the details. If OGE's
+current manual says otherwise, follow it. The
 measurements are the same ones the toolkit's own tests use on the sample
 thesis.
 

@@ -1462,7 +1462,11 @@
       pages: []
     });
 
-    // Toolkit version (version and creator are read above).
+    // Toolkit version (version and creator are read above). "2026/03/14" reads "14 Mar 2026".
+    function day(text) {
+      var p = text.split("/");
+      return Number(p[2]) + " " + ("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[Number(p[1]) - 1] || p[1]) + " " + p[0];
+    }
     var current = options.current || "";
     var older = version && current && compare(version[2], current) < 0;
     var newer = version && current && compare(version[2], current) > 0;
@@ -1476,7 +1480,7 @@
       state: !version ? "info" : older ? "check" : "ok",
       summary: !version
         ? (creator ? "Made with \"" + creator.slice(0, 80) + "\", not the toolkit class, so there is no version to compare." : "The PDF names no creator, so there is no version to compare.")
-        : "Made with rpi-thesis v" + version[2] + " (" + version[1] + ")" +
+        : "Made with rpi-thesis v" + version[2] + " (" + day(version[1]) + ")" +
           (older ? "; this guide offers v" + current + "." + (!since ? " Read its change notes before you submit."
               : since.length ? " The change notes say " + (since.length === 1 ? "v" + since[0] + " changes" : since.length + " of the versions since yours change") +
                 " how the PDF can look" + (since.length > 1 ? " (v" + since.join(", v") + ")" : "") + ": read " + (since.length === 1 ? "its" : "their") + " notes before you update, then compare every page."
