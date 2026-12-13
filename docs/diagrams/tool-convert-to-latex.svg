@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" width="280" height="96" role="img" aria-labelledby="t d">
+  <title id="t">Convert to LaTeX</title>
+  <desc id="d">Convert to LaTeX: bold text from Word becomes \textbf{...}.</desc>
+  <style>
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --butter-w: #f7e8b3; }
+    @media (prefers-color-scheme: dark) {
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --blue: #a2c8fb; --butter-w: #3a3118; }
+    }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .terra { stroke: var(--terra); }
+    .w-butter { fill: var(--butter-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+    .m { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-variant-ligatures: none; font-size: 15px; }
+    .mid { text-anchor: middle; }
+    .c-tex, .c-bib, .c-md { fill: var(--ink); }
+    .c-cmd { fill: var(--blue); }
+    .c-brace { fill: var(--terra); font-weight: 700; }
+    .c-opt { fill: var(--plum); }
+    .c-math { fill: var(--sage); }
+    .c-com { fill: var(--muted); font-style: italic; }
+  </style>
+  <rect class="card" x="6" y="10" width="112" height="76" rx="8"/><path class="ln thin" d="M5.5 10q56.8-.7 111.7-.1.4 38.3 1.5 76.4-56.7.1-112.4-1 .9-36.5.3-74.8"/>
+  <text class="b mid" x="62" y="54" style="font-size:16px">three sites</text>
+  <path class="ln terra" d="M124 48q14 0 28 0m-8.8-4.8L152 48l-8.8 4.8"/>
+  <rect class="w-butter" x="160" y="10" width="114" height="76" rx="8"/><path class="ln thin" d="M159.8 9.8q56 .6 113.5-.5-.2 37.7.4 76-58.2-.3-114.3.5-.8-36.7.8-76.4"/>
+  <text class="m mid c-tex" x="217" y="44" style="font-size:12.5px"><tspan class="c-cmd">\textbf</tspan><tspan class="c-brace">{</tspan>three</text>
+  <text class="m mid" x="217" y="62" style="font-size:12.5px">sites}</text>
+</svg>

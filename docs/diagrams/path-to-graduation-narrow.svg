@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 610" width="340" height="610" role="img" aria-labelledby="t d">
+  <title id="t">The path to graduation</title>
+  <desc id="d">The path to graduation, in seven stops: finish a draft and run the checks; request OGE's preliminary formatting review at least a week before your defense; defend, then make your committee's changes; complete signatures and paperwork from OGE's checklist; upload the final PDF to ProQuest; expect a few rounds of formatting revisions; graduate. Dates change each term: check the current OGE calendar.</desc>
+  <style>
+    svg { --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; --plum-w: #f1e0ea; }
+    @media (prefers-color-scheme: dark) {
+      svg { --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; --plum-w: #34233a; }
+    }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .mut { stroke: var(--muted); }
+    .sage { stroke: var(--sage); }
+    .w-terra { fill: var(--terra-w); }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    .w-butter { fill: var(--butter-w); }
+    .w-plum { fill: var(--plum-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+    .s { fill: var(--muted); }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; font-size: 19px; fill: var(--terra); }
+    .mid { text-anchor: middle; }
+  </style>
+  <path class="ln mut" stroke-dasharray="2 7" d="M48 44q-8 42 0 84 8 42 0 84-8 42 0 84 8 42 0 84-8 42 0 84 8 42 0 84"/>
+  <circle class="w-blue" cx="48" cy="44" r="24"/><path class="ln" d="M48 20 58.5 22.2 67 28.8 70.5 38.9 72.2 49.5l-5 9.8-8.5 7L48 68.6 37.7 65.4 29.4 58.8l-4-9.6-1.1-10.6 5.6-9 8.1-6.4 10-2.6L58.1 23"/>
+  <text class="b mid" x="48" y="50">1</text>
+  <text class="b" x="88" y="42" style="font-size:17px">Draft</text>
+  <text class="s" x="88" y="63" style="font-size:14.5px">finish it, run the checks</text>
+  <circle class="w-butter" cx="48" cy="128" r="24"/><path class="ln" d="M48 104.3l10 2.9 8 6.5 4.7 9.1-.1 10.4-4 9.6-8.6 6-10 3.9-10.5-2.9-7.7-7.3-4.7-9.3-.2-10.5 4.5-9.5 8.5-6.1 10.1-3.8 10.8 2.2"/>
+  <text class="b mid" x="48" y="134">2</text>
+  <text class="b" x="88" y="126" style="font-size:17px">Pre-review</text>
+  <text class="s" x="88" y="147" style="font-size:14.5px">by OGE, a week before defense</text>
+  <text class="hand" x="88" y="169" style="font-size:16px">not after you defend</text>
+  <circle class="w-plum" cx="48" cy="212" r="24"/><path class="ln" d="M48 188.1l10.4 2.3 7.7 7.2 4.5 9.2.5 10.5-4.7 9.4-7.7 7.5L48 235.3 38 232.8l-9.5-5.3-4-10.1.8-10.6 3.9-9.8 8.8-5.8 10-3.3 10.8 1.6"/>
+  <text class="b mid" x="48" y="218">3</text>
+  <text class="b" x="88" y="210" style="font-size:17px">Defend</text>
+  <text class="s" x="88" y="231" style="font-size:14.5px">then make your edits</text>
+  <circle class="w-blue" cx="48" cy="296" r="24"/><path class="ln" d="M48 271.3 58.6 274l7.8 7.3 4.7 9.4-.4 10.5-3.5 10.1-8.8 6.4L48 320.6 37.7 317.3l-8-6.7-5.7-9.1-.3-11.1 5-9.8 8.6-6.8 10.7-2.4 10.6 2.5"/>
+  <text class="b mid" x="48" y="302">4</text>
+  <text class="b" x="88" y="294" style="font-size:17px">Paperwork</text>
+  <text class="s" x="88" y="315" style="font-size:14.5px">signatures, OGE checklist</text>
+  <circle class="w-butter" cx="48" cy="380" r="24"/><path class="ln" d="M48 356.5l10.4 1.8 8.1 6.9 4 9.7 0 10.2-4.1 9.6-8.2 6.5L48 404.4l-10.8-2-7.9-7.5-5.6-9.4 0-11.1 4.8-9.9 9.2-5.9 10.3-2 10.2 2.3"/>
+  <text class="b mid" x="48" y="386">5</text>
+  <text class="b" x="88" y="378" style="font-size:17px">Upload</text>
+  <text class="s" x="88" y="399" style="font-size:14.5px">final PDF to ProQuest</text>
+  <circle class="w-terra" cx="48" cy="464" r="24"/><path class="ln" d="M48 440.6l10.2 2.3 8.8 6 5.2 9.6-.1 11-5.4 9.4-8.2 7L48 488.6 37.9 484.9 29 479.2l-5.2-9.7.3-11 4.7-9.8 8.8-6.3 10.4-1.8 10.7 1.3"/>
+  <text class="b mid" x="48" y="470">6</text>
+  <text class="b" x="88" y="462" style="font-size:17px">Revise</text>
+  <text class="s" x="88" y="483" style="font-size:14.5px">formatting, a few rounds</text>
+  <circle class="w-sage" cx="48" cy="548" r="24"/><path class="ln sage" d="M48 524.3l10.7 1.5 8.8 6.6 3.7 10.3 0 10.6-3.7 10.2-8.9 6.5L48 571.3 37.9 569l-8.1-6.5-6-9 .2-11 5.8-9 7.5-7.7L48 523l10.5 3.1"/>
+  <path class="w-sage" d="M32 546l16-8 16 8-16 8z"/><path class="ln thin sage" d="M32 546l16-8 16 8-16 8zm7 4v7q9 5 18 0v-7m7-4v10"/>
+  <text class="b" x="88" y="546" style="font-size:17px">Graduate</text>
+  <text class="hand" x="88" y="570" style="font-size:17px">dates change each term</text>
+</svg>

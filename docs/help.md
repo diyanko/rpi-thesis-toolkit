@@ -13,12 +13,15 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Explain an er
 
 </div>
 
+
 <ul class="guide-list doors action-rows" role="list">
 <li class="card help-card"><div class="help-text"><h3>Explain my error</h3><p>Paste an error or the whole log; see what it means and what to try.</p></div><p class="help-action"><a class="button button-secondary" href="explain-my-error.md">Explain an error</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Fixing problems</h3><p>When a compile stops: find the first error, and the common messages.</p></div><p class="help-action"><a class="button button-secondary" href="troubleshooting.md">My PDF won’t build</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Glossary</h3><p>Compile, class, preamble, and other LaTeX words in plain English.</p></div><p class="help-action"><a class="button button-secondary" href="glossary.md">Look up a word</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Ask a person</h3><p>A short form, no account needed; every question is welcome.</p></div><p class="help-action"><a class="button button-secondary" href="troubleshooting.md#ask-for-help">Ask for help</a></p></li>
 </ul>
+
+![An error, explained. The log says "! Undefined control sequence." at line 28, under \texbf{results}. Explain my error turns it into plain words: a typo in a command name, on line 28; try \textbf, then compile again.](diagrams/error-explained.svg)
 
 ## Fix a problem
 
