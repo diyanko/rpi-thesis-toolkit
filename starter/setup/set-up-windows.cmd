@@ -4,8 +4,8 @@ rem VS Code, and its LaTeX Workshop extension, then open this folder in VS Code.
 rem It asks before each install, skips what is already there, and changes
 rem nothing in your thesis files. Unofficial and community-made.
 rem RPI_SETUP_YES=1 answers yes to every question and skips the pauses;
-rem RPI_SETUP_TL_ARGS is passed to the TeX Live installer (both used by the
-rem toolkit's own tests on fresh machines).
+rem RPI_SETUP_TL_ARGS is passed to the TeX Live installer and RPI_SETUP_CTAN picks
+rem the CTAN mirror (all used by the toolkit's own tests on fresh machines).
 setlocal
 cd /d "%~dp0"
 set "FOLDER=%~dp0"
@@ -20,20 +20,30 @@ echo It installs only what is missing: LaTeX (TeX Live, several GB, allow an hou
 echo VS Code, and the LaTeX Workshop extension.
 
 rem 1. LaTeX
+rem TeX Live's own installer: its ZIP, unpacked here, then its install-tl-windows.bat,
+rem which opens the installer window and returns when it closes.
 where latexmk >nul 2>&1
 if %errorlevel%==0 (
   echo.
   echo LaTeX: already installed.
-) else (
-  if defined RPI_SETUP_YES (ver >nul) else (choice /c YN /m "Download the TeX Live installer and open it now")
-  if errorlevel 2 goto :nolatex
-  echo Downloading the TeX Live installer...
-  curl.exe -fL --progress-bar -o "%WORK%\install-tl-windows.exe" https://mirror.ctan.org/systems/texlive/tlnet/install-tl-windows.exe
-  if errorlevel 1 goto :fail
-  echo In the installer, keep the default folder and choose Install. This window waits until it finishes.
-  start "" /wait "%WORK%\install-tl-windows.exe" %RPI_SETUP_TL_ARGS%
+  goto :code
 )
+if defined RPI_SETUP_YES (ver >nul) else (choice /c YN /m "Download the TeX Live installer and open it now")
+if errorlevel 2 goto :nolatex
+if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=https://mirror.ctan.org"
+echo Downloading the TeX Live installer...
+curl.exe -fL --progress-bar -o "%WORK%\install-tl.zip" "%RPI_SETUP_CTAN%/systems/texlive/tlnet/install-tl.zip"
+if errorlevel 1 goto :fail
+tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
+if errorlevel 1 goto :fail
+set "TLDIR="
+for /d %%D in ("%WORK%\install-tl-2*") do set "TLDIR=%%D"
+if not defined TLDIR goto :fail
+echo In the installer, keep the default folder and choose Install. This window waits until it finishes.
+call "%TLDIR%\install-tl-windows.bat" %RPI_SETUP_TL_ARGS%
+if errorlevel 1 goto :fail
 
+:code
 rem 2. VS Code
 if exist "%CODE%" (
   echo.

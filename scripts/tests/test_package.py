@@ -180,6 +180,10 @@ class SetupScripts(unittest.TestCase):
         self.assertEqual(mac_text.count("elif ask "), 2)
         self.assertEqual(win_text.count("choice /c YN"), 2)
         self.assertIn("shasum -a 512", mac_text)   # MacTeX is checked before it is installed
+        # TeX Live from its ZIP and batch file: the .exe ignored the unattended
+        # options in CI and waited for two hours.
+        self.assertIn("install-tl-windows.bat", win_text)
+        self.assertNotIn("install-tl-windows.exe", win_text)
         # The fresh-machine workflow runs both files unattended; a plain double-click still asks.
         for text in (mac_text, win_text):
             self.assertIn("RPI_SETUP_YES", text)

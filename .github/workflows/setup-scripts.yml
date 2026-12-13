@@ -84,7 +84,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         env:
-          RPI_SETUP_TL_ARGS: -no-gui -profile C:\tl.profile
+          # One concrete mirror for both the ZIP and the packages (mirror.ctan.org
+          # picks a random one, some of which answer with a bot-check page).
+          RPI_SETUP_CTAN: https://mirrors.mit.edu/CTAN
+          RPI_SETUP_TL_ARGS: -no-gui -profile C:\tl.profile -repository https://mirrors.mit.edu/CTAN/systems/texlive/tlnet
         run: |
           call "%RUNNER_TEMP%\My Thesis\Set up my Windows PC.cmd" < NUL
           if errorlevel 1 exit /b 1
