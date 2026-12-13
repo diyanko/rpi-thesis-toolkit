@@ -1129,6 +1129,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .guide-content .page-toc ol { padding: 0 0 10px 24px; columns: 2 16rem; column-gap: 28px; }
 .guide-content .page-toc li { margin: 0; break-inside: avoid; }
 .page-toc a, .page-toc-wide a { display: inline-block; padding: 4px 0; line-height: 1.35; }
+/* A folded-away part (a named <details>) under its section: indented, smaller. */
+.page-toc .toc-sub, .page-toc-wide .toc-sub { margin-left: 14px; font-size: var(--text-xs); }
 .page-toc-wide { display: none; }
 @media (min-width: 1180px) {
   /* Every guide page keeps the same text column; the right rail stays empty
