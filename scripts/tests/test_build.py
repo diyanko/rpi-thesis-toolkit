@@ -140,6 +140,54 @@ class SourceHints(unittest.TestCase):
         no_head = "\\begin{longtable}{l}\n\\caption{A.}\\\\\nx\\\\\n\\end{longtable}"
         self.assertEqual(build.longtable_caption_lines(no_head), [])
 
+    def test_shrunk_table(self):
+        table = "x\n\\begin{table}\n%s\\begin{tabular}{l}a\\end{tabular}%s\n\\end{table}\n"
+        self.assertEqual(build.scaled_table_lines(table % ("", "")), [])
+        self.assertEqual(build.scaled_table_lines(table % ("\\footnotesize\n", "")), [])
+        self.assertEqual(build.scaled_table_lines(table % ("\\resizebox{\\linewidth}{!}{", "}")),
+                         [(2, "\\resizebox")])
+        self.assertEqual(build.scaled_table_lines(table % ("\\scriptsize\n", "")),
+                         [(2, "\\scriptsize")])
+        self.assertEqual(build.scaled_table_lines(
+            table.replace("{table}", "{sidewaystable}") % ("\\begin{adjustbox}{width=5in}", "\\end{adjustbox}")),
+            [(2, "\\adjustbox")])
+        # A scaled figure is not a table.
+        self.assertEqual(build.scaled_table_lines(
+            "\\begin{figure}\\resizebox{2in}{!}{\\begin{tabular}{l}a\\end{tabular}}\\end{figure}"), [])
+
+    def test_unnumbered_displays(self):
+        text = ("a\n\\[ x \\]\n\\begin{proof}\n\\[ y \\]\n\\end{proof}\n$$ z $$\n"
+                "\\begin{align*} a \\end{align*}\n\\begin{lemma}\\begin{equation*}b\\end{equation*}"
+                "\\end{lemma}\n\\begin{mybox}\\[ q \\]\\end{mybox}\n"
+                "\\begin{equation} n \\end{equation}\n")
+        self.assertEqual(build.unnumbered_display_lines(text), [2, 6, 7, 9])
+        self.assertEqual(build.unnumbered_display_lines(text, {"mybox"}), [2, 6, 7])
+        defined = "\\newtheorem{mybox}{Box}\n" + text
+        self.assertEqual(build.unnumbered_display_lines(defined), [3, 7, 8])
+
+    def test_seal_size(self):
+        def png(width, height):
+            return (b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR"
+                    + width.to_bytes(4, "big") + height.to_bytes(4, "big") + b"\0" * 8)
+        def jpeg(width, height):
+            app0 = b"\xff\xe0\x00\x10" + b"JFIF\0" + b"\0" * 9
+            sof = b"\xff\xc0\x00\x11\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\0" * 10
+            return b"\xff\xd8" + app0 + sof + b"\xff\xd9"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "assets").mkdir()
+            self.assertEqual(build.seal_hint(root), [])
+            seal = root / "assets" / "rpi-seal.png"
+            seal.write_bytes(png(605, 608))
+            self.assertEqual(build.seal_hint(root), [])
+            seal.write_bytes(png(876, 876))
+            self.assertIn("876 x 876", build.seal_hint(root)[0])
+            seal.unlink()
+            (root / "assets" / "old.jpg").write_bytes(jpeg(400, 300))
+            (root / "metadata.tex").write_text("  seal-file = assets/old.jpg,\n", encoding="utf-8")
+            self.assertEqual(build.image_size(root / "assets" / "old.jpg"), (400, 300))
+            self.assertIn("assets/old.jpg is 400 x 300", build.seal_hint(root)[0])
+
 
 class NamedHints(unittest.TestCase):
     """Pre-submission hints name the file, line, key, or label to fix."""

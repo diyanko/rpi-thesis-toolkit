@@ -16,6 +16,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import random
 from pathlib import Path
 import re
 import shutil
@@ -290,6 +291,29 @@ def case_portrait_figure(proj, work):
     log = read(proj / "main.log")
     check(code == 0, "pdflatex exited %d: %s" % (code, tail(out)))
     check("Float too large" not in log, "log contains 'Float too large'")
+
+
+def case_emergency_stretch(proj, work):
+    """Real thesis: paragraphs full of long terms ran a line into the right
+    margin; the class's emergency stretch sets them looser instead."""
+    pick = random.Random(7)
+    words = ["model", "privacy", "the", "of", "federated", "with", "and", "results", "training", "a"]
+    long = [r"\mbox{%s}" % w for w in ("differentialprivacy", "reprogramming", "regularization",
+                                        "communication", "aggregation", "membershipinference")]
+    paragraphs = ["\n\n" + " ".join(pick.choice(long) if pick.random() < 0.35 else pick.choice(words)
+                                     for _ in range(40)) + "." for _ in range(20)]
+    append(proj / "chapters/01-introduction.tex", "".join(paragraphs) + "\n")
+
+    def overfull():
+        code, out = latex(proj, work)
+        check(code == 0, "pdflatex exited %d: %s" % (code, tail(out)))
+        return read(proj / "main.log").count("Overfull \\hbox")
+
+    with_stretch = overfull()
+    append(proj / "preamble.tex", "\n\\AtBeginDocument{\\setlength{\\emergencystretch}{0pt}}\n")
+    without = overfull()
+    check(with_stretch < without, "emergency stretch did not reduce lines in the margin"
+          " (%d with it, %d without)" % (with_stretch, without))
 
 
 def case_verbatim_input(proj, work):
@@ -1174,6 +1198,7 @@ register("deep-include", case_deep_include)
 for _style in ("ieee", "numeric", "apa", "mla", "chicago", "acs", "mla-own"):  # ieee: the starter as it is
     register("fullcite-styles:" + _style, make_fullcite(_style), needs_pdf_text=True)
 register("portrait-figure", case_portrait_figure, tools=("pdflatex",))
+register("emergency-stretch", case_emergency_stretch, tools=("pdflatex",))
 for _engine in ("pdflatex", "xelatex", "lualatex"):
     register("ams-symbols:" + _engine, make_ams(_engine), tools=(_engine,), needs_pdf_text=True)
 register("verbatim-input", case_verbatim_input)

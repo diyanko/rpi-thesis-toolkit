@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/13 v0.12.13 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/13 v0.12.14 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -108,6 +108,10 @@
 \AtBeginDocument{\doublespacing\pagestyle{plain}}
 \setlength{\parindent}{0.4in}  % from RPI's template
 \raggedbottom
+% A paragraph TeX cannot set within its normal limits gets slightly looser
+% lines instead of a line that runs into the right margin (manual 2.2: nothing
+% in the margins). Paragraphs that already fit are not changed.
+\setlength{\emergencystretch}{3em}
 \AtBeginEnvironment{quote}{\singlespacing}
 \AtBeginEnvironment{quotation}{\singlespacing}
 % The space around displayed equations grows with the line spacing:

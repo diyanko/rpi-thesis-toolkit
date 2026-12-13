@@ -481,7 +481,117 @@ def longtable_caption_lines(text):
     return found
 
 
-def source_hints(root, tex, text):
+# Font-size commands below 10 pt with the class's 12 pt text (manual 2.1, p. 16).
+SMALL_SIZES = ("tiny", "scriptsize")
+
+
+def scaled_table_lines(text):
+    """(line, what) for tables whose text may print under 10 pt: scaled with
+    \\resizebox, \\scalebox, or adjustbox, or set in \\scriptsize or \\tiny."""
+    found = []
+    for match in re.finditer(r"\\begin\{(table\*?|sidewaystable\*?)\}(.*?)\\end\{\1\}", text, flags=re.S):
+        body = match[2]
+        if not re.search(r"\\begin\{(?:tabular|tabularx|tabular\*|array|longtable)\b", body):
+            continue
+        shrink = re.search(r"\\(resizebox|scalebox|adjustbox)\b|\\begin\{(adjustbox)\}", body)
+        small = re.search(r"\\(" + "|".join(SMALL_SIZES) + r")\b", body)
+        if shrink or small:
+            what = "\\" + (shrink[1] or shrink[2]) if shrink else "\\" + small[1]
+            found.append((text.count("\n", 0, match.start()) + 1, what))
+    return found
+
+
+# Where the manual lets a display go unnumbered (manual 2.7, p. 27): inside a
+# lemma, algorithm, theorem, or proof. Theorem-like environments a student
+# defines with \newtheorem count too.
+THEOREM_LIKE = re.compile(
+    r"(?:proof|algorithm|algorithmic|theorem|lemma|corollary|proposition|definition|claim|"
+    r"conjecture|remark|example|assumption|hypothesis|fact|observation|property|axiom)\*?$")
+UNNUMBERED = re.compile(
+    r"\\\[|\$\$|\\begin\{(?:equation|align|gather|multline|flalign|alignat)\*\}|\\begin\{displaymath\}")
+
+
+def theorem_names(text):
+    """Environment names defined with \\newtheorem or \\declaretheorem."""
+    return set(re.findall(r"\\(?:newtheorem|declaretheorem)\*?\s*(?:\[[^\]]*\])?\s*\{([^{}]+)\}", text))
+
+
+def unnumbered_display_lines(text, allowed=()):
+    """Line numbers of unnumbered displayed equations outside a theorem-like
+    environment or proof (manual 2.7, p. 27: every equation is numbered)."""
+    allowed = set(allowed) | theorem_names(text)
+    events = sorted(
+        [(m.start(), 1, m[1]) for m in re.finditer(r"\\begin\{([^{}]+)\}", text)]
+        + [(m.start(), -1, m[1]) for m in re.finditer(r"\\end\{([^{}]+)\}", text)])
+    found, depth, place, dollars = [], 0, 0, 0
+    for match in UNNUMBERED.finditer(text):
+        if match[0] == "$$":
+            dollars += 1
+            if dollars % 2 == 0:
+                continue  # the closing $$
+        while place < len(events) and events[place][0] < match.start():
+            _, step, name = events[place]
+            if THEOREM_LIKE.search(name) or name in allowed:
+                depth = max(0, depth + step)
+            place += 1
+        if depth == 0:
+            found.append(text.count("\n", 0, match.start()) + 1)
+    return found
+
+
+# The current seal on RPI ITS's Thesis Preparation page, in pixels (the
+# class's placeholder box has the same shape, rpi-thesis.cls section 11).
+SEAL_PIXELS = (605, 608)
+
+
+def image_size(path):
+    """(width, height) in pixels of a PNG or JPEG file, or None."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        index = 2
+        while index + 9 < len(data):
+            if data[index] != 0xFF:
+                index += 1
+                continue
+            marker = data[index + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
+                index += 1 if marker == 0xFF else 2
+                continue
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                return (int.from_bytes(data[index + 7:index + 9], "big"),
+                        int.from_bytes(data[index + 5:index + 7], "big"))
+            index += 2 + int.from_bytes(data[index + 2:index + 4], "big")
+    return None
+
+
+def seal_hint(root):
+    """A hint when the seal file is not the size of RPI's current seal, which
+    usually means an older seal from an old thesis or a website."""
+    metadata = root / "metadata.tex"
+    names = list(SEAL_NAMES)
+    if metadata.is_file():
+        setting = re.search(r"(?m)^[^%\n]*seal-file\s*=\s*\{?([^,}\n]+)", read_source(metadata))
+        if setting:
+            names.insert(0, setting[1].strip())
+    seal = next((root / name for name in names if (root / name).is_file()), None)
+    size = image_size(seal) if seal else None
+    if not size or size == SEAL_PIXELS:
+        return []
+    return [f"{seal.relative_to(root)} is {size[0]} x {size[1]} pixels; the current seal on RPI's"
+            f" Thesis Preparation page is {SEAL_PIXELS[0]} x {SEAL_PIXELS[1]}. An older seal is a"
+            " common revision comment: download it again from that page (see assets/README.md)."]
+
+
+SEAL_NAMES = ("assets/rpi-seal.jpg", "assets/rpi-seal.png", "assets/rpi-seal.jpeg",
+              "assets/rpi-seal.JPG", "assets/rpi-seal.JPEG", "assets/rpi-seal.PNG")
+
+
+def source_hints(root, tex, text, theorems=()):
     """Pre-submission hints from one source file (comments and verbatim blanked)."""
     where = tex.relative_to(root)
     hints = [
@@ -504,6 +614,20 @@ def source_hints(root, tex, text):
         " in the first heading (before \\endfirsthead) and repeat only the column headings"
         " (before \\endhead); see " + guide(root, "writing") + " (Tables longer than a page)."
         for n in longtable_caption_lines(text)]
+    hints += [
+        f"{where}, line {n}: this table is shrunk with {what}, so its text may print under"
+        " 10 pt (manual 2.1, p. 16). Keep the table's text size: wrap text in p{...} columns,"
+        " shorten headings, split the table, or turn the page with sidewaystable; see "
+        + guide(root, "writing") + " (Too wide for the page?)."
+        for n, what in scaled_table_lines(text)]
+    lines = unnumbered_display_lines(text, theorems)
+    if lines:
+        shown = ", ".join(str(n) for n in lines[:8]) + (", ..." if len(lines) > 8 else "")
+        hints.append(
+            f"{where}, line{'s' if len(lines) > 1 else ''} {shown}: an unnumbered equation"
+            " (\\[ \\], equation*, align*, ...) outside a proof, theorem, lemma, or algorithm."
+            " OGE asks for every equation to be numbered (manual 2.7, p. 27): use equation, or"
+            " equation with split inside for several lines.")
     return hints
 
 
@@ -577,12 +701,16 @@ def presubmission_hints(root, output, sources=None, warnings=()):
                 " p. 16). Put it in the url field (or \\url{...}): the class prints it in"
                 " the text font."
             )
-    for tex in sources if sources is not None else student_files(root, "*.tex"):
-        if tex.suffix != ".tex":
-            continue
+    hints += seal_hint(root)
+    texs = [tex for tex in (sources if sources is not None else student_files(root, "*.tex"))
+            if tex.suffix == ".tex"]
+    theorems = set()
+    for tex in texs:
+        theorems |= theorem_names(clean_tex(read_source(tex)))
+    for tex in texs:
         raw = read_source(tex)
         clean = clean_tex(raw)   # comments and verbatim blanked, line numbers kept
-        hints += source_hints(root, tex, clean)
+        hints += source_hints(root, tex, clean, theorems)
         hints += [
             f"{tex.relative_to(root)}, line {number}: % after a number starts a comment, so"
             f" the PDF leaves out the rest of the line (\"{rest[:40]}\"). Write \\% for a"
