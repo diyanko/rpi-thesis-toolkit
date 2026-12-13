@@ -44,7 +44,7 @@ BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # (finding the first error). They run in the offline guide too.
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js"}
+                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js", "folder.js"}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. The offline
 # guide never holds it; package.py puts it at the ZIP root, beside guide/, as

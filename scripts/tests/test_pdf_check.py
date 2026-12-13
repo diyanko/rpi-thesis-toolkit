@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/tests/, for 
 import check_pdfs  # noqa: E402
 from chrome import Chrome  # noqa: E402
 import pdf_fixtures  # noqa: E402
+import folder_fixture  # noqa: E402
 
 OK, DIFFERS, CHECK, UNKNOWN, INFO = "ok", "differs", "check", "unknown", "info"
 # The starter keeps its sample title page and text, so "starter-text" flags it.
@@ -916,6 +917,25 @@ class ThesisFolder(unittest.TestCase):
         self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
         self.assertIn("only the references were checked", text)
         self.assertIn("Web sources need an access date (web)", text)
+
+    def test_the_thesis_folder_from_the_folder_picker(self):
+        # Chrome and Edge: "Choose your thesis folder" reads the folder through site/folder.js,
+        # and "Check ... again" reads it again (here the pretend picker answers both).
+        script = folder_fixture.install(self.browser)
+        try:
+            self.browser.open(self.server.url + "/__pdf_ui__.html?picker")
+            self.browser.evaluate(UI_HELPERS)
+            self.browser.evaluate("""(async () => {
+              window.nextFolder = fakeFolder('my-thesis', {'references.bib': %s, '.git': {'main.pdf': 'x'},
+                                                           'chapters': {'one.tex': '\\\\autocite{web}'}});
+              document.querySelector('.pdf-check-folder').click(); return true; })()""" % json.dumps(self.BIB))
+            self.browser.evaluate("settle(() => heading(), 'results')")
+            self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
+            self.assertIn("Web sources need an access date (web)", self.browser.evaluate("document.querySelector('.pdf-check-results').textContent"))
+            again = self.browser.evaluate("document.querySelector('.pdf-check-remembered').textContent")
+            self.assertEqual(again, "Check \u201cmy-thesis\u201d again")
+        finally:
+            folder_fixture.remove(self.browser, script)
 
     def test_nothing_to_check_says_so(self):
         self.choose([["notes.txt", "txt", "hello"]])

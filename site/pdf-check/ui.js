@@ -1087,8 +1087,47 @@
     if (location.hash === "#example") example.click();   // from the Toolbox page
   }
   input.addEventListener("change", function () { check(chosenFiles(input.files)); });
-  // "Choose a folder": where the browser can pick folders (not on phones).
-  if (folder && folderButton && "webkitdirectory" in folder && !/Android|iPhone|iPad/.test(navigator.userAgent)) {
+  // Chrome and Edge on a computer: the folder is picked through site/folder.js
+  // (loaded on the first click) and remembered, so the Settings builder can
+  // save into it and "Check ... again" reads it without choosing it again.
+  var remembered = root.querySelector(".pdf-check-remembered");
+  var folders = null;
+  function helper() {
+    if (!folders) {
+      folders = import(base + "../folder.js");
+      folders.catch(function () { folders = null; });
+    }
+    return folders;
+  }
+  function showRemembered(name) {
+    if (!remembered) return;
+    remembered.hidden = !name;
+    remembered.textContent = name ? "Check \u201c" + name + "\u201d again" : "";
+  }
+  function checkFolder(fresh) {
+    if (button && button.hasAttribute("data-busy")) return;
+    helper().then(function (api) {
+      return api.folder("read", fresh).then(function (dir) {
+        if (!dir) return;
+        showRemembered(dir.name);
+        say("Reading " + dir.name + "\u2026", "working");
+        return api.files(dir).then(function (found) {
+          if (found.length) check(found);
+          else fail("The folder is empty", dir.name + " has no files. Choose the folder that holds main.tex and main.pdf.");
+        });
+      });
+    }).catch(function () {
+      fail("The folder could not be read", "Choose it again, or drop it here.");
+    });
+  }
+  var pickable = typeof window.showDirectoryPicker === "function";
+  if (pickable && folderButton) {
+    folderButton.hidden = false;
+    folderButton.addEventListener("click", function () { checkFolder(true); });
+    try { showRemembered(localStorage.getItem("rpi-thesis-toolkit:folder") || ""); } catch (e) { /* storage blocked */ }
+    if (remembered) remembered.addEventListener("click", function () { checkFolder(false); });
+  } else if (folder && folderButton && "webkitdirectory" in folder && !/Android|iPhone|iPad/.test(navigator.userAgent)) {
+    // "Choose a folder": where the browser can pick folders (not on phones).
     folderButton.hidden = false;
     folderButton.addEventListener("click", function () {
       if (button && button.hasAttribute("data-busy")) return;
