@@ -8,8 +8,8 @@ Stdlib only.
     python3 scripts/release.py publish
         No tag v<version> yet: create it at GITHUB_SHA with a release titled
         "v<version> (beta)" (before 1.0), marked Latest,
-        holding dist/'s two ZIPs (built and tested earlier in the same run)
-        and rpi-thesis.cls. Tag at this commit (a re-run): upload only the
+        holding dist/'s two ZIPs (built and tested earlier in the same run),
+        rpi-thesis.cls, and the starter again as rpi-thesis-starter.zip. Tag at this commit (a re-run): upload only the
         missing files; files already there must match by sha256. Tag at another
         commit: this version is already released, so nothing is done. Needs gh
         and GH_TOKEN (contents: write).
@@ -61,8 +61,21 @@ class Config:
         return cls(data.get("repository_url"), data.get("site_url"))
 
 
+# The starter again under a name that never changes, so
+# .../releases/latest/download/rpi-thesis-starter.zip is always the newest
+# (the AI setup prompt, docs/prompts/set-up.txt, downloads it).
+LATEST_STARTER = "rpi-thesis-starter.zip"
+
+
 def asset_names(tag):
-    return [f"rpi-thesis-starter-{tag}.zip", f"rpi-thesis-overleaf-{tag}.zip", "rpi-thesis.cls"]
+    return [f"rpi-thesis-starter-{tag}.zip", f"rpi-thesis-overleaf-{tag}.zip", "rpi-thesis.cls", LATEST_STARTER]
+
+
+def asset_path(name, tag, root=ROOT):
+    """Where the build left a release file; the stable-name starter is the versioned one."""
+    if name == "rpi-thesis.cls":
+        return root / name
+    return root / "dist" / (f"rpi-thesis-starter-{tag}.zip" if name == LATEST_STARTER else name)
 
 
 def sha256(data):
@@ -231,7 +244,7 @@ def release_title(tag):
 
 def notes_text(cfg, version=RELEASE_VERSION, root=ROOT):
     tag = "v" + version
-    starter, overleaf, _ = asset_names(tag)
+    starter, overleaf, *_ = asset_names(tag)
     text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     match = re.search(rf"^### {re.escape(version)},.*?\n(.*?)(?=^##|\Z)", text, re.S | re.M)
     if not match:
@@ -242,7 +255,9 @@ def notes_text(cfg, version=RELEASE_VERSION, root=ROOT):
         f"**Guide:** {cfg.site}\n\n"
         f"**Downloads:** `{starter}` (thesis files, offline guide, cheat sheet), `{overleaf}` "
         "(thesis files only, for Overleaf), and `rpi-thesis.cls` (the class alone, to update "
-        "an existing thesis). The RPI seal is a separate download from RPI.\n\n")
+        f"an existing thesis). `{LATEST_STARTER}` is the same starter under a name that stays "
+        f"the same, so {cfg.repo}/releases/latest/download/{LATEST_STARTER} is always the newest. "
+        "The RPI seal is a separate download from RPI.\n\n")
     return header + match[1].strip()
 
 
@@ -268,7 +283,7 @@ def main(argv=None):
             raise ReleaseError("GITHUB_SHA is not set (this command runs in GitHub Actions)")
         files = {}
         for name in asset_names(tag):
-            path = ROOT / name if name == "rpi-thesis.cls" else ROOT / "dist" / name
+            path = asset_path(name, tag)
             if not path.is_file():
                 raise ReleaseError(f"{path.relative_to(ROOT)} is missing; the build job makes it")
             files[name] = path.read_bytes()

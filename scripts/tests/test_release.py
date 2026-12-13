@@ -21,7 +21,7 @@ CFG = Config("https://github.com/owner/toolkit", "https://owner.example.io/toolk
 OLD, NEW = "1" * 40, "2" * 40
 TAG = "v0.6.0"
 FILES = {f"rpi-thesis-starter-{TAG}.zip": b"starter", f"rpi-thesis-overleaf-{TAG}.zip": b"overleaf",
-         "rpi-thesis.cls": b"class"}
+         "rpi-thesis.cls": b"class", "rpi-thesis-starter.zip": b"starter"}
 
 
 def digest(data):
@@ -165,11 +165,23 @@ class Publish(unittest.TestCase):
                             notes_text="notes", log=self.logs.append, sleep=lambda s: None)
 
 
+class LatestStarter(unittest.TestCase):
+    def test_every_release_has_the_starter_under_a_stable_name(self):
+        # .../releases/latest/download/rpi-thesis-starter.zip (docs/prompts/set-up.txt) needs it.
+        self.assertIn("rpi-thesis-starter.zip", release.asset_names(TAG))
+        self.assertEqual(release.asset_path("rpi-thesis-starter.zip", TAG, Path("/r")),
+                         Path(f"/r/dist/rpi-thesis-starter-{TAG}.zip"))
+        self.assertEqual(release.asset_path("rpi-thesis.cls", TAG, Path("/r")), Path("/r/rpi-thesis.cls"))
+        prompt = (release.ROOT / "docs/prompts/set-up.txt").read_text(encoding="utf-8")
+        self.assertIn(release.Config.load().repo + "/releases/latest/download/rpi-thesis-starter.zip", prompt)
+
+
 class Notes(unittest.TestCase):
     def test_notes_use_site_json_address_and_changelog_entry(self):
         notes = release.notes_text(release.Config.load())
         self.assertIn(release.Config.load().site, notes)
         self.assertIn(f"rpi-thesis-starter-v{release.RELEASE_VERSION}.zip", notes)
+        self.assertIn("/releases/latest/download/rpi-thesis-starter.zip", notes)
 
 
 if __name__ == "__main__":
