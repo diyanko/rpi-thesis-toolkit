@@ -1294,7 +1294,8 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .guide-content dfn { font-style: normal; font-weight: 700; }
 
 /* Checklists ("- [ ]" in Markdown): a hand-drawn box you can tick while you
-   read. Nothing is saved; the ticks clear when you leave the page. The box
+   read. progress.js keeps the ticks in this browser only (without it they
+   clear when you leave the page). The box
    sits on the first line and wrapped lines align with the text. */
 .guide-content ul.task-list { list-style: none; padding-left: 0; }
 .guide-content .task-list li { margin: 0.55em 0; }
@@ -1317,6 +1318,11 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .task-list input:checked { background-color: var(--sage-wash); border-color: var(--sage); background-image: var(--tick); }
 .task-list input:focus-visible { outline-offset: 2px; }
 .task-list { --tick: var(--checkmark); }
+.task-memory { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--muted); }
+.text-button { padding: 0; font: inherit; color: var(--link); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.text-button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+/* A stop whose checklist is all ticked (progress.js): its number becomes a tick. */
+.journey-strip a.is-done .journey-num { color: transparent; background: var(--sage-wash) var(--checkmark) no-repeat center / 70%; border-color: var(--sage); }
 
 /* Pictures and diagrams: centered, never wider than the column. An italic
    paragraph right after a picture ("*In words:* …") reads as its caption. */

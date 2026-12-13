@@ -90,6 +90,10 @@ your tab prevents repeated clicks from being counted again. No visitor ID,
 IP address, referrer, page address, or raw click record is stored by the counter.
 Cloudflare still handles network requests under its
 [privacy policy](https://www.cloudflare.com/privacypolicy/).
+Ticks in the guide's checklists, and your light or dark choice, are kept in
+your own browser's storage and never sent anywhere; each checklist has a
+Clear link.
+
 These counts estimate download sessions, not people, successful installations,
 or actual thesis use. Direct GitHub downloads and automated file checks do
 not use this counter. Browser automation and local previews are excluded;

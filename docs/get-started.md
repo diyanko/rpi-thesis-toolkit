@@ -12,6 +12,13 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 </div>
 
+Your progress:
+
+- [ ] [Get the files](#step-2-get-the-files)
+- [ ] [Install LaTeX and VS Code, or open Overleaf](#step-3a-on-your-computer)
+- [ ] [See your first PDF](#step-4-check-your-first-pdf)
+- [ ] [Put your name on it](#step-5-make-it-yours)
+
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
