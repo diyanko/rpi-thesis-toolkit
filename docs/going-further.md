@@ -142,13 +142,6 @@ shows it.
 - **References that keep themselves current.** Zotero with Better BibTeX
   can [rewrite `references.bib`](citations.md#set-it-and-forget-it) whenever your library
   changes.
-- **History and backups.** Your usual backup, or Git, keeps every version
-  ([back up your work](#back-up-your-work)).
-- **AI assistants and other tools.** An assistant that edits files can work
-  in the folder, guided by the starter's `AGENTS.md`
-  ([AI for technical help](#use-ai-for-technical-help)).
-- **Beyond the thesis.** The same LaTeX makes papers, slides, posters, and
-  reports ([slides and posters](#make-slides)).
 
 ## Back up your work
 
