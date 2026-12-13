@@ -147,5 +147,22 @@ class EditorSettings(unittest.TestCase):
         for tool in settings["latex-workshop.latex.tools"]:
             self.assertNotIn("-halt-on-error", tool["args"])
 
+class TemplateRepository(unittest.TestCase):
+    """The Codespaces template: the ZIP's thesis files, its own README, no guide or PDFs."""
+    def test_files(self):
+        import tempfile
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as folder:
+            package.package_template(folder)
+            out = Path(folder)
+            names = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+            self.assertEqual(names, set(package.FILES) | set(package.STARTER_FILES) | {".gitignore", "README.md"})
+            self.assertEqual((out / "rpi-thesis.cls").read_bytes(), (root / "rpi-thesis.cls").read_bytes())
+            readme = (out / "README.md").read_text(encoding="utf-8")
+            self.assertIn("Open in a codespace", readme)
+            self.assertIn("private", readme)
+            self.assertNotIn("START-HERE", readme)
+
+
 if __name__ == "__main__":
     unittest.main()

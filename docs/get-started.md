@@ -352,24 +352,21 @@ how it went through the [help and feedback form](troubleshooting.md#ask-for-help
 
 <details id="use-github-codespaces"><summary>Optional: GitHub Codespaces, VS Code with LaTeX already installed, in your browser</summary>
 
-No installing: it suits a
-Chromebook or a shared computer. Your files live in a **private** GitHub
-repository, and GitHub's free plan includes a monthly allowance of hours
-([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)).
+No installing: it suits a Chromebook or a shared computer. You need a free
+GitHub account. GitHub's free plan includes monthly Codespaces hours
+([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)),
+and students get more with the free
+[GitHub Student Developer Pack](https://education.github.com/pack).
 
-1. Put the starter's files, including the `.devcontainer` and `.vscode`
-   folders, in a [private repository](going-further.md#use-a-private-github-repository).
-   On macOS, press Cmd+Shift+. in Finder to show them.
-2. On the repository's page, choose **Code → Codespaces → Create codespace on
-   main**. The first start takes several minutes.
-3. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
+1. [Open the thesis starter in Codespaces](https://github.com/codespaces/new?template_repository=diyanko/rpi-thesis-starter)
+   and choose **Create new codespace**. The first start takes several minutes.
+2. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
    To add the seal later, drag it into the `assets` folder.
-4. **Send your work to GitHub** each time you stop: **Source Control** →
+3. **Keep your work** before you stop: **Source Control** → **Publish
+   Branch** → a **private** repository. After that, send each change with
    **Commit** → **Sync Changes**. GitHub deletes a codespace left unused for
    some weeks, with anything not sent
    ([automatic deletion](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)).
-
-<!-- TODO(verify): the starter's .devcontainer/devcontainer.json (texlive/texlive:latest with LaTeX Workshop) is valid JSON but has not been started in a real codespace; check the first start, the compile, and the seal upload before release. -->
 
 </details>
 
