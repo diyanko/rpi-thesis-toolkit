@@ -626,9 +626,8 @@ every chapter, appendix, and front-matter title.
 
 ## Not yet covered
 
-Publication-based theses need a tested example and are on the
-[roadmap](project/maintenance.md#roadmap-and-not-yet-covered); until then,
-try the usual packages and check the PDF against the manual. Want to help?
+Publication-based theses need a tested example and are not covered yet;
+until then, try the usual packages and check the PDF against the manual. Want to help?
 See [how to contribute](../CONTRIBUTING.md).
 
 The PDF is not validated as tagged or PDF/UA accessible. Use descriptive

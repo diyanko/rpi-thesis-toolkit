@@ -117,6 +117,10 @@ def load():
     return parse((ROOT / SOURCE).read_text(encoding="utf-8"))
 
 
+SHEETS = {"FC": "OGE's Thesis/Dissertation Formatting Checklist",
+          "CS": "OGE's Common Citation Styles sheets"}
+
+
 def cite(keys, rules, link):
     """Linked citations for several rules; a piece such as 'FC' is shown once."""
     shown, groups = set(), []  # [section, pieces]; rules from one section share a link
@@ -132,7 +136,10 @@ def cite(keys, rules, link):
         text = re.sub(r"\b(pp?\.|Table) (?=\d)", lambda m: m[1] + "\u00a0", text)
         text = re.sub(r"(\S) (?=pp?\.\u00a0)", "\\1\u00a0", text)       # "§2.1 p. 16" is one piece
         return re.sub(r"(?<=\d)-(?=\d)", "\u2011", text)                 # "pp. 27-29" does not break at the dash
-    return "; ".join(f"[{tight('; '.join(pieces))}]({link}#{section})" for section, pieces in groups)
+    # The two checklist sheets are named by letters, which a reader may not know.
+    def named(text):
+        return re.sub(r"\b(FC|CS)\b", lambda m: f'<abbr title="{SHEETS[m[1]]}">{m[1]}</abbr>', text)
+    return "; ".join(f"[{named(tight('; '.join(pieces)))}]({link}#{section})" for section, pieces in groups)
 
 
 def amount(points):

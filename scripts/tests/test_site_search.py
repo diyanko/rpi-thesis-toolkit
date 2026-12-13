@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate, validate_search
+from site_checks import PAGE_BUDGET, PageLinks, SearchSections, page_weight, validate, validate_search
 from build_site import FORM_PREFILL, MONO_RULE, Site, css_without_comments, keep_short_code, prefilled, write_llms
 from types import SimpleNamespace
 
@@ -175,6 +175,17 @@ class CodeBreaks(unittest.TestCase):
                          '<code class="keep-path"><span class="nowrap">separate</span>-<wbr>'
                          '<span class="nowrap">citation</span>-<wbr><span class="nowrap">brackets</span></code>')
 
+
+
+class SearchText(unittest.TestCase):
+    def test_hidden_frames_and_card_titles_stay_out_of_their_own_entries(self):
+        body = ('<h2 id="step-1">Step 1</h2><p>Pick a route.</p>'
+                '<div class="loop" aria-hidden="true"><div><span>Pause</span></div><span>Play</span></div>'
+                '<ul><li class="help-card"><h3>On your computer</h3><p>Install TeX.</p></li></ul>'
+                '<h2 id="step-2">Step 2</h2><p>Get the files.</p>')
+        entries = SearchSections(body, "guide/a.html", "A").entries
+        self.assertEqual([e["title"] for e in entries], ["Step 1", "Step 2"])
+        self.assertEqual(entries[0]["text"], "Pick a route. On your computer Install TeX.")
 
 
 class ServedFiles(unittest.TestCase):

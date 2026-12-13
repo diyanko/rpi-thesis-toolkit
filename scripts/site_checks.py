@@ -114,9 +114,11 @@ class SearchSections(HTMLParser):
         self.words = []
 
     def handle_starttag(self, tag, attrs):
-        # Picture-viewer controls ("View larger", the dialog's Close and hint) are not section text.
-        if tag in {"script", "style", "svg", "dialog"} or (tag == "a" and dict(attrs).get("data-viewer")):
-            self.skip += 1
+        # Picture-viewer controls ("View larger", the dialog's Close and hint) are not section text,
+        # nor is what screen readers skip (an animation's frames).
+        if (tag in {"script", "style", "svg", "dialog"} or (tag == "a" and dict(attrs).get("data-viewer"))
+                or dict(attrs).get("aria-hidden") == "true" or (self.skip and tag == self.skipped[-1])):
+            self.skip += 1   # a tag like the skipped one, nested inside it, closes before it does
             self.skipped.append(tag)
         if self.skip:
             return
@@ -126,6 +128,8 @@ class SearchSections(HTMLParser):
             self.anchor, self.label = dict(attrs).get("id", ""), ""
         elif tag == "summary" and self.details:
             self.summary = []
+        elif re.fullmatch(r"h[1-6]", tag) and not dict(attrs).get("id"):
+            self.words.append(" ")   # a card's title: no destination of its own, so its text stays in the section
         elif re.fullmatch(r"h[1-6]", tag):
             self.flush()
             self.level, self.heading = int(tag[1]), []
@@ -144,7 +148,7 @@ class SearchSections(HTMLParser):
         elif not self.skip and tag == "details" and self.details:
             self.flush()
             self.anchor, self.label, self.parents = self.details.pop()
-        elif not self.skip and re.fullmatch(r"h[1-6]", tag):
+        elif not self.skip and re.fullmatch(r"h[1-6]", tag) and self.level:
             self.label = " ".join("".join(self.heading).split())
             self.parents[self.level] = self.label
             self.level = 0
