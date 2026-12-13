@@ -21,10 +21,10 @@ Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
 
 ## If you advise students
 
-- **What it is:** a free LaTeX starter for RPI master's theses and doctoral
-  dissertations, a plain-language guide, and a few browser tools. It is
-  unofficial and community-made: RPI and OGE did not make it, and OGE has
-  not reviewed it.
+- **What it is:** a free LaTeX thesis starter for RPI master's theses and
+  doctoral dissertations, built rule by rule from OGE's manual and
+  checklists, with a plain-language guide and browser tools. Unofficial:
+  not made or reviewed by RPI or OGE.
 - **What students get:** a thesis that compiles from the first day, on
   Overleaf or their own computer, with the title page, contents, page
   numbers, and references laid out by one shared class file. They write
@@ -34,9 +34,8 @@ Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
   [what still needs a human look](#what-still-needs-a-human-look).
 - **Privacy:** the tools run in the browser; nothing a student pastes or
   chooses is uploaded.
-- **To recommend it:** share the website,
-  <https://diyanko.github.io/rpi-thesis-toolkit/>. It always points to the
-  current version.
+- **To recommend it:** share the website; it always has the current
+  version. {{share-site}}
 
 ## What the class sets
 

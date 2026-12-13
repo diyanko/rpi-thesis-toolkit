@@ -312,6 +312,17 @@ function details(win, doc, add) {
       note("cards in one row differ in height by " + Math.round(Math.max(...heights) - Math.min(...heights)) + " px (shorten " + describe(tall[0]) + ")");
     }
   }
+  // Two boxes in a row keep one gap (site.css: --space-block), except a run of
+  // folded parts, which joins into one box.
+  const BOX = "details:not(.page-toc), .note, .tip, .important, .warning, .caution, .code-block, figure, .table-wrap, ul.action-rows";
+  const gaps = new Set();
+  doc.querySelectorAll(".guide-content > *").forEach((el) => {
+    const next = el.nextElementSibling;
+    if (!next || !el.matches(BOX) || !next.matches(BOX) || (el.matches("details") && next.matches("details"))) return;
+    if (!shown(el, win.getComputedStyle(el)) || !shown(next, win.getComputedStyle(next))) return;
+    gaps.add(Math.round(next.getBoundingClientRect().top - el.getBoundingClientRect().bottom));
+  });
+  if (gaps.size > 1) note("boxes in a row have uneven gaps: " + Array.from(gaps).sort((a, b) => a - b).join(", ") + " px");
   const extra = found.filter((m) => m === null).length;
   for (const m of found.filter(Boolean)) add(m);
   if (extra) add("... and " + extra + " more detail problem(s)");

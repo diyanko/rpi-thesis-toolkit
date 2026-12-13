@@ -564,6 +564,14 @@ def share_link(url):
     return escape(url), escape(mail)
 
 
+def share_button(url):
+    """A small "Copy the website link" button (share.js); without JavaScript an e-mail link."""
+    link, mail = share_link(url)
+    return (f'<span class="share-inline"><a class="button button-secondary button-small" href="{mail}" '
+            f'data-share="{link}" data-icon="link">Copy the website link</a>'
+            f'<span class="share-status" role="status"></span></span>')
+
+
 def phone_note(body, text, url):
     """Put the "On a phone?" note under the page title (shown on touch phones only)."""
     link, mail = share_link(url)
@@ -886,6 +894,12 @@ class Site:
                 f"{source} has no '## {heading}' section; "
                 "the footer Ask for help link opens the top of that page."
             )
+
+    def share_button(self):
+        """{{share-site}}: the copy button online; the plain address offline, where
+        a copied file: address would be no use to anyone else."""
+        url = (self.site_url or "https://diyanko.github.io/rpi-thesis-toolkit") + "/"
+        return f"<{url}>" if self.offline or not self.site_url else share_button(url)
 
     @staticmethod
     def relative(here, target):
@@ -1388,6 +1402,8 @@ class Site:
             if source == "docs/troubleshooting.md":
                 text = self.known_problems(text, source)
             text = text.replace("{{manual-checked}}", manual_checked())
+            # {{share-site}}: a button that copies (or, on phones, shares) the website's address.
+            text = text.replace("{{share-site}}", self.share_button())
             # {{rule:id}}, {{cite:id}} and {{measure:id}} name a row of the requirements map (scripts/rules.py).
             text, problems, _ = rules.expand(text, source)
             self.errors.extend(problems)
@@ -1569,6 +1585,8 @@ class Site:
             if stop:
                 values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
                                      for entry in stops]
+        if kind == "guide" and "data-share=" in body:
+            values["share_url"] = True   # loads share.js
         if kind == "guide" and stem in PHONE_NOTE and self.site_url and not self.offline:
             # Visitors from a poster's QR code: send this page to the computer they will use.
             values["share_url"] = True   # loads share.js

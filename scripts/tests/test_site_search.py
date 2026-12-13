@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, page_weight, validate, validate_search
-from build_site import FORM_PREFILL, MONO_RULE, Site, css_without_comments, keep_short_code, prefilled, write_llms
+from build_site import FORM_PREFILL, MONO_RULE, Site, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
 
 
@@ -275,6 +275,21 @@ class ServedFiles(unittest.TestCase):
             self.assertIn("first answer", " ".join(validate(Path(folder))[0]))
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + prefilled(form, "feedback") + '">Send a note</a></p>')
             self.assertNotIn("first answer", " ".join(validate(Path(folder))[0]))
+
+
+class ShareSite(unittest.TestCase):
+    def test_copy_button_online_plain_address_offline(self):
+        button = share_button("https://example.org/toolkit/")
+        self.assertIn('data-share="https://example.org/toolkit/"', button)
+        self.assertIn('href="mailto:', button)   # without JavaScript, an e-mail link
+        self.assertIn('class="share-status" role="status"', button)
+        site = Site.__new__(Site)
+        site.site_url, site.offline = "https://example.org/toolkit", False
+        self.assertIn("data-share=", site.share_button())
+        site.offline = True
+        self.assertEqual(site.share_button(), "<https://example.org/toolkit/>")
+        page = (Path(__file__).resolve().parents[2] / "docs/reviewer-checklist.md").read_text(encoding="utf-8")
+        self.assertIn("{{share-site}}", page)
 
 
 if __name__ == "__main__":
