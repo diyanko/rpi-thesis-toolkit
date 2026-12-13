@@ -1148,6 +1148,17 @@ KNOWN_PROBLEMS = [
         "guide": ("going-further", "choose-a-compile-engine", "Choose a compile engine"),
     },
     {
+        "id": "old-ieee-style", "section": "tools-and-installs",
+        "pattern": "IEEE citation style is", "when": "built",
+        "message": "Your TeX Live's IEEE citation style is older than 2023",
+        "means": "Your LaTeX installation dates from 2023 or earlier, as Linux distributions'"
+                 " packages often do (Ubuntu 24.04 ships TeX Live 2023), so web"
+                 " pages in the reference list print without the \"Accessed:\" date OGE expects.",
+        "fix": "Install the current TeX Live from tug.org, or compile on Overleaf, then compile"
+               " again and check a web page's entry in the reference list.",
+        "guide": ("get-started", "linux-steps", "If you use Linux"),
+    },
+    {
         "id": "math-font", "section": "layout-and-the-pdf",
         "pattern": "STIX Two Math font not found", "when": "built",
         "message": "STIX Two Math font not found",
