@@ -43,6 +43,7 @@ class Measurement(unittest.TestCase):
           script.dataset.site=location.origin+'/site/';
           script.dataset.repository='https://github.com/diyanko/rpi-thesis-toolkit';
           script.dataset.counter=location.origin+'/event';
+          script.dataset.release='0.12.11';
           script.textContent={json.dumps(source)}; document.body.appendChild(script);
           document.addEventListener('click',e=>e.preventDefault(),{{once:true}});'''
         self.browser.evaluate(setup)
@@ -62,7 +63,7 @@ class Measurement(unittest.TestCase):
         self.click()
         sent = self.browser.evaluate('sent')
         self.assertEqual(len(sent), 1)
-        self.assertEqual(json.loads(sent[0]['options']['body']), {'asset': 'starter'})
+        self.assertEqual(json.loads(sent[0]['options']['body']), {'asset': 'starter', 'version': '0.3.0'})
         self.assertEqual(sent[0]['options']['credentials'], 'omit')
         self.assertEqual(sent[0]['options']['referrerPolicy'], 'no-referrer')
         self.assertTrue(sent[0]['options']['keepalive'])
@@ -76,18 +77,19 @@ class Measurement(unittest.TestCase):
                 self.assertIn('off', self.browser.evaluate("document.querySelector('[data-measurement-status]').textContent"))
 
     def test_categories_and_unrelated_links(self):
-        for path, category in [
-            ('https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.3.0%2Frpi-thesis-overleaf-v0.3.0.zip', 'overleaf'),
-            ('/site/downloads/rpi-thesis.cls', 'class'),
-            ('/site/downloads/rpi-thesis-cheatsheet.pdf', 'cheatsheet'),
-            ('https://github.com/other/project/releases/download/v1/file.zip', None),
+        for path, category, version in [
+            ('https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.3.0%2Frpi-thesis-overleaf-v0.3.0.zip', 'overleaf', '0.3.0'),
+            ('https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.9/rpi-thesis.cls', 'class', '0.12.9'),
+            ('/site/downloads/rpi-thesis.cls', 'class', '0.12.11'),
+            ('/site/downloads/rpi-thesis-cheatsheet.pdf', 'cheatsheet', '0.12.11'),
+            ('https://github.com/other/project/releases/download/v1/file.zip', None, None),
         ]:
-            with self.subTest(category=category):
+            with self.subTest(category=category, path=path):
                 self.fixture()
                 self.browser.evaluate("document.querySelector('#download').href=" + json.dumps(path))
                 self.click()
-                sent = self.browser.evaluate('sent')
-                self.assertEqual([json.loads(event['options']['body'])['asset'] for event in sent], [] if category is None else [category])
+                sent = [json.loads(event['options']['body']) for event in self.browser.evaluate('sent')]
+                self.assertEqual(sent, [] if category is None else [{'asset': category, 'version': version}])
 
     def test_exclusion_changed_after_page_load(self):
         self.fixture()
@@ -100,20 +102,24 @@ class Measurement(unittest.TestCase):
         result = self.browser.evaluate('''(async()=>{''' + source + '''
           var writes=[]; var db={prepare(sql){return {bind(...args){writes.push(args);return this},async run(){},async all(){return {results:[]}}}}};
           async function send(body,origin='https://diyanko.github.io') {var request=new Request('https://counter.example/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); return (await counter.fetch({url:request.url,method:request.method,body:request.body,headers:{get(name){return name==='Origin'?origin:request.headers.get(name)}}},{COUNTS:db})).status;}
-          var statuses=[await send({asset:'starter'}),await send({asset:'starter',url:'private'}),await send({asset:'unknown'}),await send({asset:'starter'},'https://other.example'),await send({asset:'x'.repeat(100)})];
+          var statuses=[await send({asset:'starter'}),await send({asset:'starter',url:'private'}),await send({asset:'unknown'}),await send({asset:'starter'},'https://other.example'),await send({asset:'x'.repeat(100)}),
+            await send({asset:'class',version:'0.12.11'}),await send({asset:'class',version:'latest'}),await send({asset:'class',version:12}),await send({asset:'class',version:'0.12.11',page:'home'})];
           var counts=await counter.fetch(new Request('https://counter.example/counts'),{COUNTS:db});
           return {statuses,writes,counts:await counts.json()};})()''')
-        self.assertEqual(result['statuses'], [204, 400, 400, 403, 400])
-        self.assertEqual(len(result['writes']), 1)
+        self.assertEqual(result['statuses'], [204, 400, 400, 403, 400, 204, 400, 400, 400])
+        self.assertEqual(len(result['writes']), 2)
         self.assertRegex(result['writes'][0][0], r'^\d{4}-\d{2}-\d{2}$')
-        self.assertEqual(result['writes'][0][1], 'starter')
+        self.assertEqual(result['writes'][0][1:], ['starter', ''])
+        self.assertEqual(result['writes'][1][1:], ['class', '0.12.11'])
         self.assertEqual(result['counts']['days'], [])
-        sql = re.search(r'"(INSERT INTO daily_downloads[^"\n]+)"', source).group(1)
+        sql = re.search(r'"(INSERT INTO downloads[^"\n]+)"', source).group(1)
         with sqlite3.connect(':memory:') as db:
             db.executescript((ROOT / 'services/download-counter/schema.sql').read_text())
-            for _ in range(2):
-                db.execute(sql, ('2026-10-24', 'starter'))
-            self.assertEqual(db.execute('SELECT total FROM daily_downloads').fetchone(), (2,))
+            for version in ('0.12.11', '0.12.11', ''):
+                db.execute(sql, ('2026-10-24', 'starter', version))
+            self.assertEqual(db.execute('SELECT version, total FROM downloads ORDER BY version').fetchall(), [('', 1), ('0.12.11', 2)])
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute(sql, ('2026-10-24', 'starter', 'latest'))
 
 
 if __name__ == '__main__':

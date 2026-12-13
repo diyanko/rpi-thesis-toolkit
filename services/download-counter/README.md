@@ -3,10 +3,11 @@
 Maintainer service for the website's optional download-session counts.
 It is not shipped in the student ZIP or downloaded thesis files.
 
-The browser sends only `{"asset":"starter"}` (or `overleaf`, `class`,
-`cheatsheet`) on the first trusted download click in a tab session.
+The browser sends only `{"asset":"starter","version":"0.12.11"}` (asset
+`starter`, `overleaf`, `class` or `cheatsheet`, and the release the file
+belongs to) on the first trusted download click in a tab session.
 A tab-local yes/no flag suppresses repeats. Nothing identifying a visitor is
-sent in the body. The Worker stores UTC day, asset type, and an atomic total.
+sent in the body. The Worker stores UTC day, asset type, version, and an atomic total.
 IP addresses, referrers, request headers and raw events are not stored in D1.
 Cloudflare necessarily receives network metadata as the hosting provider.
 
@@ -34,6 +35,19 @@ Cloudflare Web Analytics provides coarse geographic and traffic reports;
 this counter deliberately stores no location. Treat both as estimates, not
 verified users. The application and thesis files have no telemetry.
 
+## Add versions to a running counter
+
+Do these in order, so no click is lost:
+
+1. In the D1 console, run `schema.sql` again. It adds the `downloads` table
+   (with a version) and leaves `daily_downloads`, the earlier totals, as it is.
+2. Replace the Worker's source with the new `worker.js` and deploy. It
+   accepts clicks with or without a version.
+3. Then merge the website change that sends the version.
+
+`python3 scripts/downloads.py` shows the totals by version beside GitHub's
+own download counts.
+
 ## Check and recover
 
 The focused browser tests are `python3 scripts/tests/test_measurement.py`.
@@ -46,4 +60,5 @@ If the service fails or reaches a platform limit, downloads still use their
 original destinations. Remove `download_counter_url` to disable events.
 Export D1's aggregate table before replacing or removing the database.
 The public `/counts` response permits five minutes of caching and shows the
-latest 1,464 day/category rows; D1 retains older totals for manual exports.
+latest 2,928 day/category/version rows and the earlier totals without a
+version; D1 retains older totals for manual exports.

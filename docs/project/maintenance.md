@@ -200,9 +200,11 @@ writes the ZIPs to `dist/`.
   Worker `/event` endpoint. `services/download-counter/worker.js` and
   `schema.sql` are the source; deploy them in the existing Cloudflare account
   with a D1 binding `COUNTS` and Workers request logs disabled. No packages
-  or build step are needed. Only a fixed download type is sent, once per tab
-  session; storage contains UTC day, type and an atomic total. `/counts`
-  returns the latest 1,464 day/category rows; export D1 for longer
+  or build step are needed. Only a fixed download type and its release
+  version are sent, once per tab session; storage contains UTC day, type,
+  version and an atomic total. `/counts`
+  returns the latest 2,928 day/category/version rows (and the totals from
+  before versions were counted); export D1 for longer
   history. No request headers, IPs, identifiers, referrers or raw events are
   written to D1. Cloudflare still processes network metadata as the host.
   Direct downloads bypass this counter. Origin and payload checks reject
@@ -221,6 +223,9 @@ writes the ZIPs to `dist/`.
   (the class and cheat sheet) have no GitHub release-asset counter. Do not
   change a working download route just to count it. See GitHub's
   [release asset API](https://docs.github.com/en/rest/releases/assets).
+  `python3 scripts/downloads.py` puts both side by side by version: all
+  GitHub downloads of each release file, the share that started on the
+  website, and the rest (the Releases page, other links, scripts, CI).
 - **JavaScript is optional.** The scripts in `site/` (`copy.js`, `viewer.js`,
   `theme.js`, `dates.js`, `os-first.js`, `share.js`, `tools-highlight.js`,
   `search.js` with its index and `search-engine.js`, and each tool's folder) are enhancements;

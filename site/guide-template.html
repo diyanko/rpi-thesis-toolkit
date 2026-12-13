@@ -62,7 +62,7 @@ $if(share_url)$
 <script src="${root}share.js" defer></script>
 $endif$
 $if(measurement)$
-<script src="${root}measurement.js" defer data-site="$measurement_site$" data-repository="$measurement_repo$" data-token="$analytics_token$" data-counter="$counter_url$"></script>
+<script src="${root}measurement.js" defer data-site="$measurement_site$" data-repository="$measurement_repo$" data-token="$analytics_token$" data-counter="$counter_url$" data-release="$release_version$"></script>
 $endif$
 </head>
 <body class="page-$kind$$if(tool)$ page-tool$endif$$if(wide)$ page-wide$endif$" id="top">

@@ -62,8 +62,9 @@ Search Console measures the site's appearance in Google Search; its ownership
 verification tag adds no visitor-tracking script.
 
 An optional counter records the first download or Open in Overleaf click in
-one browser tab session. It sends only a fixed download type to Cloudflare;
-the database stores a daily total for each type. A temporary yes/no flag in
+one browser tab session. It sends only a fixed download type and the toolkit
+version of that file (such as 0.12.11) to Cloudflare; the database stores a
+daily total for each type and version. A temporary yes/no flag in
 your tab prevents repeated clicks from being counted again. No visitor ID,
 IP address, referrer, page address, or raw click record is stored by the counter.
 Cloudflare still handles network requests under its
