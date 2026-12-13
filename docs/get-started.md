@@ -68,7 +68,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 | **Your files** | On your machine | On Overleaf's servers |
 | **History** | Any backup you use, or Git | Free plan: the last 24 hours |
 | **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
-| **References** | Zotero or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
+| **References** | Zotero (recommended) or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
 | **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
 | **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 Jun 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
 
