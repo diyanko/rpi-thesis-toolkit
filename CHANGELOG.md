@@ -1,14 +1,11 @@
 # Change log
 
-What changed, newest first, grouped by the middle number of the version
-(0.12, 0.11, and so on). Every version before 1.0 is a beta: settings, files,
-and pages may still change. Each version starts with **Changes your PDF?**: **Yes** means
-updating `rpi-thesis.cls` may change how your thesis looks, so recompile and
-compare every page; **No** means only the guide, website, scripts, or
-examples changed. Before updating, read
-[update your thesis](docs/update-your-thesis.md).
-Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
-[Check your PDF](docs/check-pdf.md) names it too.
+What changed in each version, newest first. Versions before 1.0 are betas:
+settings, files, and pages may still change. A version that **changes your
+PDF** says where: after updating `rpi-thesis.cls`, recompile and compare
+those pages. Before updating, read
+[update your thesis](docs/update-your-thesis.md); your version is on the
+`\ProvidesClass` line of `rpi-thesis.cls`.
 
 ## 0.12 (beta)
 
