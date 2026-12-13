@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Publish the GitHub pre-release from a push to main (.github/workflows/build.yml).
+"""Publish the GitHub release from a push to main (.github/workflows/build.yml).
 Stdlib only.
 
     python3 scripts/release.py notes
         Print the release notes for the version in scripts/build_site.py.
 
     python3 scripts/release.py publish
-        No tag v<version> yet: create it at GITHUB_SHA with a pre-release
+        No tag v<version> yet: create it at GITHUB_SHA with a release titled
+        "v<version> (beta)" (before 1.0), marked Latest,
         holding dist/'s two ZIPs (built and tested earlier in the same run)
         and rpi-thesis.cls. Tag at this commit (a re-run): upload only the
         missing files; files already there must match by sha256. Tag at another
@@ -175,9 +176,9 @@ def publish(net, cfg, gh, *, tag, sha, files, notes_text, log=print, sleep=time.
         notes = Path(folder) / "notes.md"
         notes.write_text(notes_text, encoding="utf-8")
         if release is None:
-            log(f"Creating tag and pre-release {tag} at {sha[:12]} with {', '.join(files)}")
-            gh(["release", "create", tag, "--repo", cfg.slug, "--target", sha, "--prerelease",
-                "--title", tag, "--notes-file", str(notes), *[str(p) for p in paths.values()]])
+            log(f"Creating tag and release {tag} at {sha[:12]} with {', '.join(files)}")
+            gh(["release", "create", tag, "--repo", cfg.slug, "--target", sha, "--latest",
+                "--title", release_title(tag), "--notes-file", str(notes), *[str(p) for p in paths.values()]])
             # GitHub's API can take a few seconds to list a release it just made.
             for wait in (0, 2, 4, 8, 16):
                 sleep(wait)
@@ -208,7 +209,7 @@ def publish(net, cfg, gh, *, tag, sha, files, notes_text, log=print, sleep=time.
             gh(["release", "upload", tag, "--repo", cfg.slug, *[str(paths[n]) for n in missing]])
         if release.get("draft"):
             log(f"Publishing draft {tag}")
-            gh(["release", "edit", tag, "--repo", cfg.slug, "--draft=false", "--prerelease"])
+            gh(["release", "edit", tag, "--repo", cfg.slug, "--draft=false", "--latest"])
     final = find_release(net, cfg, tag)
     if final is None or final.get("draft"):
         raise ReleaseError(f"release {tag} is still not published")
@@ -220,6 +221,12 @@ def publish(net, cfg, gh, *, tag, sha, files, notes_text, log=print, sleep=time.
             raise ReleaseError(f"release {tag}: {name} on GitHub is missing or differs from the built file")
     log(f"OK: release {tag} at {sha[:12]} has {', '.join(wanted)} with matching sha256")
     return True
+
+
+def release_title(tag):
+    """'v0.12.11 (beta)' before 1.0, plain 'v1.0.0' after: the name students see on GitHub.
+    Releases are never marked pre-release; the newest is GitHub's Latest."""
+    return tag + " (beta)" if tag.startswith("v0.") else tag
 
 
 def notes_text(cfg, version=RELEASE_VERSION, root=ROOT):

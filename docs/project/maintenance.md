@@ -115,8 +115,9 @@ change log says what changed.
   (**Changes your PDF? Yes**). Before 1.0.0, breaking changes also bump `Y`.
 - `X` (major): from 1.0.0, a breaking change to settings or commands.
 - Versions below 1.0.0 are the beta, and 1.0.0 leaves it. Say "beta" in
-  every student-facing place; tags are plain `vX.Y.Z` (never `-beta`), and
-  GitHub shows its own "Pre-release" badge on them.
+  every student-facing place. Tags are plain `vX.Y.Z` (never `-beta`); the
+  GitHub release is titled `vX.Y.Z (beta)`, is not marked pre-release, and
+  the newest is GitHub's **Latest**.
 - `CHANGELOG.md` groups versions by `X.Y`: a `## 0.12 (beta)` heading, one
   sentence on the group, then `### 0.12.11, 8 Dec 2026` per version, each
   with its **Changes your PDF?** line. Write under `## Unreleased` at the
@@ -268,7 +269,7 @@ destinations are rewritten, and a broken or unfindable link stops the build.
 - **`build.yml`**: on every pull request, `build` (verify full in the
   pinned TeX Live container) and `browser` (unit tests in Chrome) run in
   parallel. On a push to `main`, after both pass, `release` creates the tag
-  and pre-release when the version is new, then `deploy` publishes the
+  and release when the version is new, then `deploy` publishes the
   website and waits until the live `build.txt` names this commit. Run
   workflow on `main` redeploys.
 - **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu
@@ -312,7 +313,7 @@ CI pins its tools so a build does not change by itself.
   must increase, and it checks every source before writing.
 - **On `main`**, `scripts/release.py publish` does nothing when the tag
   `v<version>` already exists at another commit. Otherwise it creates the tag
-  at this commit and the GitHub pre-release with both ZIPs built and tested
+  at this commit and the GitHub release with both ZIPs built and tested
   earlier in the same run and `rpi-thesis.cls`; a re-run uploads only missing
   files, and files already there must match by sha256. The website deploys
   only after this job succeeds, so it never links a missing release.
