@@ -66,8 +66,8 @@ NAV = [
     ("Submit", [("submission", "Submitting")]),
     # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
-                 ("convert-to-latex", "Convert to LaTeX"), ("check-references", "Check your references"),
-                 ("explain-my-error", "Explain my error"), ("check-pdf", "Check your PDF")]),
+                 ("convert-to-latex", "Convert to LaTeX"), ("explain-my-error", "Explain my error"),
+                 ("check-references", "Check your references"), ("check-pdf", "Check your PDF")]),
     ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
@@ -794,6 +794,7 @@ class Site:
         self.errors, self.warnings = [], []
         self.previews = {}       # name -> {width, height, page}, from previews.make()
         self.sample_pdf = ""     # previews/sample-thesis.pdf when this build has it
+        self.markdown = {}       # guide/NAME.md -> a plain copy of the page, for AI assistants (online only)
         self.cheatsheet = ""     # where the cheat sheet PDF is, relative to the site root
         self.edition = edition()
         self.meta = {}           # output page -> (title, description), checked after the build
@@ -1333,6 +1334,31 @@ class Site:
                       r'\1Coming next\2<p class="release-meta">Guide and website changes are already live;'
                       r' changes to the starter files arrive with the next download.</p>', body)
 
+    def markdown_copy(self, text, source, here):
+        """A guide page as plain Markdown for AI assistants: a fraction of the
+        HTML's tokens, no menus or scripts. The tools' widgets and maintainer
+        comments are left out; links to other guide pages stay relative (to
+        their .md copies), the rest point at the website."""
+        text = re.sub(r"(?s)<!--.*?-->\n?", "", text)
+        text = re.sub(r'(?m)^<div class="tool\b.*\n?', "", text)
+        def link(m):
+            target, _, anchor = m[2].partition("#")
+            if not target or re.match(r"[a-z]+:", target):
+                return m[0]
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
+            output = self.pages.get(resolved)
+            if not output:
+                return m[0]
+            if output.startswith("guide/") and resolved.startswith("docs/") and resolved.count("/") == 1:
+                address = posixpath.basename(output)[:-len(".html")] + ".md"
+            else:
+                address = self.url + "/" + output
+            return f"{m[1]}{address}{'#' + anchor if anchor else ''}"
+        text = re.sub(r"(\]\()([^)\s]+)", link, text)
+        text = re.sub(r'(href=")([^"]+)', link, text)
+        page = self.url + "/" + here
+        return f"<!-- {page} as Markdown. Generated; edit {source} instead. -->\n\n" + text.lstrip()
+
     def render(self, source):
         here = self.pages[source]
         if source == "site/index.html":
@@ -1359,6 +1385,8 @@ class Site:
                 if f'<time datetime="{reviewed}"' not in text:
                     self.errors.append(f"{source}: the <time> in the note at the top must say {reviewed}, "
                                        "last_reviewed in docs/project/sources.json.")
+            if kind == "guide" and self.url:
+                self.markdown[here[:-len(".html")] + ".md"] = self.markdown_copy(text, source, here)
             body = pandoc(["--from=gfm", "--to=html5", "--wrap=none", "--syntax-highlighting=none"], text)
             if self.form_url:
                 body = re.sub(r'(<a\b[^>]*\bdata-form\b[^>]*\bhref=")[^"]*(")|(<a\b[^>]*\bhref=")[^"]*("[^>]*\bdata-form\b)',
@@ -1557,6 +1585,8 @@ class Site:
             values.update(og_image=self.url + "/og-image.png", og_image_alt=escape(OG_ALT))
         if self.url and kind != "notfound":
             values["canonical"] = self.url + "/" + ("" if here == "index.html" else here)
+        if here[:-len(".html")] + ".md" in self.markdown:
+            values["markdown"] = posixpath.basename(here[:-len(".html")] + ".md")
         if self.repo:
             values["repo_url"] = self.repo
             values["edit_url"] = f"{self.repo}/edit/main/{source}"
@@ -1760,13 +1790,17 @@ def write_llms(site, destination):
               "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
               " for input and explains the first error and other problems with file and line.",
               f"- Comments from OGE: {guide}submission.html#what-oge-commonly-flags",
+              "- Each guide page also has a plain Markdown copy (same address, .md instead of .html):"
+              " the same text in far fewer tokens.",
               "- The rules for editing a student's thesis are below; the starter ships them as AGENTS.md.",
               "", "## Current pages", ""]
     for page, (title, description) in site.meta.items():
         if page in LLMS_SKIP:
             continue
         address = site.url + "/" + ("" if page == "index.html" else page)
-        lines.append(f"- [{unescape(title)}]({address}): {unescape(description)}")
+        plain = page[:-len(".html")] + ".md"
+        more = f" Plain Markdown: {site.url}/{plain}" if plain in site.markdown else ""
+        lines.append(f"- [{unescape(title)}]({address}): {unescape(description)}{more}")
     if site.repo:
         lines += ["", "## Source and history", "",
                   f"- [Markdown guide sources]({site.repo}/tree/main/docs): Current editable guide.",
@@ -2077,6 +2111,8 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         source_path(source)
         (destination / output).parent.mkdir(parents=True, exist_ok=True)
         (destination / output).write_text(site.render(source), encoding="utf-8")
+    for output, text in site.markdown.items():
+        (destination / output).write_text(text, encoding="utf-8")
     if not offline:
         for old, new in MOVED.items():
             (destination / f"guide/{old}.html").write_text(moved_page(new), encoding="utf-8")

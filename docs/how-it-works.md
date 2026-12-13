@@ -357,6 +357,8 @@ citation ([citations](citations.md#step-2-collect-and-cite-sources-with-zotero))
 
 ## Want to learn more LaTeX?
 
+[learnlatex.org](https://www.learnlatex.org/) teaches the basics in short
+lessons, each with an example you can run in the browser.
 [Overleaf Learn](https://www.overleaf.com/learn) has friendly tutorials on
 almost every topic, whichever editor you use. [CTAN](https://ctan.org/) holds
 every package and its manual, including [biblatex](https://ctan.org/pkg/biblatex).

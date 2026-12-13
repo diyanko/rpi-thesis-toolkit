@@ -18,6 +18,9 @@ $endif$
 $if(notfound)$
 <meta name="robots" content="noindex">
 $endif$
+$if(markdown)$
+<link rel="alternate" type="text/markdown" href="$markdown$">
+$endif$
 $if(canonical)$
 <link rel="canonical" href="$canonical$">
 <meta property="og:url" content="$canonical$">
