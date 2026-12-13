@@ -594,7 +594,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--btn-shadow); }
 .button:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: var(--sketch); }
 .button-secondary { background: var(--card); color: var(--ink); border-color: var(--btn-edge-2); }
-.button-secondary:is(:hover, :focus-visible) { background: var(--paper); }
+.button-secondary:is(:hover, :focus-visible) { background: var(--butter-wash); }   /* a warm wash: never the page color */
 .button > span { display: inline; }
 .button svg {
   width: 20px; height: 20px; flex: none;
@@ -681,7 +681,24 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* The change log (website copy): each release's PDF answer as a tag, its links under the heading. */
 .release-meta { margin: -0.3rem 0 0.9rem; font-size: var(--text-md); color: var(--ink-soft); }
 .release-meta .sep { margin: 0 0.6em; }
-.guide-content h2 > .tag { margin-left: 0.25em; vertical-align: 0.3em; }   /* "0.12 beta": versions grouped by the middle number */
+.guide-content h2:has(> .tag) { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-3); }   /* "0.12 beta": centered on the number */
+/* One short list: version and links on one line, a quiet PDF line, then up
+   to three bullets clamped to two lines; "All N changes" swaps in the whole list. */
+.release-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); margin-top: var(--space-5); }
+.release-head h3 { margin: 0; }
+.release-head .release-meta { margin: 0; min-width: 0; max-width: 100%; }
+.release-pdf-no { margin: 2px 0 var(--space-2); font-size: var(--text-sm); color: var(--muted); }
+.release-pdf-no strong { color: var(--sage); }
+.release-list { margin: var(--space-2) 0 0; }
+.release-preview > li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0.25em 0; }
+.release-preview > li::marker { content: none; }
+.release-preview { list-style: none; padding-left: 0; }
+.release-preview > li { position: relative; padding-left: 1.2em; }
+.release-preview > li::before { content: ""; position: absolute; left: 0.3em; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.release-preview:has(+ .release-more[open]) { display: none; }
+.guide-content details.release-more { margin: 2px 0 0; padding: 0; background: none; border: 0; box-shadow: none; }   /* a quiet text toggle, not a box */
+.guide-content details.release-more > summary { display: inline-flex; min-height: 0; padding: 2px 0; font-size: var(--text-sm); font-weight: 700; color: var(--link); background: none; }
+.guide-content details.release-more[open] > summary { margin-bottom: 0; }
 /* "Changes your PDF?": the answer as a hand-drawn stamp, then what it means.
    Colors from the callouts: No sage, Yes terra, Some plum, the first version blue. */
 .release-pdf {
@@ -983,7 +1000,8 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .button-quiet:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .button-small { min-height: var(--control-h-sm); padding: 5px 14px; font-size: var(--text-md); gap: 8px; box-shadow: var(--lift-btn); }
 .button-small svg { width: 18px; height: 18px; }
-.share-status { font-weight: 700; font-size: var(--text-md); color: var(--sage); }
+.share-status { display: inline-flex; align-items: center; min-height: var(--control-h-sm); margin-left: var(--space-3); vertical-align: middle; font-weight: 700; font-size: var(--text-md); color: var(--sage); }   /* "Link copied": beside its button, centered on it */
+.share-inline { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: var(--space-2); margin-top: var(--space-2); }
 .share-status:empty { display: none; }
 @media (max-width: 600px) {   /* phones: one card per row, and the stacked journey drawing */
   .side-cards { grid-template-columns: minmax(0, 1fr); }
