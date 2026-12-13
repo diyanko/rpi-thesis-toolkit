@@ -489,9 +489,9 @@ strong { font-weight: 700; }
 .handout .back .fb + .fine { margin-top: 10pt; }
 
 /* ---------- 13. System card: US letter, single-sided ---------------------
-   A poster on paper and a page to share online: the website's own drawings
-   (the home page's equation and five stops, the Toolbox thumbnails, the
-   community drawing), with spare height shared out between the blocks. */
+   A poster on paper and a page to share online: the home page's drawing,
+   what the starter does for you, the tools with the website's doodle icons,
+   and three steps to start, with spare height shared out between blocks. */
 .sc .page { padding: 0.4in 0.5in 0.36in; gap: 0; }
 .tag-sage { color: var(--sage); background: var(--sage-wash); border-color: color-mix(in srgb, var(--sage) 40%, transparent); }
 .sc-title { display: flex; align-items: baseline; gap: 12pt; margin-top: 10pt; flex-wrap: wrap; }
@@ -499,21 +499,26 @@ strong { font-weight: 700; }
 .sc-title .hand { font-size: 13.5pt; }
 .sc .lead { margin-top: 6pt; font-size: 12pt; line-height: 1.42; }
 .sc-hero, .sc-sec, .sc-grid { margin: auto 0 0; padding-top: 8pt; }
-.sc-hero img { display: block; width: 76%; height: auto; margin: 0 auto; }
+.sc-hero img { display: block; width: 86%; height: auto; margin: 0 auto; }
 .sc h2 { font-size: 13pt; margin-bottom: 4pt; }
 .sc h2 .hand { font-size: 10.5pt; font-weight: 400; margin-left: 6pt; }
-/* The stops: the home page's road, with one column of words under each ring. */
-.sc-journey { width: 92%; margin: 0 auto; }
-.sc-journey img { display: block; width: 100%; height: auto; }
-.sc-stops { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8pt; margin-top: -2pt; counter-reset: stop; }
-.sc-stops li { text-align: center; }
-.sc-stops strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 12pt; }
-.sc-stops span { display: block; font-size: 9.4pt; line-height: 1.3; color: var(--ink-soft); }
-/* The tools: each with its Toolbox thumbnail. */
-.sc-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10pt; margin-top: 2pt; }
-.sc-tools img { display: block; width: 100%; height: auto; margin-bottom: 4pt; }
-.sc-tools strong { display: block; font-size: 9.8pt; line-height: 1.2; margin-bottom: 1pt; }
-.sc-tools p { font-size: 9.4pt; line-height: 1.3; color: var(--ink-soft); }
+.sc-promise { display: inline-block; margin-top: 8pt; padding: 3pt 10pt; font-family: var(--font-display); font-weight: 600; font-size: 13pt; background: var(--butter-wash); border-radius: var(--sketch); }
+/* Done for you: what the starter handles, in two columns of checks. */
+.sc-done { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 20pt; margin-top: 4pt; }
+.sc-done li { display: flex; gap: 7pt; align-items: flex-start; }
+.sc-done p { font-size: 10.5pt; line-height: 1.34; color: var(--ink-soft); }
+.sc-done strong { color: var(--ink); }
+/* The tools: the website's doodle icons, as on its task cards. */
+.sc-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10pt; margin-top: 4pt; }
+.sc-tools li { display: flex; flex-direction: column; align-items: flex-start; gap: 4pt; }
+.sc-icon { width: 30pt; height: 30pt; overflow: visible; }
+.sc-tools strong { display: block; font-size: 10.2pt; line-height: 1.2; margin-bottom: 1pt; }
+.sc-tools p { font-size: 9.6pt; line-height: 1.3; color: var(--ink-soft); }
+/* Three steps to start. */
+.sc-steps { counter-reset: step; display: grid; gap: 5pt; margin-top: 2pt; }
+.sc-steps li { counter-increment: step; position: relative; padding-left: 20pt; font-size: 10.5pt; line-height: 1.34; color: var(--ink-soft); }
+.sc-steps li strong { color: var(--ink); }
+.sc-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 14pt; height: 14pt; border-radius: 50%; background: var(--butter-wash); border: 1pt solid var(--ink); font-size: 8.5pt; font-weight: 700; color: var(--ink); display: grid; place-items: center; }
 /* Two boxes: what it is built on, and how to help. */
 .sc-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 16pt; align-items: stretch; }
 .sc-box { padding: 9pt 11pt 9pt 12pt; display: flex; flex-direction: column; }
