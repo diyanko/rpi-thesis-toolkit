@@ -399,6 +399,18 @@ class Page(unittest.TestCase):
                                   "1 line too wide", "1 loosely spaced line"])
         self.assertEqual(found["notes"][0]["items"][0]["text"], "smith2099")
 
+    def test_an_older_class_version_gets_a_note(self):
+        log = "Document Class: rpi-thesis 2026/10/16 v0.7.1 RPI community thesis starter\n"
+        explain = lambda current: self.browser.evaluate(
+            f"ExplainCore.explain({json.dumps(log)}, {self.problems}, {json.dumps(current)})")["notes"]
+        notes = explain("0.12.11")
+        self.assertEqual([n["kind"] for n in notes], ["version"])
+        self.assertIn("v0.7.1; the newest is v0.12.11", notes[0]["title"])
+        self.assertEqual(notes[0]["problem"]["id"], "class-version")
+        self.assertEqual(explain("0.7.1"), [])
+        self.assertEqual(explain(""), [])
+        self.assertEqual(self.explain(log)["notes"], [])
+
     def test_missing_characters_are_named_once(self):
         found = self.explain(LOGS["lualatex-missing-character"])
         self.assertEqual(found["problem"]["id"], "missing-character")

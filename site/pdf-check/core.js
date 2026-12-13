@@ -1466,13 +1466,21 @@
     var current = options.current || "";
     var older = version && current && compare(version[2], current) < 0;
     var newer = version && current && compare(version[2], current) > 0;
+    // Versions whose change notes say they may change the PDF (CHANGELOG.md,
+    // read by build_site.py); null when the page does not list them.
+    var since = older && options.changes ? options.changes.filter(function (v) {
+      return compare(v, version[2]) > 0 && compare(v, current) <= 0;
+    }).sort(compare).reverse() : null;
     found.push({
       id: "version", title: "Toolkit version in the PDF", info: true, update: true,
       state: !version ? "info" : older ? "check" : "ok",
       summary: !version
         ? (creator ? "Made with \"" + creator.slice(0, 80) + "\", not the toolkit class, so there is no version to compare." : "The PDF names no creator, so there is no version to compare.")
         : "Made with rpi-thesis v" + version[2] + " (" + version[1] + ")" +
-          (older ? "; this guide offers v" + current + ". Read its change notes before you submit."
+          (older ? "; this guide offers v" + current + "." + (!since ? " Read its change notes before you submit."
+              : since.length ? " The change notes say " + (since.length === 1 ? "v" + since[0] + " changes" : since.length + " of the versions since yours change") +
+                " how the PDF can look" + (since.length > 1 ? " (v" + since.join(", v") + ")" : "") + ": read " + (since.length === 1 ? "its" : "their") + " notes before you update, then compare every page."
+              : " The change notes say none of the versions since yours changes the PDF.")
             : newer ? "; newer than v" + current + ", the version this guide offers."
             : current ? ", the version this guide offers." : "."),
       pages: []

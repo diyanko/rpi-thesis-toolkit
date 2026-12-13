@@ -2,7 +2,7 @@
 // or log, without any page or window code, so scripts/tests/test_explain.py
 // can run it in a headless browser. site/explain/ui.js shows the result.
 //
-//   explain(text, problems) -> {error, problem, notes}
+//   explain(text, problems, current) -> {error, problem, notes}
 //       error: the first real error, or null:
 //              {file, line, message, context, block, read, rest, guessed};
 //              file, line, context, read and rest may be "". read is the
@@ -18,6 +18,8 @@
 //              thing ("Compile again") have count 0 and no items. items (at
 //              most MAX, widest box first) are {text, file, line, problem};
 //              problem is the KNOWN_PROBLEMS entry with the fix, or null.
+//       current is the version the page offers (data-version); a log from
+//       an older class gets one more note.
 //       problems is the page's <script type="application/json"
 //       id="explain-problems"> block, parsed: KNOWN_PROBLEMS in
 //       scripts/build.py, the same table the build helper prints from.
@@ -201,7 +203,21 @@
     return notes;
   }
 
-  function explain(text, problems) {
+  // A whole log names the class version ("Document Class: rpi-thesis
+  // 2026/12/08 v0.12.11 ..."); with the version the page offers (current),
+  // an older one gets a note that points to Update your thesis.
+  function versionNote(lines, current) {
+    var found = /^Document Class: rpi-thesis \d{4}\/\d\d\/\d\d v(\d+\.\d+\.\d+)/m.exec(lines.join("\n"));
+    if (!found || !/^\d+\.\d+\.\d+$/.test(current || "")) return null;
+    var a = found[1].split(".").map(Number), b = current.split(".").map(Number);
+    for (var i = 0; i < 3 && a[i] === b[i]; i++);
+    if (i === 3 || a[i] > b[i]) return null;
+    return { kind: "version", title: "Made with rpi-thesis v" + found[1] + "; the newest is v" + current,
+             what: "Some messages are fixed in newer versions. If the fix above does not help, update rpi-thesis.cls.",
+             count: 0, items: [], problem: "class-version" };
+  }
+
+  function explain(text, problems, current) {
     var lines = unwrap(String(text || ""));
     var error = firstError(lines);
     var reading = files(lines);
@@ -230,6 +246,9 @@
       // A message the page already explains above needs no second mention.
       return !(problem && note.problem === problem.id && !note.items.length);
     });
+    // Last, so it never stands in for the problem the text is about.
+    var older = versionNote(lines, current);
+    if (older && !(problem && problem.id === older.problem)) notes.push(older);
     notes.forEach(function (note) {
       note.problem = byId[note.problem] || null;
       note.items.forEach(function (item) { if (item.problem) item.problem = byId[item.problem] || null; });
