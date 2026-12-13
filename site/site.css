@@ -678,53 +678,24 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
   border-radius: var(--pill);
 }
-/* The change log (website copy): each release's PDF answer as a tag, its links under the heading. */
+/* The change log (website copy): the newest version in full, then one plain
+   list per 0.x group, a row per version (its link, date, download, code
+   changes) and each change in a few words. "Changes your PDF" is a terra tag. */
 .release-meta { margin: -0.3rem 0 0.9rem; font-size: var(--text-md); color: var(--ink-soft); }
 .release-meta .sep { margin: 0 0.6em; }
 .guide-content h2:has(> .tag) { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-3); }   /* "0.12 beta": centered on the number */
-/* One short list: version and links on one line, a quiet PDF line, then up
-   to three bullets clamped to two lines; "All N changes" swaps in the whole list. */
-.release-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); margin-top: var(--space-5); }
-.release-head h3 { margin: 0; }
-.release-head .release-meta { margin: 0; min-width: 0; max-width: 100%; }
-.release-pdf-no { margin: 2px 0 var(--space-2); font-size: var(--text-sm); color: var(--muted); }
-.release-pdf-no strong { color: var(--sage); }
-.release-list { margin: var(--space-2) 0 0; }
-.release-preview > li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0.25em 0; }
-.release-preview > li::marker { content: none; }
-.release-preview { list-style: none; padding-left: 0; }
-.release-preview > li { position: relative; padding-left: 1.2em; }
-.release-preview > li::before { content: ""; position: absolute; left: 0.3em; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
-.release-preview:has(+ .release-more[open]) { display: none; }
-.guide-content details.release-more { margin: 2px 0 0; padding: 0; background: none; border: 0; box-shadow: none; }   /* a quiet text toggle, not a box */
-.guide-content details.release-more > summary { display: inline-flex; min-height: 0; padding: 2px 0; font-size: var(--text-sm); font-weight: 700; color: var(--link); background: none; }
-.guide-content details.release-more[open] > summary { margin-bottom: 0; }
-/* "Changes your PDF?": the answer as a hand-drawn stamp, then what it means.
-   Colors from the callouts: No sage, Yes terra, Some plum, the first version blue. */
-.release-pdf {
-  --c: var(--sage); --w: var(--sage-wash);
-  display: flex; align-items: center; gap: 16px;
-  margin: 0 0 1.2rem; padding: 12px 18px 12px 12px;
-  background: var(--w);
-  border: 1.5px solid color-mix(in srgb, var(--c) 40%, transparent);
-  border-radius: var(--sketch-callout);
-}
-.release-pdf-yes   { --c: var(--terra); --w: var(--terra-wash); }
-.release-pdf-some  { --c: var(--plum);  --w: var(--plum-wash); }
-.release-pdf-first { --c: var(--blue);  --w: var(--blue-wash); }
-.release-pdf p { margin: 0; }
-.release-pdf > div { min-width: 0; }
-@media (max-width: 480px) { .release-pdf { flex-wrap: wrap; } }   /* large text on a phone: the stamp above the words */
-.release-pdf-word {
-  flex: none; display: grid; place-items: center;
-  width: 4.2rem; height: 4.2rem;
-  font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); color: var(--c);
-  background: var(--card);
-  border: 2px solid var(--c); border-radius: var(--wobble);
-  transform: rotate(-4deg);
-}
-.release-pdf-q { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); color: var(--c); }
-.release-pdf code { background: var(--card); }
+.tag-pdf { --c: var(--terra); --w: var(--terra-wash); }
+.guide-content .release-index { list-style: none; padding-left: 0; }
+.release-index > li { margin: 0; padding: var(--space-3) 0 var(--space-2); border-top: 1px solid var(--line); scroll-margin-top: var(--space-6); }
+.release-index > li:target { --hl: color-mix(in srgb, var(--sage-wash) 60%, transparent); background: var(--hl); box-shadow: 0 0 0 var(--space-2) var(--hl); }   /* the version a link opened */
+.release-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); margin: 0; }
+.release-row .release-meta { margin: 0; font-size: var(--text-sm); }
+.release-v { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--ink); text-decoration: none; }
+.release-v:hover { text-decoration: underline; }
+.release-why { margin: var(--space-1) 0 0; font-size: var(--text-md); color: var(--ink-soft); }
+.guide-content .release-points { margin: var(--space-1) 0 0; list-style: disc; font-size: var(--text-md); }
+.release-pdf-mark { margin-left: 0.4em; white-space: nowrap; font-size: var(--text-sm); font-weight: 700; color: var(--terra); }
+.release-points > li { margin: 2px 0; }
 
 
 /* ---------- 6. Landing page --------------------------------------------- */

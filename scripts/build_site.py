@@ -335,6 +335,151 @@ def pdf_changing_versions():
     return found
 
 
+def change_summary(item):
+    """One change-log item in a few words for the version list: its bold label
+    ("**Setup in one double-click:** ..."); a label of up to three words
+    ("**VS Code:**") with the first clause after it; or, with no label, the
+    first clause."""
+    inner = re.sub(r"(?s)^<li>|</li>$", "", item.strip())
+    inner = re.sub(r"(?s)<ul\b.*", "", inner)            # nested lists are detail
+    def words(html):
+        text = " ".join(re.sub(r"<[^>]+>", "", html).split())
+        text = unescape(text)
+        return re.sub(r"\s*\([^()]*\)", "", text)         # parentheses are detail
+    def clause(text, least=20):
+        cut = re.search(r"[,;:.](\s|$)", text[least:])
+        text = text[: least + cut.start()] if cut else text.rstrip(".")
+        if len(text.split()) > 14:
+            text = " ".join(text.split()[:12]) + " …"
+        return text
+    label = re.match(r"(?s)<strong>(.*?)</strong>(.*)", inner)
+    if label:
+        name, rest = words(label[1]).strip(), words(label[2]).strip()
+        topic = name.endswith(":") or rest.startswith(":")
+        sentence = name.endswith(".")             # "**Easier starter files.** One line ..."
+        name, rest = name.rstrip(" .,;:"), rest.lstrip(" :")
+        if len(name.split()) <= 3 and rest and not sentence:   # a short label needs its first clause
+            return escape(f"{name}{':' if topic else ''} {clause(rest, max(0, 20 - len(name)))}")
+        return escape(name)
+    text = clause(words(inner).strip())
+    return escape(text[:1].upper() + text[1:])
+
+
+def changelog_page(body, repo=""):
+    """The change log on the website, kept short: the newest version in full at
+    the top, then under each 0.x group one plain list with a line per version
+    (its own link, date, download, code changes) and each change in a few
+    words. Versions that change the PDF get a tag and the reason; where a
+    version lists what changes the PDF apart from "Everything else", those
+    items say so in a few quiet words instead. CHANGELOG.md keeps every detail."""
+    versions = re.findall(r'<h3 id="[^"]*">(\d+\.\d+\.\d+),', body)
+    pdf_tag = '<span class="tag tag-pdf">Changes your PDF</span>'
+
+    def top_items(html):
+        """The top-level <li> elements of one <ul>...</ul> string."""
+        items, depth, begin = [], 0, None
+        for tag in re.finditer(r"</?(ul|li)\b[^>]*>", html):
+            closing, name = tag[0].startswith("</"), tag[1]
+            if name == "ul":
+                depth += -1 if closing else 1
+            elif depth == 1 and not closing:
+                begin = tag.start()
+            elif depth == 1 and closing:
+                items.append(html[begin:tag.end()])
+        return items
+
+    def top_lists(html):
+        """(start, end) of each top-level <ul> in a version's HTML."""
+        spans, depth, start = [], 0, 0
+        for tag in re.finditer(r"</?ul\b[^>]*>", html):
+            if not tag[0].startswith("</"):
+                if depth == 0:
+                    start = tag.start()
+                depth += 1
+            else:
+                depth -= 1
+                if depth == 0:
+                    spans.append((start, tag.end()))
+        return spans
+
+    def links(version, date):
+        parts = [escape(date)]
+        if repo:
+            parts.append(f'<a href="{repo}/releases/download/v{version}/rpi-thesis-starter-v{version}.zip">Download</a>')
+            later = versions.index(version) + 1
+            if later < len(versions):
+                parts.append(f'<a href="{repo}/compare/v{versions[later]}...v{version}">Code changes</a>')
+            else:
+                parts.append(f'<a href="{repo}/tree/v{version}">Code</a>')
+        return '<span class="sep" aria-hidden="true">·</span>'.join(parts)
+
+    def pdf_answer(html):
+        """("no" | "yes" | "some" | "first", the reason in words, or "")."""
+        found = re.search(r'(?s)<p><strong>Changes your PDF\?</strong> (.*?)</p>', html)
+        text = " ".join(re.sub(r"<(?!/?code)[^>]+>", "", found[1]).split()) if found else "No."
+        if re.match(r"No\b", text):
+            return "no", ""
+        if text.startswith("Not applicable"):
+            return "first", ""
+        kind = "yes" if re.match(r"Yes\b", text) else "some"
+        text = re.sub(r"^Yes[.,:]?\s*", "", text).rstrip(":")
+        return kind, text[:1].upper() + text[1:]
+
+    # Pandoc's sections: the intro, then each "## X.Y (beta)" group (or
+    # "## Unreleased") with its text and its "### X.Y.Z, date" versions.
+    groups = re.split(r'(?=<h2 id=")', body)
+    out, latest = [groups[0]], ""
+    for group in groups[1:]:
+        parts = re.split(r'(?=<h3 id=")', group)
+        head = parts[0]
+        if head.startswith('<h2 id="unreleased">'):
+            # Unreleased work: said plainly; "**Version:**" only steers scripts/bump.py.
+            head = re.sub(r'<p><strong>Version:</strong>[^<]*</p>\s*', "", head)
+            out.append(head.replace("Unreleased</h2>", "Coming next</h2>", 1)
+                       .replace("</h2>", '</h2><p class="release-meta">Guide and website changes are already live;'
+                                ' changes to the starter files arrive with the next download.</p>', 1)
+                       + "".join(parts[1:]))
+            continue
+        head = re.sub(r'<h2 id="[^"]*">(\d+)\.(\d+) \(beta\)</h2>',
+                      r'<h2 id="v\1-\2">\1.\2 <span class="tag">beta</span></h2>', head)
+        rows = []
+        for part in parts[1:]:
+            top = re.match(r'<h3 id="[^"]*">(\d+\.\d+\.\d+), ([^<]*)</h3>', part)
+            if not top:
+                rows.append(part)
+                continue
+            version, date = top[1], top[2].strip()
+            anchor = "v" + version.replace(".", "-")
+            kind, reason = pdf_answer(part)
+            spans = top_lists(part)
+            split = len(spans) > 1 and "Everything else does not change your PDF" in part
+            points = []
+            for n, (start, end) in enumerate(spans):
+                for item in top_items(part[start:end]):
+                    mark = ' <span class="release-pdf-mark">changes your PDF</span>' if split and n == 0 else ""
+                    points.append(f"<li>{change_summary(item)}{mark}</li>")
+            row = (f'<li id="{anchor}"><p class="release-row"><a class="release-v" href="#{anchor}">{version}</a>'
+                   f'<span class="release-meta">{links(version, date)}</span>'
+                   + (f" {pdf_tag}" if kind in ("yes", "some") else "") + "</p>")
+            if kind in ("yes", "some") and not split and reason:
+                row += f'<p class="release-why">{reason}</p>'
+            if points:
+                row += '<ul class="release-points">' + "".join(points) + "</ul>"
+            rows.append(row + "</li>")
+            if not latest:
+                # The newest version, in full, above the groups.
+                answer = (f"<p>{pdf_tag} {reason}</p>" if kind in ("yes", "some")
+                          else "<p>Does not change your PDF.</p>")
+                full = re.sub(r'(?s)<p><strong>Changes your PDF\?</strong>.*?</p>\s*', "", part[top.end():])
+                latest = (f'<h2 id="latest">Latest: {version}</h2>'
+                          f'<p class="release-meta">{links(version, date)}</p>{answer}{full}')
+        out.append(head + '<ul class="release-index" role="list">' + "".join(rows) + "</ul>\n")
+    # The newest version goes after the intro and any "Coming next".
+    at = 2 if len(out) > 1 and out[1].startswith('<h2 id="unreleased">') else 1
+    out.insert(at, latest)
+    return "".join(out)
+
+
 def last_updated(source):
     """A <time> for the last commit that changed `source`; '' without Git history."""
     day = last_commit(source)
@@ -1331,93 +1476,7 @@ class Site:
         return intro.sub(lambda _: note, body, count=1)
 
     def changelog_page(self, body):
-        """The change log on the website: each release's "Changes your PDF?" answer
-        as a tag students can scan, and under each heading its download and its
-        code changes on GitHub, for anyone who wants the detail."""
-        versions = re.findall(r'<h3 id="[^"]*">(\d+\.\d+\.\d+),', body)
-        def meta(match):
-            # The heading is just the version (patches often share a day); its
-            # date, download, and code changes go on the line under it.
-            version, date = match[1], match[2]
-            later = versions.index(version) + 1
-            links = [escape(date)]
-            if self.repo:
-                links.append(f'<a href="{self.repo}/releases/download/v{version}/rpi-thesis-starter-v{version}.zip">'
-                             'Download</a>')
-                if later < len(versions):
-                    links.append(f'<a href="{self.repo}/compare/v{versions[later]}...v{version}">Code changes</a>')
-                else:
-                    links.append(f'<a href="{self.repo}/tree/v{version}">Code</a>')
-            return (f'<div class="release-head"><h3 id="v{version.replace(".", "-")}">{version}</h3><p class="release-meta">'
-                    + '<span class="sep" aria-hidden="true">·</span>'.join(links) + '</p></div>')
-        body = re.sub(r'<h3 id="[^"]*">(\d+\.\d+\.\d+), ([^<]*)</h3>', meta, body)
-        # One short list: each version shows up to three quick bullets, each
-        # clamped to two lines (site.css); "All N changes" or "Read in full"
-        # opens the whole list in place of the preview.
-        def top_items(html):
-            """The top-level <li> elements of one <ul>...</ul> string."""
-            items, depth, begin = [], 0, None
-            for tag in re.finditer(r"</?(ul|li)\b[^>]*>", html):
-                closing, name = tag[0].startswith("</"), tag[1]
-                if name == "ul":
-                    depth += -1 if closing else 1
-                elif depth == 1 and not closing:
-                    begin = tag.start()
-                elif depth == 1 and closing:
-                    items.append(html[begin:tag.end()])
-            return items
-        chunks = re.split(r"(?=<h[23] )", body)
-        for i, chunk in enumerate(chunks):
-            if not chunk.lstrip().startswith('<div class="release-head">') and not chunk.startswith("<h3 "):
-                continue
-            # The version's last top-level list is its changes (a "Yes" answer
-            # may list the affected cases first; those stay in full).
-            depth, first, stop = 0, -1, None
-            for tag in re.finditer(r"</?ul\b[^>]*>", chunk):
-                if not tag[0].startswith("</"):
-                    if depth == 0:
-                        start_at = tag.start()
-                    depth += 1
-                else:
-                    depth -= 1
-                    if depth == 0:
-                        first, stop = start_at, tag.end()
-            if first < 0:
-                continue
-            items = top_items(chunk[first:stop])
-            html = '<ul class="release-list release-preview">' + "".join(items[:3]) + "</ul>"
-            long = any(len(re.sub(r"<[^>]+>", "", item)) > 170 for item in items[:3])
-            if len(items) > 3 or long:
-                label = f"All {len(items)} changes" if len(items) > 3 else "Read in full"
-                html += (f'<details class="release-more"><summary>{label}</summary>'
-                         '<ul class="release-list">' + "".join(items) + "</ul></details>")
-            chunks[i] = chunk[:first] + html + chunk[stop:]
-        body = "".join(chunks)
-        body = re.sub(r'<h2 id="[^"]*">(\d+)\.(\d+) \(beta\)</h2>',
-                      r'<h2 id="v\1-\2">\1.\2 <span class="tag">beta</span></h2>', body)
-        def answer(match):
-            text = match[1].strip()
-            if re.match(r"No\b", text):   # "No." alone, or "No visible change." kept as written
-                kind, word, rest = "no", "No", re.sub(r"^No(?:[.,:]\s*|\s*$)", "", text)
-                rest = rest or "Only the guide, the website, scripts, or examples changed; your thesis looks the same."
-            elif re.match(r"Yes\b", text):
-                kind, word, rest = "yes", "Yes", re.sub(r"^Yes[.,:]?\s*", "", text)
-            elif text.startswith("Not applicable"):
-                kind, word, rest = "first", "New", "The first version."
-            else:   # "Only if ...": some theses
-                kind, word, rest = "some", "Some", text
-            rest = rest[:1].upper() + rest[1:]
-            if kind == "no":   # most versions: one quiet line, so the ones that do change it stand out
-                return '<p class="release-pdf-no">Changes your PDF? <strong>No</strong></p>'
-            return (f'<div class="release-pdf release-pdf-{kind}"><p class="release-pdf-word" aria-hidden="true">{word}</p>'
-                    f'<div><p class="release-pdf-q">Changes your PDF?<span class="visually-hidden"> {word}.</span></p>'
-                    f'<p>{rest}</p></div></div>')
-        body = re.sub(r'<p><strong>Changes your PDF\?</strong> (?!<)(.*?)</p>', answer, body, flags=re.S)
-        # Unreleased work: say what it means; "**Version:**" only steers scripts/bump.py.
-        body = re.sub(r'<p><strong>Version:</strong>[^<]*</p>\s*', "", body)
-        return re.sub(r'(<h2 id="unreleased">)Unreleased(</h2>)',
-                      r'\1Coming next\2<p class="release-meta">Guide and website changes are already live;'
-                      r' changes to the starter files arrive with the next download.</p>', body)
+        return changelog_page(body, self.repo)
 
     def markdown_copy(self, text, source, here):
         """A guide page as plain Markdown for AI assistants: a fraction of the
