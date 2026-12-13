@@ -58,13 +58,13 @@ export const RULES = {
   nameRules: {
     ieee: {all: 6, first: 1, exact: true, max: 6, min: 1,
       rule: 'IEEE lists every author up to six, and only the first author then et al. when there are more (IEEE Reference Guide; OGE “Common STEM Citation Styles”).',
-      setting: 'Remove maxnames, maxbibnames, minnames, and minbibnames from the biblatex options in preamble.tex; the ieee style already follows this rule.'},
+      setting: 'Remove maxnames, maxbibnames, minnames, and minbibnames from your biblatex options (preamble.tex); the ieee style already follows this rule.'},
     'chem-acs': {all: 10, first: 10, exact: false, max: 15, min: 1,
       rule: 'OGE asks for the first 10 authors in ACS references, then et al. (“Common STEM Citation Styles”).',
-      setting: 'Add maxbibnames=10, minbibnames=10 to the biblatex options in preamble.tex.'},
+      setting: 'Use citation-style = acs in metadata.tex, which already lists 10 names, or add maxbibnames=10, minbibnames=10 to your own biblatex options.'},
     apa: {all: 20, first: 19, exact: true, max: 20, min: 19,
       rule: 'APA lists up to 20 authors; with more, the first 19, an ellipsis, and the last (OGE “Common Non-STEM Citation Styles”).',
-      setting: 'Remove maxnames, maxbibnames, minnames, and minbibnames from the biblatex options in preamble.tex; the apa style already follows this rule.'}
+      setting: 'Remove maxnames, maxbibnames, minnames, and minbibnames from your biblatex options (preamble.tex); the apa style already follows this rule.'}
   },
   // IEEE checks: IEEE Reference Guide (“IEEE Reference Style Guide for
   // Authors”), IEEE Publication Operations, V 3.28.2025, linked from the IEEE
@@ -539,9 +539,13 @@ export function sourceLine(text, line) {
   return {name: null, line};
 }
 
+// citation-style values whose biblatex style has another name, with the options
+// rpi-thesis.cls loads it with (\rpi@cite@acs).
+const CLASS_STYLES = {acs: ['chem-acs', 'maxbibnames=10,minbibnames=10']};
+
 // The style comes from the biblatex line in preamble.tex, else from
 // citation-style = ... in metadata.tex (or pasted with the preamble), else
-// the starter's numeric style when no preamble is given.
+// general numeric advice when neither is given.
 export function detectStyle(preamble = '', metadata = '') {
   const text = stripComments(preamble);
   const setting = /(?:^|[\s,{])citation-style\s*=\s*{?\s*([\w-]+)/i;
@@ -556,6 +560,7 @@ export function detectStyle(preamble = '', metadata = '') {
       style = /(?:^|,)\s*style\s*=\s*{?([\w-]+)/.exec(options)?.[1] || '';
     }
   }
+  if (!style && CLASS_STYLES[chosen]) options = CLASS_STYLES[chosen][1] + ',' + options;
   // Later options can change a package-level style or visibility choice.
   for (const m of text.matchAll(/\\ExecuteBibliographyOptions\s*{((?:[^{}]|{[^{}]*})*)}/g)) {
     options += ',' + m[1];
@@ -571,7 +576,7 @@ export function detectStyle(preamble = '', metadata = '') {
     }
   }
   const source = style ? 'preamble' : chosen ? 'metadata' : preamble.trim() ? 'preamble' : 'default';
-  style ||= chosen || (preamble.trim() ? '' : 'numeric');
+  style ||= CLASS_STYLES[chosen]?.[0] || chosen || (preamble.trim() ? '' : 'numeric');
   const profile = RULES.profiles.find(p => new RegExp(p.match).test(style));
   const disabled = RULES.visibilityFields.filter(field => values[field] === 'false');
   // The author-list options in force: preamble.tex, else the style's defaults.

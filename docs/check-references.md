@@ -25,8 +25,8 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 <textarea id="bibcheck-bib" data-bib rows="10" spellcheck="false" placeholder="@article{lamport1994,&#10;  author = {Leslie Lamport},&#10;  title  = {LaTeX: A Document Preparation System},&#10;  ...&#10;}"></textarea>
 <details><summary>Optional: add your style and citations</summary>
 <p>Choose these files above, or paste them here. preamble.tex or metadata.tex gives the citation style; any other .tex file counts as a chapter; main.bcf lists the citations of every chapter at once.</p>
-<label for="bibcheck-preamble">Contents of preamble.tex</label>
-<textarea id="bibcheck-preamble" data-preamble rows="4" spellcheck="false" placeholder="\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}"></textarea>
+<label for="bibcheck-preamble">Contents of metadata.tex or preamble.tex</label>
+<textarea id="bibcheck-preamble" data-preamble rows="4" spellcheck="false" placeholder="citation-style = ieee,"></textarea>
 <label for="bibcheck-tex">Chapter text</label>
 <textarea id="bibcheck-tex" data-tex rows="5" spellcheck="false" placeholder="As \textcite{lamport1994} shows, ..."></textarea>
 <label><input type="checkbox" data-unused> Also list entries not cited in the supplied files</label>
@@ -44,7 +44,7 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 <div class="tool-results tool-card" data-results></div>
 </div>
 
-<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use the checklist under Read the results (If the check does not run) with your .bib file or reference list and your PDF.</p>
+<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use <a href="#checklist-without-javascript">the same checks by hand</a> with your .bib file or reference list and your PDF.</p>
 
 <!-- bibcheck-interactive-end -->
 
@@ -278,8 +278,9 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
 <details id="styles-and-limits"><summary>Optional: the styles it knows, and its limits</summary>
 
-Without `preamble.tex` or `metadata.tex`, the page uses the starter's
-`numeric` style for field advice. A biblatex `style=` in `preamble.tex` comes
+Without `metadata.tex` or `preamble.tex`, the page gives general `numeric`
+advice; the starter's own style is `ieee`, so add `metadata.tex` for its
+checks. A biblatex `style=` in `preamble.tex` comes
 before `citation-style` in `metadata.tex`. It recognizes numeric,
 author–year, IEEE, APA, MLA, Chicago (including `biblatex-chicago`), and ACS
 setups from the [style examples](citations.md#change-the-citation-style).
