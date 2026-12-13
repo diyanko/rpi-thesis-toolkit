@@ -277,6 +277,9 @@ destinations are rewritten, and a broken or unfindable link stops the build.
   that change what a fresh install needs (the class, preamble, build files,
   figures, the citation style in `metadata.tex`), monthly, and on demand. It
   is not a required check.
+- **`codespace.yml`** starts `starter/.devcontainer` with the Dev Containers
+  CLI and compiles the starter in it: on changes to that folder, monthly
+  (the image is `texlive/texlive:latest`), and on demand.
 - **`health.yml`** runs monthly: external links (a failed one is tried once
   more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on
@@ -320,6 +323,14 @@ CI pins its tools so a build does not change by itself.
 - **A failed run** can be re-run from the Actions page. A published release
   never changes; fix forward with a new version.
 - The `github-pages` environment must allow `main` to deploy.
+- **Codespaces template.** The public template repository
+  [diyanko/rpi-thesis-starter](https://github.com/diyanko/rpi-thesis-starter)
+  holds the starter ZIP's thesis files with its own README
+  (`package.py --template`), so Get started can link one-click Codespaces.
+  After each release, the `release` job refreshes it with the deploy key in
+  the secret `STARTER_TEMPLATE_KEY` (a write deploy key on that repository);
+  without the secret it warns and skips. Never put anything but those files
+  there: students create codespaces and repositories from it.
 
 ## Public release readiness
 
