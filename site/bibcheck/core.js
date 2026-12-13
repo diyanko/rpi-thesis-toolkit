@@ -185,8 +185,9 @@ export const RULES = {
     sponsors: ['IEEE', 'ACM', 'SPIE', 'ISCA', 'IFAC', 'USENIX Association'],
     // Words that mark a book's publisher when no city is given.
     bookPublisher: '\\b(?:Press|Publishers?|Publishing|Wiley|Springer|Elsevier|Pearson|McGraw-Hill|Prentice[- ]Hall|Addison-Wesley|CRC|O[\'’]Reilly|Artech House|Cengage|Routledge|Academic)\\b',
-    // A conference paper's entry: "in Proc. ..." or a conference word after "in".
-    conferenceWords: '\\b(?:Proc\\.|Proceedings|Conf\\.|Conference|Symp\\.|Symposium|Workshop|Congress|Colloquium|Summit|Meeting)',
+    // A conference paper's entry: "in Proc. ..." or a conference word after
+    // "in", or the name of a proceedings that has none (NeurIPS, ACL Findings).
+    conferenceWords: '\\b(?:Proc\\.|Proceedings|Conf\\.|Conference|Symp\\.|Symposium|Workshop|Congress|Colloquium|Summit|Meeting|Advances in Neural Information Processing Systems|Findings of the Association for Computational Linguistics)',
     // Not a journal, conference paper, book, or web page: generic checks only.
     otherTypes: '\\b(?:Ph\\.\\s?D\\.|M\\.\\s?S\\.|dissertation|thesis|Tech\\.\\s*Rep\\.|technical report|white paper|patent|standard|datasheet)\\b',
     // Shown with every result: what a text check cannot see.

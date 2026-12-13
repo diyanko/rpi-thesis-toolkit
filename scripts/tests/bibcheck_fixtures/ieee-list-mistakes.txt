@@ -27,3 +27,7 @@ vol. 12, pp. 101–118, 2021.
 Available: https://example.org/water-quality
 [14] P. Novak, “Sparse coding for example signals,” in Proc. Int. Conf. Mach. Learn.,
 2021, pp. 1–9. [Online]. Available: arxiv.org/abs/2101.00001
+[15] L. Ortiz and M. Banerjee, “Robust kernels for example data,” in Advances in Neural
+Information Processing Systems, vol. 33, 2020, pp. 101–110.
+[16] R. Iyer and T. Moss, “Short prompts for example tasks,” in Findings of the Association
+for Computational Linguistics: EMNLP 2022, 2022, pp. 5–14.

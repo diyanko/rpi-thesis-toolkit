@@ -723,7 +723,7 @@ LIST_MISTAKES = {
     ('[9]', 'listRepeatNumber'), ('[9]', 'listUrlDoi'),
     ('[10]', 'listNumericDate'), ('[11]', 'listDoiCase'), ('[11]', 'listMonth'),
     ('[12]', 'listRepeat'), ('[12]', 'listEtAlDot'), ('[12]', 'listEtAlNames'), ('[12]', 'listJournal'), ('[12]', 'listNoMonth'),
-    ('[13]', 'listAccessWord'), ('[14]', 'listArxivNote'),
+    ('[13]', 'listAccessWord'), ('[14]', 'listArxivNote'), ('[15]', 'listConference'), ('[16]', 'listConference'),
 }
 # One clean IEEE journal article, as biblatex-ieee prints it.
 CLEAN = '[{n}] W. Chen and A. Patel, “Thin-film growth number {n} at low temperature,” IEEE Trans. Antennas Propag., vol. 69, no. 3, pp. 1201–1215, Mar. 2021. doi: 10.5555/tap.2021.{n}.'
@@ -805,7 +805,7 @@ class PastedList(unittest.TestCase):
 
     def test_summary_counts_and_checklist(self):
         report = self.report((FIXTURE_DIR / 'ieee-list-mistakes.txt').read_text())
-        self.assertEqual((report['flagged'], len(report['entries'])), (14, 14))
+        self.assertEqual((report['flagged'], len(report['entries'])), (16, 16))
         self.assertEqual(report['common'][0], {'many': 'journal names not abbreviated', 'count': 3})
         text = self.browser.evaluate('list.checklist(list.checkList(' + json.dumps((FIXTURE_DIR / 'ieee-list-mistakes.txt').read_text()) + '))')
         lines = text.splitlines()
