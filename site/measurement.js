@@ -46,25 +46,27 @@
   var endpoint = script.dataset.counter;
   if (!endpoint) return;
   var repository = new URL(script.dataset.repository);
+  var release = script.dataset.release || "";   // the version the website's own files belong to
   var releases = repository.pathname + "/releases/download/";
+  // What a link downloads, and which release: {asset, version}, or null.
   function asset(address, nested) {
     var link;
-    try { link = new URL(address, location.href); } catch (_) { return ""; }
+    try { link = new URL(address, location.href); } catch (_) { return null; }
     if (!nested && link.origin === "https://www.overleaf.com" && link.pathname === "/docs") {
       var source = asset(link.searchParams.get("snip_uri") || "", true);
-      return source === "overleaf" ? "overleaf" : "";
+      return source && source.asset === "overleaf" ? source : null;
     }
     if (link.origin === repository.origin && link.pathname.startsWith(releases)) {
       var name = link.pathname.slice(releases.length);
-      if (/^v[\d.]+\/rpi-thesis-starter-v[\d.]+\.zip$/.test(name)) return "starter";
-      if (/^v[\d.]+\/rpi-thesis-overleaf-v[\d.]+\.zip$/.test(name)) return "overleaf";
-      if (/^v[\d.]+\/rpi-thesis\.cls$/.test(name)) return "class";
+      var found = /^v(\d+\.\d+\.\d+)\/(rpi-thesis-starter-v[\d.]+\.zip|rpi-thesis-overleaf-v[\d.]+\.zip|rpi-thesis\.cls)$/.exec(name);
+      if (found) return { asset: /starter/.test(found[2]) ? "starter" : /overleaf/.test(found[2]) ? "overleaf" : "class", version: found[1] };
     }
     if (link.origin === site.origin) {
-      if (link.pathname === site.pathname + "downloads/rpi-thesis.cls") return "class";
-      if (link.pathname === site.pathname + "downloads/rpi-thesis-cheatsheet.pdf") return "cheatsheet";
+      var kind = link.pathname === site.pathname + "downloads/rpi-thesis.cls" ? "class"
+        : link.pathname === site.pathname + "downloads/rpi-thesis-cheatsheet.pdf" ? "cheatsheet" : "";
+      if (kind) return { asset: kind, version: release };
     }
-    return "";
+    return null;
   }
   function record(event) {
     if (!event.isTrusted || event.defaultPrevented || (event.type === "auxclick" && event.button !== 1)) return;
@@ -72,16 +74,18 @@
     if (!anchor) return;
     var kind = asset(anchor.href);
     if (!kind) return;
+    var body = /^\d+\.\d+\.\d+$/.test(kind.version || "") ? {asset: kind.asset, version: kind.version} : {asset: kind.asset};
     try {
       // Respect exclusions made in another open tab before recording a download.
       if (localStorage.getItem(preference) === "off") return;
       if (sessionStorage.getItem(counted)) return;
       sessionStorage.setItem(counted, "1");
     } catch (_) { return; } // No reliable session flag: skip rather than count every click.
-    // No credentials, referrer, page URL, session flag, or user-provided text is sent.
+    // Only the download type and its release are sent: no credentials, referrer,
+    // page URL, session flag, or user-provided text.
     try {
       fetch(endpoint, {method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({asset: kind}), credentials: "omit", referrerPolicy: "no-referrer", keepalive: true}).catch(function () {});
+        body: JSON.stringify(body), credentials: "omit", referrerPolicy: "no-referrer", keepalive: true}).catch(function () {});
     } catch (_) { /* Download links keep working even without measurement. */ }
   }
   document.addEventListener("click", record);

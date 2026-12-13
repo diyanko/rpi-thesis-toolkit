@@ -1557,6 +1557,7 @@ class Site:
             values["measurement_site"] = escape(self.url + "/", quote=True)
             values["measurement_repo"] = escape(self.repo, quote=True)
             values["counter_url"] = escape(self.counter, quote=True)
+            values["release_version"] = RELEASE_VERSION
             values["analytics_token"] = self.analytics
         if kind == "home" and self.google_verification:
             values["google_verification"] = escape(self.google_verification, quote=True)
