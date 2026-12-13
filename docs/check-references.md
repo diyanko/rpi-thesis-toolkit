@@ -8,7 +8,7 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 
 - **You'll:** paste or drop `references.bib` (and optionally `preamble.tex` or `metadata.tex`, and chapters or `main.bcf`), or paste the reference list from your PDF or Word document, and get each problem with its fix.
 - **Finds:** repeated keys, missing fields, names, dates, access dates, and, for IEEE, points from the IEEE Reference Guide that OGE checks.
-- **Then:** compile and look at the reference list in your PDF.
+- **Then:** compile and look at the reference list in your PDF. [Check your PDF](check-pdf.md) runs these checks too when you drop your whole thesis folder there.
 
 </div>
 
