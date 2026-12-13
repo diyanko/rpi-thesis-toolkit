@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
   <!-- Link-preview card (the picture shown when someone shares the site).
-       Source for site/og-image.png. After editing, re-render it at exactly
-       1200x630: open it in headless Chrome with a 1200x630 window and save a
-       screenshot as og-image.png.
+       Source for site/og-image.png. After editing, run
+       python3 scripts/drawings.py card to render it (1200 x 630).
        The mark at the top left is a copy of site/logo.svg. -->
   <style>
     @font-face { font-family: "Fraunces"; font-weight: 600; src: url("fonts/fraunces-600-latin.woff2") format("woff2"); }
