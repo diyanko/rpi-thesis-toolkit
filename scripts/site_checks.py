@@ -348,6 +348,14 @@ def validate(destination, beside=(), search=()):
             elif address.fragment and target.suffix == ".svg":
                 if unquote(address.fragment) not in ids_of(target):
                     errors.append(f"{name}: missing id: {reference}")
+    for copy in sorted(root.glob("guide/*.md")):   # plain copies for AI assistants: their links work too
+        prose = re.sub(r"(?s)```.*?```|`[^`\n]*`", "", copy.read_text(encoding="utf-8"))   # code shows links, it has none
+        for link in re.findall(r'\]\(([^)\s]+)\)|href="([^"]+)"', prose):
+            address = urlsplit(link[0] or link[1])
+            if address.scheme or address.netloc or not address.path:
+                continue
+            if not (copy.parent / unquote(address.path)).resolve().is_file():
+                errors.append(f"{copy.relative_to(root).as_posix()}: missing file: {link[0] or link[1]}")
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
         top, suffix = relative.parts[0], path.suffix.lower()

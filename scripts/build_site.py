@@ -1341,19 +1341,21 @@ class Site:
         comments are left out; links to other guide pages stay relative (to
         their .md copies), the rest point at the website."""
         text = re.sub(r"(?s)<!--.*?-->\n?", "", text)
-        text = re.sub(r'(?m)^<div class="tool\b.*\n?', "", text)
+        text = re.sub(r'(?m)^<(?:div class="tool\b|p class="[^"]*\btool-nojs\b).*\n?', "", text)
         def link(m):
             target, _, anchor = m[2].partition("#")
             if not target or re.match(r"[a-z]+:", target):
                 return m[0]
             resolved = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
-            output = self.pages.get(resolved)
-            if not output:
-                return m[0]
-            if output.startswith("guide/") and resolved.startswith("docs/") and resolved.count("/") == 1:
+            output = self.pages.get(resolved) or self.assets.get(resolved)
+            if output and resolved in self.pages and resolved.startswith("docs/") and resolved.count("/") == 1:
                 address = posixpath.basename(output)[:-len(".html")] + ".md"
-            else:
+            elif output:
                 address = self.url + "/" + output
+            elif self.repo and (ROOT / resolved).exists():
+                address = f"{self.repo}/blob/main/{resolved}"
+            else:
+                return m[0]
             return f"{m[1]}{address}{'#' + anchor if anchor else ''}"
         text = re.sub(r"(\]\()([^)\s]+)", link, text)
         text = re.sub(r'(href=")([^"]+)', link, text)
