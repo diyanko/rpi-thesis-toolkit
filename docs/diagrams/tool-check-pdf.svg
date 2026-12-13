@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" width="280" height="96" role="img" aria-labelledby="t d">
+  <title id="t">Check your PDF</title>
+  <desc id="d">Check your PDF: measures every page and lists what looks right and what to look at.</desc>
+  <style>
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --terra-w: #f6dfcd; --blue-w: #e0e6ef; }
+    @media (prefers-color-scheme: dark) {
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --blue: #a2c8fb; --terra-w: #3b2418; --blue-w: #1d2c43; }
+    }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .mut { stroke: var(--muted); }
+    .terra { stroke: var(--terra); }
+    .sage { stroke: var(--sage); }
+    .blue { stroke: var(--blue); }
+    .w-terra { fill: var(--terra-w); }
+    .w-blue { fill: var(--blue-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+  </style>
+  <rect class="card" x="30" y="6" width="64" height="84" rx="8"/><path class="ln thin" d="M30.9 5.8q30.8 1.5 63.5-.3-1.5 41.5.2 85-33.7.5-63.8-.2-1.2-42.2-1.4-85.1"/>
+  <rect class="w-blue" x="40" y="16" width="44" height="64"/>
+  <path class="ln thin mut" d="M46 26.4q17.1 0 31.9 0"/>
+  <path class="ln thin mut" d="M45.8 35.8q17-.5 31.9.3"/>
+  <path class="ln thin mut" d="M45.6 46.4q12.8-.6 26.3-.4"/>
+  <path class="ln thin mut" d="M45.9 56.4Q62.2 57 78 56"/>
+  <path class="ln thin blue" stroke-dasharray="3 3" d="M40 6V90M84 6V90"/>
+  <path class="ln terra" d="M124 48q14 0 28 0m-8.8-4.8L152 48l-8.8 4.8"/>
+  <rect class="card" x="160" y="10" width="114" height="76" rx="8"/><path class="ln thin" d="M160 9q56.8 0 113.2 1.5-.2 37.4 1.2 75.6-57.9 0-114.3.4-1.3-38.3-.5-76.9"/>
+  <path class="ln sage" d="M172 36l4 5 9-11"/>
+  <text class="b" x="192" y="41" style="font-size:12.5px">16 look right</text>
+  <circle class="w-terra" cx="178" cy="64" r="9"/><path class="ln thin terra" d="M178 59v6m0 3.5v.1"/>
+  <text class="b" x="192" y="69" style="font-size:12.5px">1 to look at</text>
+</svg>

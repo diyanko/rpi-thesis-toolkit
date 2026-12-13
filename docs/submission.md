@@ -25,6 +25,8 @@ description: The usual path from a finished thesis or dissertation draft to the 
 Dates change each term: **check the current OGE calendar**, and keep your
 advisor and committee informed.
 
+![The path to graduation, in seven stops: finish a draft and run the checks; request OGE's preliminary formatting review at least a week before your defense (not after it); defend, then make your committee's changes; complete signatures and paperwork from OGE's checklist; upload the final PDF to ProQuest; expect a few rounds of formatting revisions; graduate.](diagrams/path-to-graduation.svg)
+
 1. **Finish a complete draft** and work through the
    [final PDF checklist](#final-pdf-checklist). Check every attribution,
    quotation, and citation: OGE's review starts with an academic-integrity
