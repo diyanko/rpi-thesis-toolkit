@@ -147,5 +147,65 @@ class EditorSettings(unittest.TestCase):
         for tool in settings["latex-workshop.latex.tools"]:
             self.assertNotIn("-halt-on-error", tool["args"])
 
+class SetupScripts(unittest.TestCase):
+    """The double-click setup files: shipped at the top of the starter ZIP,
+    the Mac one executable, both installing the extension the starter recommends
+    and asking before every install."""
+    root = Path(__file__).resolve().parents[2]
+
+    def test_shipped_executable_and_consistent(self):
+        import json
+        import subprocess
+        mac = self.root / "starter/setup/set-up-mac.command"
+        win = self.root / "starter/setup/set-up-windows.cmd"
+        self.assertEqual(package.STARTER_FILES["Set up my Mac.command"], "starter/setup/set-up-mac.command")
+        self.assertEqual(package.STARTER_FILES["Set up my Windows PC.cmd"], "starter/setup/set-up-windows.cmd")
+        self.assertTrue(mac.stat().st_mode & 0o111, "the Mac file must be executable")
+        subprocess.run(["bash", "-n", str(mac)], check=True)
+        extensions = json.loads((self.root / ".vscode/extensions.json").read_text(encoding="utf-8"))["recommendations"]
+        self.assertIn("James-Yu.latex-workshop", extensions)
+        mac_text, win_text = mac.read_text(encoding="utf-8"), win.read_bytes().decode()
+        for text in (mac_text, win_text):
+            self.assertIn("--install-extension James-Yu.latex-workshop", text)
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as z:
+            package.add_file(z, win, "Set up my Windows PC.cmd")
+            package.add_file(z, mac, "Set up my Mac.command")
+        with zipfile.ZipFile(buffer) as z:
+            shipped = z.read("Set up my Windows PC.cmd")
+            self.assertEqual(shipped.count(b"\r\n"), shipped.count(b"\n"), "cmd files ship with Windows line endings")
+            self.assertTrue((z.getinfo("Set up my Mac.command").external_attr >> 16) & 0o111, "the Mac file ships executable")
+        # Every download is behind a question.
+        self.assertEqual(mac_text.count("curl -fL --progress-bar"), 2)
+        self.assertEqual(mac_text.count("elif ask "), 2)
+        self.assertEqual(win_text.count("choice /c YN"), 2)
+        self.assertIn("shasum -a 512", mac_text)   # MacTeX is checked before it is installed
+        # TeX Live from its ZIP and batch file: the .exe ignored the unattended
+        # options in CI and waited for two hours.
+        self.assertIn("install-tl-windows.bat", win_text)
+        self.assertNotIn("install-tl-windows.exe", win_text)
+        # The fresh-machine workflow runs both files unattended; a plain double-click still asks.
+        for text in (mac_text, win_text):
+            self.assertIn("RPI_SETUP_YES", text)
+        workflow = (self.root / ".github/workflows/setup-scripts.yml").read_text(encoding="utf-8")
+        self.assertIn("starter/setup/**", workflow)
+
+class TemplateRepository(unittest.TestCase):
+    """The Codespaces template: the ZIP's thesis files, its own README, no guide or PDFs."""
+    def test_files(self):
+        import tempfile
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as folder:
+            package.package_template(folder)
+            out = Path(folder)
+            names = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+            self.assertEqual(names, set(package.FILES) | set(package.STARTER_FILES) | {".gitignore", "README.md"})
+            self.assertEqual((out / "rpi-thesis.cls").read_bytes(), (root / "rpi-thesis.cls").read_bytes())
+            readme = (out / "README.md").read_text(encoding="utf-8")
+            self.assertIn("Open in a codespace", readme)
+            self.assertIn("private", readme)
+            self.assertNotIn("START-HERE", readme)
+
+
 if __name__ == "__main__":
     unittest.main()

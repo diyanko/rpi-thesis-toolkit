@@ -44,7 +44,7 @@ reach students. This is the only process document.
 | Starter | `main.tex`, `metadata.tex` (settings), `preamble.tex` (packages), thesis folders, `references.bib` | teaching text only |
 | Formatting | `rpi-thesis.cls` | manual evidence only; prefer a documented setting |
 | Rules, numbers | `docs/project/requirements.md` | each once; pages use `{{rule:id}}`, `{{cite:id}}`, `{{measure:id}}` |
-| Guide | `docs/*.md`, `cheatsheet/`, `README.md` | order in `NAV` (`scripts/build_site.py`); settings via `{{settings-table:keys}}` |
+| Guide | `docs/*.md`, `cheatsheet/`, `README.md` | order in `NAV` (`scripts/build_site.py`); settings via `{{settings-table:keys}}`; AI prompts in `docs/prompts/` via `{{prompt:name}}`, no version numbers |
 | Tools | `site/`, `scripts/`, `.github/` | tests in `scripts/tests/` |
 | Ignored | `_local/` (OGE PDFs, RPI's template), `build/`, `dist/`, `assets/rpi-seal.*` | never commit |
 

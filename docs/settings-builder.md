@@ -11,7 +11,7 @@ description: Fill in your title page details and copy the settings block for met
 
 </div>
 
-<p class="tool-privacy"><strong>Nothing is uploaded.</strong> The form and any file you choose stay in your browser and clear when you leave the page.</p>
+<p class="tool-privacy"><strong>Nothing is uploaded.</strong> The form and any file you choose stay in your browser and clear when you leave the page. A thesis folder you save to is remembered in this browser until you choose <strong>Forget this folder</strong>.</p>
 
 <div class="tool settings-builder" data-settings-builder hidden>
 <label class="tool-drop tool-file settings-load" for="settings-load"><span class="tool-file-button" data-icon="file">Start from your metadata.tex</span> <span class="tool-file-or">or drop it here. Optional: it fills in the form, read in your browser.</span></label><input class="visually-hidden" id="settings-load" type="file" accept=".tex,text/plain" data-settings-load>
@@ -29,7 +29,8 @@ description: Fill in your title page details and copy the settings block for met
 <p class="tool-label" id="settings-output-label">Block for metadata.tex</p>
 <pre class="tool-output settings-output" data-settings-output data-empty="The block appears here when the form is complete." aria-labelledby="settings-output-label" aria-describedby="settings-paste"></pre>
 <p class="tool-hint" id="settings-paste">Replace your existing settings and committee lines with this whole block.</p>
-<p class="tool-actions"><button class="button" type="button" data-settings-copy data-icon="copy" disabled>Copy settings</button> <button class="button button-secondary" type="button" data-settings-download data-icon="download" disabled>Download metadata.tex</button></p>
+<p class="tool-actions"><button class="button" type="button" data-settings-copy data-icon="copy" disabled>Copy settings</button> <button class="button button-secondary" type="button" data-settings-save data-icon="check" hidden disabled>Save in your thesis folder</button> <button class="button button-secondary" type="button" data-settings-download data-icon="download" disabled>Download metadata.tex</button></p>
+<p class="tool-hint" data-settings-folder hidden><span data-settings-folder-name></span> <button class="button button-secondary button-small" type="button" data-settings-folder-other>Use another folder</button> <button class="button button-secondary button-small" type="button" data-settings-folder-forget>Forget this folder</button></p>
 </div>
 
 <p class="tool-nojs" data-settings-nojs>The form needs JavaScript, which is off or not available in this browser.
@@ -40,7 +41,11 @@ Keep text inside braces, for example <code>title = {Your thesis title},</code>.<
 
 1. In `metadata.tex`, replace the `\thesissetup{...}` block and all
    `\committeemember` lines with the copied block, or put the downloaded
-   `metadata.tex` in place of the old one.
+   `metadata.tex` in place of the old one. In Chrome or Edge on a computer,
+   **Save in your thesis folder** does this for you: choose the folder with
+   `main.tex` and allow the browser to change it. The old file is kept as
+   `metadata.tex.bak`, and [Check your PDF](check-pdf.md) can check the
+   same folder.
 2. Compile and check your title page. The form checks the settings, not
    whether the names are right; use the
    [final PDF checklist](submission.md#final-pdf-checklist).

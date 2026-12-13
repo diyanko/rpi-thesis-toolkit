@@ -241,10 +241,11 @@ def form_answers(get=get):
     entry, answers = build_site.FORM_PREFILL
     page = unescape(html)
     missing = [answer for answer in answers.values() if answer not in page]
-    if entry.removeprefix("entry.") not in page:
-        missing.append(f"question {entry}")
+    for question in (entry, build_site.FORM_PAGE):
+        if question.removeprefix("entry.") not in page:
+            missing.append(f"question {question}")
     return [f"- **Help form changed:** it no longer offers {', '.join(missing)}; the website's links "
-            "would open it with nothing filled in. Match FORM_PREFILL in scripts/build_site.py to the form."
+            "would open it with nothing filled in. Match FORM_PREFILL and FORM_PAGE in scripts/build_site.py to the form."
             ] if missing else []
 
 

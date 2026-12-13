@@ -4,6 +4,8 @@
     python3 scripts/drawings.py tidy [FILE ...]   # default: docs/diagrams/*.svg and site/art/*.svg
     python3 scripts/drawings.py journey           # site/art/home-journey*.svg and their label positions
     python3 scripts/drawings.py check             # exit 1 if either would change a file
+    python3 scripts/drawings.py card              # site/og-image.png from site/og-card.svg, and
+                                                  # site/apple-touch-icon.png from site/logo.svg (needs Chrome)
 
 tidy rewrites path data with relative coordinates where shorter (the same
 shapes, to the same decimals), and drops style rules, color variables and
@@ -306,8 +308,36 @@ def problems():
             for path in changes("check")]
 
 
+def card():
+    """Render the link-preview card, site/og-card.svg, to site/og-image.png at
+    1200 x 630 in headless Chrome, with the website's fonts, and the logo on
+    paper to site/apple-touch-icon.png (180 x 180, the phone home-screen icon)."""
+    from chrome import Chrome, LocalServer
+    from common import find_chrome
+    path = find_chrome()
+    if not path:
+        print("drawings card: no Chrome or Chromium found (set $CHROME)")
+        return 1
+    with LocalServer(ROOT / "site") as server, Chrome(path) as browser:
+        browser.viewport(1200, 630)
+        browser.open(server.url + "/og-card.svg")
+        browser.evaluate("document.fonts.ready.then(() => true)")
+        (ROOT / "site/og-image.png").write_bytes(browser.screenshot())
+        browser.viewport(180, 180)
+        browser.open(server.url + "/logo.svg")
+        paper = re.search(r"--paper:\s*(#[0-9a-f]{6})", CSS.read_text(encoding="utf-8"))[1]
+        browser.evaluate("(() => { const s = document.documentElement; s.setAttribute('viewBox', '-5 -5 42 42');"
+                         " s.setAttribute('width', 180); s.setAttribute('height', 180);"
+                         f" s.style.background = '{paper}'; s.style.display = 'block'; return true; }})()")
+        (ROOT / "site/apple-touch-icon.png").write_bytes(browser.screenshot())
+    print("wrote site/og-image.png and site/apple-touch-icon.png")
+    return 0
+
+
 def main(argv):
     command = argv[0] if argv else "check"
+    if command == "card":
+        return card()
     if command == "check":
         found = problems()
         print("\n".join(found) or "drawings: all tidy")

@@ -1,15 +1,58 @@
 #!/usr/bin/env python3
 """Indexing regressions: inspect built HTML and discovery files. Stdlib only."""
 from pathlib import Path
+from html import escape
 import re
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import PAGE_BUDGET, PageLinks, SearchSections, page_weight, validate, validate_search
-from build_site import FORM_PREFILL, MONO_RULE, Site, css_without_comments, keep_short_code, prefilled, write_llms
+from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, validate, validate_search
+from build_site import FORM_PREFILL, MONO_RULE, issue_link, Site, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
+
+
+class SearchAnswers(unittest.TestCase):
+    """A section's opening paragraph, or a message's first line, is the short
+    answer guide search shows (site/search-engine.js); build_site.py marks it."""
+    def sections(self, html):
+        return {entry["title"]: entry for entry in SearchSections(html, "guide/p.html", "Page").entries}
+
+    def answer(self, entry):
+        return entry["text"][:entry["answer"]] if "answer" in entry else None
+
+    def test_opening_paragraph_is_the_answer(self):
+        entry = self.sections('<h2 id="a">Quote a source</h2><p>Use <code>\\enquote{...}</code> for a short '
+                              'quotation, and set a long one apart.</p><p>More detail later.</p>')["Quote a source"]
+        self.assertEqual(self.answer(entry), "Use \\enquote{...} for a short quotation, and set a long one apart.")
+        self.assertNotIn("code", entry)
+
+    def test_lead_in_takes_its_short_example(self):
+        entry = self.sections('<h2 id="s">Change the style</h2><p>In metadata.tex, change the word after it:</p>'
+                              '<pre><code>  citation-style = ieee,</code></pre>')["Change the style"]
+        self.assertEqual(entry["code"], "citation-style = ieee,")
+        self.assertTrue(self.answer(entry).endswith(":"))
+
+    def test_no_answer_without_an_opening_paragraph(self):
+        cases = {"list first": '<h2 id="l">Steps</h2><ol><li>Do one thing, then another thing after it.</li></ol>',
+                 "lead-in without example": '<h2 id="l">Steps</h2><p>Follow these steps, in this order, every time:</p><ul><li>x</li></ul>',
+                 "long example": '<h2 id="l">Steps</h2><p>Paste this block into preamble.tex as it is:</p><pre>' + "x\n" * 9 + "</pre>",
+                 "too short": '<h2 id="l">Steps</h2><p>Optional.</p>'}
+        for name, html in cases.items():
+            with self.subTest(name):
+                self.assertNotIn("answer", self.sections(html)["Steps"])
+
+    def test_card_heading_or_example_does_not_lend_its_paragraph(self):
+        html = ('<h2 id="a">Add a figure</h2><div class="tip"><p>A tip that comes before the steps of the section.</p></div>'
+                '<details id="ex"><summary>Example</summary><p>The example has its own opening words, long enough.</p></details>')
+        found = self.sections(html)
+        self.assertNotIn("answer", found["Add a figure"])
+        self.assertEqual(self.answer(found["Example"]), "The example has its own opening words, long enough.")
+
+    def test_answer_fields_needs_the_text_to_start_with_it(self):
+        self.assertEqual(answer_fields("Other words first. Then the lead, long enough to count.",
+                                       "Then the lead, long enough to count."), {})
 
 
 class SearchDiscovery(unittest.TestCase):
@@ -70,10 +113,12 @@ class SearchDiscovery(unittest.TestCase):
         self.assertTrue(any("OAI-SearchBot is blocked" in error for error in self.check()))
 
     def test_llms_lists_current_content_and_history_without_html_entities(self):
-        site = SimpleNamespace(url=self.url, meta=self.indexed, repo="https://github.com/example/toolkit")
+        site = SimpleNamespace(url=self.url, meta=self.indexed, repo="https://github.com/example/toolkit",
+                               markdown={"guide/write.md": "# Write"})
         write_llms(site, self.root)
         text = (self.root / "llms.txt").read_text()
         self.assertIn(f"({self.url}/guide/write.html)", text)
+        self.assertIn(f"Plain Markdown: {self.url}/guide/write.md", text)
         self.assertIn("Writing & citations", text)
         self.assertIn("/releases)", text)
         self.assertIn("/commits/main/)", text)
@@ -201,6 +246,15 @@ class OnThisPage(unittest.TestCase):
         self.assertEqual(Site.page_top('<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5)[1], [])   # one section: no list
 
 
+class ManualChecked(unittest.TestCase):
+    def test_pages_say_which_manual_and_when_it_was_checked(self):
+        from build_site import manual_checked
+        sources = __import__("json").loads((Path(__file__).resolve().parents[2] / "docs/project/sources.json").read_text())
+        text = manual_checked()
+        self.assertIn(sources["documents"][0]["version"], text)
+        self.assertIn(f'<time datetime="{sources["last_reviewed"]}"', text)
+
+
 class ServedFiles(unittest.TestCase):
     def test_stylesheet_ships_without_comments(self):
         css = "/* tokens */\n:root { --a: 1; }\n\n/* a note\n   on two lines */\na { b: url(\"x.svg\"); }\n"
@@ -216,12 +270,37 @@ class ServedFiles(unittest.TestCase):
         self.assertEqual(prefilled(form, "help"), form + "?usp=pp_url&" + entry + "=I%20need%20help%20or%20something%20isn%27t%20working")
         self.assertTrue(prefilled(form, "feedback").endswith("=I%20have%20feedback%20or%20an%20idea"))
         self.assertEqual(prefilled("https://forms.gle/abc", "help"), "https://forms.gle/abc")   # would drop it anyway
+        self.assertTrue(prefilled(form, "feedback", "Check your PDF").endswith("&entry.335479543=Check%20your%20PDF"))
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "a.html"
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + form + '">Send a note</a></p>')
             self.assertIn("first answer", " ".join(validate(Path(folder))[0]))
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + prefilled(form, "feedback") + '">Send a note</a></p>')
             self.assertNotIn("first answer", " ".join(validate(Path(folder))[0]))
+
+    def test_issue_links_open_a_form_and_fill_only_its_fields(self):
+        repo = "https://github.com/o/r"
+        good = issue_link(repo, "suggestion.yml", "Suggestion: Writing", page="https://x/docs/writing.html")
+        self.assertEqual(issue_link_problems(f'<a href="{escape(good, quote=True)}">'), [])
+        missing = issue_link(repo, "nope.yml", "x")
+        self.assertIn("names no form", " ".join(issue_link_problems(f'<a href="{missing}">')))
+        unknown = issue_link(repo, "suggestion.yml", "x", chapter="2")
+        self.assertIn("does not have", " ".join(issue_link_problems(f'<a href="{unknown}">')))
+
+
+class ShareSite(unittest.TestCase):
+    def test_copy_button_online_plain_address_offline(self):
+        button = share_button("https://example.org/toolkit/")
+        self.assertIn('data-share="https://example.org/toolkit/"', button)
+        self.assertIn('href="mailto:', button)   # without JavaScript, an e-mail link
+        self.assertIn('class="share-status" role="status"', button)
+        site = Site.__new__(Site)
+        site.site_url, site.offline = "https://example.org/toolkit", False
+        self.assertIn("data-share=", site.share_button())
+        site.offline = True
+        self.assertEqual(site.share_button(), "<https://example.org/toolkit/>")
+        page = (Path(__file__).resolve().parents[2] / "docs/reviewer-checklist.md").read_text(encoding="utf-8")
+        self.assertIn("{{share-site}}", page)
 
 
 if __name__ == "__main__":

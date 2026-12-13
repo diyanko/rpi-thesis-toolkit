@@ -25,6 +25,8 @@ description: The usual path from a finished thesis or dissertation draft to the 
 Dates change each term: **check the current OGE calendar**, and keep your
 advisor and committee informed.
 
+![The path to graduation, in seven stops: finish a draft and run the checks; request OGE's preliminary formatting review at least a week before your defense (not after it); defend, then make your committee's changes; complete signatures and paperwork from OGE's checklist; upload the final PDF to ProQuest; expect a few rounds of formatting revisions; graduate.](diagrams/path-to-graduation.svg)
+
 1. **Finish a complete draft** and work through the
    [final PDF checklist](#final-pdf-checklist). Check every attribution,
    quotation, and citation: OGE's review starts with an academic-integrity
@@ -62,8 +64,9 @@ advisor and committee informed.
 
 ## What OGE commonly flags
 
-The toolkit follows the manual edition in the
-[requirements map](project/requirements.md); check these areas yourself.
+The toolkit follows {{manual-checked}} (see the
+[requirements map](project/requirements.md)); check these areas yourself.
+If OGE's current manual or OGE itself says otherwise, follow OGE.
 In the bracketed sources, § and p. point to the manual, FC to OGE's
 Formatting Checklist, and CS to its Common Citation Styles sheets.
 
@@ -87,6 +90,11 @@ as a checklist. Nothing is uploaded or kept.
 <p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="#what-oge-commonly-flags">what OGE commonly flags</a> above, or find it from the <a href="help.md">Help</a> page.</p>
 
 <div class="tool search-list" data-search-list hidden><label class="tool-label" for="oge-comments">OGE's comments</label><textarea id="oge-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
+
+OGE asked for something this guide or its tools did not catch? Tell the
+toolkit, in a [short form on GitHub](https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=oge-comment.yml)
+or the [help and feedback form](troubleshooting.md#ask-for-help), so the fix
+reaches every student after you.
 
 ## Final PDF checklist
 

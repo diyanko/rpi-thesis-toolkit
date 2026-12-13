@@ -27,8 +27,8 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
 - **Pages:** guide groups and order are `NAV` in `scripts/build_site.py`: the
-  five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help
-  and Learn more. The header (`HEADER`), sidebar, breadcrumb, journey strip,
+  five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help,
+  Learn more, and For advisors and OGE. The header (`HEADER`), sidebar, breadcrumb, journey strip,
   previous/next links and footer follow it; the guide list in `README.md`
   follows it by hand. The home page (`site/index.html`) links pages from its
   task cards, journey map, and Help and Learn more cards by hand; its icons
@@ -114,8 +114,15 @@ change log says what changed.
 - `Y` (minor): new settings, or formatting corrected to match OGE
   (**Changes your PDF? Yes**). Before 1.0.0, breaking changes also bump `Y`.
 - `X` (major): from 1.0.0, a breaking change to settings or commands.
-- Versions below 1.0.0 are the beta: plain `vX.Y.Z` tags, marked as
-  pre-releases on GitHub; the version never carries `-beta`.
+- Versions below 1.0.0 are the beta, and 1.0.0 leaves it. Say "beta" in
+  every student-facing place. Tags are plain `vX.Y.Z` (never `-beta`); the
+  GitHub release is titled `vX.Y.Z (beta)`, is not marked pre-release, and
+  the newest is GitHub's **Latest**.
+- `CHANGELOG.md` groups versions by `X.Y`: a `## 0.12 (beta)` heading, one
+  sentence on the group, then `### 0.12.11, 8 Dec 2026` per version, each
+  with its **Changes your PDF?** line. Write under `## Unreleased` at the
+  top; `bump.py` files it under its group, or starts a new group with a
+  summary for you to write (the website build refuses the placeholder).
 
 ### Compatibility
 
@@ -232,7 +239,11 @@ writes the ZIPs to `dist/`.
   count their body text for less, so a table of every message does not win.
   `ui_check.py` asks it the realistic questions, OGE-style comments, pastes and logs in
   `scripts/tests/search_cases.json`, and fails when an expected section is not
-  in the top three. Add a case for a search that missed. The same engine
+  in the top three. Add a case for a search that missed. A clear winner shows a
+  short answer in its own words: a section's opening paragraph (with a short
+  example after a colon) or a message's first line (`answer_fields` in
+  `site_checks.py`); `NO_ANSWER` in `build_site.py` lists sections whose
+  opening only introduces them, and `ANSWERS` in `ui_check.py` checks it. The same engine
   turns pasted OGE comments into a to-do list (`[data-search-list]` on the
   Submitting page); `ui_check.py` runs its example.
 - **Check your PDF** (`site/pdf-check/`) reads a PDF in the browser with
@@ -263,7 +274,7 @@ destinations are rewritten, and a broken or unfindable link stops the build.
 - **`build.yml`**: on every pull request, `build` (verify full in the
   pinned TeX Live container) and `browser` (unit tests in Chrome) run in
   parallel. On a push to `main`, after both pass, `release` creates the tag
-  and pre-release when the version is new, then `deploy` publishes the
+  and release when the version is new, then `deploy` publishes the
   website and waits until the live `build.txt` names this commit. Run
   workflow on `main` redeploys.
 - **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu
@@ -271,6 +282,9 @@ destinations are rewritten, and a broken or unfindable link stops the build.
   that change what a fresh install needs (the class, preamble, build files,
   figures, the citation style in `metadata.tex`), monthly, and on demand. It
   is not a required check.
+- **`codespace.yml`** starts `starter/.devcontainer` with the Dev Containers
+  CLI and compiles the starter in it: on changes to that folder, monthly
+  (the image is `texlive/texlive:latest`), and on demand.
 - **`health.yml`** runs monthly: external links (a failed one is tried once
   more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on
@@ -307,13 +321,21 @@ CI pins its tools so a build does not change by itself.
   must increase, and it checks every source before writing.
 - **On `main`**, `scripts/release.py publish` does nothing when the tag
   `v<version>` already exists at another commit. Otherwise it creates the tag
-  at this commit and the GitHub pre-release with both ZIPs built and tested
+  at this commit and the GitHub release with both ZIPs built and tested
   earlier in the same run and `rpi-thesis.cls`; a re-run uploads only missing
   files, and files already there must match by sha256. The website deploys
   only after this job succeeds, so it never links a missing release.
 - **A failed run** can be re-run from the Actions page. A published release
   never changes; fix forward with a new version.
 - The `github-pages` environment must allow `main` to deploy.
+- **Codespaces template.** The public template repository
+  [diyanko/rpi-thesis-starter](https://github.com/diyanko/rpi-thesis-starter)
+  holds the starter ZIP's thesis files with its own README
+  (`package.py --template`), so Get started can link one-click Codespaces.
+  After each release, the `release` job refreshes it with the deploy key in
+  the secret `STARTER_TEMPLATE_KEY` (a write deploy key on that repository);
+  without the secret it warns and skips. Never put anything but those files
+  there: students create codespaces and repositories from it.
 
 ## Public release readiness
 
@@ -335,7 +357,7 @@ CI pins its tools so a build does not change by itself.
       token; a social preview image without RPI artwork; `site_url` and
       `repository_url` in `site/site.json` and `CITATION.cff`.
 
-**Before 1.0.0** (open; releases until then are pre-releases):
+**Before 1.0.0** (open; releases until then are betas):
 
 - [ ] A novice completes the first-PDF and first-edit workflows unaided.
 - [ ] Fresh installs and editors (VS Code with LaTeX Workshop, TeXShop,

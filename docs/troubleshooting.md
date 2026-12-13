@@ -155,7 +155,7 @@ welcome.
      [help and feedback form](https://docs.google.com/forms/d/e/1FAIpQLScGtnIRMuum15zf070WQv5VZFckUf9R6FTCEhuMUvLOD6lH7Q/viewform).
    - **With a GitHub account:** an issue with the **LaTeX help or bug** form;
      answers stay public and searchable
-     ([how to open one](../CONTRIBUTING.md#three-ways-to-help)).
+     ([how to open one](../CONTRIBUTING.md#ways-to-help)).
 
 ```text
 Where I write:   Overleaf / VS Code / other editor: ...

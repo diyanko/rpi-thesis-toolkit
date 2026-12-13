@@ -21,6 +21,7 @@ build_site(offline=True) to put the same guide into the starter ZIP.
 """
 import argparse
 import contextlib
+import hashlib
 from datetime import date
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -42,7 +43,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 from common import ROOT, class_version, site_config
 import drawings
 from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections,
-                         checker_ids, search_route_problems, validate, validate_search)
+                         answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
 
 SITE = ROOT / "site"
@@ -54,7 +55,7 @@ HOME_DESCRIPTION = (
 )
 
 # The guide, grouped: the five stops of the journey through a thesis (STOPS),
-# then the Toolbox, Help and Learn more. Each page is in one group:
+# then the Toolbox, Help, Learn more, and For advisors and OGE. Each page is in one group:
 # (group, [(file in docs/, label), ...]); a group's name links its first page.
 # The header, sidebar, breadcrumb, journey strip, previous/next links and the
 # footer all come from here.
@@ -66,12 +67,14 @@ NAV = [
     ("Submit", [("submission", "Submitting")]),
     # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
-                 ("convert-to-latex", "Convert to LaTeX"), ("check-references", "Check your references"),
-                 ("explain-my-error", "Explain my error"), ("check-pdf", "Check your PDF")]),
-    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary")]),
+                 ("convert-to-latex", "Convert to LaTeX"), ("explain-my-error", "Explain my error"),
+                 ("check-references", "Check your references"), ("check-pdf", "Check your PDF")]),
+    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary"),
+              ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
-                    ("from-word", "If you know Word"), ("update-your-thesis", "Update your thesis"),
-                    ("reviewer-checklist", "Reviewer checklist")]),
+                    ("from-word", "If you know Word")]),
+    # Readers who check a thesis rather than write one.
+    ("For advisors and OGE", [("reviewer-checklist", "Reviewer checklist")]),
 ]
 # The journey: numbered in the sidebar and the strip; previous/next run on from one stop to the next.
 STOPS = [group for group, _ in NAV[:5]]
@@ -82,7 +85,7 @@ GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
              "check-pdf": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
@@ -112,6 +115,9 @@ FEEDBACK = ("docs/troubleshooting.md", "Ask for help")
 # match the form word for word (scripts/health.py checks); otherwise nothing is filled.
 FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't working",
                                      "feedback": "I have feedback or an idea"})
+# The form's optional "Which page or tool?" question: a guide page's "Send a note"
+# link fills in the page's title, so a note says where it came from.
+FORM_PAGE = "entry.335479543"
 # Scripts that only one guide page loads: page -> script.
 PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
                  "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
@@ -124,12 +130,12 @@ PHONE_NOTE = {"get-started": "Setting up happens on a computer.",
 # Page scripts that also run in the offline guide (file: pages).
 OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 # The release the website links: its version, tag (always "v" + version; beta status is
-# GitHub's pre-release flag, never part of the name), and ZIP names
+# the GitHub release title, never part of the tag), and ZIP names
 # (rpi-thesis-starter-v<version>.zip). The home page's "Get the starter" button downloads
 # from it; README.md and docs/get-started.md link the same files by hand, and the build
 # stops if they differ. --publish also requires the class version to match, so the site
 # never describes files the download does not contain (docs/project/maintenance.md).
-RELEASE_VERSION = "0.12.11"
+RELEASE_VERSION = "0.12.13"
 RELEASE_TAG = "v" + RELEASE_VERSION
 # Pictures the guide pages ask for; --publish fails without them.
 # The home page's "What you get" pages: previews.py picture name -> label.
@@ -138,18 +144,26 @@ SAMPLE_PAGES = [("contents", "Contents"), ("chapter", "Chapter 1"), ("figure-tab
 REQUIRED_PREVIEWS = ["compile-pass-1-chapter", "compile-pass-2-chapter", "class-demo-ams", "class-demo-ieee"]
 OFFLINE_CHEATSHEET = "rpi-thesis-cheatsheet.pdf"
 CHEATSHEET_SOURCES = {"cheatsheet", "cheatsheet/cheatsheet.tex", "cheatsheet/README.md"}
-OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter: write your RPI thesis or "
-          "dissertation in LaTeX, even if you've never used it.")
+OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter for RPI theses and "
+          "dissertations: write where you like, and let LaTeX handle the formatting.")
 FENCE = "`" * 12
 SVG_SCHEME = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)")
 
 
-def prefilled(form, reason):
-    """The form's address with "What brings you here?" answered (FORM_PREFILL)."""
+def prefilled(form, reason, page=""):
+    """The form's address with "What brings you here?" answered (FORM_PREFILL),
+    and "Which page or tool?" too when a page is named (FORM_PAGE)."""
     if not form.endswith("/viewform"):
         return form   # a short link would drop the answer
     entry, answers = FORM_PREFILL
-    return form + "?" + urlencode({"usp": "pp_url", entry: answers[reason]}, quote_via=quote)
+    fields = {"usp": "pp_url", entry: answers[reason], **({FORM_PAGE: page} if page else {})}
+    return form + "?" + urlencode(fields, quote_via=quote)
+
+
+def issue_link(repo, template, title, **fields):
+    """A new GitHub issue with one of .github/ISSUE_TEMPLATE's forms open and filled in.
+    Each extra field names a form field by its id (scripts/tests/test_issue_forms.py)."""
+    return f"{repo}/issues/new?" + urlencode({"template": template, "title": title, **fields}, quote_via=quote)
 
 
 def svg_appearance(text, theme):
@@ -234,6 +248,17 @@ def stamp(day):
     return f'<time datetime="{day.isoformat()}">on {day.day} {day:%b %Y}</time>'
 
 
+def manual_checked():
+    """{{manual-checked}} in a guide page: which manual the rules follow and when
+    they were last checked against it (docs/project/sources.json), so a reader
+    can tell how current the advice is."""
+    sources = json.loads((ROOT / "docs/project/sources.json").read_text(encoding="utf-8"))
+    manual = sources["documents"][0]
+    name = Path(manual["title"]).stem.removesuffix(manual["version"]).strip()
+    return (f"OGE&#8217;s {escape(manual['version'])} {escape(name)}, last checked "
+            f"{stamp(date.fromisoformat(sources['last_reviewed']))}")
+
+
 def edition():
     """Footer stamp, as HTML: when the formatting was last checked against OGE's
     manual, kept apart from when the toolkit was released (the two differ)."""
@@ -279,7 +304,7 @@ def whats_new():
     """The home page's "What's new" line: the release the website links, its date,
     and the start of its first change-log item, read from CHANGELOG.md."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    section = re.search(rf"(?ms)^## {re.escape(RELEASE_VERSION)}\b[^\n]*?,\s*([^\n]+)\n(.*?)(?=^## |\Z)", text)
+    section = re.search(rf"(?ms)^### {re.escape(RELEASE_VERSION)},\s*([^\n]+)\n(.*?)(?=^##|\Z)", text)
     if not section:
         return None
     item = re.search(r"(?ms)^- (.*?)(?=^- |^\S|\Z)", section[2])
@@ -298,7 +323,7 @@ def pdf_changing_versions():
     "No" (or "Not applicable"), newest first, for Check your PDF."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     found = []
-    for number, body in re.findall(r"(?ms)^## (\d+\.\d+\.\d+)\b[^\n]*\n(.*?)(?=^## |\Z)", text):
+    for number, body in re.findall(r"(?ms)^### (\d+\.\d+\.\d+),[^\n]*\n(.*?)(?=^##|\Z)", text):
         answer = re.search(r"\*\*Changes your PDF\?\*\*\s*(\S+(?:\s+\S+)?)", body)
         if not answer:
             raise SystemExit(f"CHANGELOG.md: version {number} has no **Changes your PDF?** line.")
@@ -551,6 +576,14 @@ def share_link(url):
     return escape(url), escape(mail)
 
 
+def share_button(url):
+    """A small "Copy the website link" button (share.js); without JavaScript an e-mail link."""
+    link, mail = share_link(url)
+    return (f'<span class="share-inline"><a class="button button-secondary button-small" href="{mail}" '
+            f'data-share="{link}" data-icon="link">Copy the website link</a>'
+            f'<span class="share-status" role="status"></span></span>')
+
+
 def phone_note(body, text, url):
     """Put the "On a phone?" note under the page title (shown on touch phones only)."""
     link, mail = share_link(url)
@@ -579,6 +612,10 @@ def highlight_code(body):
 GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your PDF measures, and what OGE commonly flags.
+NO_ANSWER = {"What OGE commonly flags", "Final PDF checklist", "If OGE asks for changes", "What it looks at",
+             "What it leaves for you", "Messages this page knows", "Settings reference", "Helpers for common tasks",
+             "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
+             "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
 SEARCH_ROWS = {"docs/check-pdf.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
@@ -781,6 +818,7 @@ class Site:
         self.errors, self.warnings = [], []
         self.previews = {}       # name -> {width, height, page}, from previews.make()
         self.sample_pdf = ""     # previews/sample-thesis.pdf when this build has it
+        self.markdown = {}       # guide/NAME.md -> a plain copy of the page, for AI assistants (online only)
         self.cheatsheet = ""     # where the cheat sheet PDF is, relative to the site root
         self.edition = edition()
         self.meta = {}           # output page -> (title, description), checked after the build
@@ -813,6 +851,7 @@ class Site:
                        "site/share.js": "share.js",     # optional: the home page's "Share this guide" button
                        "site/tools-highlight.js": "tools-highlight.js",   # optional: colored LaTeX in tool output
                        "site/dates.js": "dates.js",     # optional: footer dates as "3 weeks ago"
+                       "site/progress.js": "progress.js",   # optional: checklists remember their ticks, in the browser
                        "site/os-first.js": "os-first.js"}   # optional: the visitor's system first in setup steps
         self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: "Explain my error" page
         if not offline:
@@ -821,6 +860,7 @@ class Site:
             self.assets.update({f"site/{name}": name for name in PDF_CHECK})
             self.assets.update({f"site/{name}": name for name in BIB_CHECK})
             self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
+            self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
         self.assets.update({f"site/{name}": name for name in CONVERT})  # "Convert to LaTeX", online and offline
         self.starter_zip = self.overleaf = ""
         if not offline and self.repo:
@@ -838,10 +878,12 @@ class Site:
         if not offline:  # GitHub Pages serves /404.html; the link-preview picture is online only
             self.pages["site/404.html"] = "404.html"
             self.assets["site/og-image.png"] = "og-image.png"
+            self.assets["site/apple-touch-icon.png"] = "apple-touch-icon.png"
         for folder, output, suffixes in (
             ("site/fonts", "fonts", {".woff2", ".txt"}),
             ("site/art", "art", {".svg"}),  # landing-page drawings
             ("docs/diagrams", "diagrams", {".svg"}),
+            ("docs/prompts", "prompts", {".txt"}),  # AI prompts: pasted from a page or fetched by address
         ):
             for path in sorted(source_path(folder).glob("*")):
                 if path.is_file() and path.suffix in suffixes:
@@ -866,6 +908,12 @@ class Site:
                 f"{source} has no '## {heading}' section; "
                 "the footer Ask for help link opens the top of that page."
             )
+
+    def share_button(self):
+        """{{share-site}}: the copy button online; the plain address offline, where
+        a copied file: address would be no use to anyone else."""
+        url = (self.site_url or "https://diyanko.github.io/rpi-thesis-toolkit") + "/"
+        return f"<{url}>" if self.offline or not self.site_url else share_button(url)
 
     @staticmethod
     def relative(here, target):
@@ -1186,14 +1234,17 @@ class Site:
             problem = re.search(r'\sdata-problem="([^"]+)"', html)
             pattern = problem and next(entry["pattern"] for entry in build_helper.KNOWN_PROBLEMS
                                        if entry["id"] == problem[1])
+            text = " ".join(SearchText(cell).text for cell in cells[1:])
+            # A message's answer is its first line: what it means and what to try.
+            answer = answer_fields(text, SearchText(re.split(r"<br\s*/?>", cells[1])[0]).text) if kind == "message" else {}
             self.search.append({"page": title, "title": label, "context": context,
-                                "href": here + "#" + anchor, "kind": kind,
+                                "href": here + "#" + anchor, "kind": kind, **answer,
                                 # The pattern Explain my error uses, so a pasted log finds its row.
                                 **({"pattern": pattern} if pattern else {}),
                                 "signatures": [SearchText(code).text for code in re.findall(
                                     r"<code>(.*?)</code>", cells[0], flags=re.S)
                                     if len(SearchText(code).text) >= 10],
-                                "text": " ".join(SearchText(cell).text for cell in cells[1:])})
+                                "text": text})
             return re.sub(r'\sdata-problem="[^"]*"', "", html.replace("<tr", f'<tr id="{anchor}"', 1), count=1)
 
         groups = r"|<summary\b[^>]*>.*?</summary>" if kind == "message" else ""
@@ -1280,13 +1331,13 @@ class Site:
         """The change log on the website: each release's "Changes your PDF?" answer
         as a tag students can scan, and under each heading its download and its
         code changes on GitHub, for anyone who wants the detail."""
-        versions = re.findall(r'<h2 id="[^"]*">(\d+\.\d+\.\d+) \(beta\)', body)
+        versions = re.findall(r'<h3 id="[^"]*">(\d+\.\d+\.\d+),', body)
         def meta(match):
-            # During the beta, many versions share a day: the heading is just the
-            # version (a short "On this page" list); its date leads the line under it.
-            anchor, version, date = match[1], match[2], match[3]
+            # The heading is just the version (patches often share a day); its
+            # date, download, and code changes go on the line under it.
+            version, date = match[1], match[2]
             later = versions.index(version) + 1
-            links = [escape(date), f'Pre-release <code>v{version}</code>']
+            links = [escape(date)]
             if self.repo:
                 links.append(f'<a href="{self.repo}/releases/download/v{version}/rpi-thesis-starter-v{version}.zip">'
                              'Download</a>')
@@ -1294,10 +1345,53 @@ class Site:
                     links.append(f'<a href="{self.repo}/compare/v{versions[later]}...v{version}">Code changes</a>')
                 else:
                     links.append(f'<a href="{self.repo}/tree/v{version}">Code</a>')
-            return (f'<h2 id="{anchor}">{version}</h2><p class="release-meta">'
-                    + '<span class="sep" aria-hidden="true">·</span>'.join(links) + '</p>')
-        body = re.sub(r'<h2 id="([^"]*)">(\d+\.\d+\.\d+) \(beta\), ([^<]*)</h2>\s*'
-                      r'<p>Published as the pre-release <code[^>]*>v\2</code>\.</p>', meta, body)
+            return (f'<div class="release-head"><h3 id="v{version.replace(".", "-")}">{version}</h3><p class="release-meta">'
+                    + '<span class="sep" aria-hidden="true">·</span>'.join(links) + '</p></div>')
+        body = re.sub(r'<h3 id="[^"]*">(\d+\.\d+\.\d+), ([^<]*)</h3>', meta, body)
+        # One short list: each version shows up to three quick bullets, each
+        # clamped to two lines (site.css); "All N changes" or "Read in full"
+        # opens the whole list in place of the preview.
+        def top_items(html):
+            """The top-level <li> elements of one <ul>...</ul> string."""
+            items, depth, begin = [], 0, None
+            for tag in re.finditer(r"</?(ul|li)\b[^>]*>", html):
+                closing, name = tag[0].startswith("</"), tag[1]
+                if name == "ul":
+                    depth += -1 if closing else 1
+                elif depth == 1 and not closing:
+                    begin = tag.start()
+                elif depth == 1 and closing:
+                    items.append(html[begin:tag.end()])
+            return items
+        chunks = re.split(r"(?=<h[23] )", body)
+        for i, chunk in enumerate(chunks):
+            if not chunk.lstrip().startswith('<div class="release-head">') and not chunk.startswith("<h3 "):
+                continue
+            # The version's last top-level list is its changes (a "Yes" answer
+            # may list the affected cases first; those stay in full).
+            depth, first, stop = 0, -1, None
+            for tag in re.finditer(r"</?ul\b[^>]*>", chunk):
+                if not tag[0].startswith("</"):
+                    if depth == 0:
+                        start_at = tag.start()
+                    depth += 1
+                else:
+                    depth -= 1
+                    if depth == 0:
+                        first, stop = start_at, tag.end()
+            if first < 0:
+                continue
+            items = top_items(chunk[first:stop])
+            html = '<ul class="release-list release-preview">' + "".join(items[:3]) + "</ul>"
+            long = any(len(re.sub(r"<[^>]+>", "", item)) > 170 for item in items[:3])
+            if len(items) > 3 or long:
+                label = f"All {len(items)} changes" if len(items) > 3 else "Read in full"
+                html += (f'<details class="release-more"><summary>{label}</summary>'
+                         '<ul class="release-list">' + "".join(items) + "</ul></details>")
+            chunks[i] = chunk[:first] + html + chunk[stop:]
+        body = "".join(chunks)
+        body = re.sub(r'<h2 id="[^"]*">(\d+)\.(\d+) \(beta\)</h2>',
+                      r'<h2 id="v\1-\2">\1.\2 <span class="tag">beta</span></h2>', body)
         def answer(match):
             text = match[1].strip()
             if re.match(r"No\b", text):   # "No." alone, or "No visible change." kept as written
@@ -1310,6 +1404,8 @@ class Site:
             else:   # "Only if ...": some theses
                 kind, word, rest = "some", "Some", text
             rest = rest[:1].upper() + rest[1:]
+            if kind == "no":   # most versions: one quiet line, so the ones that do change it stand out
+                return '<p class="release-pdf-no">Changes your PDF? <strong>No</strong></p>'
             return (f'<div class="release-pdf release-pdf-{kind}"><p class="release-pdf-word" aria-hidden="true">{word}</p>'
                     f'<div><p class="release-pdf-q">Changes your PDF?<span class="visually-hidden"> {word}.</span></p>'
                     f'<p>{rest}</p></div></div>')
@@ -1319,6 +1415,33 @@ class Site:
         return re.sub(r'(<h2 id="unreleased">)Unreleased(</h2>)',
                       r'\1Coming next\2<p class="release-meta">Guide and website changes are already live;'
                       r' changes to the starter files arrive with the next download.</p>', body)
+
+    def markdown_copy(self, text, source, here):
+        """A guide page as plain Markdown for AI assistants: a fraction of the
+        HTML's tokens, no menus or scripts. The tools' widgets and maintainer
+        comments are left out; links to other guide pages stay relative (to
+        their .md copies), the rest point at the website."""
+        text = re.sub(r"(?s)<!--.*?-->\n?", "", text)
+        text = re.sub(r'(?m)^<(?:div class="tool\b|p class="[^"]*\btool-nojs\b).*\n?', "", text)
+        def link(m):
+            target, _, anchor = m[2].partition("#")
+            if not target or re.match(r"[a-z]+:", target):
+                return m[0]
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
+            output = self.pages.get(resolved) or self.assets.get(resolved)
+            if output and resolved in self.pages and resolved.startswith("docs/") and resolved.count("/") == 1:
+                address = posixpath.basename(output)[:-len(".html")] + ".md"
+            elif output:
+                address = self.url + "/" + output
+            elif self.repo and (ROOT / resolved).exists():
+                address = f"{self.repo}/blob/main/{resolved}"
+            else:
+                return m[0]
+            return f"{m[1]}{address}{'#' + anchor if anchor else ''}"
+        text = re.sub(r"(\]\()([^)\s]+)", link, text)
+        text = re.sub(r'(href=")([^"]+)', link, text)
+        page = self.url + "/" + here
+        return f"<!-- {page} as Markdown. Generated; edit {source} instead. -->\n\n" + text.lstrip()
 
     def render(self, source):
         here = self.pages[source]
@@ -1337,6 +1460,12 @@ class Site:
             self.errors.extend(problems)
             if source == "docs/troubleshooting.md":
                 text = self.known_problems(text, source)
+            text = text.replace("{{manual-checked}}", manual_checked())
+            # {{prompt:name}} shows docs/prompts/name.txt, the text an assistant also fetches by address.
+            text, problems = include_prompts(text, source, self.url)
+            self.errors.extend(problems)
+            # {{share-site}}: a button that copies (or, on phones, shares) the website's address.
+            text = text.replace("{{share-site}}", self.share_button())
             # {{rule:id}}, {{cite:id}} and {{measure:id}} name a row of the requirements map (scripts/rules.py).
             text, problems, _ = rules.expand(text, source)
             self.errors.extend(problems)
@@ -1345,6 +1474,8 @@ class Site:
                 if f'<time datetime="{reviewed}"' not in text:
                     self.errors.append(f"{source}: the <time> in the note at the top must say {reviewed}, "
                                        "last_reviewed in docs/project/sources.json.")
+            if kind == "guide" and self.url:
+                self.markdown[here[:-len(".html")] + ".md"] = self.markdown_copy(text, source, here)
             body = pandoc(["--from=gfm", "--to=html5", "--wrap=none", "--syntax-highlighting=none"], text)
             if self.form_url:
                 body = re.sub(r'(<a\b[^>]*\bdata-form\b[^>]*\bhref=")[^"]*(")|(<a\b[^>]*\bhref=")[^"]*("[^>]*\bdata-form\b)',
@@ -1359,6 +1490,10 @@ class Site:
                 body = self.explain_page(body)
             if source == "CHANGELOG.md":
                 body = self.changelog_page(body)
+                if re.search(r'<h2 id="[^"]*">\d+\.\d+\.\d+', body) or "TODO: one sentence" in body:
+                    self.errors.append("CHANGELOG.md: versions go under a '## X.Y (beta)' group as "
+                                       "'### X.Y.Z, D Mon YYYY', and each group needs its own one-sentence "
+                                       "summary (docs/project/maintenance.md, Versions and compatibility).")
             if source == "docs/troubleshooting.md":
                 body = self.search_messages(body, here, title)
             if source in SEARCH_ROWS:   # a table whose rows answer questions one by one
@@ -1471,8 +1606,8 @@ class Site:
             # Footer columns: the stops (above), the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
             "footer_tools": pages(dict(NAV)["Toolbox"][1:]),
-            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] +
-                                 [e for e in dict(NAV)["Learn more"] if e[0] != "update-your-thesis"]),
+            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]
+                                 + dict(NAV)["For advisors and OGE"]),
             "project": [
                 link(self.pages[path], label)
                 for path, (_, label) in PROJECT.items()
@@ -1516,6 +1651,8 @@ class Site:
             if stop:
                 values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
                                      for entry in stops]
+        if kind == "guide" and "data-share=" in body:
+            values["share_url"] = True   # loads share.js
         if kind == "guide" and stem in PHONE_NOTE and self.site_url and not self.offline:
             # Visitors from a poster's QR code: send this page to the computer they will use.
             values["share_url"] = True   # loads share.js
@@ -1543,11 +1680,16 @@ class Site:
             values.update(og_image=self.url + "/og-image.png", og_image_alt=escape(OG_ALT))
         if self.url and kind != "notfound":
             values["canonical"] = self.url + "/" + ("" if here == "index.html" else here)
+        if here[:-len(".html")] + ".md" in self.markdown:
+            values["markdown"] = posixpath.basename(here[:-len(".html")] + ".md")
         if self.repo:
             values["repo_url"] = self.repo
-            values["edit_url"] = f"{self.repo}/edit/main/{source}"
         if kind == "guide" and self.form_url:   # "Something wrong or unclear here?" under each guide page
-            values["page_feedback"] = escape(self.form_feedback, quote=True)
+            values["page_feedback"] = escape(prefilled(self.form_url, "feedback", unescape(title)), quote=True)
+            if self.repo:   # the same, for people with a GitHub account: an issue or an edit, no Git needed
+                values["page_issue"] = escape(issue_link(self.repo, "suggestion.yml", f"Suggestion: {title}",
+                                                         page=(self.url + "/" + here) if self.url else here), quote=True)
+                values["page_edit"] = escape(f"{self.repo}/edit/main/{source}", quote=True)
         if self.offline:
             values["offline"] = True
         if self.build_id:
@@ -1569,7 +1711,10 @@ class Site:
             if kind == "home" and pages:
                 # "What you get": each picture opens its page large over the home page
                 # (viewer.js), loaded only then; without JavaScript, the page of the PDF.
+                # Without JavaScript a picture opens the page's picture, not the PDF;
+                # in the viewer, Previous and Next leaf through the pages like a sheaf.
                 strip = []
+                shown = [(n, l, s) for n, l, s in pages if self.previews.get(f"page-{n}")]
                 for name, label, size in pages:
                     alt = escape(size.get("alt", label), quote=True)
                     big = self.previews.get(f"page-{name}")
@@ -1578,14 +1723,24 @@ class Site:
                     if not big:
                         strip.append(f'<a class="sample-page" href="{pdf}#page={size["page"]}">{thumb}</a>')
                         continue
+                    big_url = self.relative(here, f"previews/page-{name}.png")
+                    i = [n for n, _, _ in shown].index(name)
+                    steps = ""
+                    for rel, other in (("prev", shown[i - 1] if i else None),
+                                       ("next", shown[i + 1] if i + 1 < len(shown) else None)):
+                        if other:
+                            word = "Previous" if rel == "prev" else "Next"
+                            steps += (f'<a class="viewer-step viewer-{rel}" href="#view-sample-{other[0]}" '
+                                      f'data-viewer="view-sample-{other[0]}">{word}<span class="visually-hidden">: '
+                                      f'{other[1]}</span></a>')
                     strip.append(
-                        viewer_link("sample-page", f"view-sample-{name}", f"open-sample-{name}", f"{pdf}#page={size['page']}", thumb)
+                        viewer_link("sample-page", f"view-sample-{name}", f"open-sample-{name}", big_url, thumb)
                         + viewer_dialog(f"view-sample-{name}", f"open-sample-{name}", f"{label} of the sample thesis",
-                                        f'<img src="{self.relative(here, f"previews/page-{name}.png")}" width="{big["width"]}" '
+                                        f'<img src="{big_url}" width="{big["width"]}" '
                                         f'height="{big["height"]}" alt="{alt}" loading="lazy">'
                                         f'<a class="viewer-more" href="{pdf}" target="_blank" rel="noopener">'
                                         f'<span class="ext-last">The whole sample PDF</span>'
-                                        f'<span class="visually-hidden"> (opens in a new tab)</span></a>'))
+                                        f'<span class="visually-hidden"> (opens in a new tab)</span></a>{steps}'))
                 values["sample_strip"] = "".join(strip)
                 values["viewer"] = values.get("viewer") or 'class="viewer"' in values["sample_strip"]
         if self.cheatsheet:
@@ -1718,6 +1873,30 @@ def write_sitemap(site, destination):
 LLMS_SKIP = {"project/components.html", "project/code-of-conduct.html"}
 
 
+def include_prompts(text, source, url="", folder=None):
+    """{{prompt:name}} -> docs/prompts/name.txt as a prompt block, and problems with it.
+    One file is the prompt pasted from the guide and the one fetched from the website,
+    so both give an assistant the same steps. Its links to this site must be real pages."""
+    problems = []
+
+    def block(match):
+        path = (folder or ROOT / "docs/prompts") / f"{match[1]}.txt"
+        if not path.is_file():
+            problems.append(f"{source}: {match[0]} has no docs/prompts/{match[1]}.txt")
+            return match[0]
+        prompt = path.read_text(encoding="utf-8").strip()
+        if "```" in prompt:
+            problems.append(f"docs/prompts/{match[1]}.txt: no ``` inside a prompt")
+        for link in re.findall(re.escape(url.rstrip("/")) + r"/([\w./-]*)", prompt) if url else []:
+            page = link.split("#")[0].rstrip(".")
+            if page and not ((ROOT / "docs" / Path(page).with_suffix(".md").name).is_file()
+                             and page.startswith("guide/")):
+                problems.append(f"docs/prompts/{match[1]}.txt: {url}/{page} is not a guide page")
+        return "```prompt\n" + prompt + "\n```"
+
+    return re.sub(r"\{\{prompt:([a-z-]+)\}\}", block, text), problems
+
+
 def write_llms(site, destination):
     """Optional plain-text discovery index; HTML and Markdown remain authoritative."""
     lines = [f"# {NAME}", "", f"> {HOME_DESCRIPTION}", "",
@@ -1729,18 +1908,23 @@ def write_llms(site, destination):
                 if getattr(site, "starter_zip", "") else
                 f"- Get the starter: {guide}get-started.html#step-2-get-the-files")
     lines += ["## For AI assistants: start here", "", zip_line,
-              f"- Set up a computer: {guide}get-started.html#let-an-ai-assistant-set-it-up",
+              f"- Set up a computer, from installing LaTeX to a first PDF with the student's own draft:"
+              f" follow {site.url}/prompts/set-up.txt step by step.",
               f"- Bring in a draft (Word, Markdown, a LaTeX paper): {guide}bring-your-draft.html",
               "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
               " for input and explains the first error and other problems with file and line.",
               f"- Comments from OGE: {guide}submission.html#what-oge-commonly-flags",
+              "- Each guide page also has a plain Markdown copy (same address, .md instead of .html):"
+              " the same text in far fewer tokens.",
               "- The rules for editing a student's thesis are below; the starter ships them as AGENTS.md.",
               "", "## Current pages", ""]
     for page, (title, description) in site.meta.items():
         if page in LLMS_SKIP:
             continue
         address = site.url + "/" + ("" if page == "index.html" else page)
-        lines.append(f"- [{unescape(title)}]({address}): {unescape(description)}")
+        plain = page[:-len(".html")] + ".md"
+        more = f" Plain Markdown: {site.url}/{plain}" if plain in site.markdown else ""
+        lines.append(f"- [{unescape(title)}]({address}): {unescape(description)}{more}")
     if site.repo:
         lines += ["", "## Source and history", "",
                   f"- [Markdown guide sources]({site.repo}/tree/main/docs): Current editable guide.",
@@ -1976,6 +2160,30 @@ def moved_page(new):
             f'<body>\n<p>This page has moved to <a href="{new}.html">{new}.html</a>.</p>\n</body>\n</html>\n')
 
 
+# What the service worker (site/sw.js) saves for offline use on a first visit:
+# pages, styles, scripts, fonts and drawings. Not the light/dark copies of the
+# drawings (saved when shown), PDFs, downloads, or the plain copies for AI assistants.
+OFFLINE_SAVE = {".html", ".css", ".js", ".mjs", ".svg", ".woff2"}
+
+
+def write_service_worker(destination):
+    """Write sw.js with the files to save and a version that changes with them,
+    so a deploy that changes any of them replaces every visitor's saved copy."""
+    files = sorted(path.relative_to(destination).as_posix() for path in destination.rglob("*")
+                   if path.is_file() and path.suffix in OFFLINE_SAVE
+                   and path.parts[len(destination.parts)] != "themes" and path.name != "404.html")
+    digest = hashlib.sha256()
+    for name in files:
+        digest.update(name.encode() + b"\0" + (destination / name).read_bytes())
+    source = source_path("site/sw.js").read_text(encoding="utf-8")
+    for old, new in (('var VERSION = "";', f'var VERSION = "{digest.hexdigest()[:16]}";'),
+                     ("var FILES = [];", "var FILES = " + json.dumps(["./"] + files, separators=(",", ":")) + ";")):
+        if old not in source:
+            raise SystemExit(f"site/sw.js: keep the line {old} (scripts/build_site.py fills it in)")
+        source = source.replace(old, new)
+    (destination / "sw.js").write_text(source, encoding="utf-8")
+
+
 def build_into(destination, final, offline, previews, cheatsheet, publish, complete=False):
     """Write and check the site in `destination` (the staging folder); `final` is
     where it will end up."""
@@ -2051,6 +2259,8 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         source_path(source)
         (destination / output).parent.mkdir(parents=True, exist_ok=True)
         (destination / output).write_text(site.render(source), encoding="utf-8")
+    for output, text in site.markdown.items():
+        (destination / output).write_text(text, encoding="utf-8")
     if not offline:
         for old, new in MOVED.items():
             (destination / f"guide/{old}.html").write_text(moved_page(new), encoding="utf-8")
@@ -2065,6 +2275,14 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
             (entry for entry in site.search if entry["href"].split("#")[0] == page), None)
         if target is not None:
             target["tasks"] = (target.get("tasks", "") + " " + task).strip()
+    # Sections whose opening paragraph introduces the section rather than
+    # answering a question: search shows no short answer for them.
+    for title in NO_ANSWER:
+        if not any(entry["title"] == title for entry in site.search):
+            site.warnings.append(f"build_site.py NO_ANSWER names {title!r}, which no guide section has")
+    for entry in site.search:
+        if entry["title"] in NO_ANSWER:
+            entry.pop("answer", None), entry.pop("code", None)
     site.warnings.extend(search_route_problems(site.search))
     # A classic script also loads from file: URLs, with no fetch or server.
     index = json.dumps(site.search, ensure_ascii=True, separators=(",", ":"))
@@ -2084,6 +2302,8 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         write_sitemap(site, destination)
         write_llms(site, destination)
         site.errors.extend(validate_search(destination, site.url, site.meta))
+    if not offline:  # the offline guide opens from disk, where service workers never run
+        write_service_worker(destination)
     if site.build_id:  # read by the live check in .github/workflows/build.yml
         (destination / BUILD_FILE).write_text(f"commit={site.build_id}\nrelease={RELEASE_TAG}\n", encoding="utf-8")
     elif publish:

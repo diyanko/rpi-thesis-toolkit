@@ -32,6 +32,8 @@
   var again = root.querySelector(".pdf-check-again");
   var button = root.querySelector(".tool-file-button");
   var names = root.querySelector("[data-file-names]");
+  var folder = root.querySelector("#pdf-check-folder");
+  var folderButton = root.querySelector(".pdf-check-folder");
   var current = root.getAttribute("data-version") || "";
   // Versions whose change notes say they may change the PDF (build_site.py).
   var changes = root.hasAttribute("data-pdf-changes") ? root.getAttribute("data-pdf-changes").split(" ").filter(Boolean) : null;
@@ -108,7 +110,7 @@
 
   // ---------- Showing results ---------------------------------------------
   var STATES = { ok: "Looks right", differs: "Differs from the manual's wording", check: "Look at this",
-                 unknown: "Could not tell", info: "Information", eye: "Check by eye" };
+                 unknown: "Could not tell", info: "Information", eye: "Check by eye", advice: "Reference style advice" };
   function element(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -138,7 +140,14 @@
   }
   function source(f, links) {
     var node = element("p", "pdf-check-source");
-    if (f.rules && f.rules.length) {
+    if (f.guide) {   // a reference check: its section of the guide, not the manual
+      node.appendChild(document.createTextNode("From Check your references. "));
+      if (links) {
+        var guide = element("a", "", f.guide.text);
+        guide.href = f.guide.href;
+        node.appendChild(guide);
+      }
+    } else if (f.rules && f.rules.length) {
       node.appendChild(document.createTextNode("Manual " + citation(f.rules) + ". "));
       if (links && requirements) {
         var link = element("a", "", "Requirements map");
@@ -161,8 +170,8 @@
   // first, then unfinished text, then the areas of "What OGE commonly flags"
   // (submission.md): margins and page numbers, headings and contents,
   // citations. A project choice, not a rule.
-  var ORDER = ["check", "differs", "unknown", "ok", "info"];
-  var FIRST = ["version", "starter-text", "margins", "numbering", "position", "distance", "headings",
+  var ORDER = ["check", "differs", "unknown", "ok", "advice", "info"];
+  var FIRST = ["which-pdf", "no-pdf", "version", "starter-text", "margins", "numbering", "position", "distance", "headings",
                "contents", "listed", "list-bold", "appendices-line", "citations", "access-date",
                "heading-case", "list-periods", "empty-lists", "spacing", "url-font", "paper", "same-size"];
   function rank(f) { var k = FIRST.indexOf(f.id); return k < 0 ? FIRST.length : k; }
@@ -189,7 +198,8 @@
   function key(f) { return f.id || f.title; }
   // "1 to look at", "9 look right", ...: one count per state that occurs.
   var TALLY = { check: ["to look at", "to look at"], differs: ["differs from the manual's wording", "differ from the manual's wording"],
-                unknown: ["could not be told", "could not be told"], ok: ["looks right", "look right"], info: ["information", "information"] };
+                unknown: ["could not be told", "could not be told"], ok: ["looks right", "look right"],
+                advice: ["reference style advice", "reference style advice"], info: ["information", "information"] };
   function tally(found) {
     return ORDER.map(function (state) {
       var n = found.filter(function (f) { return f.state === state; }).length;
@@ -289,7 +299,14 @@
     these.forEach(function (f) {
       var row = element("li");
       row.appendChild(element("strong", "", f.title + "."));
-      row.appendChild(document.createTextNode(" " + f.summary + (f.coverage ? " " + f.coverage : "")));
+      row.appendChild(document.createTextNode(" " + f.summary + (f.coverage ? " " + f.coverage : "") +
+        (f.pages.length ? " " + f.pages.join("; ") + "." : "")));
+      if (f.guide) {
+        row.appendChild(document.createTextNode(" "));
+        var guide = element("a", "", f.guide.text);
+        guide.href = f.guide.href;
+        row.appendChild(guide);
+      }
       if (f.update && updating) {
         row.appendChild(document.createTextNode(" "));
         var link = element("a", "", "Update your thesis");
@@ -346,7 +363,9 @@
     });
     var fine = found.filter(function (f) { return f.state === "ok"; });
     var info = found.filter(function (f) { return f.state === "info"; });
+    var advice = found.filter(function (f) { return f.state === "advice"; });
     if (fine.length) results.appendChild(folded(fine, "Looks right (" + fine.length + ")"));
+    if (advice.length) results.appendChild(folded(advice, "Reference style advice (" + advice.length + ")"));
     if (info.length) results.appendChild(folded(info, "About the file (" + info.length + ")"));
     count();
     heading.focus();
@@ -680,7 +699,7 @@
       group[1].forEach(function (f) { point(f, ticked[key(f)]); });
       lines.push("");
     });
-    [["Looks right", "ok"], ["About the file", "info"]].forEach(function (group) {
+    [["Looks right", "ok"], ["Reference style advice", "advice"], ["About the file", "info"]].forEach(function (group) {
       var these = found.filter(function (f) { return f.state === group[1]; });
       if (!these.length) return;
       lines.push("## " + group[0] + " (" + these.length + ")", "");
@@ -731,7 +750,7 @@
       if (!f.merged && f.state !== "eye") part.appendChild(source(f, false));
       sheet.appendChild(part);
     });
-    ["ok", "info"].forEach(function (state) {
+    ["ok", "advice", "info"].forEach(function (state) {
       var these = found.filter(function (f) { return f.state === state; });
       if (!these.length) return;
       var part = element("section");
@@ -770,20 +789,197 @@
     cancel.hidden = true;
     again.hidden = false;
   }
-  function check(file) {
-    if (!file) return;
+  // ---------- A thesis folder ------------------------------------------------
+  // A dropped or chosen folder, or several files: the PDF to measure, and the
+  // .bib, metadata.tex, preamble.tex, chapter .tex files, and main.bcf for the
+  // reference checks of "Check your references" (site/bibcheck/core.js).
+  // Hidden folders (.git) are skipped; nothing is read until it is needed.
+  var WALK_LIMIT = 5000;   // files looked at in one dropped folder
+  var REF_LIMIT = 5 * 1024 * 1024;   // bytes of .bib and .tex text, as on Check your references
+  var REF_FILE = /\.(bib|tex|bcf)$/i;
+  // Files from a drop: folders are walked (DataTransferItem.webkitGetAsEntry),
+  // each file with its path in the folder. Without that API, the files alone.
+  function dropped(transfer) {
+    var items = transfer.items ? Array.prototype.slice.call(transfer.items) : [];
+    var entries = items.map(function (item) { return item.webkitGetAsEntry ? item.webkitGetAsEntry() : null; });
+    if (!entries.length || entries.some(function (entry) { return !entry; })) {
+      return Promise.resolve(Array.prototype.map.call(transfer.files, function (file) { return { file: file, path: file.name }; }));
+    }
+    var found = [], seen = 0;
+    function walk(entry, path) {
+      if (seen++ > WALK_LIMIT || (path && /(^|\/)\./.test(entry.name))) return Promise.resolve();
+      if (entry.isFile) {
+        return new Promise(function (resolve) {
+          entry.file(function (file) { found.push({ file: file, path: path + entry.name }); resolve(); }, function () { resolve(); });
+        });
+      }
+      var reader = entry.createReader();
+      return new Promise(function (resolve) {
+        // readEntries gives a batch at a time, then an empty list.
+        (function more() {
+          reader.readEntries(function (batch) {
+            if (!batch.length) return resolve();
+            Promise.all(batch.map(function (child) { return walk(child, path + entry.name + "/"); })).then(more);
+          }, function () { resolve(); });
+        })();
+      });
+    }
+    return Promise.all(entries.map(function (entry) { return walk(entry, ""); })).then(function () { return found; });
+  }
+  function chosenFiles(list) {
+    return Array.prototype.map.call(list, function (file) { return { file: file, path: file.webkitRelativePath || file.name }; })
+      .filter(function (c) { return !/(^|\/)\.[^/]*\//.test(c.path); });
+  }
+  // The PDF: the one picked, the only one, or main.pdf (the newest when there
+  // are several, such as main.pdf and build/main.pdf). Several PDFs and no
+  // main.pdf: no guess (figures are PDFs too); the page asks (askWhich).
+  function sortOut(chosen, picked) {
+    var pdfs = chosen.filter(function (c) { return /\.pdf$/i.test(c.file.name) || c.file.type === "application/pdf"; });
+    var mains = pdfs.filter(function (c) { return /^main\.pdf$/i.test(c.file.name); });
+    var pool = picked ? [picked] : mains.length ? mains : pdfs.length === 1 ? pdfs : [];
+    var pdf = pool.slice().sort(function (a, b) { return (b.file.lastModified || 0) - (a.file.lastModified || 0); })[0] || null;
+    var refs = chosen.filter(function (c) { return REF_FILE.test(c.file.name); });
+    return { pdf: pdf, pdfs: pdfs.length, list: pdfs, refs: refs, bibs: refs.filter(function (c) { return /\.bib$/i.test(c.file.name); }),
+             other: chosen.length - pdfs.length - refs.length, chosen: chosen };
+  }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  // "Chosen: build/main.pdf, references.bib, metadata.tex, and 4 chapters."
+  function chosenLine(set) {
+    var parts = [set.pdf ? set.pdf.path + (set.pdfs > 1 ? " (one of " + set.pdfs + " PDFs)" : "") : ""];
+    set.refs.forEach(function (c) { if (!/\.tex$/i.test(c.file.name) || /^(metadata|preamble)\.tex$/i.test(c.file.name)) parts.push(c.path); });
+    var chapters = set.refs.filter(function (c) { return /\.tex$/i.test(c.file.name) && !/^(metadata|preamble)\.tex$/i.test(c.file.name); }).length;
+    if (chapters) parts.push(plural(chapters, "other .tex file", "other .tex files"));
+    parts = parts.filter(Boolean);
+    var line = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] || "";
+    return "Checked: " + line + ".";
+  }
+
+  // The reference checks, as points of this result: one per kind of problem,
+  // like "Check your references" groups them. Problems that may stop or
+  // misprint citations are points to look at; style advice and tidy-ups are
+  // folded at the end. Any failure is a point that says so, never silence.
+  var refsCore = null;
+  function loadRefs() {
+    if (!refsCore) {
+      refsCore = import(base + "../bibcheck/core.js");
+      refsCore.catch(function () { refsCore = null; });
+    }
+    return refsCore;
+  }
+  var SEVERE = ["break", "wrong"];
+  function checkRefs(set) {
+    if (!set.bibs.length) return Promise.resolve([]);
+    var bytes = set.refs.reduce(function (sum, c) { return sum + c.file.size; }, 0);
+    var page = pageLink("check-references");
+    function notChecked(why) {
+      return [{ id: "references", state: "unknown", title: "References", summary: why, pages: [], shows: [], rules: [],
+                guide: page ? { href: page, text: "Check your references" } : null }];
+    }
+    if (bytes > REF_LIMIT) return Promise.resolve(notChecked("The .bib and .tex files total more than 5 MB, so the references were not checked. Check references.bib on its own on Check your references."));
+    return Promise.all([loadRefs()].concat(set.refs.map(function (c) {
+      return c.file.text().then(function (text) { return { name: c.path, base: c.file.name, text: text }; });
+    }))).then(function (all) {
+      var refs = all[0], files = all.slice(1);
+      var pick = function (name) { return files.filter(function (f) { return f.base.toLowerCase() === name; }); };
+      var meta = pick("metadata.tex"), pre = pick("preamble.tex");
+      var bibs = files.filter(function (f) { return /\.bib$/i.test(f.base); });
+      var chapters = files.filter(function (f) { return !/\.bib$/i.test(f.base) && meta.indexOf(f) < 0 && pre.indexOf(f) < 0; });
+      var names = bibs.map(function (f) { return f.name; }).join(", "), joined = refs.joinSources(bibs);
+      var report = refs.checkReferences({ bib: joined, preamble: pre.length ? pre[0].text : "",
+                                          metadata: meta.length ? meta[0].text : "", tex: chapters });
+      var about = plural(report.entries, "entry", "entries") + " in " + names + (report.styleSource === "default"
+        ? ". Add metadata.tex for the checks of your citation style." : ", " + report.style + " style.");
+      var out = [{ id: "references-about", state: "info", title: "References checked", summary: about, pages: [], shows: [], rules: [] }];
+      if (!report.findings.length) {
+        out.push({ id: "references", state: "ok", title: "References", summary: "The reference checks found no problems. Still compare the reference list in the PDF with your style guide.",
+                   pages: [], shows: [], rules: [] });
+      }
+      refs.groupFindings(report.findings).forEach(function (group) {
+        var f = group[0], many = group.length > 1, citation = f.field === "citation";
+        var what = citation ? ["citation", "citations"] : ["entry", "entries"];
+        out.push({ id: "ref-" + f.id + "-" + f.field, state: SEVERE.indexOf(f.severity) >= 0 ? "check" : "advice",
+                   // In words, not field names: "Web sources need an access date (3 entries)".
+                   title: f.guide.replace(/^Checklist: /, "").replace(/^./, function (c) { return c.toUpperCase(); }) +
+                          (many ? " (" + plural(group.length, what[0], what[1]) + ")" : " (" + f.key + ")"),
+                   summary: refs.RULES.severities[f.severity] + ". " + f.fix,
+                   pages: group.map(function (g) {
+                     if (!g.line) return g.key;
+                     var at = g.file ? { name: g.file, line: g.line } : refs.sourceLine(joined, g.line);
+                     return g.key + ": " + (at.name || bibs[0].name) + ", line " + at.line;
+                   }),
+                   shows: [], rules: [], guide: { href: f.href, text: f.guide } });
+      });
+      return out;
+    }).catch(function () {
+      return notChecked("The reference checks could not run here. Check references.bib on Check your references instead.");
+    });
+  }
+
+  // Several PDFs and none named main.pdf: one button per PDF, largest first.
+  function askWhich(chosen, set) {
+    if (names) names.textContent = "Chosen: " + plural(set.pdfs, "PDF", "PDFs") + (set.refs.length ? " and " + plural(set.refs.length, "other file", "other files") : "") + ".";
+    say("");
+    var heading = element("h2", "", "Which PDF is your thesis?");
+    results.appendChild(heading);
+    results.appendChild(element("p", "", "The folder has several PDFs, and figures can be PDFs too."));
+    heading.tabIndex = -1;
+    var list = element("p", "tool-actions pdf-check-which");
+    set.list.slice().sort(function (a, b) { return b.file.size - a.file.size; }).forEach(function (c, k) {
+      var pick = element("button", "button button-secondary", c.path + " (" + Math.max(1, Math.round(c.file.size / 1024)) + " kB)");
+      pick.type = "button";
+      pick.setAttribute("data-icon", "file");
+      pick.addEventListener("click", function () { check(chosen, c); });
+      if (k) list.appendChild(document.createTextNode(" "));
+      list.appendChild(pick);
+    });
+    results.appendChild(list);
+    input.value = "";
+    if (folder) folder.value = "";
+    finished();
+    heading.focus();
+  }
+
+  // No PDF yet (not compiled): the references alone, and a point saying so.
+  function refsAlone(set) {
+    if (names) names.textContent = chosenLine(set);
+    var mine = ++run;
+    say("Checking the references…", "working");
+    checkRefs(set).then(function (refs) {
+      if (mine !== run) return;
+      var title = set.bibs.map(function (c) { return c.file.name; }).join(", ");
+      say("Checked " + title + ". No PDF was chosen.", "done");
+      showResults([{ id: "no-pdf", state: "unknown", title: "The PDF", pages: [], shows: [], rules: [],
+                     summary: "No PDF was chosen, so only the references were checked. Compile your thesis, then choose the folder again to check the PDF too." }].concat(refs), title);
+      input.value = "";
+      if (folder) folder.value = "";
+      finished();
+    });
+  }
+
+  function check(chosen, picked) {
+    if (!chosen || !chosen.length) return;
     stop();
     removePrintout();
     clearResults();
     checked = null;
-    if (names) names.textContent = "Chosen: " + file.name;
-    if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
-      fail("That is not a PDF", file.name + " is not a PDF file. Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf.",
+    var set = sortOut(chosen, picked);
+    var file = set.pdf && set.pdf.file;
+    if (!file && set.pdfs > 1) return askWhich(chosen, set);
+    if (!file && set.bibs.length) return refsAlone(set);
+    if (!file) {
+      if (names) names.textContent = "Chosen: " + chosen.slice(0, 5).map(function (c) { return c.path; }).join(", ") + (chosen.length > 5 ? ", and " + (chosen.length - 5) + " more" : "");
+      var zip = chosen.some(function (c) { return /\.zip$/i.test(c.file.name); });
+      fail(zip ? "Unzip it first" : "No PDF here",
+           zip ? "A .zip file cannot be read here. Unzip it, then choose the folder, or the PDF your editor made."
+               : (chosen.length > 1 ? "What you chose has no PDF or .bib file. " : chosen[0].file.name + " is not a PDF file. ") +
+                 "Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf. More in the",
            checklist, "Final PDF checklist");
       input.value = "";
+      if (folder) folder.value = "";
       finished();
       return;
     }
+    if (names) names.textContent = chosen.length > 1 ? chosenLine(set) : "Chosen: " + file.name;
     var mine = ++run, myJob = job = {};
     function latest() {
       if (mine === run) return;
@@ -811,9 +1007,19 @@
     }).then(function (data) {
       latest();
       var found = tools.checks.analyse(data, { current: current, changes: changes, rules: oge });
-      say("Checked " + name + ".", "done");
       checked = { file: file, size: data.fileSize };
-      showResults(found, name);
+      if (chosen.length > 1 && data.pages.length < 3) {   // from a folder: perhaps a figure
+        found.unshift({ id: "which-pdf", state: "check", title: "Is this your thesis?", pages: [], shows: [], rules: [],
+                        summary: set.pdf.path + " has only " + plural(data.pages.length, "page", "pages") +
+                                 ", so it may be a figure or another PDF. If so, choose the thesis PDF itself." });
+      }
+      if (set.bibs.length) say("Checking the references…", "working");
+      return checkRefs(set).then(function (refs) {
+        latest();
+        var title = name + (set.bibs.length ? " and " + set.bibs.map(function (c) { return c.file.name; }).join(", ") : "");
+        say("Checked " + title + ".", "done");
+        showResults(found.concat(refs), title);
+      });
     }).catch(function (error) {
       if (mine !== run) return;  // replaced or cancelled: the newer state stays
       clearResults();
@@ -835,6 +1041,7 @@
       job = null;
       finished();
       input.value = "";
+      if (folder) folder.value = "";
     });
   }
 
@@ -871,7 +1078,7 @@
         if (!response.ok) throw new Error("sample");
         return response.blob();
       }).then(function (blob) {
-        check(new File([blob], "sample-thesis.pdf", { type: "application/pdf" }));
+        check([{ file: new File([blob], "sample-thesis.pdf", { type: "application/pdf" }), path: "sample-thesis.pdf" }]);
         if (names) names.textContent = "Example: the starter's sample thesis, as it comes, so it still has sample text.";
       }).catch(function () {
         fail("The example could not be loaded", "The connection may have dropped. Reload the page, or choose your own PDF.");
@@ -879,8 +1086,56 @@
     });
     if (location.hash === "#example") example.click();   // from the Toolbox page
   }
-  input.addEventListener("change", function () { check(input.files[0]); });
-  var onDrop = function (event) { check(event.dataTransfer.files[0]); };
+  input.addEventListener("change", function () { check(chosenFiles(input.files)); });
+  // Chrome and Edge on a computer: the folder is picked through site/folder.js
+  // (loaded on the first click) and remembered, so the Settings builder can
+  // save into it and "Check ... again" reads it without choosing it again.
+  var remembered = root.querySelector(".pdf-check-remembered");
+  var folders = null;
+  function helper() {
+    if (!folders) {
+      folders = import(base + "../folder.js");
+      folders.catch(function () { folders = null; });
+    }
+    return folders;
+  }
+  function showRemembered(name) {
+    if (!remembered) return;
+    remembered.hidden = !name;
+    remembered.textContent = name ? "Check \u201c" + name + "\u201d again" : "";
+  }
+  function checkFolder(fresh) {
+    if (button && button.hasAttribute("data-busy")) return;
+    helper().then(function (api) {
+      return api.folder("read", fresh).then(function (dir) {
+        if (!dir) return;
+        showRemembered(dir.name);
+        say("Reading " + dir.name + "\u2026", "working");
+        return api.files(dir).then(function (found) {
+          if (found.length) check(found);
+          else fail("The folder is empty", dir.name + " has no files. Choose the folder that holds main.tex and main.pdf.");
+        });
+      });
+    }).catch(function () {
+      fail("The folder could not be read", "Choose it again, or drop it here.");
+    });
+  }
+  var pickable = typeof window.showDirectoryPicker === "function";
+  if (pickable && folderButton) {
+    folderButton.hidden = false;
+    folderButton.addEventListener("click", function () { checkFolder(true); });
+    try { showRemembered(localStorage.getItem("rpi-thesis-toolkit:folder") || ""); } catch (e) { /* storage blocked */ }
+    if (remembered) remembered.addEventListener("click", function () { checkFolder(false); });
+  } else if (folder && folderButton && "webkitdirectory" in folder && !/Android|iPhone|iPad/.test(navigator.userAgent)) {
+    // "Choose a folder": where the browser can pick folders (not on phones).
+    folderButton.hidden = false;
+    folderButton.addEventListener("click", function () {
+      if (button && button.hasAttribute("data-busy")) return;
+      folder.click();
+    });
+    folder.addEventListener("change", function () { check(chosenFiles(folder.files)); });
+  }
+  var onDrop = function (event) { dropped(event.dataTransfer).then(check); };
   if (State.dropZone) State.dropZone(drop, onDrop);
   else drop.addEventListener("drop", function (event) { event.preventDefault(); onDrop(event); });
 })();

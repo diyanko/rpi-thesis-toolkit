@@ -25,6 +25,8 @@ from chrome import Chrome, LocalServer
 from common import ROOT, find_chrome
 import settings
 import regressions
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import folder_fixture
 
 VALID = {"title": "A study of communities", "author": "Your full name",
          "degree": "doctoral", "department": "Department of Physics, Applied Physics and Astronomy",
@@ -55,6 +57,16 @@ class Schema(unittest.TestCase):
         self.assertEqual(data["chairRoles"], ["Chair", "Co-Chair"])
         self.assertIn("| `degree-name` |", data["table"])
         self.assertEqual(json.loads(settings.javascript(data).split("export default ")[1][:-2]), data)
+
+    def test_later_tables_on_the_page_are_not_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "docs").mkdir()
+            (folder / "rpi-thesis.cls").write_text((ROOT / "rpi-thesis.cls").read_text(encoding="utf-8"), encoding="utf-8")
+            page = (ROOT / "docs/going-further.md").read_text(encoding="utf-8")
+            page += "\n## Another section\n\n| A | B | C |\n| --- | --- | --- |\n| x | y | z |\n"
+            (folder / "docs/going-further.md").write_text(page, encoding="utf-8")
+            self.assertEqual(settings.load(folder)["table"], settings.load()["table"])
 
     def test_drift_stops_generation(self):
         for filename, before, after in (
@@ -114,6 +126,7 @@ class Browser(unittest.TestCase):
         (cls.folder / "guide").mkdir()
         for name in ("core", "ui"):
             shutil.copyfile(ROOT / f"site/settings/{name}.js", cls.folder / f"settings/{name}.js")
+        shutil.copyfile(ROOT / "site/folder.js", cls.folder / "folder.js")
         (cls.folder / "settings/data.js").write_text(settings.javascript(settings.load()), encoding="utf-8")
         if build_site.pandoc_ready():
             html = build_site.Site(offline=False).render("docs/settings-builder.md")
@@ -308,6 +321,51 @@ class Browser(unittest.TestCase):
         self.browser.open(self.server.url + "/guide/settings-builder.html?reload")
         self.wait_for_form()
         self.assertEqual(self.browser.evaluate("document.getElementById('setting-title').value"), "")
+
+    def test_save_in_the_thesis_folder_keeps_a_backup(self):
+        # Without the folder picker (here: headless Chrome may have it, so it is removed first), no button.
+        self.browser.open(self.server.url + "/guide/settings-builder.html?nopicker")
+        self.wait_for_form()
+        if self.browser.evaluate("typeof window.showDirectoryPicker !== 'function'"):
+            self.assertTrue(self.browser.evaluate("document.querySelector('[data-settings-save]').hidden"))
+        script = folder_fixture.install(self.browser)
+        try:
+            self.browser.open(self.server.url + "/guide/settings-builder.html?folder")
+            self.wait_for_form()
+            self.assertFalse(self.browser.evaluate("document.querySelector('[data-settings-save]').hidden"))
+            self.assertTrue(self.browser.evaluate("document.querySelector('[data-settings-save]').disabled"))
+            self.browser.evaluate("document.querySelector('[data-settings-example]').click(); true")
+            settle = """(async test => { const end = Date.now() + 5000;
+              while (!test()) { if (Date.now() > end) throw Error('status did not change'); await new Promise(r => setTimeout(r, 20)); } })"""
+            status = "document.querySelector('[data-settings-status]').textContent"
+            # Not a thesis folder: nothing is written.
+            self.browser.evaluate("window.nextFolder = fakeFolder('Downloads', {'notes.txt': 'x'}); "
+                                  "document.querySelector('[data-settings-save]').click(); true")
+            self.browser.evaluate(f"{settle}(() => /Nothing was saved/.test({status}))")
+            self.assertEqual(self.browser.evaluate("Object.keys(nextFolder.files)"), ["notes.txt"])
+            # The thesis folder: the old metadata.tex becomes metadata.tex.bak.
+            self.browser.evaluate("window.nextFolder = fakeFolder('my-thesis', {'main.tex': 'x', 'metadata.tex': 'old'}); "
+                                  "document.querySelector('[data-settings-folder-other]').click(); true")
+            self.browser.evaluate(f"{settle}(() => /^Saved/.test({status}))")
+            files = self.browser.evaluate("nextFolder.files")
+            self.assertEqual(files["metadata.tex.bak"], "old")
+            self.assertIn("title = {Thin-Film Growth at Low Temperature}", files["metadata.tex"])
+            self.assertIn("metadata.tex.bak", self.browser.evaluate(status))
+            self.assertEqual(self.browser.evaluate("document.querySelector('[data-settings-save]').textContent"), "Save in “my-thesis”")
+            # Saving the same settings again changes nothing.
+            self.browser.evaluate("document.querySelector('[data-settings-folder-other]').click(); true")
+            self.browser.evaluate(f"{settle}(() => /already has/.test({status}))")
+            self.assertEqual(self.browser.evaluate("nextFolder.files['metadata.tex.bak']"), "old")
+            # The folder's files as Check your PDF reads them: hidden folders skipped, paths kept.
+            found = self.browser.evaluate("""(async () => (await (await import('../folder.js')).files(
+              fakeFolder('t', {'main.pdf': 'p', '.git': {'HEAD': 'x'}, 'chapters': {'one.tex': 'c'}})))
+              .map(f => f.path))()""")
+            self.assertEqual(found, ["main.pdf", "chapters/one.tex"])
+            self.browser.evaluate("document.querySelector('[data-settings-folder-forget]').click(); true")
+            self.browser.evaluate(f"{settle}(() => /no longer remembers/.test({status}))")
+            self.assertTrue(self.browser.evaluate("document.querySelector('[data-settings-folder]').hidden"))
+        finally:
+            folder_fixture.remove(self.browser, script)
 
     def test_title_page_sketch_and_form_messages(self):
         self.browser.open(self.server.url + "/guide/settings-builder.html?sketch")

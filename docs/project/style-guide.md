@@ -27,7 +27,7 @@ next step in one or two clicks:
 | Already uses LaTeX | Home: just the class | Swap the class, compile |
 | Stuck on an error | Help | Explain my error, or Fixing problems |
 | Advisor or OGE reviewer | Toolbox: Check your PDF | Reviewer checklist |
-| Contributor | Footer: Contribute | The form, an issue, or the agent prompt |
+| Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
 
 For anything people will see, show the maintainer two or three concrete
 options (screenshots or mockups) and pick together.
@@ -102,11 +102,11 @@ of the guide as a toolkit: many small things that each help with one task.
 - No filler or overclaiming: avoid "simply", "just", "perfect", "guaranteed",
   "compliant", or "approved". Say what was checked and what was not.
 - Neutral voice for the project: no "we", "us", "our", or "I" in
-  suggestions or calls to action. Write "this guide suggests", "Suggested:",
-  or "the suggested workflow", and "Share how it went through the
+  recommendations or calls to action. Write "this guide recommends",
+  "Recommended:", or "the recommended workflow" (not "suggested"), and "Share how it went through the
   [help and feedback form](../troubleshooting.md#ask-for-help)" rather than
   "tell us" or "let us know". Neutral is not cold: keep speaking warmly to
-  the reader as "you". Recommendations are suggestions, not rules: give the
+  the reader as "you". Recommendations are not rules: give the
   benefit and when another option may suit the reader better. No invented personal
   experiences, testing history, endorsements, or quotations.
 - Qualify convenience claims instead of hiding work: "the same files make the
@@ -150,7 +150,7 @@ PDF, write chapters, cite, submit. Keep it first and uncluttered on every
 page. Workflow advice, drafting apps, Markdown, helpers, AI, and reuse are
 supporting material: one sentence and a link where a student needs it, with
 the full explanation in one bounded place
-([how it works: the suggested workflow](../how-it-works.md#the-suggested-workflow-and-why)).
+([how it works: the recommended workflow](../how-it-works.md#the-recommended-workflow-and-why)).
 
 - **Keep four things distinct,** in plain words rather than badges: what OGE
   requires (link the OGE submission page), how this toolkit implements the
@@ -190,7 +190,11 @@ the full explanation in one bounded place
 | master's, PhD, DEng | Masters, Ph.D., D.Eng. | Class options: `masters`, `doctoral`, `engineering-doctorate` |
 | Office of Graduate Education (OGE) | Graduate School, grad office | Spell out once per page, then OGE |
 | the manual | the OGE manual 2026 | First mention: the OGE *Dissertation and Thesis Manual*; no edition year in student pages |
-| RPI Thesis Toolkit | the repo | The whole project. "The starter" means the downloadable files; "the class" means `rpi-thesis.cls`. "The template" is fine in friendly, everyday wording (it's what students search for), but never "RPI's template". |
+| RPI Thesis Toolkit | the repo | The whole project: the thesis starter, the tools, and the guide. |
+| beta | pre-release, preview | Every version before 1.0; GitHub release titles say "v0.12.11 (beta)". Versions are grouped by the middle number (0.12) in the change log. |
+| thesis starter | template, starter files | The files a student downloads. Say "thesis starter" on the home page and at first mention on a page; "the starter" after that. "Template" only where students search for it, never "RPI's template". |
+| the class | the template | `rpi-thesis.cls`, the one file that sets the formatting. |
+| Start on your computer, Start on Overleaf | Set up your computer, Open in Overleaf | The two ways in, as buttons; your computer first and recommended. |
 | Overleaf | overleaf, OverLeaf | |
 | your computer | locally, local machine | |
 | compile | build, typeset, render | Making the PDF. `build.py` is only the script's name. |

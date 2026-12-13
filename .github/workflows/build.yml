@@ -6,7 +6,7 @@ name: Build thesis, website, and starter ZIP
 #   tests of the website's tools in a parallel job.
 # - Push to main (or Run workflow on main): the same checks; then, if no tag
 #   v<version> exists yet, the release job creates the tag at this commit and
-#   the GitHub pre-release with the ZIPs this run built and tested and
+#   the GitHub release (titled vX.Y.Z (beta), marked Latest) with the ZIPs this run built and tested and
 #   rpi-thesis.cls (scripts/release.py publish). Then the website deploys from
 #   this commit, after the release, so it never links a missing release.
 # No thesis PDFs are uploaded; the only PDF in the artifacts is the one-page
@@ -145,11 +145,33 @@ jobs:
         with:
           name: starter-zip
           path: dist
-      - name: Create the tag and pre-release for a new version (the ZIPs tested above, plus the class)
+      - name: Create the tag and release for a new version (the ZIPs tested above, plus the class)
         env:
           GH_TOKEN: ${{ github.token }}
         # Does nothing when this version is already released; safe to re-run.
         run: python3 scripts/release.py publish
+      - name: Refresh the Codespaces template repository (diyanko/rpi-thesis-starter)
+        # Its files are the starter ZIP's thesis files (package.py --template).
+        # Pushes only when they changed; needs the deploy key secret
+        # STARTER_TEMPLATE_KEY (maintenance.md, Codespaces template).
+        env:
+          KEY: ${{ secrets.STARTER_TEMPLATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::STARTER_TEMPLATE_KEY is not set; the template repository was not refreshed"; exit 0; fi
+          curl -fsSL -o "$RUNNER_TEMP/pandoc.deb" "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
+          echo "${PANDOC_SHA256}  $RUNNER_TEMP/pandoc.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb" >/dev/null
+          install -m 600 /dev/null "$RUNNER_TEMP/key" && printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone -q git@github.com:diyanko/rpi-thesis-starter.git "$RUNNER_TEMP/template"
+          find "$RUNNER_TEMP/template" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          version=$(python3 scripts/package.py --template "$RUNNER_TEMP/template" | sed -n 's/^Template files for \(v[^:]*\):.*/\1/p')
+          cd "$RUNNER_TEMP/template"
+          git add -A
+          if git diff --cached --quiet; then echo "Template already matches $version"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "RPI thesis starter $version"
+          git push -q origin HEAD:main
+          rm -f "$RUNNER_TEMP/key"
 
   deploy:
     needs: release

@@ -12,8 +12,8 @@ abstract: >-
 authors:
   - given-names: Diyanko
     family-names: Bhowmik
-version: 0.12.11
-date-released: 2026-12-08
+version: 0.12.13
+date-released: 2026-12-13
 license: MIT
 repository-code: "https://github.com/diyanko/rpi-thesis-toolkit"
 url: "https://diyanko.github.io/rpi-thesis-toolkit"

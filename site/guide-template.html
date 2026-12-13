@@ -18,6 +18,9 @@ $endif$
 $if(notfound)$
 <meta name="robots" content="noindex">
 $endif$
+$if(markdown)$
+<link rel="alternate" type="text/markdown" href="$markdown$">
+$endif$
 $if(canonical)$
 <link rel="canonical" href="$canonical$">
 <meta property="og:url" content="$canonical$">
@@ -34,6 +37,9 @@ $if(og_image)$
 <meta name="twitter:card" content="summary_large_image">
 $endif$
 <link rel="icon" href="${root}logo.svg" type="image/svg+xml">
+$if(canonical)$
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
+$endif$
 <link rel="stylesheet" href="${root}site.css">
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*.html"}, {"not": {"selector_matches": "[download], [target]"}}]}, "eagerness": "moderate"}]}</script>
 <script src="${root}copy.js" defer></script>
@@ -42,6 +48,7 @@ $if(viewer)$
 $endif$
 <script src="${root}search.js" defer></script>
 <script src="${root}dates.js" defer></script>
+<script src="${root}progress.js" defer></script>
 $if(tool)$
 <script src="${root}tools-highlight.js" defer></script>
 $endif$
@@ -181,7 +188,7 @@ $if(crumb)$
 $endif$
 $body$
 $if(page_feedback)$
-    <p class="page-feedback">Something wrong or unclear on this page? <a href="$page_feedback$">Send a note</a>, no account needed.</p>
+    <p class="page-feedback">Something wrong or unclear on this page? <a href="$page_feedback$">Send a note</a>, no account needed.$if(page_issue)$ With a GitHub account, <a href="$page_issue$">open an issue</a> or <a href="$page_edit$">suggest an edit</a> right in your browser.$endif$</p>
 $endif$
 $-- Long pages (those with "On this page") end with a way back up.
 $if(toc)$
@@ -217,12 +224,12 @@ $endif$
   <div class="footer-inner">
     <div class="footer-about">
       <p class="footer-name"><strong>RPI Thesis Toolkit</strong> <span class="unofficial-tag">Unofficial</span></p>
-      <p class="footer-note">Unofficial and community-made: by students, for students at Rensselaer Polytechnic Institute. It grows with your feedback.</p>
+      <p class="footer-note">Community-made by students, for students at Rensselaer Polytechnic Institute. It grows with your feedback.</p>
       <p class="edition">$edition$</p>
 $if(updated)$
       <p class="updated">This page last updated $updated$</p>
 $endif$
-      <p class="footer-fine"><a href="$license_url$">License</a><span class="sep" aria-hidden="true">·</span><a href="$privacy_url$">Privacy</a>$if(repo_url)$<span class="sep" aria-hidden="true">·</span><a href="$repo_url$">Source files</a>$endif$$if(edit_url)$<span class="sep" aria-hidden="true">·</span><a href="$edit_url$">Edit this page</a>$endif$</p>
+      <p class="footer-fine"><a href="$license_url$">License</a><span class="sep" aria-hidden="true">·</span><a href="$privacy_url$">Privacy</a>$if(repo_url)$<span class="sep" aria-hidden="true">·</span><a href="$repo_url$">Source files</a>$endif$</p>
     </div>
 $-- Four short columns of at most seven links, as the site is grouped (NAV in
 $-- scripts/build_site.py): the stops, the tools and the cheat sheet, Help and

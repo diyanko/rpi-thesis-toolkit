@@ -101,6 +101,17 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
 
+  // Offline use: once the page has loaded, sw.js beside this script saves the
+  // guide and tools in the background. Not from disk (the starter ZIP's guide)
+  // or when the browser is set to save data.
+  var worker = document.currentScript && new URL("sw.js", document.currentScript.src).href;
+  if (worker && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)
+      && !(navigator.connection && navigator.connection.saveData)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register(worker).catch(function () { /* the site works without it */ });
+    });
+  }
+
   window.addEventListener("storage", function (event) {
     if (event.key === key || event.key === null) apply(event.newValue);
   });

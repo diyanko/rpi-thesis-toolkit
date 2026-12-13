@@ -308,7 +308,7 @@ details to get help.
 - After the session, send your own notes through the same form: which steps
   people got stuck on, which questions came up, and anything on screen that
   differed from the slides. With a GitHub account, an issue works too
-  ([ways to help](../../CONTRIBUTING.md#three-ways-to-help)).
+  ([ways to help](../../CONTRIBUTING.md#ways-to-help)).
 - Do not collect names, e-mail addresses, or thesis material for the
   project; the form is enough.
 

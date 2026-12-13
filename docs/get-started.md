@@ -12,12 +12,31 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 </div>
 
+Your progress:
+
+- [ ] [Get the files](#step-2-get-the-files)
+- [ ] [Install LaTeX and VS Code, or open Overleaf](#step-3a-on-your-computer)
+- [ ] [See your first PDF](#step-4-check-your-first-pdf)
+- [ ] [Put your name on it](#step-5-make-it-yours)
+
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan limits compile time, history, and collaborators (compared below). Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
+
+Not sure? Choose your computer: about an hour once, then no limits until
+you submit. You can switch later with the same files.
+
+- **New to LaTeX?** That is expected: follow the steps as written.
+  [If you know Word](from-word.md) shows what to type for what you already do.
+- **Have a draft?** Do these steps first, then [bring your draft](bring-your-draft.md).
+- **Used LaTeX before?** Download the starter in Step 2 and compile
+  `main.tex` with pdfLaTeX and Biber, or
+  [use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+
+<details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
 
 ![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
 
@@ -40,17 +59,6 @@ but it sets the limits, and has
 twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
 with the same files.
 
-- **Never used LaTeX?** Follow the steps below;
-  [if you know Word](from-word.md) shows what to type for what you already
-  do there.
-- **Used LaTeX before?** Download the starter in Step 2 and compile
-  `main.tex` with pdfLaTeX and Biber.
-- **Already have a LaTeX thesis?**
-  [Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
-- **Other routes:** [let an AI assistant set up your computer](#let-an-ai-assistant-set-it-up)
-  or [GitHub Codespaces](#use-github-codespaces), VS Code in your browser.
-
-<details><summary>Compare the two, and questions before you install</summary>
 
 ![Your thesis folder in the middle, linked to six things: any editor, such as VS Code, TeXShop, or Vim; AI assistants that edit files; Git and GitHub, with full history; Zotero, for your references; the backups you already use, such as OneDrive or Time Machine; and papers, slides, and posters in the same LaTeX.](diagrams/your-folder-your-tools.svg)
 
@@ -68,7 +76,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 | **Your files** | On your machine | On Overleaf's servers |
 | **History** | Any backup you use, or Git | Free plan: the last 24 hours |
 | **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
-| **References** | Zotero or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
+| **References** | Zotero (recommended) or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
 | **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
 | **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 Jun 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
 
@@ -92,10 +100,13 @@ It is your choice, not an OGE requirement, and you can
   ([how to move](going-further.md#overleaf-to-your-computer)); your writing
   stays the same.
 
-</details>
 
-Have a draft? Do these steps first, then [bring your draft](bring-your-draft.md).
-Not sure LaTeX suits you? Read [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+**Other ways in:** let [an AI assistant](#let-an-ai-assistant-set-it-up)
+set up your computer, or use [GitHub Codespaces](#use-github-codespaces),
+VS Code in your browser. Not sure LaTeX suits you? Read
+[why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+
+</details>
 
 ## Step 2: Get the files
 
@@ -104,7 +115,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.11/rpi-thesis-starter-v0.12.11.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.13/rpi-thesis-starter-v0.12.13.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, this
 guide for offline reading (`START-HERE.html`), a cheat sheet, and
@@ -121,13 +132,18 @@ Reading this in `START-HERE.html`? You already have the files.
 
 ## Step 3a: On your computer
 
-You need **LaTeX** (the programs that make the PDF) and **an editor with a
-LaTeX extension** (it compiles when you save and shows the PDF). This guide
-uses VS Code with LaTeX Workshop, which the starter's settings are made for:
-it saves and compiles a moment after you stop typing, shows the PDF
-beside your text, wraps long lines in larger, roomier text, and hides
-LaTeX's scratch files. Happy with another editor? Keep it
+Two free installs: **LaTeX**, the programs that make the PDF, and **VS
+Code** with its LaTeX extension, which shows the PDF beside your text and
+updates it as you type. Another editor works too
 ([other editors](#other-editors)).
+
+> [!TIP]
+> **Fastest:** in the starter folder from Step 2, double-click **Set up my
+> Mac** or **Set up my Windows PC**. It installs only what is missing, asks
+> before each install, and opens the folder in VS Code when done. If your
+> computer won't open it: on macOS, **System Settings → Privacy & Security →
+> Open Anyway**; on Windows, **More info → Run anyway**. Or
+> [let an AI assistant do it](#let-an-ai-assistant-set-it-up).
 
 1. **Install LaTeX.** Allow an hour or more, mostly waiting.
 
@@ -184,7 +200,8 @@ Anything else: [Explain my error](explain-my-error.md).
 
 <details id="linux-steps"><summary>If you use Linux: install LaTeX and VS Code</summary>
 
-Install your distribution's full LaTeX package. Ubuntu or Debian:
+Install your distribution's full LaTeX package (several gigabytes; it
+includes `latexmk` and `biber`). Ubuntu or Debian:
 
 ```sh
 sudo apt update
@@ -202,7 +219,10 @@ Fedora:
 sudo dnf install texlive-scheme-full latexmk biber
 ```
 
-Check with `latexmk -v`. If the compile later says LaTeX is too old, install
+Check with `latexmk -v` and `biber -v`. Distributions often ship an older
+TeX Live (Ubuntu 24.04 has 2023), and then web pages in an IEEE reference
+list print without "Accessed:"; the build says so. If it does, or the compile
+says LaTeX is too old, install
 the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
 and add its `bin` folder to your `PATH` as its guide describes, or use
 [Overleaf](#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
@@ -251,24 +271,27 @@ editor steps cover VS Code and Overleaf; for others, use their own help.
 
 Then go to [Step 4](#step-4-check-your-first-pdf).
 
-<details id="let-an-ai-assistant-set-it-up"><summary>Optional: let an AI assistant set up your computer</summary>
+<details id="let-an-ai-assistant-set-it-up"><summary>Optional: let an AI assistant set up everything</summary>
 
-An **AI assistant that can edit files and run programs on your
-computer** can do Step 3a for you. Use one you already have, paste this, and
-stay at the screen: it should ask before it installs anything.
+An **AI assistant that can edit files and run programs on your computer**
+can take you from no LaTeX to a first PDF of your own thesis: it installs
+LaTeX, sets up the editor you choose, gets the newest starter, fills in your
+details, and, if you like, brings in your draft (Word, Google Docs, LaTeX,
+Markdown, or a folder of files) and fixes what doesn't compile.
+
+It asks one question at a time, each with a recommended answer, and asks
+before it installs anything. Stay at the screen. If your assistant can open
+web pages, this short message is enough:
 
 ```prompt
-Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starter for RPI theses and dissertations) on this computer, following "Step 3a: On your computer" of https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. Before you install or download anything, tell me what it is, where it goes, and how big it is, and wait for my OK.
-
-1. Find out my operating system. If latexmk and biber do not already work, install a full TeX Live (MacTeX on macOS, TeX Live on Windows, the full TeX Live package on Linux).
-2. Install VS Code and its LaTeX Workshop extension (James-Yu.latex-workshop) if they are missing.
-3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.11/rpi-thesis-starter-v0.12.11.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
-4. Compile main.tex once and tell me where the PDF is. If it fails, show me the first error and your suggested fix, and change no file without asking.
-
-Follow the starter's AGENTS.md: never edit rpi-thesis.cls, never change margins or spacing, and never invent references or OGE rules.
+Set up my RPI thesis by following https://diyanko.github.io/rpi-thesis-toolkit/prompts/set-up.txt step by step.
 ```
 
-Check its work: the PDF should show the sample title page
+Otherwise, paste the whole workflow (the same text):
+
+{{prompt:set-up}}
+
+Check its work: the PDF should show your title page
 ([Step 4](#step-4-check-your-first-pdf)). Keep the starter's `AGENTS.md` in
 the folder; it tells assistants which files they may change.
 
@@ -277,9 +300,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.11%2Frpi-thesis-overleaf-v0.12.11.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.13%2Frpi-thesis-overleaf-v0.12.13.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.11/rpi-thesis-overleaf-v0.12.11.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.13/rpi-thesis-overleaf-v0.12.13.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a
@@ -293,7 +316,7 @@ the folder; it tells assistants which files they may change.
 
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
 the first into [Explain my error](explain-my-error.md). Timed out? The free
-plan stops a compile after 10 seconds, and large photos are the usual cause.
+plan has a short compile time limit, and large photos are the usual cause.
 For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
 
@@ -333,24 +356,21 @@ how it went through the [help and feedback form](troubleshooting.md#ask-for-help
 
 <details id="use-github-codespaces"><summary>Optional: GitHub Codespaces, VS Code with LaTeX already installed, in your browser</summary>
 
-No installing: it suits a
-Chromebook or a shared computer. Your files live in a **private** GitHub
-repository, and GitHub's free plan includes a monthly allowance of hours
-([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)).
+No installing: it suits a Chromebook or a shared computer. You need a free
+GitHub account. GitHub's free plan includes monthly Codespaces hours
+([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)),
+and students get more with the free
+[GitHub Student Developer Pack](https://education.github.com/pack).
 
-1. Put the starter's files, including the `.devcontainer` and `.vscode`
-   folders, in a [private repository](going-further.md#use-a-private-github-repository).
-   On macOS, press Cmd+Shift+. in Finder to show them.
-2. On the repository's page, choose **Code → Codespaces → Create codespace on
-   main**. The first start takes several minutes.
-3. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
+1. [Open the thesis starter in Codespaces](https://github.com/codespaces/new?template_repository=diyanko/rpi-thesis-starter)
+   and choose **Create new codespace**. The first start takes several minutes.
+2. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
    To add the seal later, drag it into the `assets` folder.
-4. **Send your work to GitHub** each time you stop: **Source Control** →
+3. **Keep your work** before you stop: **Source Control** → **Publish
+   Branch** → a **private** repository. After that, send each change with
    **Commit** → **Sync Changes**. GitHub deletes a codespace left unused for
    some weeks, with anything not sent
    ([automatic deletion](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)).
-
-<!-- TODO(verify): the starter's .devcontainer/devcontainer.json (texlive/texlive:latest with LaTeX Workshop) is valid JSON but has not been started in a real codespace; check the first start, the compile, and the seal upload before release. -->
 
 </details>
 

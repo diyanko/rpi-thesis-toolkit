@@ -37,7 +37,7 @@ description: Plain meanings of the LaTeX words this guide uses, such as compile,
 | `preamble.tex` | The file for extra packages and your `.bib` files. |
 | **reference list** | The list of sources at the end of your thesis, built from the sources you cite. |
 | `references.bib` | Your `.bib` file: the sources you can cite, one BibTeX entry each. |
-| **starter** | The thesis files you download from this toolkit: `main.tex`, the chapters, the settings, and the class. |
+| **starter** | The thesis starter: the files you download from this toolkit, with `main.tex`, the chapters, the settings, and the class. |
 | **terminal** | A window where you type commands. Every terminal step in this guide is optional. |
 | **TeX Live** | The free set of LaTeX programs you install to compile on your own computer. |
 | **ZIP** | One file that packs a folder. Unzip it: double-click on a Mac; on Windows, right-click and choose Extract All. |

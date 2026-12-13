@@ -10,7 +10,7 @@ from html import unescape
 from html.parser import HTMLParser
 import json
 import re
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
@@ -43,8 +43,8 @@ BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
 # (finding the first error). They run in the offline guide too.
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
-SITE_SCRIPTS = {"measurement.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js"}
+SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
+                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js", "folder.js"}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. The offline
 # guide never holds it; package.py puts it at the ZIP root, beside guide/, as
@@ -80,10 +80,34 @@ def search_route_problems(search):
             for title in sorted({re.sub(r"\\(.)", r"\1", literal[1:-1]) for literal in named} - titles)]
 
 
+# A short answer search can show (site/search-engine.js): a section's opening
+# paragraph, or one that ends in ":" with the short code example right after it.
+ANSWER_LENGTH = (40, 400)        # characters of the paragraph
+ANSWER_CODE = (4, 80)            # lines, characters a line
+BLOCKS = {"p", "ul", "ol", "dl", "table", "pre", "div", "details", "figure", "blockquote", "hr", "img",
+          "h1", "h2", "h3", "h4", "h5", "h6"}
+
+
+def answer_fields(text, lead, code=""):
+    """{"answer": n} when text's first n characters (lead) answer on their own,
+    plus {"code": ...} for a lead that introduces a short example; else {}."""
+    lead = " ".join(lead.split())
+    lines = code.strip("\n").splitlines()
+    indent = min((len(line) - len(line.lstrip()) for line in lines if line.strip()), default=0)
+    code = "\n".join(line[indent:].rstrip() for line in lines)
+    fits = 0 < len(lines) <= ANSWER_CODE[0] and all(len(line) <= ANSWER_CODE[1] for line in lines)
+    if not (ANSWER_LENGTH[0] <= len(lead) <= ANSWER_LENGTH[1] and text.startswith(lead)):
+        return {}
+    if lead.endswith(":"):
+        return {"answer": len(lead), "code": code} if fits else {}
+    return {"answer": len(lead)}
+
+
 class SearchSections(HTMLParser):
     """Read guide sections before navigation is added; Pandoc owns heading IDs.
 
-    Keep full section text so commands and errors near the end are searchable.
+    Keep full section text so commands and errors near the end are searchable,
+    and note where an opening paragraph can stand as the section's answer.
     """
     def __init__(self, body, page, title):
         super().__init__()
@@ -92,6 +116,9 @@ class SearchSections(HTMLParser):
         self.anchor, self.label = "", title
         self.level, self.parents, self.skip, self.skipped = 0, {}, 0, []
         self.details, self.summary = [], None
+        # The opening paragraph: "wait" for the first block, read it ("p"),
+        # then a code example right after it ("after", "pre"), else "done".
+        self.lead, self.marks = "done", {}
         self.feed(body)
         self.flush()
         # Text before and after an optional example belongs to the same
@@ -106,22 +133,37 @@ class SearchSections(HTMLParser):
 
     def flush(self):
         text = " ".join("".join(self.words).split())   # block tags add the spaces; inline code does not
+        part = lambda name: "".join(self.words[slice(*self.marks[name])]) if len(self.marks.get(name, ())) == 2 else ""
         if self.label and (text or self.anchor):
             self.entries.append({"page": self.title, "title": self.label,
                                  "context": " / ".join(self.parents.values()),
                                  "href": self.page + ("#" + quote(self.anchor) if self.anchor else ""),
-                                 "text": text})
-        self.words = []
+                                 "text": text, **answer_fields(text, part("p"), part("pre"))})
+        self.words, self.lead, self.marks = [], "done", {}
+
+    def opening(self, tag, end=False):
+        """Follow the section's opening blocks (see self.lead)."""
+        if end and self.lead in ("p", "pre") and tag == self.lead:
+            self.marks[tag].append(len(self.words))
+            self.lead = "after" if tag == "p" else "done"
+        elif not end and tag in BLOCKS and self.lead in ("wait", "after"):
+            wanted = "p" if self.lead == "wait" else "pre"
+            self.lead = tag if tag == wanted else "done"
+            if tag == wanted:
+                self.marks[tag] = [len(self.words)]
 
     def handle_starttag(self, tag, attrs):
-        # Picture-viewer controls ("View larger", the dialog's Close and hint) are not section text,
-        # nor is what screen readers skip (an animation's frames).
+        # Picture-viewer controls ("View larger", the dialog's Close and hint), "What it looks
+        # like" pictures (nothing but an image), and what screen readers skip (an animation's
+        # frames) are not section text.
         if (tag in {"script", "style", "svg", "dialog"} or (tag == "a" and dict(attrs).get("data-viewer"))
+                or (tag == "details" and "looks-like" in (dict(attrs).get("class") or "").split())
                 or dict(attrs).get("aria-hidden") == "true" or (self.skip and tag == self.skipped[-1])):
             self.skip += 1   # a tag like the skipped one, nested inside it, closes before it does
             self.skipped.append(tag)
         if self.skip:
             return
+        self.opening(tag)
         if tag == "details":
             self.flush()
             self.details.append((self.anchor, self.label, self.parents.copy()))
@@ -139,19 +181,21 @@ class SearchSections(HTMLParser):
             self.words.append(" ")
 
     def handle_endtag(self, tag):
+        if not self.skip:
+            self.opening(tag, end=True)
         if self.skipped and tag == self.skipped[-1]:
             self.skipped.pop()
             self.skip = max(0, self.skip - 1)
         elif not self.skip and tag == "summary" and self.summary is not None:
             self.label = " ".join("".join(self.summary).split())
-            self.summary = None
+            self.summary, self.lead = None, "wait"
         elif not self.skip and tag == "details" and self.details:
             self.flush()
             self.anchor, self.label, self.parents = self.details.pop()
         elif not self.skip and re.fullmatch(r"h[1-6]", tag) and self.level:
             self.label = " ".join("".join(self.heading).split())
             self.parents[self.level] = self.label
-            self.level = 0
+            self.level, self.lead = 0, "wait"
         elif tag in {"p", "li", "tr", "td", "th", "pre", "summary"}:
             self.words.append(" ")
 
@@ -228,6 +272,25 @@ PAGE_BUDGET = 350 * 1024
 EAGER = re.compile(r'<script\b[^>]*\bsrc="([^"]+)"|<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"')
 
 
+ISSUE_LINK = re.compile(r'href="https://github\.com/[^/"]+/[^/"]+/issues/new\?([^"]+)"')
+
+
+def issue_link_problems(html, forms=ROOT / ".github/ISSUE_TEMPLATE"):
+    """A link that opens an issue form must name a form that exists and only its
+    fields (their ids), or GitHub silently shows a blank form or drops the answer."""
+    problems = []
+    for match in ISSUE_LINK.finditer(html):
+        query = parse_qs(unescape(match[1]))
+        template = query.pop("template", [""])[0]
+        form = forms / template
+        if not template or not form.is_file():
+            problems.append(f"an issue link names no form in .github/ISSUE_TEMPLATE: {template or '(none)'}")
+            continue
+        ids = set(re.findall(r"(?m)^\s+id: (\S+)", form.read_text(encoding="utf-8"))) | {"title", "labels"}
+        problems += [f"an issue link fills {name}, which {template} does not have" for name in query if name not in ids]
+    return problems
+
+
 def page_weight(page):
     """Bytes a browser fetches before the page is usable (see PAGE_BUDGET)."""
     html = page.read_text(encoding="utf-8")
@@ -262,7 +325,9 @@ def validate(destination, beside=(), search=()):
 
     pages = sorted(root.rglob("*.html"))
     for page in pages:   # feedback links open the form with its first answer chosen (FORM_PREFILL)
-        for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', page.read_text(encoding="utf-8")):
+        html = page.read_text(encoding="utf-8")
+        errors += [f"{page.relative_to(root).as_posix()}: {problem}" for problem in issue_link_problems(html)]
+        for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', html):
             if link.startswith("https://docs.google.com/forms/") and "usp=pp_url" not in link:
                 errors.append(f"{page.relative_to(root).as_posix()}: the feedback link does not choose the form's first "
                               "answer; give the full .../viewform address in docs/troubleshooting.md")
@@ -346,6 +411,14 @@ def validate(destination, beside=(), search=()):
             elif address.fragment and target.suffix == ".svg":
                 if unquote(address.fragment) not in ids_of(target):
                     errors.append(f"{name}: missing id: {reference}")
+    for copy in sorted(root.glob("guide/*.md")):   # plain copies for AI assistants: their links work too
+        prose = re.sub(r"(?s)```.*?```|`[^`\n]*`", "", copy.read_text(encoding="utf-8"))   # code shows links, it has none
+        for link in re.findall(r'\]\(([^)\s]+)\)|href="([^"]+)"', prose):
+            address = urlsplit(link[0] or link[1])
+            if address.scheme or address.netloc or not address.path:
+                continue
+            if not (copy.parent / unquote(address.path)).resolve().is_file():
+                errors.append(f"{copy.relative_to(root).as_posix()}: missing file: {link[0] or link[1]}")
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
         top, suffix = relative.parts[0], path.suffix.lower()
@@ -353,14 +426,14 @@ def validate(destination, beside=(), search=()):
             errors.append(f"Symlink not allowed in the website: {relative}")
         elif FORBIDDEN_FOLDERS.intersection(relative.parts):
             errors.append(f"Private or source folder in the website: {relative}")
-        elif path.is_dir() or suffix in ALLOWED:
+        elif path.is_dir() or suffix in ALLOWED or (top == "guide" and suffix == ".md"):   # plain copies for AI assistants
             pass
-        elif relative.as_posix() in {"og-image.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
+        elif relative.as_posix() in {"og-image.png", "apple-touch-icon.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
                                      "sitemap.xml", "robots.txt", "llms.txt",
                                      BUILD_FILE} | SITE_SCRIPTS:
             pass
         elif not (top == "previews" and suffix in {".png", ".webp"}) and not (
-            top == "fonts" and suffix == ".txt"
+            top in {"fonts", "prompts"} and suffix == ".txt"
         ):
             errors.append(
                 f"Not allowed in the website: {relative} (PDFs, LaTeX sources, archives, "

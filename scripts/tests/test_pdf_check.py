@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/tests/, for 
 import check_pdfs  # noqa: E402
 from chrome import Chrome  # noqa: E402
 import pdf_fixtures  # noqa: E402
+import folder_fixture  # noqa: E402
 
 OK, DIFFERS, CHECK, UNKNOWN, INFO = "ok", "differs", "check", "unknown", "info"
 # The starter keeps its sample title page and text, so "starter-text" flags it.
@@ -541,6 +542,7 @@ class Measurements(unittest.TestCase):
                       summary(["0.7.0", "0.6.0", "0.3.0"]))
         self.assertIn("none of the versions since yours changes the PDF", summary(["0.3.0"]))
         self.assertIn("Read its change notes", self.analyse(made)["version"]["summary"])
+        self.assertIn("Made with rpi-thesis v0.5.0 (1 Jan 2026)", self.analyse(made)["version"]["summary"])
 
     def test_unread_fonts_and_drawing_are_unknown(self):
         page = {"width": 612, "height": 792, "items": [], "fonts": None, "drawn": None}
@@ -835,6 +837,109 @@ class Upload(unittest.TestCase):
         self.run_js("choose(0, 'starter.pdf').then(() => settle(() => heading() === 'Results for starter.pdf', 'results'))")
         self.assertFalse(self.run_js("Boolean(document.querySelector('.pdf-check-viewer'))"))
         self.released()
+
+
+@unittest.skipUnless(check_pdfs.find_chrome(), "no Chrome or Chromium found")
+class ThesisFolder(unittest.TestCase):
+    """A thesis folder, or several files: the thesis PDF is measured and the
+    .bib gets the reference checks, in one result. No TeX needed."""
+
+    BIB = "@online{web, author = {Smith, Alice}, title = {A page}, url = {https://example.org/a}, date = {2024}}\n"
+    CHOOSE = """(async function (files) {
+      const transfer = new DataTransfer();
+      for (const [path, kind, text] of files) {
+        const body = kind === "pdf" ? await (await fetch("/__pdf__/" + text)).blob() : new Blob([text]);
+        transfer.items.add(new File([body], path.split("/").pop(), { type: kind === "pdf" ? "application/pdf" : "" }));
+      }
+      const input = document.querySelector("#pdf-check-file");
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    })(%s)"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        folder = Path(cls.tmp.name)
+        figure = folder / "figure.pdf"   # a larger PDF
+        figure.write_bytes(no_text_pdf(folder / "fig.pdf").read_bytes() + b"\n%" + b"x" * 4000 + b"\n")
+        cls.server = check_pdfs.server(check_pdfs.ROOT / "site", [no_text_pdf(folder / "main.pdf"), figure])
+        cls.browser = Chrome(check_pdfs.find_chrome())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.server.close()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.browser.open(self.server.url + "/__pdf_ui__.html")
+        self.browser.evaluate(UI_HELPERS)
+
+    def choose(self, files):
+        self.browser.evaluate(self.CHOOSE % json.dumps(files))
+        self.browser.evaluate("settle(() => heading() || /No PDF/.test(statusText()), 'results')")
+        return self.browser.evaluate("document.querySelector('.pdf-check-results').textContent")
+
+    def test_the_pdf_and_the_references_in_one_result(self):
+        text = self.choose([["fig.pdf", "pdf", 1], ["main.pdf", "pdf", 0], ["references.bib", "bib", self.BIB],
+                            ["metadata.tex", "tex", "citation-style = ieee,\n"], ["chapter.tex", "tex", r"\autocite{web}"]])
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for main.pdf and references.bib")
+        self.assertIn("Checked: main.pdf (one of 2 PDFs), references.bib, metadata.tex and 1 other .tex file.",
+                      self.browser.evaluate("document.querySelector('[data-file-names]').textContent"))
+        # The missing access date may misprint the reference: a card to look at, with the entry and line.
+        card = self.browser.evaluate("[...document.querySelectorAll('.pdf-check-item.is-check')].map(i => i.textContent).join('|')")
+        self.assertIn("Web sources need an access date (web)", card)
+        self.assertIn("web: references.bib, line 1", text)
+        self.assertIn("1 entry in references.bib, ieee style.", text)
+        self.browser.evaluate("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true}); "
+                              "document.querySelector('.pdf-check-copy-button').click(); true")
+        self.assertIn("Web sources need an access date", self.browser.evaluate("document.querySelector('.pdf-check-summary-text').value"))
+        # A one-page PDF from a folder may be a figure: the first card asks.
+        self.assertIn("Is this your thesis?", self.browser.evaluate("document.querySelector('.pdf-check-item').textContent"))
+
+    def test_several_pdfs_without_main_pdf_ask_which(self):
+        self.browser.evaluate(self.CHOOSE % json.dumps([["small.pdf", "pdf", 0], ["big.pdf", "pdf", 1]]))
+        self.browser.evaluate("settle(() => heading(), 'the question')")
+        self.assertEqual(self.browser.evaluate("heading()"), "Which PDF is your thesis?")
+        buttons = self.browser.evaluate("[...document.querySelectorAll('.pdf-check-which button')].map(b => b.textContent)")
+        self.assertTrue(buttons[0].startswith("big.pdf") and buttons[1].startswith("small.pdf"), buttons)
+        self.browser.evaluate("document.querySelector('.pdf-check-which button').click(); settle(() => /^Results/.test(heading()), 'results')")
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for big.pdf")
+
+    def test_a_pdf_alone_runs_no_reference_checks(self):
+        text = self.choose([["main.pdf", "pdf", 0]])
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for main.pdf")
+        self.assertNotIn("References checked", text)
+
+    def test_without_a_pdf_the_references_are_checked_alone(self):
+        text = self.choose([["references.bib", "bib", self.BIB], ["metadata.tex", "tex", "citation-style = ieee,\n"]])
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
+        self.assertIn("only the references were checked", text)
+        self.assertIn("Web sources need an access date (web)", text)
+
+    def test_the_thesis_folder_from_the_folder_picker(self):
+        # Chrome and Edge: "Choose your thesis folder" reads the folder through site/folder.js,
+        # and "Check ... again" reads it again (here the pretend picker answers both).
+        script = folder_fixture.install(self.browser)
+        try:
+            self.browser.open(self.server.url + "/__pdf_ui__.html?picker")
+            self.browser.evaluate(UI_HELPERS)
+            self.browser.evaluate("""(async () => {
+              window.nextFolder = fakeFolder('my-thesis', {'references.bib': %s, '.git': {'main.pdf': 'x'},
+                                                           'chapters': {'one.tex': '\\\\autocite{web}'}});
+              document.querySelector('.pdf-check-folder').click(); return true; })()""" % json.dumps(self.BIB))
+            self.browser.evaluate("settle(() => heading(), 'results')")
+            self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
+            self.assertIn("Web sources need an access date (web)", self.browser.evaluate("document.querySelector('.pdf-check-results').textContent"))
+            again = self.browser.evaluate("document.querySelector('.pdf-check-remembered').textContent")
+            self.assertEqual(again, "Check \u201cmy-thesis\u201d again")
+        finally:
+            folder_fixture.remove(self.browser, script)
+
+    def test_nothing_to_check_says_so(self):
+        self.choose([["notes.txt", "txt", "hello"]])
+        self.assertIn("No PDF here", self.browser.evaluate("statusText()"))
 
 
 class ChangingVersions(unittest.TestCase):

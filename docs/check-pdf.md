@@ -8,13 +8,14 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 
 - **You'll:** choose your PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
 - **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents and lists, citation brackets, and fonts, plus signs of unfinished work such as sample text.
-- **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist).
+- **Whole folder:** drop your thesis folder, or choose the PDF with `references.bib` and `metadata.tex`, and the [reference checks](check-references.md) run too, in one report.
+- **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist). Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
 
 </div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page reads your PDF in your browser; the file never leaves your computer.</p>
 
-<div class="tool pdf-check" data-pdf-check data-version="" hidden><label class="pdf-check-drop tool-drop tool-file" for="pdf-check-file"><span class="tool-file-button is-primary" data-icon="file">Choose your PDF</span> <span class="tool-file-or">or drop it here</span></label><input class="visually-hidden" id="pdf-check-file" type="file" accept="application/pdf,.pdf"><p class="tool-file-names" data-file-names></p><div class="pdf-check-status tool-status" role="status" aria-live="polite"></div><p class="tool-actions pdf-check-actions"><button type="button" id="example" class="button button-secondary pdf-check-example" hidden data-icon="eye">Show an example</button> <button type="button" class="button button-secondary pdf-check-cancel" hidden data-icon="remove">Cancel the check</button> <button type="button" class="button button-secondary pdf-check-again" hidden data-icon="again">Check another PDF</button></p><div class="pdf-check-results tool-results"></div></div>
+<div class="tool pdf-check" data-pdf-check data-version="" hidden><label class="pdf-check-drop tool-drop tool-file" for="pdf-check-file"><span class="tool-file-button is-primary" data-icon="file">Choose your PDF</span> <span class="tool-file-or">or drop it, or your whole thesis folder, here</span></label><input class="visually-hidden" id="pdf-check-file" type="file" accept="application/pdf,.pdf,.bib,.tex,.bcf" multiple><input id="pdf-check-folder" type="file" webkitdirectory multiple hidden tabindex="-1"><p class="tool-file-names" data-file-names></p><div class="pdf-check-status tool-status" role="status" aria-live="polite"></div><p class="tool-actions pdf-check-actions"><button type="button" class="button button-secondary pdf-check-remembered" hidden data-icon="again"></button> <button type="button" class="button button-secondary pdf-check-folder" hidden data-icon="file">Choose your thesis folder</button> <button type="button" id="example" class="button button-secondary pdf-check-example" hidden data-icon="eye">Show an example</button> <button type="button" class="button button-secondary pdf-check-cancel" hidden data-icon="remove">Cancel the check</button> <button type="button" class="button button-secondary pdf-check-again" hidden data-icon="again">Check another PDF</button></p><div class="pdf-check-results tool-results"></div></div>
 
 <p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The checker needs JavaScript, which is off or not available in this browser. Everything it looks at is listed below; check those points by eye, then use the <a href="submission.md#final-pdf-checklist">final PDF checklist</a>.</p>
 
@@ -30,7 +31,8 @@ OGE often returns a thesis for these, and no checker can measure them:
 - **Figures and wide tables inside the margins.** Only text is measured, so
   look at each figure, wide table, and landscape page.
 - **Every reference in your citation style.** OGE checks every reference
-  against the style's guide; run [Check your references](check-references.md)
+  against the style's guide; drop your whole thesis folder above, or run
+  [Check your references](check-references.md), to catch common problems
   first.
 
 </div>
@@ -45,6 +47,14 @@ points to [check by eye](#check-by-eye). Tick **Done** on a card when you have
 fixed or checked it; it folds away, and the count at the top goes up. What
 looks right, and facts about the file, are folded at the end.
 
+With your whole project folder, the page finds the thesis PDF (`main.pdf`;
+with several other PDFs, it asks which one) and checks the references in your
+`.bib` files too, with your citation style from `metadata.tex`. Not compiled
+yet? It checks the references alone. A reference problem that may stop or
+misprint citations is a card to look at; style advice is folded at the end.
+To see each entry in its file and apply the safe fixes, use
+[Check your references](check-references.md).
+
 <details id="what-each-result-means"><summary>Optional: what each result means, and how to take the results with you</summary>
 
 Each point gets one result:
@@ -55,6 +65,7 @@ Each point gets one result:
 | **Differs from the manual's wording** | A small difference, such as page numbers a little closer to the edge than {{measure:page-number-edge}}. The result gives both values. | Follow the manual where you can; if unsure, ask OGE. It has not passed. |
 | **Look at this** | A clear difference from the manual, or a fact worth a look. The details name the PDF page. | Fix it, or check the page by eye. |
 | **Could not tell** | This point could not be measured in this PDF (for example, no contents page found, or a page with no text, such as a scan). It says why. | Check the point by eye. It has not passed. |
+| **Reference style advice** | With a thesis folder: a style point or tidy-up in your `.bib` file. | Fix it when you can; [Check your references](check-references.md) shows the fix. |
 | **Information** | A fact about the file, not a rule. | Nothing, unless it surprises you. |
 
 **Show PDF page** draws the page from your PDF with the checker's lines on
@@ -75,8 +86,10 @@ long PDF takes a while; **Cancel the check** stops it.
 
 ## What it looks at
 
-Each rule names the manual section and printed page it comes from; the
-[requirements map](project/requirements.md) has the details. The
+The rules come from {{manual-checked}}. Each names the manual section
+and printed page it comes from; the
+[requirements map](project/requirements.md) has the details. If OGE's
+current manual says otherwise, follow it. The
 measurements are the same ones the toolkit's own tests use on the sample
 thesis.
 

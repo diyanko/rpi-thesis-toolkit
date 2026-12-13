@@ -119,8 +119,8 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]],
-    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Help"]],
-    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Help"]],
+    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Quick answers"]],
+    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Quick answers"]],
     [/^(compile|compiling|compiled|compilation) (mean|means|meaning)$|^compilation$/, ['What "compiling" does']],
     [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Leave out optional parts", "What each file does"]],
     // What OGE looks at, and why a PDF came back.
@@ -128,7 +128,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     // Where to write: moving between Overleaf and a computer, or choosing.
     [/\b(move|moving|switch|switching|migrate|transfer|take)\b.*\boverleaf\b.*\b(computer|laptop|local|locally|desktop|offline|mac|windows)\b/, ["Overleaf to your computer"]],
     [/\b(move|moving|switch|switching|migrate|transfer|upload)\b.*\b(computer|laptop|local|desktop|mac|windows)\b.*\boverleaf\b/, ["Your computer to Overleaf"]],
-    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Compare the two, and questions before you install"]],
+    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Help me choose: the two routes side by side"]],
     [/\boverleaf\b.*\b(slow|slowly|timed out|forever|lag|laggy|stuck)\b|\b(slow|timed out|laggy)\b.*\boverleaf\b/, ["Overleaf says the compile timed out", "Compile selected chapters"]],
     // Everyday formatting someone would do with a button in Word.
     [/^(?!.*\b(contents|list|lists|captions?|headings?|citation|citations)\b).*\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
@@ -404,12 +404,20 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       results.unknownError = true;
     } else if (!results.length) {
       // Nothing matched: offer the task index and the troubleshooting page.
-      results = ["Help", "Fixing problems"].map(function (page) {
+      results = ["Quick answers", "Fixing problems"].map(function (page) {
         return entries.find(function (entry) { return entry.source.title === page && entry.source.page === page; });
       }).filter(Boolean).map(function (entry) { return {entry: entry.source, score: 0}; });
       results.none = true;
     }
     results.log = request.log;
+    // A clear winner for a typed question shows its section's own opening
+    // words (or a message's fix) as a short answer; build_site.py marks which
+    // sections open with one. Never for a partial match, a close second, or
+    // a pasted log whose message is not one the guide names.
+    var top = results[0], named = top && new Set(words(top.entry.title).filter(function (word) { return !stop.has(word); }));
+    if (top && (!request.log || top.exact) && !results.related && !results.none && !results.unknownError && top.entry.answer && top.coverage >= 0.99
+        && (results.length === 1 || results[1].score <= top.score * 0.7    // well ahead, or the title is the question
+          || named.size === request.tokens.length && request.tokens.every(function (word) { return named.has(word); }))) results.answer = top.entry;
     // Highlight the words that actually matched, including aliases and
     // corrected spellings, not only the letters typed.
     results.highlight = new Set();
@@ -496,15 +504,25 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       }
       shown.forEach(function (result) {
         var entry = result.entry, item = element("li", "", ""), link = element("a", "search-result", "");
+        var answer = entry === results.answer;
         link.href = new URL(entry.href, root).href;
         var title = element("span", "search-result-title", "");
         title.appendChild(highlighted(entry.title, isMatch));
         link.appendChild(element("span", "search-result-page", entry.page + (entry.kind === "message" ? " / Common messages" : entry.kind === "row" ? " / " + entry.context : "")));
         link.appendChild(title);
-        var summary = element("span", "search-result-text", "");
-        summary.appendChild(highlighted(excerpt(entry.text, isMatch), isMatch));
-        link.appendChild(summary);
+        if (!answer) {
+          var summary = element("span", "search-result-text", "");
+          summary.appendChild(highlighted(excerpt(entry.text, isMatch), isMatch));
+          link.appendChild(summary);
+        }
         item.appendChild(link);
+        if (answer) {
+          // Outside the link, so the words and the example can be selected and copied.
+          item.className = "search-answer";
+          var words = item.appendChild(element("p", "search-answer-text", ""));
+          words.appendChild(highlighted(entry.text.slice(0, entry.answer), isMatch));
+          if (entry.code) item.appendChild(element("pre", "search-answer-code", "")).appendChild(element("code", "", entry.code));
+        }
         list.appendChild(item);
       });
       list.scrollTop = 0;

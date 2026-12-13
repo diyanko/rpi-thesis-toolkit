@@ -155,6 +155,10 @@ FIXTURES = {
         "Class rpi-thesis Warning: RPI seal not found. Download it from RPI's Thesis Pre\n"
         "paration page and save it as assets/rpi-seal.jpg (see assets/README.md) on inpu\n"
         "t line 14.\n", "seal-missing", None, None),
+    "old-ieee-style": (
+        "Class rpi-thesis Warning: Your TeX Live's IEEE citation style is\n"
+        "(rpi-thesis)              older than 2023, so web pages may print without \"Accessed:\" as OGE\n"
+        "(rpi-thesis)              expects. Update TeX Live, or compile on Overleaf.\n", "old-ieee-style", None, None),
     "math-font": (
         "Class rpi-thesis Warning: STIX Two Math font not found. Some math\n"
         "(rpi-thesis)              symbols may be blank. Update your full TeX Live\n", "math-font", None, None),
@@ -405,7 +409,7 @@ class Page(unittest.TestCase):
             f"ExplainCore.explain({json.dumps(log)}, {self.problems}, {json.dumps(current)})")["notes"]
         notes = explain("0.12.11")
         self.assertEqual([n["kind"] for n in notes], ["version"])
-        self.assertIn("v0.7.1; this guide offers v0.12.11", notes[0]["title"])
+        self.assertIn("v0.7.1 (16 Oct 2026); this guide offers v0.12.11", notes[0]["title"])
         self.assertEqual(notes[0]["problem"]["id"], "class-version")
         self.assertEqual(explain("0.7.1"), [])
         self.assertEqual(explain(""), [])
@@ -437,6 +441,51 @@ class Page(unittest.TestCase):
             if file is not None:
                 with self.subTest(name):
                     self.assertEqual(self.explain(text)["error"]["block"], build.first_error(unwrap(text)))
+
+
+
+    def test_exact_fixes_only_where_the_log_shows_them(self):
+        """A copyable line for a known problem when the fix follows from the log; none otherwise."""
+        fix = lambda text: self.explain(text)["fix"]
+        def error(message, top, rest="", file="./chapters/a.tex:9: "):
+            return file + message + "\nl.9 " + top + "\n" + " " * (len("l.9 " + top)) + rest + "\n"
+        # The real log: the _ TeX stopped at, the rest of the line kept.
+        self.assertEqual(self.explain(LOGS["starter-failed"])["error"]["source"], "The table shows \\textbff{results}.")
+        self.assertEqual(fix(error("Missing $ inserted.", "The file my_", "data is here.")),
+                         {"kind": "replace", "file": "chapters/a.tex", "line": "9", "text": "The file my\\_data is here."})
+        self.assertEqual(fix(error("Misplaced alignment tab character &.", "We thank R&", "D staff."))["text"],
+                         "We thank R\\&D staff.")
+        self.assertEqual(fix(error("Undefined control sequence.", "as in~\\citep", "[p.~3]{a} and \\citet{b}."))["text"],
+                         "as in~\\autocite[p.~3]{a} and \\textcite{b}.")
+        self.assertEqual(fix(error("LaTeX Error: There's no line here to end.", "\\section{Intro}\\\\"))["text"],
+                         "\\section{Intro}")
+        self.assertEqual(fix("./main.tex:3: Class rpi-thesis Error: Unknown degree choice \"PhD\" in metadata.tex: use x.\nl.3 }\n")["text"],
+                         "degree = doctoral,")
+        self.assertEqual(fix(FIXTURES["unknown-month"][0])["text"], "graduation-month = May,")
+        self.assertEqual(fix(FIXTURES["unknown-citation-style"][0])["text"], "citation-style = ieee,")
+        self.assertEqual(fix(FIXTURES["class-option"][0]), {"kind": "replace", "file": "main.tex", "line": "",
+                                                            "text": "\\documentclass{rpi-thesis}"})
+        self.assertEqual(fix(FIXTURES["undefined-siunitx"][0])["kind"], "add")
+        # The lines to uncomment are the starter's own, word for word.
+        preamble = (ROOT / "preamble.tex").read_text(encoding="utf-8")
+        for name in ("undefined-subcaption", "undefined-algpseudocode", "undefined-listings"):
+            with self.subTest(name):
+                found = fix(FIXTURES[name][0])
+                self.assertEqual(found["kind"], "uncomment")
+                for line in found["text"].split("\n"):
+                    self.assertIn("\n% " + line + "\n", preamble)
+        # No fix: math, a table row, a cut or indent-less line, a file not written by hand, an unknown value or error.
+        for text in (error("Missing $ inserted.", "where x_", "1 is"),
+                     error("Misplaced alignment tab character &.", "a &", "= b \\\\"),
+                     error("Missing $ inserted.", "...ong line my_", "data"),
+                     error("Missing $ inserted.", "The file my_", "data is...") ,
+                     "./chapters/a.tex:9: Missing $ inserted.\nl.9 The file my_\ndata is here.\n",
+                     error("Misplaced alignment tab character &.", "Theory &", "Practice", "./build/main.bbl:9: "),
+                     error("LaTeX Error: There's no line here to end.", "\\\\"),
+                     FIXTURES["unknown-degree"][0].replace("PhD", "Master"),
+                     FIXTURES["typo"][0], FIXTURES["unknown-error"][0], FIXTURES["no-error"][0]):
+            with self.subTest(text):
+                self.assertIsNone(fix(text))
 
 
 
