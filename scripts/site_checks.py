@@ -433,7 +433,7 @@ def validate(destination, beside=(), search=()):
                                      BUILD_FILE} | SITE_SCRIPTS:
             pass
         elif not (top == "previews" and suffix in {".png", ".webp"}) and not (
-            top == "fonts" and suffix == ".txt"
+            top in {"fonts", "prompts"} and suffix == ".txt"
         ):
             errors.append(
                 f"Not allowed in the website: {relative} (PDFs, LaTeX sources, archives, "
