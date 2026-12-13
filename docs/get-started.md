@@ -138,8 +138,12 @@ updates it as you type. Another editor works too
 ([other editors](#other-editors)).
 
 > [!TIP]
-> **Fastest:** have an AI assistant that can run programs on your computer?
-> [Let it do this step](#let-an-ai-assistant-set-it-up) while you watch.
+> **Fastest:** in the starter folder from Step 2, double-click **Set up my
+> Mac** or **Set up my Windows PC**. It installs only what is missing, asks
+> before each install, and opens the folder in VS Code when done. If your
+> computer won't open it: on macOS, **System Settings → Privacy & Security →
+> Open Anyway**; on Windows, **More info → Run anyway**. Or
+> [let an AI assistant do it](#let-an-ai-assistant-set-it-up).
 
 1. **Install LaTeX.** Allow an hour or more, mostly waiting.
 
