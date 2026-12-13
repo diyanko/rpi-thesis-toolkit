@@ -8,7 +8,7 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 
 - **You'll:** choose your PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
 - **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents and lists, citation brackets, and fonts, plus signs of unfinished work such as sample text.
-- **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist).
+- **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist). Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
 
 </div>
 

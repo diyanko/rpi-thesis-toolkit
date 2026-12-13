@@ -27,8 +27,8 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
 - **Pages:** guide groups and order are `NAV` in `scripts/build_site.py`: the
-  five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help
-  and Learn more. The header (`HEADER`), sidebar, breadcrumb, journey strip,
+  five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help,
+  Learn more, and For advisors and OGE. The header (`HEADER`), sidebar, breadcrumb, journey strip,
   previous/next links and footer follow it; the guide list in `README.md`
   follows it by hand. The home page (`site/index.html`) links pages from its
   task cards, journey map, and Help and Learn more cards by hand; its icons

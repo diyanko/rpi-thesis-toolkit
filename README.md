@@ -57,14 +57,14 @@ Take the five stops in order, or go straight to what you need.
 - **Help:** [Quick answers](docs/help.md) (each common task, linked to the
   section that answers it) · [Fixing problems](docs/troubleshooting.md)
   (errors and getting help) · [Glossary](docs/glossary.md) (LaTeX words in
-  plain English)
+  plain English) · [Update your thesis](docs/update-your-thesis.md) (a newer
+  formatting file)
 - **Learn more:** [How it works](docs/how-it-works.md) (why LaTeX, files,
   and compiling) · [Going further](docs/going-further.md) (moving to your computer,
   backups, AI help, every setting) · [If you know Word](docs/from-word.md)
-  (what to type for bold, headings, footnotes, and more) ·
-  [Update your thesis](docs/update-your-thesis.md) (a newer formatting file)
-  · [Reviewer checklist](docs/reviewer-checklist.md) (for advisors,
-  committee members, and OGE reviewers)
+  (what to type for bold, headings, footnotes, and more)
+- **For advisors and OGE:** [Reviewer checklist](docs/reviewer-checklist.md)
+  (preliminary checks for advisors, committee members, and OGE reviewers)
 
 ## Feedback and help
 

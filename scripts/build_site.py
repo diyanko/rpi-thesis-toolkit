@@ -54,7 +54,7 @@ HOME_DESCRIPTION = (
 )
 
 # The guide, grouped: the five stops of the journey through a thesis (STOPS),
-# then the Toolbox, Help and Learn more. Each page is in one group:
+# then the Toolbox, Help, Learn more, and For advisors and OGE. Each page is in one group:
 # (group, [(file in docs/, label), ...]); a group's name links its first page.
 # The header, sidebar, breadcrumb, journey strip, previous/next links and the
 # footer all come from here.
@@ -68,10 +68,12 @@ NAV = [
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
                  ("convert-to-latex", "Convert to LaTeX"), ("check-references", "Check your references"),
                  ("explain-my-error", "Explain my error"), ("check-pdf", "Check your PDF")]),
-    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary")]),
+    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary"),
+              ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
-                    ("from-word", "If you know Word"), ("update-your-thesis", "Update your thesis"),
-                    ("reviewer-checklist", "Reviewer checklist")]),
+                    ("from-word", "If you know Word")]),
+    # Readers who check a thesis rather than write one.
+    ("For advisors and OGE", [("reviewer-checklist", "Reviewer checklist")]),
 ]
 # The journey: numbered in the sidebar and the strip; previous/next run on from one stop to the next.
 STOPS = [group for group, _ in NAV[:5]]
@@ -82,7 +84,7 @@ GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
              "check-pdf": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
@@ -1483,8 +1485,8 @@ class Site:
             # Footer columns: the stops (above), the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
             "footer_tools": pages(dict(NAV)["Toolbox"][1:]),
-            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] +
-                                 [e for e in dict(NAV)["Learn more"] if e[0] != "update-your-thesis"]),
+            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]
+                                 + dict(NAV)["For advisors and OGE"]),
             "project": [
                 link(self.pages[path], label)
                 for path, (_, label) in PROJECT.items()
