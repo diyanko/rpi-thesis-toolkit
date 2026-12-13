@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" role="img" aria-labelledby="t">
+  <title id="t">One student's note improves the shared class file, and the next update reaches every student</title>
+  <style>
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+    }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .thin { stroke-width: 1.6; }
+    .mut { stroke: var(--muted); }
+    .terra { stroke: var(--terra); }
+    .sage { stroke: var(--sage); }
+    .blue { stroke: var(--blue); }
+    .w-terra { fill: var(--terra-w); }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    .w-butter { fill: var(--butter-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+    .s { fill: var(--muted); }
+    .m { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-variant-ligatures: none; font-size: 12px; fill: var(--muted); }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; font-size: 24px; fill: var(--terra); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+    @media (prefers-reduced-motion: no-preference) {   /* plays once, about 3 s, in reading order */
+      .a { animation: a-in .5s ease-out both; }
+      .a2 { animation-delay: .35s; } .a3 { animation-delay: .6s; } .a4 { animation-delay: 1.1s; }
+      .a5 { animation-delay: 1.5s; } .a6 { animation-delay: 2s; } .a7 { animation-delay: 2.2s; }
+      .a8 { animation-delay: 2.4s; } .a9 { animation-delay: 2.6s; }
+      @keyframes a-in { from { opacity: 0; transform: translateY(6px); } }
+    }
+  </style>
+  <g transform="translate(250 150)"><path class="w-butter" d="M-44-62 22-62 46-38 46 62-46 62z"/><path class="ln" d="M-45-61.5c25-.9 47-.3 67.5-.7L45.6-38.5C46.2-5 45.4 30 46 61.6c-32 .8-64 0-91.8.6C-45 25-46.2-20-45-61.5"/><path class="ln" d="M22.5-62c-.3 9 .1 16-.2 23.7 7.7-.3 15.7.1 23.1-.2"/><path class="ln thin mut" d="M-32-30 8-30M-32-16 30-16M-32-2 26-2M-32 12 30 12M-32 26 14 26"/><text class="m" x="0" y="84" text-anchor="middle">rpi-thesis.cls</text><text class="s" x="0" y="104" text-anchor="middle" style="font-size:14px">one file, shared by all</text></g>
+  <g transform="translate(70 150)"><path class="w-terra" d="M-17 29c0-13 8-19 17-19 9 0 17 6 17 19z"/><circle class="w-terra" cx="0" cy="-3" r="10.5"/><path class="ln terra" d="M-17 29c-.5-13 8-18.5 17-19 9.5.3 17.2 6.5 16.8 18.6"/><path class="ln terra" d="M0-13.5C6-13.7 10.6-9 10.4-3 10.2 3 6 7.6 0 7.5-6 7.4-10.5 3-10.4-3.2-10.2-9-5.8-13.3.4-13.4"/></g>
+  <text class="b" x="70" y="205" text-anchor="middle" style="font-size:15px">you</text>
+  <path class="card" d="M20 80c0-12 10-18 50-18 40 0 52 6 52 18 0 14-12 20-42 20l-8 18-6-18c-36 0-46-6-46-20z"/><path class="ln thin" d="M20 80c0-12 10-18 50-18 40 0 52 6 52 18 0 14-12 20-42 20l-8 18-6-18c-36 0-46-6-46-20z"/><text x="71" y="86" text-anchor="middle" style="font-size:14px">a note or a fix</text>
+  <path class="ln terra" d="M100 160c30 2 62-2 94-8"/><path class="ln terra" d="M184 144l12 8-11 9"/>
+  <g transform="translate(450 44)"><path class="w-blue" d="M-17 29c0-13 8-19 17-19 9 0 17 6 17 19z"/><circle class="w-blue" cx="0" cy="-3" r="10.5"/><path class="ln blue" d="M-17 29c-.5-13 8-18.5 17-19 9.5.3 17.2 6.5 16.8 18.6"/><path class="ln blue" d="M0-13.5C6-13.7 10.6-9 10.4-3 10.2 3 6 7.6 0 7.5-6 7.4-10.5 3-10.4-3.2-10.2-9-5.8-13.3.4-13.4"/></g>
+  <g transform="translate(478 112)"><path class="w-sage" d="M-17 29c0-13 8-19 17-19 9 0 17 6 17 19z"/><circle class="w-sage" cx="0" cy="-3" r="10.5"/><path class="ln sage" d="M-17 29c-.5-13 8-18.5 17-19 9.5.3 17.2 6.5 16.8 18.6"/><path class="ln sage" d="M0-13.5C6-13.7 10.6-9 10.4-3 10.2 3 6 7.6 0 7.5-6 7.4-10.5 3-10.4-3.2-10.2-9-5.8-13.3.4-13.4"/></g>
+  <g transform="translate(478 180)"><path class="w-blue" d="M-17 29c0-13 8-19 17-19 9 0 17 6 17 19z"/><circle class="w-blue" cx="0" cy="-3" r="10.5"/><path class="ln blue" d="M-17 29c-.5-13 8-18.5 17-19 9.5.3 17.2 6.5 16.8 18.6"/><path class="ln blue" d="M0-13.5C6-13.7 10.6-9 10.4-3 10.2 3 6 7.6 0 7.5-6 7.4-10.5 3-10.4-3.2-10.2-9-5.8-13.3.4-13.4"/></g>
+  <g transform="translate(450 246)"><path class="w-sage" d="M-17 29c0-13 8-19 17-19 9 0 17 6 17 19z"/><circle class="w-sage" cx="0" cy="-3" r="10.5"/><path class="ln sage" d="M-17 29c-.5-13 8-18.5 17-19 9.5.3 17.2 6.5 16.8 18.6"/><path class="ln sage" d="M0-13.5C6-13.7 10.6-9 10.4-3 10.2 3 6 7.6 0 7.5-6 7.4-10.5 3-10.4-3.2-10.2-9-5.8-13.3.4-13.4"/></g>
+  <path class="ln sage" d="M306 134q56-30 112-72"/>
+  <path class="ln sage" d="M407.1 63.6 418 62 413.5 72"/>
+  <path class="ln sage" d="M306 145q69-6 138-23"/>
+  <path class="ln sage" d="M433.3 119.3 444 122l-8.1 7.5"/>
+  <path class="ln sage" d="M306 156q69 7 138 26"/>
+  <path class="ln sage" d="M436.1 174.3 444 182l-10.7 2.5"/>
+  <path class="ln sage" d="M306 166q56 31 112 74"/>
+  <path class="ln sage" d="M413.5 229.9 418 240l-10.9-1.7"/>
+  <text class="hand" x="300" y="292" text-anchor="middle" style="font-size:20px">the next update, for everyone</text>
+</svg>

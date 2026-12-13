@@ -916,14 +916,24 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   padding-top: 14px;
   border-top: 1.5px dashed var(--line-strong);
 }
-/* "Help shape it": the feedback ask, a quiet card */
+/* "Every fix helps every student": the feedback ask, text beside a drawing */
 .home-feedback {
-  margin-top: var(--space-section); padding: 18px 22px 4px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); align-items: center; gap: var(--space-block);
+  margin-top: var(--space-section); padding: 26px 30px;
   background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
 }
-.home-feedback .section-title { margin-bottom: 8px; }
-.home-feedback p { max-width: 64ch; margin: 0 0 14px; }
-.home-feedback .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.home-feedback .kicker { margin: 0 0 4px; }
+.home-feedback .section-title { margin: 0 0 10px; }
+.home-feedback p { max-width: 52ch; margin: 0 0 16px; }
+.home-feedback .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 10px; }
+.home-feedback-note { color: var(--muted); font-size: var(--text-md); }
+.home-feedback p.home-feedback-note { margin: 0; }
+.home-feedback-art { grid-area: 1 / 2; display: block; width: 100%; height: auto; }
+@media (max-width: 860px) {
+  .home-feedback { grid-template-columns: 1fr; padding: 22px; }
+  .home-feedback-art { grid-area: 1 / 1; max-width: 420px; justify-self: center; }
+  .home-feedback-text { grid-area: 2 / 1; }
+}
 .home-feedback + .home-foot { margin-top: var(--space-block); }
 .home-news { margin: 0; flex: 1 1 30rem; max-width: 60rem; color: var(--ink-soft); }
 .home-news .tag { margin-right: 0.4em; }
