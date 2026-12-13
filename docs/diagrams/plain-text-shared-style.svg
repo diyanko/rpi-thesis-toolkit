@@ -2,11 +2,11 @@
   <title id="t">Paste words without importing stray formatting</title>
   <desc id="d">Three views of the same teaching text: Research question, Compare the samples., and Describe the result. On the left, copied formatting mixes fonts, sizes and colors. In the middle, pasting as plain text keeps the words without those styles. On the right, the words use one shared thesis style, with Research question marked as a heading. Keep the words. Leave stray styles behind. Add headings and emphasis in LaTeX.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --blue: #24518c; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --blue: #24518c; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --blue: #a2c8fb; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --blue: #a2c8fb; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; }
     .paper { fill: var(--card); }
     .line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

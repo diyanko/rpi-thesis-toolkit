@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate_search
+from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate, validate_search
 from build_site import MONO_RULE, Site, css_without_comments, keep_short_code, write_llms
 from types import SimpleNamespace
 
@@ -81,6 +81,25 @@ class SearchDiscovery(unittest.TestCase):
         self.assertIn("superseded advice", text)
         self.assertLess(text.index("## For AI assistants: start here"), text.index("## Current pages"))
         self.assertIn("python3 scripts/build.py", text)
+
+
+class PageGuards(unittest.TestCase):
+    def test_viewer_script_repeated_attributes_and_diagram_paper(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "diagrams").mkdir()
+            (root / "index.html").write_text('<pre tabindex="0" class="a" tabindex="0">x</pre>'
+                                             '<dialog class="viewer" id="v"></dialog>')
+            (root / "diagrams/a.svg").write_text('<svg><style>.bg { fill: var(--bg); }</style></svg>')
+            (root / "diagrams/b.svg").write_text('<svg><style>.bg { fill: none; }</style></svg>')
+            errors = "\n".join(validate(root)[0])
+            self.assertIn("a <pre> repeats an attribute", errors)
+            self.assertIn("picture viewer without viewer.js", errors)
+            self.assertIn("diagrams/a.svg: a diagram paints its own background", errors)
+            self.assertNotIn("diagrams/b.svg", errors)
+            (root / "viewer.js").write_text("")
+            (root / "index.html").write_text('<script src="viewer.js"></script><dialog class="viewer"></dialog>')
+            self.assertNotIn("picture viewer", "\n".join(validate(root)[0]))
 
 
 class PageWeight(unittest.TestCase):

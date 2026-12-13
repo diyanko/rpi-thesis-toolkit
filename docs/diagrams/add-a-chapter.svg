@@ -2,11 +2,11 @@
   <title id="t">Add a chapter</title>
   <desc id="d">Three steps. 1: create a new file, chapters/04-discussion.tex, containing \chapter{DISCUSSION}, \label{chap:discussion}, and your first paragraph. 2: add one line to main.tex, \include{chapters/04-discussion}, where the chapter belongs: here after \include{chapters/02-research} and before \include{chapters/03-conclusion}. 3: compile. The contents now list 1 INTRODUCTION, 2 RESEARCH, 3 DISCUSSION, 4 CONCLUSION: the order of the lines in main.tex sets the chapter numbers, not the file names.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

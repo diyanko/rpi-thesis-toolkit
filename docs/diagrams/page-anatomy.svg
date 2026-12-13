@@ -2,11 +2,11 @@
   <title id="t">What the class handles on every page</title>
   <desc id="d">Two sketched thesis pages. Left, a front-matter page titled ABSTRACT: the heading sits at the top margin, centered and bold; the text is double spaced; a dashed line shows 1 inch margins on all sides; the page number, a lowercase roman numeral such as vi, is at the bottom center, 0.75 inch from the bottom edge. Right, a body page that is not a chapter opening: the arabic page number is at the top right, 0.75 inch from the top edge; a bold table caption sits above its table and a bold figure caption below its figure; footnotes at the foot of the page are single spaced. A note says the first page of each chapter has its number at the bottom center, like the front matter. A second note says margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls, so you write the words.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --butter-w: #f7e8b3; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --butter-w: #3a3118; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --butter-w: #3a3118; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

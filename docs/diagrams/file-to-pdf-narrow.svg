@@ -2,11 +2,11 @@
   <title id="t">Which file changes which part of the PDF</title>
   <desc id="d">Which project file changes which part of the PDF. Five files on the left each point to a part of main.pdf on the right. metadata.tex sets the title page: your title, name, and degree. main.tex sets the order of the chapters, as the contents show. The files in chapters/ hold your words. references.bib holds your sources for the reference list; the citation style is a setting in metadata.tex. rpi-thesis.cls sets the formatting of every page, drawn as a dashed frame around the whole PDF; it is normally never edited.</desc>
   <style>
-    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; }
+    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
-      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; }
+      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }
@@ -94,8 +94,8 @@
   <path class="card" d="M14 446H232V550H14z"/>
   <path class="ln" d="M13.6 446.3c7.3 0 14.6-.1 22-.2s14.6-.2 22-.3 14.6-.1 21.9-.1 14.7.1 22 .2 14.7-.1 22-.1 14.7.1 22 .1 14.6-.1 22-.1 14.6-.1 22 0 14.6.4 21.9.5 14.7.2 22 .1m-1.1-.8c.2 7 0 14 0 21s-.4 14.1-.5 21.1.1 14 .1 21.1-.1 14-.1 21 0 14.1.1 21.1m1.6-.9c-7.4.1-14.8.2-22.1.2s-14.8-.4-22.1-.5-14.8-.1-22.1-.1-14.8.3-22.1.5-14.8.3-22.2.3-14.7-.3-22.1-.4-14.7-.2-22.1-.2-14.7.2-22.1.2-14.7-.2-22.1-.2-14.7-.2-22.1-.1m1.4 1c0-8.7-.2-17.5-.2-26.3s.3-17.5.4-26.2-.1-17.6 0-26.3.2-17.5.4-26.3"/>
   <text class="m" x="26" y="470" style="font-size:14px">references.bib</text>
-    <text x="26" y="514" style="font-size:16px" font-weight="700">your sources for</text>
-  <text x="26" y="534" style="font-size:16px" font-weight="700">the reference list</text>
+    <text x="26" y="502" style="font-size:16px" font-weight="700">holds your sources</text>
+  <text x="26" y="524" style="font-size:16px" font-weight="700">for the reference list</text>
   <path class="card" d="M262 448h74v95H262z"/>
   <path class="ln thin" d="M261 447.9c8.5-.1 17.1-.2 25.6-.2s17.1.3 25.6.3 17.1-.2 25.6-.2m-1.6-1c-.2 10.9.1 21.7 0 32.5s-.4 21.7-.3 32.5.3 21.6.3 32.5m1-1.4c-12.7-.2-25.4-.1-38.1 0s-25.5.3-38.2.2m1.5.9c-.1-10.8.1-21.5.1-32.3s.1-21.5 0-32.3-.4-21.5-.7-32.2"/>
   <text x="270.8" y="467.4" style="font-size:7.9px" font-weight="700">References</text>

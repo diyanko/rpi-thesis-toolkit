@@ -36,7 +36,15 @@ class SiteCss(unittest.TestCase):
 
     def test_colors_come_from_the_tokens(self):
         # Outside the print block, a color is a token, so both themes follow it.
-        screen = CSS.split("@media print", 1)[0]
+        screen = CSS
+        while "@media print" in screen:   # print is black on white on purpose; keep line numbers
+            start = screen.index("@media print")
+            depth, end = 0, start
+            for end in range(screen.index("{", start), len(screen)):
+                depth += {"{": 1, "}": -1}.get(screen[end], 0)
+                if depth == 0:
+                    break
+            screen = screen[:start] + "\n" * screen[start:end].count("\n") + screen[end + 1:]
         for number, line in enumerate(screen.splitlines(), 1):
             if not line.lstrip().startswith(("--", "/*", "*")):
                 self.assertNotRegex(line, r"#[0-9a-fA-F]{3,6}\b", f"site.css line {number}: use a color token")

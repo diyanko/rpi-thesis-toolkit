@@ -2,11 +2,11 @@
   <title id="t">When a compile fails</title>
   <desc id="d">A short flowchart for a failed compile. 1: the compile stopped or shows an error. 2: find the first error message and ignore the rest for now. 3: it names a file and a line; open that line and look just before it, too. 4: common culprits are a typo in a command, a missing closing brace or dollar sign, one of the special characters &amp; % _ # $ typed without a backslash, or a file name or path. 5: fixed it? Compile again; if a new first error appears, go back to step 2. 6: still stuck after a fix, or the error names a tool such as latexmk or Biber instead of your file: look it up in the common messages, then ask for help. A note says your files are never changed by a failed compile.</desc>
   <style>
-    svg { --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --bg: #faf5ea; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --bg: #181614; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: none; }
+    .bg { fill: var(--bg); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }
     .dash { stroke-dasharray: 7 7; }
