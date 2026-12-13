@@ -263,24 +263,27 @@ editor steps cover VS Code and Overleaf; for others, use their own help.
 
 Then go to [Step 4](#step-4-check-your-first-pdf).
 
-<details id="let-an-ai-assistant-set-it-up"><summary>Optional: let an AI assistant set up your computer</summary>
+<details id="let-an-ai-assistant-set-it-up"><summary>Optional: let an AI assistant set up everything</summary>
 
-An **AI assistant that can edit files and run programs on your
-computer** can do Step 3a for you. Use one you already have, paste this, and
-stay at the screen: it should ask before it installs anything.
+An **AI assistant that can edit files and run programs on your computer**
+can take you from no LaTeX to a first PDF of your own thesis: it installs
+LaTeX, sets up the editor you choose, gets the newest starter, fills in your
+details, and, if you like, brings in your draft (Word, Google Docs, LaTeX,
+Markdown, or a folder of files) and fixes what doesn't compile.
+
+It asks one question at a time, each with a recommended answer, and asks
+before it installs anything. Stay at the screen. If your assistant can open
+web pages, this short message is enough:
 
 ```prompt
-Please set up the RPI Thesis Toolkit (an unofficial, community-made LaTeX starter for RPI theses and dissertations) on this computer, following "Step 3a: On your computer" of https://diyanko.github.io/rpi-thesis-toolkit/guide/get-started.html. Before you install or download anything, tell me what it is, where it goes, and how big it is, and wait for my OK.
-
-1. Find out my operating system. If latexmk and biber do not already work, install a full TeX Live (MacTeX on macOS, TeX Live on Windows, the full TeX Live package on Linux).
-2. Install VS Code and its LaTeX Workshop extension (James-Yu.latex-workshop) if they are missing.
-3. Download https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.11/rpi-thesis-starter-v0.12.11.zip, unzip it into a new folder in my Documents folder, and open the folder that contains main.tex in VS Code.
-4. Compile main.tex once and tell me where the PDF is. If it fails, show me the first error and your suggested fix, and change no file without asking.
-
-Follow the starter's AGENTS.md: never edit rpi-thesis.cls, never change margins or spacing, and never invent references or OGE rules.
+Set up my RPI thesis by following https://diyanko.github.io/rpi-thesis-toolkit/prompts/set-up.txt step by step.
 ```
 
-Check its work: the PDF should show the sample title page
+Otherwise, paste the whole workflow (the same text):
+
+{{prompt:set-up}}
+
+Check its work: the PDF should show your title page
 ([Step 4](#step-4-check-your-first-pdf)). Keep the starter's `AGENTS.md` in
 the folder; it tells assistants which files they may change.
 

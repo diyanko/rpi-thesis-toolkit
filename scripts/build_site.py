@@ -882,6 +882,7 @@ class Site:
             ("site/fonts", "fonts", {".woff2", ".txt"}),
             ("site/art", "art", {".svg"}),  # landing-page drawings
             ("docs/diagrams", "diagrams", {".svg"}),
+            ("docs/prompts", "prompts", {".txt"}),  # AI prompts: pasted from a page or fetched by address
         ):
             for path in sorted(source_path(folder).glob("*")):
                 if path.is_file() and path.suffix in suffixes:
@@ -1459,6 +1460,9 @@ class Site:
             if source == "docs/troubleshooting.md":
                 text = self.known_problems(text, source)
             text = text.replace("{{manual-checked}}", manual_checked())
+            # {{prompt:name}} shows docs/prompts/name.txt, the text an assistant also fetches by address.
+            text, problems = include_prompts(text, source, self.url)
+            self.errors.extend(problems)
             # {{share-site}}: a button that copies (or, on phones, shares) the website's address.
             text = text.replace("{{share-site}}", self.share_button())
             # {{rule:id}}, {{cite:id}} and {{measure:id}} name a row of the requirements map (scripts/rules.py).
@@ -1867,6 +1871,30 @@ def write_sitemap(site, destination):
 LLMS_SKIP = {"project/components.html", "project/code-of-conduct.html"}
 
 
+def include_prompts(text, source, url="", folder=None):
+    """{{prompt:name}} -> docs/prompts/name.txt as a prompt block, and problems with it.
+    One file is the prompt pasted from the guide and the one fetched from the website,
+    so both give an assistant the same steps. Its links to this site must be real pages."""
+    problems = []
+
+    def block(match):
+        path = (folder or ROOT / "docs/prompts") / f"{match[1]}.txt"
+        if not path.is_file():
+            problems.append(f"{source}: {match[0]} has no docs/prompts/{match[1]}.txt")
+            return match[0]
+        prompt = path.read_text(encoding="utf-8").strip()
+        if "```" in prompt:
+            problems.append(f"docs/prompts/{match[1]}.txt: no ``` inside a prompt")
+        for link in re.findall(re.escape(url.rstrip("/")) + r"/([\w./-]*)", prompt) if url else []:
+            page = link.split("#")[0].rstrip(".")
+            if page and not ((ROOT / "docs" / Path(page).with_suffix(".md").name).is_file()
+                             and page.startswith("guide/")):
+                problems.append(f"docs/prompts/{match[1]}.txt: {url}/{page} is not a guide page")
+        return "```prompt\n" + prompt + "\n```"
+
+    return re.sub(r"\{\{prompt:([a-z-]+)\}\}", block, text), problems
+
+
 def write_llms(site, destination):
     """Optional plain-text discovery index; HTML and Markdown remain authoritative."""
     lines = [f"# {NAME}", "", f"> {HOME_DESCRIPTION}", "",
@@ -1878,7 +1906,8 @@ def write_llms(site, destination):
                 if getattr(site, "starter_zip", "") else
                 f"- Get the starter: {guide}get-started.html#step-2-get-the-files")
     lines += ["## For AI assistants: start here", "", zip_line,
-              f"- Set up a computer: {guide}get-started.html#let-an-ai-assistant-set-it-up",
+              f"- Set up a computer, from installing LaTeX to a first PDF with the student's own draft:"
+              f" follow {site.url}/prompts/set-up.txt step by step.",
               f"- Bring in a draft (Word, Markdown, a LaTeX paper): {guide}bring-your-draft.html",
               "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
               " for input and explains the first error and other problems with file and line.",
