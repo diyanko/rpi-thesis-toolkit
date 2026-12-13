@@ -27,7 +27,7 @@ next step in one or two clicks:
 | Already uses LaTeX | Home: just the class | Swap the class, compile |
 | Stuck on an error | Help | Explain my error, or Fixing problems |
 | Advisor or OGE reviewer | Toolbox: Check your PDF | Reviewer checklist |
-| Contributor | Footer: Contribute | The form, an issue, or the agent prompt |
+| Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
 
 For anything people will see, show the maintainer two or three concrete
 options (screenshots or mockups) and pick together.

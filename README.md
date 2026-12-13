@@ -49,7 +49,7 @@ graduate rules.
 Questions, bugs, tips, and ideas are all welcome, whichever way suits you:
 the [help and feedback form](docs/troubleshooting.md#ask-for-help) (no
 account needed), a GitHub issue, or a pull request, including one built with
-an AI assistant. [CONTRIBUTING.md](CONTRIBUTING.md#three-ways-to-help)
+an AI assistant. [CONTRIBUTING.md](CONTRIBUTING.md#ways-to-help)
 walks through each.
 
 ## Privacy
