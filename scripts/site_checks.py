@@ -80,10 +80,34 @@ def search_route_problems(search):
             for title in sorted({re.sub(r"\\(.)", r"\1", literal[1:-1]) for literal in named} - titles)]
 
 
+# A short answer search can show (site/search-engine.js): a section's opening
+# paragraph, or one that ends in ":" with the short code example right after it.
+ANSWER_LENGTH = (40, 400)        # characters of the paragraph
+ANSWER_CODE = (4, 80)            # lines, characters a line
+BLOCKS = {"p", "ul", "ol", "dl", "table", "pre", "div", "details", "figure", "blockquote", "hr", "img",
+          "h1", "h2", "h3", "h4", "h5", "h6"}
+
+
+def answer_fields(text, lead, code=""):
+    """{"answer": n} when text's first n characters (lead) answer on their own,
+    plus {"code": ...} for a lead that introduces a short example; else {}."""
+    lead = " ".join(lead.split())
+    lines = code.strip("\n").splitlines()
+    indent = min((len(line) - len(line.lstrip()) for line in lines if line.strip()), default=0)
+    code = "\n".join(line[indent:].rstrip() for line in lines)
+    fits = 0 < len(lines) <= ANSWER_CODE[0] and all(len(line) <= ANSWER_CODE[1] for line in lines)
+    if not (ANSWER_LENGTH[0] <= len(lead) <= ANSWER_LENGTH[1] and text.startswith(lead)):
+        return {}
+    if lead.endswith(":"):
+        return {"answer": len(lead), "code": code} if fits else {}
+    return {"answer": len(lead)}
+
+
 class SearchSections(HTMLParser):
     """Read guide sections before navigation is added; Pandoc owns heading IDs.
 
-    Keep full section text so commands and errors near the end are searchable.
+    Keep full section text so commands and errors near the end are searchable,
+    and note where an opening paragraph can stand as the section's answer.
     """
     def __init__(self, body, page, title):
         super().__init__()
@@ -92,6 +116,9 @@ class SearchSections(HTMLParser):
         self.anchor, self.label = "", title
         self.level, self.parents, self.skip, self.skipped = 0, {}, 0, []
         self.details, self.summary = [], None
+        # The opening paragraph: "wait" for the first block, read it ("p"),
+        # then a code example right after it ("after", "pre"), else "done".
+        self.lead, self.marks = "done", {}
         self.feed(body)
         self.flush()
         # Text before and after an optional example belongs to the same
@@ -106,12 +133,24 @@ class SearchSections(HTMLParser):
 
     def flush(self):
         text = " ".join("".join(self.words).split())   # block tags add the spaces; inline code does not
+        part = lambda name: "".join(self.words[slice(*self.marks[name])]) if len(self.marks.get(name, ())) == 2 else ""
         if self.label and (text or self.anchor):
             self.entries.append({"page": self.title, "title": self.label,
                                  "context": " / ".join(self.parents.values()),
                                  "href": self.page + ("#" + quote(self.anchor) if self.anchor else ""),
-                                 "text": text})
-        self.words = []
+                                 "text": text, **answer_fields(text, part("p"), part("pre"))})
+        self.words, self.lead, self.marks = [], "done", {}
+
+    def opening(self, tag, end=False):
+        """Follow the section's opening blocks (see self.lead)."""
+        if end and self.lead in ("p", "pre") and tag == self.lead:
+            self.marks[tag].append(len(self.words))
+            self.lead = "after" if tag == "p" else "done"
+        elif not end and tag in BLOCKS and self.lead in ("wait", "after"):
+            wanted = "p" if self.lead == "wait" else "pre"
+            self.lead = tag if tag == wanted else "done"
+            if tag == wanted:
+                self.marks[tag] = [len(self.words)]
 
     def handle_starttag(self, tag, attrs):
         # Picture-viewer controls ("View larger", the dialog's Close and hint), "What it looks
@@ -124,6 +163,7 @@ class SearchSections(HTMLParser):
             self.skipped.append(tag)
         if self.skip:
             return
+        self.opening(tag)
         if tag == "details":
             self.flush()
             self.details.append((self.anchor, self.label, self.parents.copy()))
@@ -141,19 +181,21 @@ class SearchSections(HTMLParser):
             self.words.append(" ")
 
     def handle_endtag(self, tag):
+        if not self.skip:
+            self.opening(tag, end=True)
         if self.skipped and tag == self.skipped[-1]:
             self.skipped.pop()
             self.skip = max(0, self.skip - 1)
         elif not self.skip and tag == "summary" and self.summary is not None:
             self.label = " ".join("".join(self.summary).split())
-            self.summary = None
+            self.summary, self.lead = None, "wait"
         elif not self.skip and tag == "details" and self.details:
             self.flush()
             self.anchor, self.label, self.parents = self.details.pop()
         elif not self.skip and re.fullmatch(r"h[1-6]", tag) and self.level:
             self.label = " ".join("".join(self.heading).split())
             self.parents[self.level] = self.label
-            self.level = 0
+            self.level, self.lead = 0, "wait"
         elif tag in {"p", "li", "tr", "td", "th", "pre", "summary"}:
             self.words.append(" ")
 
