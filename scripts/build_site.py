@@ -33,7 +33,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from xml.etree import ElementTree
 
 import settings
@@ -107,6 +107,11 @@ PROJECT = {
 }
 # Footer "Ask for help or suggest a change" link: the one place the help/feedback form URL lives.
 FEEDBACK = ("docs/troubleshooting.md", "Ask for help")
+# The form's first question, "What brings you here?", answered for the visitor:
+# help links pick the first answer, feedback links the second. The answers must
+# match the form word for word (scripts/health.py checks); otherwise nothing is filled.
+FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't working",
+                                     "feedback": "I have feedback or an idea"})
 # Scripts that only one guide page loads: page -> script.
 PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
                  "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
@@ -137,6 +142,14 @@ OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter: write your RPI t
           "dissertation in LaTeX, even if you've never used it.")
 FENCE = "`" * 12
 SVG_SCHEME = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)")
+
+
+def prefilled(form, reason):
+    """The form's address with "What brings you here?" answered (FORM_PREFILL)."""
+    if not form.endswith("/viewform"):
+        return form   # a short link would drop the answer
+    entry, answers = FORM_PREFILL
+    return form + "?" + urlencode({"usp": "pp_url", entry: answers[reason]}, quote_via=quote)
 
 
 def svg_appearance(text, theme):
@@ -843,6 +856,8 @@ class Site:
         # data-form elsewhere points there in Markdown and at the form here.
         form = re.search(r"\[help and feedback form\]\((https://[^)\s]+)\)", (ROOT / source).read_text(encoding="utf-8"))
         self.form_url = form[1] if form else ""
+        self.form_help, self.form_feedback = (
+            (prefilled(self.form_url, "help"), prefilled(self.form_url, "feedback")) if form else ("", ""))
         self.feedback = self.pages[source]
         if re.search(rf"(?m)^#+ {re.escape(heading)}\s*$", (ROOT / source).read_text(encoding="utf-8")):
             self.feedback += "#" + slug(heading)
@@ -1325,6 +1340,8 @@ class Site:
             if self.form_url:
                 body = re.sub(r'(<a\b[^>]*\bdata-form\b[^>]*\bhref=")[^"]*(")|(<a\b[^>]*\bhref=")[^"]*("[^>]*\bdata-form\b)',
                               lambda m: (m[1] or m[3]) + escape(self.form_url, quote=True) + (m[2] or m[4]), body)
+            if self.form_url and source == FEEDBACK[0]:   # "Ask for help" opens the form on its help page
+                body = body.replace(f'href="{escape(self.form_url, quote=True)}"', f'href="{escape(self.form_help, quote=True)}"')
             body = self.rewrite(body, source, here, posixpath.dirname(source))
             if source == GLOSSARY:
                 body, problems = glossary_page(body, self.glossary)
@@ -1454,7 +1471,7 @@ class Site:
             ],
             "edition": self.edition,
             # The feedback form, or the Ask for help section when it has none.
-            "form_url": escape(self.form_url, quote=True) if self.form_url else self.relative(here, self.feedback),
+            "form_url": escape(self.form_feedback, quote=True) if self.form_url else self.relative(here, self.feedback),
             "search_field": search_field("dialog-search"),
         }
         if kind == "home":
@@ -1521,7 +1538,7 @@ class Site:
             values["repo_url"] = self.repo
             values["edit_url"] = f"{self.repo}/edit/main/{source}"
         if kind == "guide" and self.form_url:   # "Something wrong or unclear here?" under each guide page
-            values["page_feedback"] = escape(self.form_url, quote=True)
+            values["page_feedback"] = escape(self.form_feedback, quote=True)
         if self.offline:
             values["offline"] = True
         if self.build_id:
