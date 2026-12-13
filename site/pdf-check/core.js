@@ -966,7 +966,7 @@
           (version ? "this class's double spacing puts them " + pt(limits.pitch) + " apart. Look for a line-spacing command in preamble.tex."
             : Math.abs(pitch - limits.templatePitch) <= limits.pitchTolerance
               ? "that is the 1.4 line spacing of RPI's official LaTeX template, less than the double spacing the manual asks for (at least " + pt(limits.pitchFloor) +
-                " for 12 pt type). Whether OGE accepts the template's spacing is not confirmed; double spacing is the safe choice."
+                " for 12 pt type). Follow the manual: set double spacing."
             : "that is less than double spacing (at least " + pt(limits.pitchFloor) + " for 12 pt type), as with 1.5 line spacing.")
         : "Body lines are " + pt(pitch) + " apart (the median of " + spaced.length + " line pairs; single-spaced lines such as captions and references are left out).",
       pages: pitchOff ? spacingShows.map(function (s) { return s.note; }) : [],
