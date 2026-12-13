@@ -40,6 +40,7 @@ description: Plain meanings of the LaTeX words this guide uses, such as compile,
 | **starter** | The thesis files you download from this toolkit: `main.tex`, the chapters, the settings, and the class. |
 | **terminal** | A window where you type commands. Every terminal step in this guide is optional. |
 | **TeX Live** | The free set of LaTeX programs you install to compile on your own computer. |
+| **ZIP** | One file that packs a folder. Unzip it: double-click on a Mac; on Windows, right-click and choose Extract All. |
 | **Zotero** | A free reference manager that collects your sources and exports them to `references.bib`. |
 
 <!-- Maintainer: scripts/build_site.py reads this table (read_glossary). A term

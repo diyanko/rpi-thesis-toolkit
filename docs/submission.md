@@ -64,6 +64,8 @@ advisor and committee informed.
 
 The toolkit follows the manual edition in the
 [requirements map](project/requirements.md); check these areas yourself.
+In the bracketed sources, § and p. point to the manual, FC to OGE's
+Formatting Checklist, and CS to its Common Citation Styles sheets.
 
 | Area | What the toolkit handles for you | What you still check |
 | --- | --- | --- |

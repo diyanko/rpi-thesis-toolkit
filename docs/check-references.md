@@ -44,7 +44,7 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 <div class="tool-results tool-card" data-results></div>
 </div>
 
-<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use <a href="#checklist-without-javascript">the same checks by hand</a> with your .bib file or reference list and your PDF.</p>
+<p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use <a href="#checklist-without-javascript">the checklist below</a>, the same checks by hand, with your .bib file or reference list and your PDF.</p>
 
 <!-- bibcheck-interactive-end -->
 
