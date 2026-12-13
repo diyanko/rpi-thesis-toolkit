@@ -292,8 +292,7 @@
       if (window.ToolsHighlight) window.ToolsHighlight.render(output, block);  // colored; Copy uses the plain text
       else output.textContent = block;
       copy.disabled = Boolean(result.errors.length);
-      const save = root.querySelector("[data-settings-download]");
-      if (save) save.disabled = copy.disabled;
+      for (const each of root.querySelectorAll("[data-settings-download], [data-settings-save]")) each.disabled = copy.disabled;
       // A year that is typed but not four digits is marked on its field, in words in the list too.
       const year = controls.get("graduation-year");
       if (year.value && !/^[0-9]{4}$/.test(year.value)) year.setAttribute("aria-invalid", "true");
@@ -387,6 +386,50 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       status.textContent = "Downloaded metadata.tex. Put it in your thesis folder in place of the old one.";
     });
+    // Chrome and Edge on a computer: save straight into the thesis folder
+    // (site/folder.js, loaded on the first click). The folder must hold main.tex
+    // or metadata.tex; an older metadata.tex is kept as metadata.tex.bak.
+    const saveButton = root.querySelector("[data-settings-save]");
+    const folderLine = root.querySelector("[data-settings-folder]");
+    if (saveButton && typeof window.showDirectoryPicker === "function") {
+      let folderModule = null;
+      const helper = () => (folderModule ||= import(new URL("../folder.js", base).href).catch(error => { folderModule = null; throw error; }));
+      const showFolder = name => {
+        folderLine.hidden = !name;
+        root.querySelector("[data-settings-folder-name]").textContent = name ? `Saves in the folder “${name}”.` : "";
+        saveButton.textContent = name ? `Save in “${name}”` : "Save in your thesis folder";
+      };
+      try { showFolder(localStorage.getItem("rpi-thesis-toolkit:folder") || ""); } catch { showFolder(""); }
+      saveButton.hidden = false;
+      const saveIn = async fresh => {
+        if (!block || saveButton.disabled) return;
+        const text = metadataFile(block);
+        try {
+          const folders = await helper();
+          const dir = await folders.folder("readwrite", fresh);
+          if (!dir) { status.textContent = "Nothing was saved: the folder was not chosen or not allowed."; return; }
+          showFolder(dir.name);
+          if (!(await folders.looksLikeThesis(dir))) {
+            status.textContent = `Nothing was saved: “${dir.name}” has no main.tex or metadata.tex. Choose the folder that holds main.tex.`;
+            return;
+          }
+          const result = await folders.saveMetadata(dir, text);
+          status.textContent = result === "same" ? `metadata.tex in “${dir.name}” already has these settings.`
+            : result === "new" ? `Saved metadata.tex in “${dir.name}”. Compile to see the title page.`
+            : `Saved metadata.tex in “${dir.name}”; the old one is now metadata.tex.bak. Compile to see the title page.`;
+        } catch {
+          status.textContent = "The folder could not be saved to. Download metadata.tex instead.";
+        }
+      };
+      saveButton.addEventListener("click", () => saveIn(false));
+      root.querySelector("[data-settings-folder-other]").addEventListener("click", () => saveIn(true));
+      root.querySelector("[data-settings-folder-forget]").addEventListener("click", async () => {
+        try { await (await helper()).forget(); } catch { /* nothing kept */ }
+        showFolder("");
+        status.textContent = "This browser no longer remembers your thesis folder.";
+        saveButton.focus();
+      });
+    }
     form.addEventListener("submit", event => event.preventDefault());
     // Typing in a field replaces the value kept from a loaded file.
     function release(control) {

@@ -859,6 +859,7 @@ class Site:
             self.assets.update({f"site/{name}": name for name in PDF_CHECK})
             self.assets.update({f"site/{name}": name for name in BIB_CHECK})
             self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
+            self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
         self.assets.update({f"site/{name}": name for name in CONVERT})  # "Convert to LaTeX", online and offline
         self.starter_zip = self.overleaf = ""
         if not offline and self.repo:
