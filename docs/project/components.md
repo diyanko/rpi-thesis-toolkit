@@ -140,7 +140,8 @@ A list that starts at 9, to check two-digit numbers:
 10. The tenth step, long enough to wrap onto a second line so the wrapped
     text lines up under the first line.
 
-A checklist (the boxes can be ticked; nothing is saved):
+A checklist (the boxes can be ticked; nothing is saved). With every box ticked, an
+All done stamp appears at its corner:
 
 - [ ] An unticked item.
 - [x] A ticked item.
