@@ -489,45 +489,54 @@ strong { font-weight: 700; }
 .handout .back .fb + .fine { margin-top: 10pt; }
 
 /* ---------- 13. System card: US letter, single-sided ---------------------
-   What the toolkit contains, does, and does not do, in boxes on a grid. */
-.sc .page { padding: 0.45in 0.5in 0.4in; }
-.sc-title { display: flex; align-items: baseline; gap: 12pt; margin-top: 8pt; flex-wrap: wrap; }
+   A poster on paper and a page to share online: the website's own drawings
+   (the home page's equation and five stops, the Toolbox thumbnails, the
+   community drawing), with spare height shared out between the blocks. */
+.sc .page { padding: 0.4in 0.5in 0.36in; gap: 0; }
+.tag-sage { color: var(--sage); background: var(--sage-wash); border-color: color-mix(in srgb, var(--sage) 40%, transparent); }
+.sc-title { display: flex; align-items: baseline; gap: 12pt; margin-top: 10pt; flex-wrap: wrap; }
 .sc h1 { font-size: 30pt; }
-.sc-title .hand { font-size: 13pt; }
-.sc .lead { margin-top: 6pt; font-size: 11pt; line-height: 1.38; }
-.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt 14pt; margin-top: 12pt; }
-.sc-wide { grid-column: 1 / -1; }
-.sc-box { padding: 7pt 10pt 7pt 11pt; }
-.sc-box h2 { font-size: 12.5pt; margin-bottom: 4pt; }
-.sc-box h2 .hand { font-size: 10pt; font-weight: 400; margin-left: 6pt; }
-.sc-plain { border-top: 1.2pt dashed var(--line-strong); padding: 6pt 2pt 0; }
-.sc-list { display: grid; gap: 2.5pt; }
+.sc-title .hand { font-size: 13.5pt; }
+.sc .lead { margin-top: 5pt; font-size: 11pt; line-height: 1.4; }
+.sc-hero, .sc-sec, .sc-grid { margin: auto 0 0; padding-top: 8pt; }
+.sc-hero img { display: block; width: 62%; height: auto; margin: 0 auto; }
+.sc h2 { font-size: 13pt; margin-bottom: 4pt; }
+.sc h2 .hand { font-size: 10.5pt; font-weight: 400; margin-left: 6pt; }
+/* The stops: the home page's road, with one column of words under each ring. */
+.sc-journey { width: 82%; margin: 0 auto; }
+.sc-journey img { display: block; width: 100%; height: auto; }
+.sc-stops { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8pt; margin-top: -2pt; counter-reset: stop; }
+.sc-stops li { text-align: center; }
+.sc-stops strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 12pt; }
+.sc-stops span { display: block; font-size: 8.8pt; line-height: 1.3; color: var(--ink-soft); }
+/* The tools: each with its Toolbox thumbnail. */
+.sc-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10pt; margin-top: 2pt; }
+.sc-tools img { display: block; width: 100%; height: auto; margin-bottom: 4pt; }
+.sc-tools strong { display: block; font-size: 9.8pt; line-height: 1.2; margin-bottom: 1pt; }
+.sc-tools p { font-size: 8.8pt; line-height: 1.3; color: var(--ink-soft); }
+/* Two boxes: what it is built on, and how to help. */
+.sc-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 16pt; align-items: stretch; }
+.sc-box { padding: 9pt 11pt 9pt 12pt; display: flex; flex-direction: column; }
+.sc-list { display: grid; gap: 3pt; }
 .sc-list li { display: flex; gap: 6pt; align-items: flex-start; }
-.sc-list p { font-size: 9.6pt; line-height: 1.36; }
+.sc-list p { font-size: 9.6pt; line-height: 1.34; }
 .sc .ck { flex: none; width: 9pt; height: 8pt; margin-top: 3pt; overflow: visible; }
 .sc .ck path { fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sc .ck.no path { stroke: var(--terra); }
-.sc-path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8pt; margin-top: 20pt; counter-reset: stop; }
-.sc-path li { counter-increment: stop; border-top: 2pt solid var(--sage); padding-top: 5pt; }
-.sc-path strong { display: block; font-size: 11pt; }
-.sc-path strong::before { content: counter(stop) "  "; color: var(--terra); }
-.sc-path span { display: block; font-size: 8.8pt; line-height: 1.3; color: var(--ink-soft); }
-.sc-feature { margin-top: 24pt; padding: 10pt 12pt 10pt 13pt; }
-.sc-feature h2 { font-size: 15pt; margin-bottom: 8pt; }
-.sc-feature .sc-tools { grid-template-columns: repeat(5, 1fr); gap: 12pt; }
-.sc-feature .sc-tools strong { font-size: 10.5pt; }
-.sc-feature .sc-tools p { font-size: 9.4pt; line-height: 1.38; }
-.sc-feature + .sc-grid { margin-top: 22pt; }
-.sc-why { margin-top: 8pt; font-size: 9.5pt; font-weight: 600; }
-.sc-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10pt; }
-.sc-tools li { border-left: 1pt dashed var(--line-strong); padding-left: 8pt; }
-.sc-tools li:first-child { border-left: 0; padding-left: 0; }
-.sc-tools strong { display: block; font-size: 9.5pt; line-height: 1.2; margin-bottom: 2pt; }
-.sc-tools p { font-size: 8.8pt; line-height: 1.32; color: var(--ink-soft); }
-.sc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin-top: 22pt; padding: 9pt 12pt; background: var(--butter-wash); border-radius: var(--sketch); }
-.sc-facts p { font-size: 9.2pt; line-height: 1.32; }
-.sc .pv-foot { padding-top: 8pt; }
-.sc .qr-pair.rule { padding-top: 8pt; }
-.sc .qr-card h3 { font-size: 14pt; }
-.sc .qr-card p { font-size: 9.5pt; }
-.sc .disclaimer { margin-top: 6pt; font-size: 8.8pt; }
+.sc-yours { margin-top: auto; padding-top: 7pt; border-top: 1pt dashed var(--line-strong); font-size: 9.4pt; line-height: 1.34; }
+.sc-box > .sc-list + .sc-yours { margin-top: 8pt; }
+.sc-community { display: block; width: 52%; height: auto; margin: 0 auto 4pt; }
+.sc-ask { display: flex; align-items: center; gap: 10pt; margin-top: auto; }
+.sc-ask > div:first-child { flex: 1; min-width: 0; }
+.sc-ask-lead { font-size: 9.6pt; font-weight: 700; }
+.sc-bullets { margin-top: 2pt; }
+.sc-bullets li { position: relative; padding-left: 9pt; font-size: 9.4pt; line-height: 1.34; }
+.sc-bullets li::before { content: ""; position: absolute; left: 1pt; top: 0.55em; width: 4pt; height: 4pt; border-radius: 50%; background: var(--terra); }
+/* Head: the title, and the website QR code where a passer-by looks first. */
+.sc-head { display: flex; align-items: flex-end; gap: 16pt; }
+.sc-head > div:first-child { flex: 1; min-width: 0; }
+.sc-scan { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3pt; }
+.sc-scan .url { font-weight: 700; font-size: 8.6pt; line-height: 1.2; text-align: center; }
+/* Footer: the facts and the disclaimer. */
+.sc-foot { margin-top: auto; padding-top: 6pt; }
+.sc-facts { border-top: 1.2pt dashed var(--line-strong); padding-top: 7pt; font-size: 9.2pt; line-height: 1.36; color: var(--ink-soft); text-align: center; }
+.sc .disclaimer { margin-top: 4pt; font-size: 8.6pt; text-align: center; }

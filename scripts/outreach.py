@@ -72,6 +72,26 @@ GEOMETRY = """(() => {
 })()"""
 
 
+# The website's drawings name system fonts, and an <img> cannot load web fonts,
+# so "?print=1" serves a drawing (site/art, docs/diagrams) with the website's own
+# fonts embedded in it, first in each list, and its draw-in animation off.
+PRINT_FONTS = [("Fraunces", "normal", "600", "fraunces-600-latin.woff2"),
+               ("Fraunces", "italic", "400", "fraunces-400-italic-latin.woff2"),
+               ("Atkinson Hyperlegible Next", "normal", "400 700", "atkinson-hyperlegible-next-latin.woff2")]
+PRINT_DRAWINGS = ("site/art/", "docs/diagrams/")
+
+
+def print_svg(text):
+    """An SVG drawing ready for a printed page: website fonts embedded, no animation."""
+    faces = "".join(
+        f'@font-face {{ font-family: "{family}"; font-style: {style}; font-weight: {weight}; '
+        f'src: url(data:font/woff2;base64,{base64.b64encode((ROOT / "site/fonts" / file).read_bytes()).decode()}) format("woff2"); }}\n'
+        for family, style, weight, file in PRINT_FONTS)
+    text = re.sub(r'font-family:\s*"Iowan Old Style"', 'font-family: "Fraunces", "Iowan Old Style"', text)
+    text = re.sub(r'font-family:\s*system-ui', 'font-family: "Atkinson Hyperlegible Next", system-ui', text)
+    return re.sub(r"<style>", lambda m: f"<style>\n{faces}* {{ animation: none !important; }}\n", text, count=1)
+
+
 def two_up(html, name):
     """The handout as US letter landscape sheets, two copies of each side."""
     sides = SIDE.findall(html)
@@ -142,7 +162,12 @@ def main():
     if not todo:
         sys.exit("No outreach pages to print (outreach/**/*.html, names not starting with _).")
 
-    def dynamic(path, _query):
+    def dynamic(path, query):
+        drawing = path.lstrip("/")
+        if "print" in query and drawing.endswith(".svg") and drawing.startswith(PRINT_DRAWINGS):
+            source = ROOT / drawing
+            if source.is_file():
+                return print_svg(source.read_text(encoding="utf-8")).encode("utf-8"), "image/svg+xml"
         name = path.removeprefix("/outreach/")
         if name.endswith("-2up.html") and "/" not in name:
             source = OUTREACH / name.replace("-2up.html", ".html")

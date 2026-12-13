@@ -12,7 +12,7 @@ Education (OGE).
 | --- | --- |
 | `handout.html` | Two-sided half-letter pamphlet (5.5 x 8.5 in). Front: "From any draft to a tidy thesis.", a drawing of drafts, plots, and references pouring through the starter into one thesis, and a QR code to the website. Back: the RPI parts the starter sets up, the three steps a student takes, two short notes (change one piece, use the tools when stuck), a QR code to the feedback form, and the short disclaimer. |
 | `poster.html` | US letter poster (8.5 x 11 in, single-sided) for noticeboards: the same headline and funnel drawing, one line on what it does, QR codes to the website and to the feedback form, and the short disclaimer. |
-| `system-card.html` | US letter poster, single-sided: the toolkit system card. What you get, what it sets up for you, the five browser tools, what is still yours to do, what it does not do, what you need and what it costs, QR codes to the website and the feedback form, and the short disclaimer. |
+| `system-card.html` | US letter, single-sided, for print and for sharing online: the toolkit system card, drawn with the website's own drawings (the home page's starter-to-PDF drawing and five stops, the Toolbox thumbnails, the community drawing). What it is, the five stops, the five tools, what it is built on and what stays yours, what to tell us, QR codes to the website (top right) and the feedback form, and the short disclaimer. |
 | `outreach.css` | Shared styles: the website's fonts (from `site/fonts/`) and light color tokens (from `site/site.css`), the doodle drawing style, and the handout, two-up, and poster layouts. |
 | `icons.svg` | The doodle icons, copied from `site/index.html` (the poster uses the feedback icon). |
 | `qr-site.svg`, `qr-feedback.svg` | QR codes for the website and the feedback form, with error correction level H, so a small disc can sit in the middle (the brace mark for the website, a speech bubble for the form; about 26% of the code's width, on a white ring). |
@@ -21,6 +21,11 @@ Education (OGE).
 `handout*.html` (for example **`handout-2up.pdf`** from `handout.html`): each
 side twice on US letter landscape, for printing two pamphlets per sheet. It is
 made on the fly, so the handout's words live only in its own file.
+
+A page can show the website's own drawings (`site/art/`, `docs/diagrams/`)
+with `<img src="../site/art/home-journey.svg?print=1">`: the script then serves
+the drawing with the website's fonts embedded and its animation off, so it
+prints the same on any computer.
 
 Any other `outreach/**/*.html` page is printed too, at the size its own CSS
 `@page` rule sets (for example a slide deck at `outreach/workshop/slides.html`).
