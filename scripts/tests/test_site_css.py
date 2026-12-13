@@ -29,6 +29,14 @@ class SiteCss(unittest.TestCase):
             for value in re.findall(r"font-size: ([^;}]+)", line):
                 self.assertRegex(value.strip(), allowed, f"site.css line {number}: use a --text-* step")
 
+    def test_shapes_and_focus_come_from_tokens(self):
+        for number, line in enumerate(CSS.splitlines(), 1):
+            if line.lstrip().startswith("--"):
+                continue   # the token definitions themselves
+            self.assertNotIn("999px", line, f"site.css line {number}: use var(--pill)")
+            self.assertNotIn("6px 18px 8px 16px", line, f"site.css line {number}: use var(--sketch-callout)")
+            self.assertNotIn("3px solid var(--focus)", line, f"site.css line {number}: use var(--focus-ring)")
+
     def test_font_shorthand_sizes_come_from_the_type_scale(self):
         for number, line in enumerate(CSS.splitlines(), 1):
             for value in re.findall(r"(?<![-\w])font: (?:\d{3} )?([^ /;]+)", line):
