@@ -172,6 +172,9 @@
   --control-h-lg: 48px;   /* tool inputs and primary tool buttons */
   --wobble: 58% 42% 55% 45% / 48% 56% 44% 52%;   /* hand-drawn circle */
   --sketch: 14px 18px 13px 17px / 17px 13px 18px 14px;  /* hand-drawn box */
+  --sketch-callout: 6px 18px 8px 16px / 16px 8px 18px 6px;   /* hand-drawn note: one corner tucked in */
+  --pill: 999px;   /* fully rounded ends: chips, tags, the viewer's buttons */
+  --focus-ring: 3px solid var(--focus);   /* every keyboard focus outline */
   /* Lift: only what you can press or type in casts a shadow (ui_check enforces it);
      boxes that just hold text sit flat. Hover lifts it one pixel more. */
   --lift: 2px 2px 0 var(--line-strong);
@@ -358,7 +361,7 @@ a[target="_blank"]:not(:has(.ext-last))::after {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: var(--focus-ring);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -508,7 +511,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .appearance-menu .theme-icon { flex: none; width: 20px; height: 20px; color: var(--ink-soft); }
 .appearance-menu button:hover { background: var(--paper-2); }
 .appearance-menu button[aria-pressed="true"] { background: var(--sage-wash); font-weight: 700; }   /* selected: the one sage, as for the current page */
-.appearance-menu button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.appearance-menu button:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
 .unofficial-tag {   /* "not an RPI resource", said calmly next to the name */
   display: inline-block;
   padding: 1px 10px;
@@ -517,7 +520,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   white-space: nowrap;
   color: var(--muted);
   border: 1.5px dashed var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--pill);
 }
 .site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: -10px; }   /* the first name lines up with the wordmark */
 @media (min-width: 1000px) {   /* the header fits on one row: the name, its tag, the links, search and appearance */
@@ -588,7 +591,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 .button:is(:hover, :focus-visible) { transform: translate(-1px, -1px); box-shadow: var(--lift-btn-up); }
 .button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--btn-shadow); }
-.button:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--sketch); }
+.button:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: var(--sketch); }
 .button-secondary { background: var(--card); color: var(--ink); border-color: var(--btn-edge-2); }
 .button-secondary:is(:hover, :focus-visible) { background: var(--paper); }
 .button > span { display: inline; }
@@ -672,7 +675,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   color: var(--c);
   background: var(--w);
   border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
-  border-radius: 999px;
+  border-radius: var(--pill);
 }
 /* The change log (website copy): each release's PDF answer as a tag, its links under the heading. */
 .release-meta { margin: -0.3rem 0 0.9rem; font-size: var(--text-md); color: var(--ink-soft); }
@@ -685,7 +688,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   margin: 0 0 1.2rem; padding: 12px 18px 12px 12px;
   background: var(--w);
   border: 1.5px solid color-mix(in srgb, var(--c) 40%, transparent);
-  border-radius: 6px 18px 8px 16px / 16px 8px 18px 6px;
+  border-radius: var(--sketch-callout);
 }
 .release-pdf-yes   { --c: var(--terra); --w: var(--terra-wash); }
 .release-pdf-some  { --c: var(--plum);  --w: var(--plum-wash); }
@@ -802,7 +805,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .viewer-step {   /* Previous and Next in the sample pages' viewer, bottom corners */
   position: fixed; bottom: 14px; display: inline-flex; align-items: center; min-height: var(--control-h);
   padding: 6px 16px; color: var(--overlay-ink); font-weight: 700; text-decoration: none;
-  background: rgb(0 0 0 / 0.35); border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent); border-radius: 999px;
+  background: rgb(0 0 0 / 0.35); border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent); border-radius: var(--pill);
 }
 dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .viewer-prev { left: clamp(12px, 3vw, 28px); }
@@ -865,7 +868,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .journey-stops li:nth-child(3) { --stop-wash: var(--terra-wash); }
 .journey-stops li:nth-child(4) { --stop-wash: var(--butter-wash); }
 .journey-stops li:nth-child(5) { --stop-wash: var(--plum-wash); }
-.journey-stops a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.journey-stops a:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
 /* journey positions: scripts/drawings.py journey */
 .journey-stops { margin-top: -0.6%; }   /* names 10 units under the rings; counts the map's width */
 .journey-stops a { margin-top: -47.1%; padding-top: 47.1%; }   /* the link reaches up over its ring; counts a column */
@@ -965,7 +968,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   cursor: pointer;
 }
 .button-quiet:is(:hover, :focus-visible) { color: var(--terra); border-color: currentColor; background: var(--terra-wash); }
-.button-quiet:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.button-quiet:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .button-small { min-height: var(--control-h); padding: 8px 16px; font-size: var(--text-md); gap: 8px; box-shadow: var(--lift-btn); }
 .button-small svg { width: 18px; height: 18px; }
 .share-status { font-weight: 700; font-size: var(--text-md); color: var(--sage); }
@@ -1382,7 +1385,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   color: var(--overlay-ink); font-weight: 700; text-decoration: none;
   background: rgb(0 0 0 / 0.35);
   border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent);
-  border-radius: 999px;
+  border-radius: var(--pill);
 }
 .viewer-more { right: auto; left: clamp(12px, 3vw, 28px); }
 :is(.viewer-close, .viewer-more):hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
@@ -1448,7 +1451,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   padding: 14px 20px 16px;
   background: var(--w);
   border: 1.5px solid color-mix(in srgb, var(--c) 40%, transparent);
-  border-radius: 6px 18px 8px 16px / 16px 8px 18px 6px;
+  border-radius: var(--sketch-callout);
 }
 .tip       { --c: var(--sage);  --w: var(--sage-wash); }
 .important { --c: var(--plum);  --w: var(--plum-wash); }
@@ -1996,7 +1999,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .class-demo > label:first-of-type { border-radius: 14px 0 0 17px / 17px 0 0 14px; }
 .class-demo > label:hover { background: var(--paper-2); }
 @media (max-width: 480px) { .class-demo { padding: 12px; } }
-.class-demo > input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
+.class-demo > input:focus-visible + label { outline: var(--focus-ring); outline-offset: 2px; position: relative; z-index: 1; }
 .class-demo-panels { grid-column: 1 / -1; min-width: 0; margin-top: 8px; }
 .guide-content .class-demo-line { margin: 10px 0 14px; text-align: center; }
 .class-demo-line code { padding: 0; border: 0; background: none; font-size: clamp(0.8rem, 2vw, 1rem); white-space: normal; overflow-wrap: anywhere; }
@@ -2096,7 +2099,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content .benefit-card { box-shadow: var(--lift); transition: transform .12s ease, box-shadow .12s ease; }
 .guide-content .benefit-card:hover { transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
 .guide-content .benefit-card:active { transform: translate(1px, 1px); box-shadow: none; }
-.guide-content .benefit-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.guide-content .benefit-card:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
 .guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 12px; padding: 0; border: 0; background: none; }
 @media (max-width: 600px) {
   .benefit-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -2144,7 +2147,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .loop-bar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
 .loop-play > span + span, .loop-pause:checked ~ .loop-bar .loop-play > span:first-child { display: none; }
 .loop-pause:checked ~ .loop-bar .loop-play > span + span { display: inline; }
-.loop-pause:focus-visible ~ .loop-bar .loop-play { outline: 3px solid var(--focus); outline-offset: 2px; }
+.loop-pause:focus-visible ~ .loop-bar .loop-play { outline: var(--focus-ring); outline-offset: 2px; }
 .loop figcaption { margin: 10px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
 @media (max-width: 600px) {
   .loop-stage { grid-template-columns: minmax(0, 1fr); }
@@ -2226,7 +2229,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .tool :where(textarea) { padding: 14px 16px; font: var(--text-sm)/1.6 var(--font-mono); tab-size: 2; resize: vertical; }
 @media (pointer: coarse) { .tool :where(textarea) { font-size: max(16px, var(--text-sm)); } }   /* under 16px, phones zoom in on tap */
 .tool ::placeholder { color: var(--muted); opacity: 1; font-family: var(--font-body); }
-.tool :where(input, select, textarea):focus-visible, .guide-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tool :where(input, select, textarea):focus-visible, .guide-search input:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 
 /* Checkboxes and radio buttons: a hand-drawn box with the guide's tick, and a
    wobbly circle with a dot. The label is the click target; it sits beside the
@@ -2327,7 +2330,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .tool-file-button.is-primary { background: var(--rpi-red); color: var(--on-red); border-color: var(--btn-edge); }
 .tool-file:hover .tool-file-button { transform: translate(-1px, -1px); box-shadow: var(--lift-btn-up); }
 .tool .tool-file:hover { background: var(--paper-2); }
-.tool-file:has(+ input:focus-visible) .tool-file-button { outline: 3px solid var(--focus); outline-offset: 4px; }
+.tool-file:has(+ input:focus-visible) .tool-file-button { outline: var(--focus-ring); outline-offset: 4px; }
 .tool-file-or { color: var(--muted); }
 .tool-file-names { margin: 8px 0 0; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
 .tool-file-names:empty { display: none; }
@@ -2374,7 +2377,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   font-weight: 400;
   background: var(--terra-wash);
   border: 1.5px solid color-mix(in srgb, var(--terra) 45%, transparent);
-  border-radius: 6px 18px 8px 16px / 16px 8px 18px 6px;
+  border-radius: var(--sketch-callout);
 }
 .tool-error p { margin: 0; }
 .tool-error .tool-error-title { margin-bottom: 0.2em; font-weight: 700; }
@@ -2504,7 +2507,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   -webkit-mask: var(--check) no-repeat center / contain; mask: var(--check) no-repeat center / contain;
 }
 .convert-view, .class-demo { --check: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4.8 12.8C6.4 14.2 8.1 15.8 9.6 17.6C12.4 13.1 15.6 9.1 19.3 5.6%27/%3E%3C/svg%3E"); }
-.convert-view > input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
+.convert-view > input:focus-visible + label { outline: var(--focus-ring); outline-offset: 2px; position: relative; z-index: 1; }
 .tool .convert-input, .guide-content .tool .convert-output, .guide-content .tool .convert-preview { height: 22rem; }
 .guide-content .tool-output:empty::before, .convert-preview:empty::before { content: attr(data-empty); font-family: var(--font-body); color: var(--muted); }
 .guide-content .tool :is(.convert-output, .convert-preview)[hidden] { display: none; }
@@ -2586,7 +2589,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   cursor: pointer;
 }
 .bibcheck .bibcheck-line:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
-.bibcheck .bibcheck-line:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bibcheck .bibcheck-line:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .bibcheck .tool-results h3 .bibcheck-line { font-family: var(--font-body); font-weight: 400; }
 .guide-content .bibcheck .tool-results ul { padding-left: 1.3rem; }
 .bibcheck .bibcheck-item { margin: 0 0 0.8rem; }
@@ -2603,7 +2606,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   .bibcheck-change { padding: 6px 10px 10px; }
 }
 .bibcheck-change .button { margin-top: 0.4rem; }
-.bibcheck-fixbar { margin: 1rem 0; padding: 10px 18px 14px; background: var(--sage-wash); border: 1.5px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius: 6px 18px 8px 16px / 16px 8px 18px 6px; }
+.bibcheck-fixbar { margin: 1rem 0; padding: 10px 18px 14px; background: var(--sage-wash); border: 1.5px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius: var(--sketch-callout); }
 .bibcheck-fixbar p { margin: 0.4rem 0 0; }
 .guide-content .bibcheck-fixbar .tool-actions { margin-top: 0.7rem; }
 .bibcheck .bibcheck-view { margin: 1.2rem 0 0; }
@@ -2675,7 +2678,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .pdf-check-fine li { margin: 0 0 0.35rem; }
 .pdf-check-state {
   font-size: var(--text-sm); font-weight: 700; color: var(--c);
-  padding: 1px 8px; background: var(--w); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: 999px;
+  padding: 1px 8px; background: var(--w); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: var(--pill);
 }
 .pdf-check-source, .pdf-check-item .pdf-check-coverage { font-size: var(--text-sm); color: var(--muted); }
 .guide-content .pdf-check-item details { margin: 0.5rem 0; padding: 0 14px; }
@@ -2688,7 +2691,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border-radius: var(--sketch);
 }
 .pdf-check-viewer-title:focus { outline: none; }
-.pdf-check-viewer-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.pdf-check-viewer-title:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .pdf-check-page {   /* its aspect ratio is the page's own, set by ui.js */
   position: relative; box-sizing: content-box;
   width: 100%; max-width: 32rem; aspect-ratio: 8.5 / 11; margin: 0.4rem 0 0.6rem;
