@@ -300,21 +300,24 @@ def build_id():
     return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else ""
 
 
-def whats_new():
+def whats_new(text=None):
     """The home page's "What's new" line: the release the website links, its date,
-    and the start of its first change-log item, read from CHANGELOG.md."""
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    and the first change-log item in a few words, read from CHANGELOG.md."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") if text is None else text
     section = re.search(rf"(?ms)^### {re.escape(RELEASE_VERSION)},\s*([^\n]+)\n(.*?)(?=^##|\Z)", text)
     if not section:
         return None
     item = re.search(r"(?ms)^- (.*?)(?=^- |^\S|\Z)", section[2])
     if not item:
         return None
-    plain = re.sub(r"[*`]", "", " ".join(item[1].split()))
-    plain = re.sub(r"^[^:]{1,40}:\s*", lambda m: m[0] if len(plain) < 30 else "", plain)
-    cut = re.search(r"[,;.](\s|$)", plain[20:])
+    # An item that starts with a bold label ("**Setup in one double-click:** ...")
+    # is summed up by that label; otherwise its first clause.
+    label = re.match(r"\*\*([^*]{3,60}?):?\*\*", item[1])
+    plain = re.sub(r"[*`]", "", " ".join((label[1] if label else item[1]).split())).rstrip(":")
+    cut = None if label else re.search(r"[,;.](\s|$)", plain[20:])
     plain = plain[: 20 + cut.start()] if cut else plain
-    return {"version": RELEASE_VERSION, "date": escape(section[1].strip()),
+    return {"version": RELEASE_VERSION, "beta": " (beta)" if RELEASE_VERSION.startswith("0.") else "",
+            "date": escape(section[1].strip()),
             "highlight": escape(plain[0].upper() + plain[1:])}
 
 
