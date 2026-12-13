@@ -18,7 +18,9 @@ not the one spot where it showed up.
 
 - **One control height.** Buttons, switches and menu rows use
   `--control-h` (44 px); tool fields and primary tool buttons use
-  `--control-h-lg` (48 px). Borders and padding fit inside that height
+  `--control-h-lg` (48 px); small buttons that sit beside text (Copy,
+  Share, Previous and Next) use `--control-h-sm` (36 px), since a 44 px
+  box there looks bulky. Borders and padding fit inside that height
   (`box-sizing: border-box`, one line of text at `line-height: 1.4`).
 - **One spacing scale.** Gaps, padding and the space between blocks use
   `--space-1` to `--space-6`, `--space-block` (inside a section) and

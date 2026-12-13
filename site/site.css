@@ -169,6 +169,7 @@
 
   --radius: 14px;
   --control-h: 44px;      /* every control and row target: buttons, switches, menus */
+  --control-h-sm: 36px;   /* small buttons beside text (Copy, Share, Previous/Next): compact where 44px looks bulky */
   --control-h-lg: 48px;   /* tool inputs and primary tool buttons */
   --wobble: 58% 42% 55% 45% / 48% 56% 44% 52%;   /* hand-drawn circle */
   --sketch: 14px 18px 13px 17px / 17px 13px 18px 14px;  /* hand-drawn box */
@@ -613,7 +614,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* Tertiary: a text link with a little arrow that nudges on hover */
 .text-link {
   display: inline-block;
-  padding: 9px 0;   /* with the line height: a 44px+ touch target */
+  padding: 4px 0;
   font-weight: 700;
   color: var(--link);
   text-decoration: underline;
@@ -970,7 +971,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 }
 .button-quiet:is(:hover, :focus-visible) { color: var(--terra); border-color: currentColor; background: var(--terra-wash); }
 .button-quiet:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-.button-small { min-height: var(--control-h); padding: 8px 16px; font-size: var(--text-md); gap: 8px; box-shadow: var(--lift-btn); }
+.button-small { min-height: var(--control-h-sm); padding: 5px 14px; font-size: var(--text-md); gap: 8px; box-shadow: var(--lift-btn); }
 .button-small svg { width: 18px; height: 18px; }
 .share-status { font-weight: 700; font-size: var(--text-md); color: var(--sage); }
 .share-status:empty { display: none; }
