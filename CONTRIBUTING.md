@@ -69,6 +69,24 @@ Leave it blank to stay anonymous. Much of this
 project is drafted with AI agents; every change gets a human review, and
 saying that you used AI is fine.
 
+## Share the toolkit
+
+Telling a labmate, your department, or a graduate program office is one of
+the most useful ways to help. These pages are free to print, post, and send
+on; each always shows the current version.
+
+| What | Where it fits | Files |
+| --- | --- | --- |
+| System card | What the toolkit is and does, on one page: a noticeboard, an email, a slide | [PDF](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-system-card.pdf), [picture](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-system-card.png) |
+| Poster | A noticeboard | [PDF](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-poster.pdf), [picture](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-poster.png) |
+| Handout | A pamphlet to hand out; two per sheet of US letter, cut in half | [Two per sheet](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-handout-2up.pdf), [half letter](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-handout.pdf) |
+| Workshop slides | A one-hour, hands-on session | [PDF](https://github.com/diyanko/rpi-thesis-toolkit/releases/latest/download/rpi-thesis-toolkit-workshop-slides.pdf), [facilitator guide](https://github.com/diyanko/rpi-thesis-toolkit/blob/main/outreach/workshop/README.md) |
+
+Print at actual size (100%). Each page says it is unofficial and points to
+OGE's current requirements; please keep that line. To change a page, edit
+its source in [`outreach/`](https://github.com/diyanko/rpi-thesis-toolkit/tree/main/outreach)
+and propose it like any other change.
+
 ## What needs evidence
 
 - **Formatting claims** cite the current OGE *Dissertation and Thesis Manual*

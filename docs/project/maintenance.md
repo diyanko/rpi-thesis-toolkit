@@ -274,7 +274,8 @@ destinations are rewritten, and a broken or unfindable link stops the build.
 - **`build.yml`**: on every pull request, `build` (verify full in the
   pinned TeX Live container) and `browser` (unit tests in Chrome) run in
   parallel. On a push to `main`, after both pass, `release` creates the tag
-  and release when the version is new, then `deploy` publishes the
+  and release when the version is new and attaches the outreach kit
+  (`outreach/` printed, replacing the last copies), then `deploy` publishes the
   website and waits until the live `build.txt` names this commit. Run
   workflow on `main` redeploys.
 - **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu

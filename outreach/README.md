@@ -45,6 +45,12 @@ PDF's page count and size (checked with pypdf when it is installed), and warns
 when text runs into a page's print-safe margin. Add words to print only some
 pages, for example `python3 scripts/outreach.py poster`.
 
+On every push to `main`, CI prints them the same way and attaches them to
+the current release as `rpi-thesis-toolkit-<page>.pdf` (plus PNG pictures
+of the poster and system card), replacing the previous copies. The
+"Share the toolkit" section of `CONTRIBUTING.md` links them through
+`releases/latest/download/`, so the links always show the current pages.
+
 ## Print
 
 - **Handout, two per sheet** (`handout-2up.pdf`): US letter, double-sided,

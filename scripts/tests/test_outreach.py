@@ -37,5 +37,25 @@ class PrintSvg(unittest.TestCase):
             self.assertTrue((ROOT / path).is_file(), path)
 
 
+class Kit(unittest.TestCase):
+    def test_every_shared_file_is_one_ci_attaches(self):
+        """CONTRIBUTING.md links releases/latest/download/rpi-thesis-toolkit-*; CI's
+        release job must make exactly those names (.github/workflows/build.yml)."""
+        import re
+        workflow = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        step = workflow[workflow.index("Attach the outreach kit"):]
+        step = step[:step.index("- name:", 10)]
+        pdfs = re.search(r"for page in ([\w -]+); do\n\s*cp ", step)[1].split()
+        pngs = re.search(r"for page in ([\w -]+); do\n\s*pdftoppm", step)[1].split()
+        made = {f"{p}.pdf" for p in pdfs} | {f"{p}.png" for p in pngs} | {"workshop-slides.pdf"}
+        self.assertIn("rpi-thesis-toolkit-workshop-slides.pdf", step)
+        linked = set(re.findall(r"releases/latest/download/rpi-thesis-toolkit-([\w-]+\.(?:pdf|png))",
+                                (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")))
+        self.assertTrue(linked)
+        self.assertLessEqual(linked, made)
+        for page in pdfs:
+            self.assertTrue((ROOT / "outreach" / f"{page.removesuffix('-2up')}.html").is_file(), page)
+
+
 if __name__ == "__main__":
     unittest.main()
