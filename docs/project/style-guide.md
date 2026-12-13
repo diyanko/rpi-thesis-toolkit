@@ -102,11 +102,11 @@ of the guide as a toolkit: many small things that each help with one task.
 - No filler or overclaiming: avoid "simply", "just", "perfect", "guaranteed",
   "compliant", or "approved". Say what was checked and what was not.
 - Neutral voice for the project: no "we", "us", "our", or "I" in
-  suggestions or calls to action. Write "this guide suggests", "Suggested:",
-  or "the suggested workflow", and "Share how it went through the
+  recommendations or calls to action. Write "this guide recommends",
+  "Recommended:", or "the recommended workflow" (not "suggested"), and "Share how it went through the
   [help and feedback form](../troubleshooting.md#ask-for-help)" rather than
   "tell us" or "let us know". Neutral is not cold: keep speaking warmly to
-  the reader as "you". Recommendations are suggestions, not rules: give the
+  the reader as "you". Recommendations are not rules: give the
   benefit and when another option may suit the reader better. No invented personal
   experiences, testing history, endorsements, or quotations.
 - Qualify convenience claims instead of hiding work: "the same files make the
@@ -150,7 +150,7 @@ PDF, write chapters, cite, submit. Keep it first and uncluttered on every
 page. Workflow advice, drafting apps, Markdown, helpers, AI, and reuse are
 supporting material: one sentence and a link where a student needs it, with
 the full explanation in one bounded place
-([how it works: the suggested workflow](../how-it-works.md#the-suggested-workflow-and-why)).
+([how it works: the recommended workflow](../how-it-works.md#the-recommended-workflow-and-why)).
 
 - **Keep four things distinct,** in plain words rather than badges: what OGE
   requires (link the OGE submission page), how this toolkit implements the
