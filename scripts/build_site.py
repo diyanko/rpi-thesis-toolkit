@@ -292,7 +292,7 @@ def whats_new():
     """The home page's "What's new" line: the release the website links, its date,
     and the start of its first change-log item, read from CHANGELOG.md."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    section = re.search(rf"(?ms)^## {re.escape(RELEASE_VERSION)}\b[^\n]*?,\s*([^\n]+)\n(.*?)(?=^## |\Z)", text)
+    section = re.search(rf"(?ms)^### {re.escape(RELEASE_VERSION)},\s*([^\n]+)\n(.*?)(?=^##|\Z)", text)
     if not section:
         return None
     item = re.search(r"(?ms)^- (.*?)(?=^- |^\S|\Z)", section[2])
@@ -311,7 +311,7 @@ def pdf_changing_versions():
     "No" (or "Not applicable"), newest first, for Check your PDF."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     found = []
-    for number, body in re.findall(r"(?ms)^## (\d+\.\d+\.\d+)\b[^\n]*\n(.*?)(?=^## |\Z)", text):
+    for number, body in re.findall(r"(?ms)^### (\d+\.\d+\.\d+),[^\n]*\n(.*?)(?=^##|\Z)", text):
         answer = re.search(r"\*\*Changes your PDF\?\*\*\s*(\S+(?:\s+\S+)?)", body)
         if not answer:
             raise SystemExit(f"CHANGELOG.md: version {number} has no **Changes your PDF?** line.")
@@ -1303,13 +1303,13 @@ class Site:
         """The change log on the website: each release's "Changes your PDF?" answer
         as a tag students can scan, and under each heading its download and its
         code changes on GitHub, for anyone who wants the detail."""
-        versions = re.findall(r'<h2 id="[^"]*">(\d+\.\d+\.\d+) \(beta\)', body)
+        versions = re.findall(r'<h3 id="[^"]*">(\d+\.\d+\.\d+),', body)
         def meta(match):
-            # During the beta, many versions share a day: the heading is just the
-            # version (a short "On this page" list); its date leads the line under it.
-            anchor, version, date = match[1], match[2], match[3]
+            # The heading is just the version (patches often share a day); its
+            # date, download, and code changes go on the line under it.
+            version, date = match[1], match[2]
             later = versions.index(version) + 1
-            links = [escape(date), f'Pre-release <code>v{version}</code>']
+            links = [escape(date)]
             if self.repo:
                 links.append(f'<a href="{self.repo}/releases/download/v{version}/rpi-thesis-starter-v{version}.zip">'
                              'Download</a>')
@@ -1317,10 +1317,25 @@ class Site:
                     links.append(f'<a href="{self.repo}/compare/v{versions[later]}...v{version}">Code changes</a>')
                 else:
                     links.append(f'<a href="{self.repo}/tree/v{version}">Code</a>')
-            return (f'<h2 id="{anchor}">{version}</h2><p class="release-meta">'
+            return (f'<h3 id="v{version.replace(".", "-")}">{version}</h3><p class="release-meta">'
                     + '<span class="sep" aria-hidden="true">·</span>'.join(links) + '</p>')
-        body = re.sub(r'<h2 id="([^"]*)">(\d+\.\d+\.\d+) \(beta\), ([^<]*)</h2>\s*'
-                      r'<p>Published as the pre-release <code[^>]*>v\2</code>\.</p>', meta, body)
+        body = re.sub(r'<h3 id="[^"]*">(\d+\.\d+\.\d+), ([^<]*)</h3>', meta, body)
+        # Groups by the middle number ("## 0.12 (beta)"): a summary, then its
+        # versions. Only the newest version stays open; the rest fold away.
+        parts = re.split(r'(?=<h2 id="[^"]*">\d+\.\d+ \(beta\)</h2>)', body)
+        for i, part in enumerate(parts[1:], start=1):
+            group = re.match(r'<h2 id="[^"]*">(\d+\.\d+) \(beta\)</h2>', part)
+            first = part.find("<h3 ", part.find("<h3 ") + 1) if i == 1 else part.find("<h3 ")
+            if not group or first < 0:
+                continue
+            count = part[first:].count("<h3 ")
+            label = (f"Earlier in {group[1]}: {count} more version{'s' if count > 1 else ''}" if i == 1
+                     else f"The {count} versions in {group[1]}" if count > 1 else f"Version {group[1]}.0 in detail")
+            parts[i] = (part[:first] + f'<details class="release-group"><summary>{label}</summary>'
+                        + part[first:] + "</details>")
+        body = "".join(parts)
+        body = re.sub(r'<h2 id="[^"]*">(\d+)\.(\d+) \(beta\)</h2>',
+                      r'<h2 id="v\1-\2">\1.\2 <span class="tag">beta</span></h2>', body)
         def answer(match):
             text = match[1].strip()
             if re.match(r"No\b", text):   # "No." alone, or "No visible change." kept as written
@@ -1412,6 +1427,10 @@ class Site:
                 body = self.explain_page(body)
             if source == "CHANGELOG.md":
                 body = self.changelog_page(body)
+                if re.search(r'<h2 id="[^"]*">\d+\.\d+\.\d+', body) or "TODO: one sentence" in body:
+                    self.errors.append("CHANGELOG.md: versions go under a '## X.Y (beta)' group as "
+                                       "'### X.Y.Z, D Mon YYYY', and each group needs its own one-sentence "
+                                       "summary (docs/project/maintenance.md, Versions and compatibility).")
             if source == "docs/troubleshooting.md":
                 body = self.search_messages(body, here, title)
             if source in SEARCH_ROWS:   # a table whose rows answer questions one by one

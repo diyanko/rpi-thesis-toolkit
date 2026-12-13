@@ -191,6 +191,7 @@ the full explanation in one bounded place
 | Office of Graduate Education (OGE) | Graduate School, grad office | Spell out once per page, then OGE |
 | the manual | the OGE manual 2026 | First mention: the OGE *Dissertation and Thesis Manual*; no edition year in student pages |
 | RPI Thesis Toolkit | the repo | The whole project: the thesis starter, the tools, and the guide. |
+| beta | pre-release, preview | Every version before 1.0. Versions are grouped by the middle number (0.12) in the change log. |
 | thesis starter | template, starter files | The files a student downloads. Say "thesis starter" on the home page and at first mention on a page; "the starter" after that. "Template" only where students search for it, never "RPI's template". |
 | the class | the template | `rpi-thesis.cls`, the one file that sets the formatting. |
 | Start on your computer, Start on Overleaf | Set up your computer, Open in Overleaf | The two ways in, as buttons; your computer first and recommended. |

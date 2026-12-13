@@ -226,11 +226,11 @@ def notes_text(cfg, version=RELEASE_VERSION, root=ROOT):
     tag = "v" + version
     starter, overleaf, _ = asset_names(tag)
     text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    match = re.search(rf"^## {re.escape(version)} .*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    match = re.search(rf"^### {re.escape(version)},.*?\n(.*?)(?=^##|\Z)", text, re.S | re.M)
     if not match:
         raise ReleaseError(f"CHANGELOG.md has no entry for {version}; run scripts/bump.py first.")
     header = (
-        "Beta pre-release of the RPI Thesis Toolkit, an unofficial, community-made LaTeX "
+        "A beta version of the RPI Thesis Toolkit, an unofficial, community-made LaTeX "
         "starter and guide for RPI master's theses and doctoral dissertations.\n\n"
         f"**Guide:** {cfg.site}\n\n"
         f"**Downloads:** `{starter}` (thesis files, offline guide, cheat sheet), `{overleaf}` "
