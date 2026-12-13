@@ -12,6 +12,7 @@ Education (OGE).
 | --- | --- |
 | `handout.html` | Two-sided half-letter pamphlet (5.5 x 8.5 in). Front: "From any draft to a tidy thesis.", a drawing of drafts, plots, and references pouring through the starter into one thesis, and a QR code to the website. Back: the RPI parts the starter sets up, the three steps a student takes, two short notes (change one piece, use the tools when stuck), a QR code to the feedback form, and the short disclaimer. |
 | `poster.html` | US letter poster (8.5 x 11 in, single-sided) for noticeboards: the same headline and funnel drawing, one line on what it does, QR codes to the website and to the feedback form, and the short disclaimer. |
+| `system-card.html` | US letter poster, single-sided: the toolkit system card. What you get, what it sets up for you, the five browser tools, what is still yours to do, what it does not do, what you need and what it costs, QR codes to the website and the feedback form, and the short disclaimer. |
 | `outreach.css` | Shared styles: the website's fonts (from `site/fonts/`) and light color tokens (from `site/site.css`), the doodle drawing style, and the handout, two-up, and poster layouts. |
 | `icons.svg` | The doodle icons, copied from `site/index.html` (the poster uses the feedback icon). |
 | `qr-site.svg`, `qr-feedback.svg` | QR codes for the website and the feedback form, with error correction level H, so a small disc can sit in the middle (the brace mark for the website, a speech bubble for the form; about 26% of the code's width, on a white ring). |
@@ -48,7 +49,8 @@ pages, for example `python3 scripts/outreach.py poster`.
   light: the two sides should line up.
 - **Handout, one per sheet** (`handout.pdf`): for a printer that takes
   half-letter paper; double-sided, flip on long edge.
-- **Poster** (`poster.pdf`): US letter, single-sided, actual size.
+- **Poster** (`poster.pdf`) and **system card** (`system-card.pdf`): US
+  letter, single-sided, actual size.
 
 Everything is readable in black and white. Every page keeps at least 0.3 in
 between the text and the trim, and the website QR code is printed at least
@@ -62,7 +64,8 @@ the website for everything else. Recheck them when any of these change:
 - **The steps on the back of the handout** and the names of the browser
   tools they mention (Convert to LaTeX, Explain my error, Check your
   references, Check your PDF).
-- **What the starter sets up**, as listed on the back of the handout.
+- **What the starter sets up**, as listed on the back of the handout and on
+  the system card (with its tools, needs, and what it does not do).
 - **The website address** (`site/site.json`) and the QR code `qr-site.svg`.
 - **The feedback form address**, which also lives in the "Ask for help"
   section of `docs/troubleshooting.md`, and the QR code `qr-feedback.svg`.
