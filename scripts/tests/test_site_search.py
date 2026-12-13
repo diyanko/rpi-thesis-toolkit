@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, page_weight, validate, validate_search
-from build_site import MONO_RULE, Site, css_without_comments, keep_short_code, write_llms
+from build_site import FORM_PREFILL, MONO_RULE, Site, css_without_comments, keep_short_code, prefilled, write_llms
 from types import SimpleNamespace
 
 
@@ -186,6 +186,19 @@ class ServedFiles(unittest.TestCase):
         svg = "<style>.a { fill: red; } .code { font-family: monospace; }</style>" + "x" * 200000
         self.assertEqual([r.strip() for r in MONO_RULE.findall(svg)], [".code { font-family: monospace; }"])
         self.assertEqual(MONO_RULE.findall('<text style="font-family: monospace">'), ['style="font-family: monospace"'])
+    def test_feedback_links_answer_the_forms_first_question(self):
+        form = "https://docs.google.com/forms/d/e/x/viewform"
+        entry, answers = FORM_PREFILL
+        self.assertEqual(prefilled(form, "help"), form + "?usp=pp_url&" + entry + "=I%20need%20help%20or%20something%20isn%27t%20working")
+        self.assertTrue(prefilled(form, "feedback").endswith("=I%20have%20feedback%20or%20an%20idea"))
+        self.assertEqual(prefilled("https://forms.gle/abc", "help"), "https://forms.gle/abc")   # would drop it anyway
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "a.html"
+            page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + form + '">Send a note</a></p>')
+            self.assertIn("first answer", " ".join(validate(Path(folder))[0]))
+            page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + prefilled(form, "feedback") + '">Send a note</a></p>')
+            self.assertNotIn("first answer", " ".join(validate(Path(folder))[0]))
+
 
 if __name__ == "__main__":
     unittest.main()

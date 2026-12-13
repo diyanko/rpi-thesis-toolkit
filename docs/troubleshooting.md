@@ -148,9 +148,11 @@ welcome.
 3. **Send it:**
    <!-- Maintainer: the form URL below is the ONLY place it appears. README.md,
    CONTRIBUTING.md, and the website's Help page link to this section
-   (#ask-for-help); change the URL here and nowhere else. -->
+   (#ask-for-help); change the URL here and nowhere else. Use the full
+   .../viewform address: the short forms.gle link drops the answer the
+   website fills in (FORM_PREFILL in scripts/build_site.py). -->
    - **No account needed:** the
-     [help and feedback form](https://forms.gle/fjfiLfkmVhkcyRNCA).
+     [help and feedback form](https://docs.google.com/forms/d/e/1FAIpQLScGtnIRMuum15zf070WQv5VZFckUf9R6FTCEhuMUvLOD6lH7Q/viewform).
    - **With a GitHub account:** an issue with the **LaTeX help or bug** form;
      answers stay public and searchable
      ([how to open one](../CONTRIBUTING.md#three-ways-to-help)).

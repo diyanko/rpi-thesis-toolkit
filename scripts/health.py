@@ -28,6 +28,7 @@ Prints a Markdown report; exits 1 when something needs a person.
 
 import argparse
 import hashlib
+from html import unescape
 from html.parser import HTMLParser
 import json
 import os
@@ -227,6 +228,26 @@ def watch(update):
     return report, problems
 
 
+def form_answers(get=get):
+    """The help form must still offer the answers the website fills in."""
+    import build_site   # FORM_PREFILL and the form's one address
+    form = re.search(r"\[help and feedback form\]\((https://[^)\s]+)\)",
+                     (ROOT / build_site.FEEDBACK[0]).read_text(encoding="utf-8"))
+    if not form:
+        return []
+    status, html = get(form[1])
+    if status != 200 or "FB_PUBLIC_LOAD_DATA_" not in html:
+        return []   # not the form itself (the link check reports a failure)
+    entry, answers = build_site.FORM_PREFILL
+    page = unescape(html)
+    missing = [answer for answer in answers.values() if answer not in page]
+    if entry.removeprefix("entry.") not in page:
+        missing.append(f"question {entry}")
+    return [f"- **Help form changed:** it no longer offers {', '.join(missing)}; the website's links "
+            "would open it with nothing filled in. Match FORM_PREFILL in scripts/build_site.py to the form."
+            ] if missing else []
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--update", action="store_true",
@@ -244,6 +265,9 @@ def main(argv=None):
     broken = [(u, s) for u, s in results if s not in (200, 401, 403, 429)]
     report += [f"- Broken link ({s or 'no answer'}): {u}" for u, s in broken]
     problems += len(broken)
+    changed = form_answers()
+    report += changed
+    problems += len(changed)
     print("## Monthly health check\n")
     print("\n".join(report) or "- Nothing needs attention.")
     print(f"\nChecked {len(urls)} external links ({len(blocked)} block robots and were not checked: "
