@@ -121,13 +121,14 @@ Reading this in `START-HERE.html`? You already have the files.
 
 ## Step 3a: On your computer
 
-You need **LaTeX** (the programs that make the PDF) and **an editor with a
-LaTeX extension** (it compiles when you save and shows the PDF). This guide
-uses VS Code with LaTeX Workshop, which the starter's settings are made for:
-it saves and compiles a moment after you stop typing, shows the PDF
-beside your text, wraps long lines in larger, roomier text, and hides
-LaTeX's scratch files. Happy with another editor? Keep it
+Two free installs: **LaTeX**, the programs that make the PDF, and **VS
+Code** with its LaTeX extension, which shows the PDF beside your text and
+updates it as you type. Another editor works too
 ([other editors](#other-editors)).
+
+> [!TIP]
+> **Fastest:** have an AI assistant that can run programs on your computer?
+> [Let it do this step](#let-an-ai-assistant-set-it-up) while you watch.
 
 1. **Install LaTeX.** Allow an hour or more, mostly waiting.
 

@@ -49,6 +49,7 @@ def load(root=ROOT):
     defaults_block = re.search(r"\\keys_set:nn \{ rpi/thesis \}\s*\{([^}]+)\}", cls)[1]
     defaults = dict(re.findall(r"([a-z-]+)\s*=\s*([^,\s}]+)", defaults_block))
     section = (root / "docs/going-further.md").read_text(encoding="utf-8").split("## All thesis settings\n", 1)[1]
+    section = section.split("\n## ", 1)[0]  # this section only, not later tables
     table = "\n".join(line for line in section.splitlines() if line.startswith("|"))
     rows = {}
     for line in table.splitlines()[2:]:

@@ -56,6 +56,16 @@ class Schema(unittest.TestCase):
         self.assertIn("| `degree-name` |", data["table"])
         self.assertEqual(json.loads(settings.javascript(data).split("export default ")[1][:-2]), data)
 
+    def test_later_tables_on_the_page_are_not_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "docs").mkdir()
+            (folder / "rpi-thesis.cls").write_text((ROOT / "rpi-thesis.cls").read_text(encoding="utf-8"), encoding="utf-8")
+            page = (ROOT / "docs/going-further.md").read_text(encoding="utf-8")
+            page += "\n## Another section\n\n| A | B | C |\n| --- | --- | --- |\n| x | y | z |\n"
+            (folder / "docs/going-further.md").write_text(page, encoding="utf-8")
+            self.assertEqual(settings.load(folder)["table"], settings.load()["table"])
+
     def test_drift_stops_generation(self):
         for filename, before, after in (
             ("docs/going-further.md", "`engineering-doctorate`;", "`engineering`;"),

@@ -624,6 +624,21 @@ redefine the built-in names in `preamble.tex`
 `\listfigurename`, `\appendicesname`, and `\referencesname`), then match
 every chapter, appendix, and front-matter title.
 
+## Slides, posters, and papers
+
+Not part of the toolkit, but the LaTeX you learn here carries over, and the
+same setup compiles them.
+
+| To make | Use | Start from |
+| --- | --- | --- |
+| Slides for a defense or talk | Beamer, included in TeX Live | [Beamer user guide](https://ctan.org/pkg/beamer) |
+| A conference poster | `tikzposter` or `beamerposter` | [tikzposter](https://ctan.org/pkg/tikzposter), [beamerposter](https://ctan.org/pkg/beamerposter) |
+| A journal or conference paper | The publisher's own template | The author instructions of the venue |
+
+Copy equations, tables, figures, and `references.bib` across as they are.
+Overleaf's [template gallery](https://www.overleaf.com/latex/templates) has
+ready-made examples of all three.
+
 ## Not yet covered
 
 Publication-based theses need a tested example and are not covered yet;
