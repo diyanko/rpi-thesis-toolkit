@@ -767,7 +767,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-more li { margin: 0; }
 .home-more a { display: inline-block; padding: 6px 0; }
 @media (max-width: 860px) {   /* tablets: two by two rather than three and one */
-  .home-more { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; column-gap: var(--space-6); }
+  .home-more { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; column-gap: var(--space-6); }
 }
 .home-news .sep { margin: 0 0.7em; color: var(--muted); }
 /* "On a phone?" (the home page, Get started, the tools): a visitor from a
@@ -988,7 +988,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   .side-card { padding: 16px 16px 8px; }
   .home-top br { display: none; }   /* the message wraps naturally on phones */
   .home-top .lead { margin-bottom: var(--space-4); }
-  .home-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); line-height: 1.35; }
+  .home-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-3); line-height: 1.35; }
   .home-more li { display: grid; justify-items: center; font-size: var(--text-sm); }   /* the question above its link */
   .home-more a { padding: 4px 0; font-size: var(--text-md); }
   .home-foot { justify-content: flex-start; }
@@ -1544,6 +1544,11 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   transform: rotate(-45deg);
   transition: transform .15s ease;
 }
+/* Two boxes in a row (a table, code, a note, a drawing, a folded part) keep one
+   even gap, whatever their own margins; a run of folded parts still joins up below. */
+.guide-content > :is(details, .note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows):not(details:has(+ details)):has(+ :is(details, .note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows)) { margin-bottom: var(--space-block); }
+.guide-content > :is(details, .note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows) + :is(.note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows) { margin-top: var(--space-block); }
+.guide-content > :is(.note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows) + details { margin-top: var(--space-block); }
 /* A run of details reads as one list: one box, a rule between the rows. */
 .guide-content details:has(+ details) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .guide-content details + details { margin-top: 0; border-top-style: none; border-top-left-radius: 0; border-top-right-radius: 0; }
