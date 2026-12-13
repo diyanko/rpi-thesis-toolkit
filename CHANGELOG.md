@@ -16,7 +16,7 @@ Numbered citations and a new `citation-style` setting, a build helper that
 explains far more, VS Code settings that save and wrap for you, a
 double-click setup for Mac and Windows, and `degree` is now required.
 
-### 0.12.12, 13 Dec 2026
+### 0.12.13, 13 Dec 2026
 
 **Changes your PDF?** No.
 

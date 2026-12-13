@@ -61,7 +61,7 @@ jobs:
         if: runner.os == 'macOS'
         run: '"$RUNNER_TEMP/My Thesis/Set up my Mac.command" < /dev/null'
 
-      - name: Run Set up my Windows PC
+      - name: Write the TeX Live profile (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -78,10 +78,16 @@ jobs:
           tlpdbopt_install_srcfiles 0
           tlpdbopt_autobackup 0
           "@ | Set-Content -Encoding ascii C:\tl.profile
-          $env:RPI_SETUP_TL_ARGS = "-no-gui -profile C:\tl.profile"
-          cmd /c "`"$env:RUNNER_TEMP\My Thesis\Set up my Windows PC.cmd`"" < NUL
-          if ($LASTEXITCODE -ne 0) { throw "the setup file stopped (exit $LASTEXITCODE)" }
           "C:\texlive\current\bin\windows" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Run Set up my Windows PC
+        if: runner.os == 'Windows'
+        shell: cmd
+        env:
+          RPI_SETUP_TL_ARGS: -no-gui -profile C:\tl.profile
+        run: |
+          call "%RUNNER_TEMP%\My Thesis\Set up my Windows PC.cmd" < NUL
+          if errorlevel 1 exit /b 1
 
       - name: Check what it installed
         shell: bash
