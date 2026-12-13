@@ -143,7 +143,7 @@
   --dark-line-strong: #776b5b;
   --dark-btn-edge: #e9e1d4;
   --dark-btn-edge-2: #a99d8b;
-  --dark-btn-shadow: #463e34;
+  --dark-btn-shadow: #776b5b;   /* same as --dark-line-strong: the offset shadow stays visible */
   --dark-sage: #a6d49a;
   --dark-sage-wash: #273b27;
   --dark-blue: #a2c8fb;
@@ -375,8 +375,8 @@ h1, h2, h3, h4 {
 /* One type scale, a calm step between levels: page title, section, part, aside. */
 h1 { font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3rem); margin: 0 0 0.4em; }
 h2 { font-size: clamp(1.45rem, 1.3rem + 0.7vw, 1.8rem); margin: 1.9em 0 0.5em; }
-h3 { font-size: 1.2rem; margin: 1.6em 0 0.35em; }
-h4 { font-size: 1.05rem; margin: 1.4em 0 0.3em; }
+h3 { font-size: 1.3rem; margin: 1.6em 0 0.35em; }
+h4 { font-size: 1.125rem; margin: 1.4em 0 0.3em; }
 p, li, dd, figcaption, summary, td { text-wrap: pretty; }   /* no single word alone on a last line */
 p { margin: 0 0 1.1em; }
 strong, b { font-weight: 700; }
@@ -783,10 +783,34 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
 .home-sample { max-width: var(--page-max); margin: 10px auto 0; padding: 0 var(--gutter); text-align: center; }
+.home-sample-note { margin: 0 0 16px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }   /* reads like the drawing's labels above */
+/* A loose sheaf of pages: each sits at a slight angle and straightens when picked. */
 .sample-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 0; }
-.sample-page { display: grid; justify-items: center; gap: 6px; width: 7.5rem; font-size: var(--text-sm); color: var(--ink-soft); text-decoration: none; }
-.sample-page img { display: block; width: 100%; height: auto; background: var(--page-paper); border: 1.5px solid var(--line-strong); }
+.sample-page { display: grid; justify-items: center; gap: 8px; width: 7.5rem; font-size: var(--text-sm); color: var(--ink-soft); text-decoration: none; }
+.sample-page img {
+  display: block; width: 100%; height: auto; background: var(--page-paper);
+  border: 1.5px solid var(--line-strong); border-radius: 2px;
+  box-shadow: var(--lift); transform: rotate(var(--tilt, 0deg));
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.sample-page:nth-of-type(4n+1) { --tilt: -2.5deg; }
+.sample-page:nth-of-type(4n+2) { --tilt: 1.5deg; }
+.sample-page:nth-of-type(4n+3) { --tilt: -1deg; }
+.sample-page:nth-of-type(4n+4) { --tilt: 2deg; }
+.sample-page:is(:hover, :focus-visible) img { transform: translateY(-4px); box-shadow: var(--lift-up); }
 .sample-page:is(:hover, :focus-visible) span { text-decoration: underline; }
+.viewer-step {   /* Previous and Next in the sample pages' viewer, bottom corners */
+  position: fixed; bottom: 14px; display: inline-flex; align-items: center; min-height: var(--control-h);
+  padding: 6px 16px; color: var(--overlay-ink); font-weight: 700; text-decoration: none;
+  background: rgb(0 0 0 / 0.35); border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent); border-radius: 999px;
+}
+dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
+.viewer-prev { left: clamp(12px, 3vw, 28px); }
+.viewer-next { right: clamp(12px, 3vw, 28px); }
+.viewer-prev::before { content: "\2190\00a0" / ""; }
+.viewer-next::after { content: "\00a0\2192" / ""; }
+.viewer-step:hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
+.viewer-step:focus-visible { outline: 2px solid var(--overlay-ink); outline-offset: 3px; }
 .section-title { margin: 0 0 16px; }
 .section-title:has(+ .section-lead) { margin-bottom: 4px; }
 .section-lead { margin: 0 0 16px; color: var(--ink-soft); }
@@ -804,7 +828,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 4px 16px;
   height: 100%; padding: 16px 20px 14px;
   color: var(--ink); text-decoration: none;
-  background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+  background: var(--card); border: 1.5px solid var(--control-edge); border-radius: var(--sketch);
   box-shadow: var(--lift);
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
@@ -1103,7 +1127,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .heading-link::before { width: 18px; height: 18px; }
 :is(h2, h3):hover > .heading-link, .heading-link:focus-visible, .heading-link.is-copied { opacity: 1; }
 .heading-link:hover { color: var(--ink); background: var(--paper-2); }
-@media (hover: none) { .heading-link { opacity: 0.35; } }   /* touch: present, but quieter than the heading */
+@media (hover: none) { .heading-link { opacity: 0.7; } }   /* touch: present and readable, quieter than the heading */
 .heading-link.is-copied::after {
   content: "Copied"; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
   margin-left: 4px; padding: 2px 8px; white-space: nowrap;
@@ -1546,7 +1570,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   padding: 16px 20px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   line-height: 1.65;
   tab-size: 2;
 }
@@ -1772,6 +1796,16 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .search-result-title { font-weight: 700; line-height: 1.35; margin: 3px 0 5px; }
 .search-result .search-result-text { color: var(--ink-soft); font-size: var(--text-sm); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .search-result mark { color: inherit; background: var(--butter-wash); border-radius: 2px; margin: 0 -2px; }   /* the highlight adds no space between letters */
+/* The heading a link jumped to gets a hand-drawn wavy underline, so the eye lands on it. */
+.guide-content :is(h2, h3):target { text-decoration: underline wavy var(--terra) 2px; text-underline-offset: 7px; text-decoration-skip-ink: none; }
+/* Every box of a checklist ticked: a small stamp says so. */
+.guide-content ul.task-list:has(input) { position: relative; }
+.guide-content ul.task-list:has(input):not(:has(input:not(:checked)))::after {
+  content: "All done"; position: absolute; right: 0; bottom: -0.4rem;
+  padding: 2px 10px; font-family: var(--font-display); font-weight: 600; color: var(--sage);
+  border: 2px solid var(--sage); border-radius: var(--wobble); transform: rotate(-6deg);
+  background: var(--card);
+}
 .guide-content tr:target { outline: 2px solid var(--focus); outline-offset: 2px; scroll-margin-top: 24px; }
 @media (max-width: 600px) {
   .search-dialog { padding: 16px; margin-top: 12px; max-height: calc(100dvh - 24px); }
@@ -1785,6 +1819,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-sidebar { display: none; }
   .guide-topics {
     display: block;
+    max-width: 68ch;   /* the text column's width, so its edges line up with the page below */
     margin: 4px 0 6px;
     background: var(--card);
     border: 1.5px solid var(--line-strong);
@@ -1800,14 +1835,15 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics > summary::-webkit-details-marker { display: none; }
   .guide-topics-here { font-weight: 400; color: var(--muted); flex: 1; min-width: 0; }
   .guide-topics-here:not(:empty)::before { content: "· "; }
-  .guide-topics > summary::after {
+  .guide-topics > summary::before {   /* the same chevron as every other folded part: right when closed, down when open */
     content: "";
-    width: 9px; height: 9px; flex: none; margin-left: auto;
+    width: 10px; height: 10px; flex: none; margin-left: 2px;
     border-right: 2.5px solid var(--terra);
     border-bottom: 2.5px solid var(--terra);
-    transform: translateY(-3px) rotate(45deg);
+    transform: rotate(-45deg);
+    transition: transform .15s ease;
   }
-  .guide-topics[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+  .guide-topics[open] > summary::before { transform: rotate(45deg); }
   .guide-topics > nav { padding: 0 12px 8px; }
   .guide-topics .guide-groups { padding: 10px 0 4px; border-top: 1.5px dashed var(--line); }
   .guide-topics :is(.guide-group, .guide-nav a) { min-height: var(--control-h); padding-inline: 8px; }   /* 44px rows */
@@ -1833,7 +1869,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-content figure.shot img { width: 480px; max-width: none; }
   .note, .tip, .important, .warning, .caution { padding: 12px 16px 14px; }
   .guide-content details { padding: 0 16px; }
-  .guide-content pre { padding: 12px 14px; font-size: var(--text-sm); }
+  .guide-content pre { padding: 12px 14px; font-size: var(--text-md); }
   .code-toolbar { padding-left: 14px; }
   .paper-button-sm { min-height: 36px; }
   .guide-content th, .guide-content td { padding: 9px 11px; }
@@ -1929,7 +1965,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .loop .loop-bar { display: none; }   /* a still scene needs no Pause */
+  .loop :is(.loop-bar, .loop-pause) { display: none; }   /* a still scene needs no Pause, nor its hidden checkbox */
   .button:is(:hover, :focus-visible, :active), .pager a:is(:hover, :focus-visible, :active),
   .text-link:active, .text-link:is(:hover, :focus-visible) .arrow { transform: none; }
 }
@@ -2057,7 +2093,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content .benefit-card { display: flex; flex-direction: column; min-width: 0; padding: 17px 19px; color: var(--ink); text-decoration: none; border: 1.8px solid var(--ink-soft); border-radius: 11px 14px 10px 13px / 14px 10px 13px 11px; background: var(--card); }
 .benefit-card strong { display: block; color: var(--link); font-size: 1.08em; line-height: 1.35; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .benefit-card span { display: block; margin-top: 7px; line-height: 1.45; }
-.guide-content .benefit-card:hover { background: var(--paper-2); }
+.guide-content .benefit-card { box-shadow: var(--lift); transition: transform .12s ease, box-shadow .12s ease; }
+.guide-content .benefit-card:hover { transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
+.guide-content .benefit-card:active { transform: translate(1px, 1px); box-shadow: none; }
 .guide-content .benefit-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 12px; padding: 0; border: 0; background: none; }
 @media (max-width: 600px) {
@@ -2352,7 +2390,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 /* Results start at h2 under the page title; they keep the size of a small heading. */
 .tool-results h2 { margin: 1.1rem 0 0.4rem; font-size: var(--text-lg); }
-.tool-results h2:focus { outline: none; }
+.tool-results h2:focus:not(:focus-visible) { outline: none; }   /* a keyboard user still sees where results start */
 .tool-results h3 { margin: 1.2rem 0 0.3rem; font-size: 1rem; }
 .tool-results li { margin: 0 0 0.45rem; }
 .guide-content .tool-results pre { margin: 0.4rem 0 0.6rem; }

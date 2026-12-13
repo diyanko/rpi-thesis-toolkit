@@ -31,6 +31,9 @@
   function openDialog(id) {
     var dialog = id && document.getElementById(id);
     if (!dialog || dialog.tagName !== "DIALOG") return false;
+    document.querySelectorAll("dialog.viewer[open]").forEach(function (other) {   // Previous and Next swap pictures
+      if (other !== dialog) other.close();
+    });
     if (!dialog.open) dialog.showModal();
     var box = pan(dialog);
     var img = dialog.querySelector("img");
@@ -73,6 +76,32 @@
   }
   fromHash();
   window.addEventListener("hashchange", fromHash);   // a same-page #view-NAME link
+
+  // On the last close, focus goes to the link of the picture last shown, which
+  // after Previous or Next is not the link that first opened the viewer.
+  document.addEventListener("close", function (event) {
+    var dialog = event.target;
+    if (!dialog.matches || !dialog.matches("dialog.viewer")) return;
+    setTimeout(function () {
+      if (document.querySelector("dialog.viewer[open]")) return;
+      var back = dialog.querySelector(".viewer-close");
+      var link = back && document.getElementById(back.getAttribute("href").slice(1));
+      if (link) link.focus();
+    }, 0);
+  }, true);
+
+  // Left and Right arrows leaf through pictures that have Previous and Next,
+  // unless the picture itself scrolls sideways.
+  document.addEventListener("keydown", function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    var rel = { ArrowLeft: "prev", ArrowRight: "next" }[event.key];
+    var dialog = rel && document.querySelector("dialog.viewer[open]");
+    var step = dialog && dialog.querySelector(".viewer-" + rel);
+    var box = dialog && dialog.querySelector(".viewer-pan");
+    if (!step || (box && box.scrollWidth > box.clientWidth + 1)) return;
+    event.preventDefault();
+    if (openDialog(step.getAttribute("data-viewer"))) document.getElementById(step.getAttribute("data-viewer")).querySelector(".viewer-close").focus();
+  });
 
   document.addEventListener("click", function (event) {
     // Modified clicks keep the browser's new-tab, new-window and download actions.

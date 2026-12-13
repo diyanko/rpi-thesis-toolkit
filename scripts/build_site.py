@@ -1582,7 +1582,10 @@ class Site:
             if kind == "home" and pages:
                 # "What you get": each picture opens its page large over the home page
                 # (viewer.js), loaded only then; without JavaScript, the page of the PDF.
+                # Without JavaScript a picture opens the page's picture, not the PDF;
+                # in the viewer, Previous and Next leaf through the pages like a sheaf.
                 strip = []
+                shown = [(n, l, s) for n, l, s in pages if self.previews.get(f"page-{n}")]
                 for name, label, size in pages:
                     alt = escape(size.get("alt", label), quote=True)
                     big = self.previews.get(f"page-{name}")
@@ -1591,14 +1594,24 @@ class Site:
                     if not big:
                         strip.append(f'<a class="sample-page" href="{pdf}#page={size["page"]}">{thumb}</a>')
                         continue
+                    big_url = self.relative(here, f"previews/page-{name}.png")
+                    i = [n for n, _, _ in shown].index(name)
+                    steps = ""
+                    for rel, other in (("prev", shown[i - 1] if i else None),
+                                       ("next", shown[i + 1] if i + 1 < len(shown) else None)):
+                        if other:
+                            word = "Previous" if rel == "prev" else "Next"
+                            steps += (f'<a class="viewer-step viewer-{rel}" href="#view-sample-{other[0]}" '
+                                      f'data-viewer="view-sample-{other[0]}">{word}<span class="visually-hidden">: '
+                                      f'{other[1]}</span></a>')
                     strip.append(
-                        viewer_link("sample-page", f"view-sample-{name}", f"open-sample-{name}", f"{pdf}#page={size['page']}", thumb)
+                        viewer_link("sample-page", f"view-sample-{name}", f"open-sample-{name}", big_url, thumb)
                         + viewer_dialog(f"view-sample-{name}", f"open-sample-{name}", f"{label} of the sample thesis",
-                                        f'<img src="{self.relative(here, f"previews/page-{name}.png")}" width="{big["width"]}" '
+                                        f'<img src="{big_url}" width="{big["width"]}" '
                                         f'height="{big["height"]}" alt="{alt}" loading="lazy">'
                                         f'<a class="viewer-more" href="{pdf}" target="_blank" rel="noopener">'
                                         f'<span class="ext-last">The whole sample PDF</span>'
-                                        f'<span class="visually-hidden"> (opens in a new tab)</span></a>'))
+                                        f'<span class="visually-hidden"> (opens in a new tab)</span></a>{steps}'))
                 values["sample_strip"] = "".join(strip)
                 values["viewer"] = values.get("viewer") or 'class="viewer"' in values["sample_strip"]
         if self.cheatsheet:
