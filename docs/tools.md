@@ -7,7 +7,7 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 <div class="in-short"><p class="in-short-title">In short</p>
 
 - **You'll:** see which of five small tools helps at each step, in the order you need them, from the first compile to submission.
-- **Privacy:** they run in your browser; nothing you paste or drop is uploaded.
+- **Privacy:** they run in your browser and keep working offline; nothing you paste or drop is uploaded.
 - **Optional:** every task also works by hand, with the guide.
 
 </div>
@@ -15,7 +15,7 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 ## Setting up
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Settings builder</h3><p>Fill in a form and copy your title page settings into <code>metadata.tex</code>.</p><img class="tool-thumb" src="diagrams/tool-settings-builder.svg" width="280" height="96" alt="Example: a short form fills in your title page." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="settings-builder.md">Open the builder</a> <a class="text-link" href="settings-builder.md#example">or see an example</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Settings builder</h3><p>Fill in a form; save your title page settings as <code>metadata.tex</code>, or copy them in.</p><img class="tool-thumb" src="diagrams/tool-settings-builder.svg" width="280" height="96" alt="Example: a short form fills in your title page." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="settings-builder.md">Open the builder</a> <a class="text-link" href="settings-builder.md#example">or see an example</a></p></li>
 </ul>
 
 ## While you write
