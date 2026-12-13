@@ -42,24 +42,36 @@ Use one style throughout ([change the style](#change-the-citation-style)).
 
 ## Step 2: Collect and cite sources with Zotero
 
-This guide suggests [Zotero](https://www.zotero.org/), a free citation
-manager; it is a convenience, not an OGE requirement.
+**Recommended:** [Zotero](https://www.zotero.org/) with the
+[Better BibTeX](https://retorque.re/zotero-better-bibtex/) add-on. Both are
+free and open source. They save hours, but OGE does not require them.
 
-1. **Install Zotero and its browser connector**
-   ([quick start](https://www.zotero.org/support/quick_start_guide)).
-   Optional: [Better BibTeX](https://retorque.re/zotero-better-bibtex/) keeps
-   citation keys stable.
-2. **Save sources while you read** into one thesis collection, and check
-   each item; imported details are often incomplete.
-3. **Export the collection** in **BibLaTeX** (or **Better BibLaTeX**) format
-   to `references.bib` in your thesis folder, replacing the sample
+<!-- Maintainer: checked 13 Dec 2026 against zotero.org/storage, /download, /support/sync, and /about. -->
+> [!TIP]
+> **Why Zotero**
+>
+> - **One click saves a source** from your browser, with its details.
+> - **Works everywhere:** Windows, macOS, Linux, iPhone, iPad, and Android,
+>   and your library on zotero.org.
+> - **Syncs for free:** with a free account, your sources follow you to every
+>   device, without limit. Attached PDFs get 300 MB free;
+>   [paid storage](https://www.zotero.org/storage) adds more.
+> - **Better BibTeX** keeps each citation key fixed and rewrites
+>   `references.bib` whenever your library changes.
+
+1. **Install Zotero, its browser connector, and Better BibTeX**
+   ([Zotero quick start](https://www.zotero.org/support/quick_start_guide)).
+   Make a free Zotero account and turn on sync in Zotero's settings.
+2. **Save sources as you read** into one collection for your thesis. Check
+   each item: imported details are often incomplete.
+3. **Export the collection** as **Better BibLaTeX** to `references.bib` in
+   your thesis folder, replacing the sample, and tick **Keep updated**
    ([Zotero: exporting](https://www.zotero.org/support/kb/exporting)). On
-   Overleaf, upload the new file over the old one each time it changes.
-4. **Replace the sample citations** `lamport1994` (in
-   `chapters/01-introduction.tex`) and `rpi-submission` (in
-   `appendices/additional-material.tex`) with your own keys.
-5. **Cite with `\autocite{your-key}`** and compile. The key is the word
-   after `@article{` (or `@book{`) in the exported entry.
+   Overleaf, upload the file again after changes.
+4. **Cite with `\autocite{your-key}`** and compile. The key is the word
+   after `@article{` (or `@book{`) in `references.bib`. Then replace the
+   sample citations: `lamport1994` in `chapters/01-introduction.tex` and
+   `rpi-submission` in `appendices/additional-material.tex`.
 
 A key in **bold**? Compile again, then check its spelling
 ([why](how-it-works.md#bold-citation-keys-and-question-marks)). The style
@@ -72,21 +84,20 @@ Drive**; they can corrupt it ([Zotero: syncing](https://www.zotero.org/support/s
 Use Zotero sync plus a [computer backup](going-further.md#back-up-your-work).
 `references.bib` itself is fine in a synced folder.
 
-<details id="set-it-and-forget-it"><summary>Optional: Zotero storage, sync, Overleaf, and auto-export</summary>
+<details id="set-it-and-forget-it"><summary>Optional: a new computer, groups, Overleaf, and your own entries</summary>
 
-- **Storage:** data sync is free; PDF sync has limited free storage, and
-  group files count against the group owner's
+- **Groups:** files in a group library use the group owner's storage
   ([Zotero: storage](https://www.zotero.org/support/storage_faq)).
-  <!-- Maintainer: checked 14 Oct 2026 against zotero.org/support/sync and storage_faq. Neither page says what happens at a full quota, so the guide does not describe it. -->
+  <!-- Maintainer: neither zotero.org/support/sync nor storage_faq says what happens at a full quota, so the guide does not describe it. -->
 - **New computer:** use Zotero sync, or copy the data folder while Zotero is
   closed ([moving your library](https://www.zotero.org/support/kb/transferring_a_library)).
 - **Overleaf:** its [Zotero integration](https://docs.overleaf.com/integrations-and-add-ons/reference-manager-integrations/zotero)
   needs some [plans](https://docs.overleaf.com/getting-started/free-and-premium-plans).
   Free route: export on your computer and upload again after changes.
-- **Auto-export:** with [Better BibTeX](https://retorque.re/zotero-better-bibtex/exporting/auto/),
-  tick **Keep updated** when exporting, and Zotero rewrites the file when your
-  library changes. Linking it to Overleaf by web address needs a public link,
-  which exposes your bibliography, so this guide leaves it out.
+- **Keep updated** ([Better BibTeX: auto-export](https://retorque.re/zotero-better-bibtex/exporting/auto/))
+  rewrites the file on your computer. Linking it to Overleaf by web address
+  needs a public link, which exposes your bibliography, so this guide leaves
+  it out.
 - **The exporter owns its file.** Each export replaces it completely, so
   edits made inside it are lost. To keep hand-written entries too, export to
   `zotero.bib`, keep yours in `references.bib`, and add
