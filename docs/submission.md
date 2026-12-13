@@ -89,6 +89,11 @@ as a checklist. Nothing is uploaded or kept.
 
 <div class="tool search-list" data-search-list hidden><label class="tool-label" for="oge-comments">OGE's comments</label><textarea id="oge-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
 
+OGE asked for something this guide or its tools did not catch? Tell the
+toolkit, in a [short form on GitHub](https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=oge-comment.yml)
+or the [help and feedback form](troubleshooting.md#ask-for-help), so the fix
+reaches every student after you.
+
 ## Final PDF checklist
 
 First do the [before you submit](before-you-submit.md) steps: a clean

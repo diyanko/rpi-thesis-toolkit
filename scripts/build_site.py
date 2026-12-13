@@ -154,6 +154,12 @@ def prefilled(form, reason):
     return form + "?" + urlencode({"usp": "pp_url", entry: answers[reason]}, quote_via=quote)
 
 
+def issue_link(repo, template, title, **fields):
+    """A new GitHub issue with one of .github/ISSUE_TEMPLATE's forms open and filled in.
+    Each extra field names a form field by its id (scripts/tests/test_issue_forms.py)."""
+    return f"{repo}/issues/new?" + urlencode({"template": template, "title": title, **fields}, quote_via=quote)
+
+
 def svg_appearance(text, theme):
     """Freeze only our SVG's appearance queries; keep the authored file intact."""
     return SVG_SCHEME.sub(lambda match: "@media " + ("all" if match[1] == theme else "not all"), text)
@@ -1637,9 +1643,12 @@ class Site:
             values["markdown"] = posixpath.basename(here[:-len(".html")] + ".md")
         if self.repo:
             values["repo_url"] = self.repo
-            values["edit_url"] = f"{self.repo}/edit/main/{source}"
         if kind == "guide" and self.form_url:   # "Something wrong or unclear here?" under each guide page
             values["page_feedback"] = escape(self.form_feedback, quote=True)
+            if self.repo:   # the same, for people with a GitHub account: an issue or an edit, no Git needed
+                values["page_issue"] = escape(issue_link(self.repo, "suggestion.yml", f"Suggestion: {title}",
+                                                         page=(self.url + "/" + here) if self.url else here), quote=True)
+                values["page_edit"] = escape(f"{self.repo}/edit/main/{source}", quote=True)
         if self.offline:
             values["offline"] = True
         if self.build_id:
