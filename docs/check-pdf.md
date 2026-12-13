@@ -47,10 +47,10 @@ points to [check by eye](#check-by-eye). Tick **Done** on a card when you have
 fixed or checked it; it folds away, and the count at the top goes up. What
 looks right, and facts about the file, are folded at the end.
 
-With a thesis folder, the page measures the PDF (`main.pdf`, else the
-largest PDF, since figures can be PDFs too) and runs the reference checks on
-your `.bib` files, with `metadata.tex` for the citation style and the `.tex`
-files or `main.bcf` for what you cite. A reference problem that may stop or
+With your whole project folder, the page finds the thesis PDF (`main.pdf`;
+with several other PDFs, it asks which one) and checks the references in your
+`.bib` files too, with your citation style from `metadata.tex`. Not compiled
+yet? It checks the references alone. A reference problem that may stop or
 misprint citations is a card to look at; style advice is folded at the end.
 To see each entry in its file and apply the safe fixes, use
 [Check your references](check-references.md).
