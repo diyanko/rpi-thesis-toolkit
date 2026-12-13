@@ -205,6 +205,7 @@ citation.
 | `pitch-tolerance` `line-pitch` and `display-skip` accepted either way of the value above on a PDF this class made (this project's choice) | 0.5 | `double-spacing` |
 | `single-pitch` Two lines of body-size type closer than this count as single spaced (a caption, table, block quote, or reference) and are left out of the browser checker's line-spacing measurement (this project's choice) | 17 | `double-spacing` |
 | `pitch-floor` Lowest median body line pitch the browser checker accepts as double spacing on a PDF from another program or class (1.75 times 12 pt type; this project's choice) | 21 | `double-spacing` |
+| `template-pitch` Baseline to baseline in body text set with RPI's official LaTeX template (14.5 pt × 1.4 stretch; see [differences](#differences-from-rpis-official-latex-template)); the browser checker names it when a PDF's median pitch is within `pitch-tolerance` of it | 20.22 | `double-spacing` |
 
 The browser checker reports a small measured difference on a point listed
 under [Needs OGE confirmation](#needs-oge-confirmation) as **Differs from the

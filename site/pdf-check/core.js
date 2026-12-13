@@ -44,7 +44,7 @@
   var INCH = 72;
   // build_site.py reads these two lists as JSON: keep each on one line, in double quotes.
   var RULE_IDS = ["page-size", "front-roman", "body-arabic", "page-number-position", "heading-top", "contents-match", "contents-entries", "double-spacing", "lists", "headings", "captions", "in-text-citations", "access-dates", "url-font"];
-  var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-size-tolerance", "line-pitch", "pitch-tolerance", "single-pitch", "pitch-floor"];
+  var MEASURE_IDS = ["paper-width", "paper-height", "paper-tolerance", "margin", "margin-tolerance", "margin-band", "page-number-edge", "page-number-tolerance", "page-number-center", "heading-baseline", "heading-tolerance", "heading-limit", "contents-column", "page-number-near", "page-number-far", "margin-overrun", "heading-size-tolerance", "line-pitch", "pitch-tolerance", "single-pitch", "pitch-floor", "template-pitch"];
 
   // The numbers the checks compare with, from the Measurements table of the
   // requirements map. TODO(verify): the tolerances there (paper size, margin,
@@ -72,7 +72,7 @@
       overrun: measure("margin-overrun"),
       headingSize: measure("heading-size-tolerance"),
       pitch: measure("line-pitch"), pitchTolerance: measure("pitch-tolerance"),
-      single: measure("single-pitch"), pitchFloor: measure("pitch-floor")
+      single: measure("single-pitch"), pitchFloor: measure("pitch-floor"), templatePitch: measure("template-pitch")
     };
   }
 
@@ -964,6 +964,9 @@
         : spaced.length < PAIRS ? "Too few lines of body text were found to measure the line spacing; check it by eye."
         : pitchOff ? "Body lines are " + pt(pitch) + " apart (the median of " + spaced.length + " line pairs); " +
           (version ? "this class's double spacing puts them " + pt(limits.pitch) + " apart. Look for a line-spacing command in preamble.tex."
+            : Math.abs(pitch - limits.templatePitch) <= limits.pitchTolerance
+              ? "that is the 1.4 line spacing of RPI's official LaTeX template, less than the double spacing the manual asks for (at least " + pt(limits.pitchFloor) +
+                " for 12 pt type). Whether OGE accepts the template's spacing is not confirmed; double spacing is the safe choice."
             : "that is less than double spacing (at least " + pt(limits.pitchFloor) + " for 12 pt type), as with 1.5 line spacing.")
         : "Body lines are " + pt(pitch) + " apart (the median of " + spaced.length + " line pairs; single-spaced lines such as captions and references are left out).",
       pages: pitchOff ? spacingShows.map(function (s) { return s.note; }) : [],
@@ -1078,6 +1081,7 @@
     // Case, or Title Case with a capitalized verb or small word ("Is",
     // "That", "With"), which a proper noun does not have.
     var PLAIN_TITLE = /[^:;\u2013\u2014\s]\s+(?:Is|Are|Was|Were|Be|Has|Have|That|This|These|Those|Too|With|From|Into|For|And|The|Of|To|How|What|Why|When|Can|Does|Do)\b/;
+    var LOW_TITLE = /[^:;\u2013\u2014\s]\s+(?:is|are|was|were|be|been|it|its|we|our|he|she|his|they|their|has|have|had|does|did|not)\b(?!-)/;
     var SMALL = {};
     ("about above across after against along among around before behind below beneath beside besides between beyond " +
      "down during except from inside into like near onto outside over past since than that through throughout toward " +
@@ -1110,7 +1114,15 @@
     var fewSentence = !common && cased.title.length >= 3 && cased.sentence.length > 0 && cased.sentence.length < cased.title.length;
     if (fewTitle) cased.title = plainTitle;
     var mixedCase = common || fewTitle || fewSentence;
+    // Title Case with a short verb or pronoun left lowercase ("What is
+    // Trained"): every style of Title Case capitalizes these, so the heading
+    // mixes the two cases. Judged only when most entries are Title Case.
+    var lowTitle = mixedCase || cased.title.length < 3 || cased.title.length <= cased.sentence.length ? []
+      : cased.title.filter(function (entry) { return LOW_TITLE.test(LOWER_ENTRY.exec(entry.title)[1]); });
     var caseShows = [];
+    lowTitle.slice(0, 3).forEach(function (entry) {
+      caseShows.push(show(entry.page, "\"" + entry.title.slice(0, 70) + "\" (contents, " + where(entry.page) + ").", entry.line, "text", []));
+    });
     if (mixedCase) {
       [["title", "Title Case"], ["sentence", "Sentence case"]].forEach(function (kind) {
         cased[kind[0]].slice(0, 3).forEach(function (entry) {
@@ -1120,14 +1132,16 @@
     }
     found.push({
       id: "heading-case", title: "Level 2-4 headings in one case", rules: ["headings"],
-      state: !anyText || tocStart < 0 || !entries.length ? "unknown" : mixedCase ? "check" : "ok",
+      state: !anyText || tocStart < 0 || !entries.length ? "unknown" : mixedCase || lowTitle.length ? "check" : "ok",
       summary: !anyText ? NO_TEXT
         : tocStart < 0 ? NO_TOC
         : !entries.length ? "The contents page was found, but no entries could be read."
         : mixedCase ? "The numbered level 2-4 headings in the contents mix Title Case (" + cased.title.length + ") and Sentence case (" +
           cased.sentence.length + "). Use one case for all of them, in the contents and in the body; the details give examples of each."
+        : lowTitle.length ? plural(lowTitle.length, "numbered level 2-4 heading") + " in Title Case " + (lowTitle.length === 1 ? "leaves" : "leave") +
+          " a short verb or pronoun such as \"is\" or \"it\" in lower case. In Title Case, capitalize every word except articles, short conjunctions, and short prepositions, in the contents and in the body."
         : classified ? "No mix of Title Case and Sentence case was found in the numbered level 2-4 headings of the contents (" + classified + " judged). " +
-          "Short words, proper nouns, and words such as \"Under\" or \"Over\" were not judged; check those by eye."
+          "Small words such as \"of\", \"under\", or \"over\", and proper nouns, were not judged; check those by eye."
         : lowerEntries ? "The level 2-4 headings in the contents are too short to tell their case; check by eye that they all use one case."
         : "No numbered level 2-4 headings (such as 2.1 or 2.1.3) were found in the contents.",
       pages: caseShows.map(function (s) { return s.note; }),

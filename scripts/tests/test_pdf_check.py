@@ -304,6 +304,10 @@ class Measurements(unittest.TestCase):
                 more = [spaced_page(str(k), pitch) for k in (2, 3)]
                 data = document(more) if creator is None else document(more, creator=creator)
                 self.assertEqual(self.analyse(data)["spacing"]["state"], state)
+        # RPI's official LaTeX template (1.4 stretch) is named as such.
+        found = self.analyse(document([spaced_page(str(k), 20.22) for k in (2, 3)], creator="TeX"))["spacing"]
+        self.assertEqual(found["state"], CHECK, found)
+        self.assertIn("1.4 line spacing of RPI's official LaTeX template", found["summary"])
         # Single-spaced references and captions among double-spaced text are left out.
         mixed = document([spaced_page("2", 23.91), spaced_page("3", 14.4), spaced_page("4", 23.91)])
         self.assertEqual(self.analyse(mixed)["spacing"]["state"], OK)
@@ -479,7 +483,12 @@ class Measurements(unittest.TestCase):
         plain = [("1.8 A Table That Is Too Wide", "1")]
         lone = [("1.9 Results of the tenth study", "1")]
         for contents, state in ((sentence + proper, OK), (sentence + proper + title, CHECK), (sentence + proper + plain, CHECK),
-                                (title + lone, CHECK), (title + proper, OK)):
+                                (title + lone, CHECK), (title + proper, OK),
+                                # Title Case with "is" or "it" left lowercase; "Under" is not judged.
+                                (title + [("1.11 What is Trained and Stored", "1")], CHECK),
+                                (title + [("1.11 What it Does Not Show", "1")], CHECK),
+                                (title + [("1.11 Results under Heavy Load", "1"), ("1.12 Why This Is Hard", "1")], OK),
+                                (sentence + [("1.11 What is trained and stored", "1")], OK)):
             found = self.analyse(document([], contents=[("1. INTRODUCTION", "1")] + contents))["heading-case"]
             self.assertEqual(found["state"], state, found)
 
