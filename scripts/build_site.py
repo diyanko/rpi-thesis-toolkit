@@ -126,7 +126,7 @@ PHONE_NOTE = {"get-started": "Setting up happens on a computer.",
 # Page scripts that also run in the offline guide (file: pages).
 OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 # The release the website links: its version, tag (always "v" + version; beta status is
-# GitHub's pre-release flag, never part of the name), and ZIP names
+# the GitHub release title, never part of the tag), and ZIP names
 # (rpi-thesis-starter-v<version>.zip). The home page's "Get the starter" button downloads
 # from it; README.md and docs/get-started.md link the same files by hand, and the build
 # stops if they differ. --publish also requires the class version to match, so the site

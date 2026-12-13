@@ -107,7 +107,12 @@ class Publish(unittest.TestCase):
         self.assertTrue(self.publish())
         self.assertEqual(self.github.tags[TAG], NEW)
         self.assertEqual({a["name"] for a in self.github.find(TAG)["assets"]}, set(FILES))
-        self.assertIn("--prerelease", self.github.calls[0])
+        self.assertIn("--latest", self.github.calls[0])
+        self.assertNotIn("--prerelease", self.github.calls[0])
+        call = self.github.calls[0]
+        self.assertEqual(call[call.index("--title") + 1], release.release_title(TAG))
+        self.assertEqual(release.release_title("v0.12.11"), "v0.12.11 (beta)")
+        self.assertEqual(release.release_title("v1.0.0"), "v1.0.0")
 
     def test_version_released_from_an_earlier_commit_does_nothing(self):
         self.github.add_release(TAG, OLD, {name: b"older" for name in FILES})
