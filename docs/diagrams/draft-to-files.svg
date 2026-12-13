@@ -2,11 +2,11 @@
   <title id="t">From your draft to the project files</title>
   <desc id="d">Where each part of your draft goes in the project, whether you drafted in Markdown, Google Docs, or Word. The draft is shown with three tabs, thesis.md first, then Google Doc, then Word. Numbered pins match the parts of the draft on one side to the files on the other. 1: the title, your name, degree, and committee go in metadata.tex. 2: the abstract goes in frontmatter/abstract.tex. 3: the acknowledgments go in frontmatter/acknowledgments.tex. 4: each chapter, Chapter 1 to N, goes in its own file in chapters/, such as 01-introduction.tex, and each chapter file is listed in main.tex; its tables and equations come along but are marked rebuild or check in LaTeX. 5: figures are saved as image files in figures/. 6: the reference list goes into Zotero and is exported to references.bib, and each citation in the text becomes \autocite{key}. 7: appendices go in appendices/. The in-text citation is marked check. A handwritten note says text moves in; rebuild or check equations, tables and citations.</desc>
   <style>
-    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: var(--bg); }
+    .bg { fill: none; }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

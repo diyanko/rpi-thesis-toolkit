@@ -2,11 +2,11 @@
   <title id="t">Move a chapter, and everything renumbers</title>
   <desc id="d">A before-and-after example. Before: main.tex lists \include{chapters/01-intro}, \include{chapters/02-methods}, then \include{chapters/03-results}. The PDF's contents list 1. Intro, 2. Methods on page 5, and 3. Results on page 12, and the Results chapter page shows the heading 3. Results, the text see Figure 3.1, and a figure captioned Figure 3.1. After: the two include lines are swapped, so results comes before methods. After one compile, every number has changed with a check mark beside it: the contents list 2. Results on page 5 and 3. Methods on page 14, and the chapter page shows 2. Results, see Figure 2.1, and Figure 2.1. The note says: you moved two lines; LaTeX renumbered everything else.</desc>
   <style>
-    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: var(--bg); }
+    .bg { fill: none; }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

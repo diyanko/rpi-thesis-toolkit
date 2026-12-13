@@ -15,7 +15,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it just works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (suggested)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
@@ -70,7 +70,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 | **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
 | **References** | Zotero or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
 | **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
-| **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 June 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
+| **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 Jun 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
 
 With the same files, engine, packages, and fonts, both make the same PDF.
 It is your choice, not an OGE requirement, and you can

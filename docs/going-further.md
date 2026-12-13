@@ -375,7 +375,8 @@ Other class commands:
   it right after `\chapter` (see
   [writing basics](writing.md#chapters-based-on-published-papers)).
 - `\thesisreferences`: the reference list, single-spaced, titled REFERENCES,
-  and listed in the contents (needs biblatex, which `citation-style` loads).
+  and listed in the contents. With BibTeX instead of biblatex, write
+  `\thesisreferences[references]`.
 - `\referencesname`: the reference list's title; change it with
   `\renewcommand{\referencesname}{...}` in `preamble.tex`.
 - `\appendicesname`: the APPENDICES line the contents shows before the first

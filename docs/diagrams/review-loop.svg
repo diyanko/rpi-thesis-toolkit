@@ -2,11 +2,11 @@
   <title id="t">Review loop</title>
   <desc id="d">Review loop. You compile the thesis and send a dated PDF to your advisor. Your advisor marks it up on paper or with a PDF reader's comment tools and sends it back. You make each change in your .tex files, recompile, and send the next dated PDF. The loop repeats until the draft is ready.</desc>
   <style>
-    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --terra-w: #f6dfcd; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --terra-w: #f6dfcd; --plum-w: #f1e0ea; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --terra-w: #3b2418; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --terra-w: #3b2418; --plum-w: #34233a; --blue-w: #1d2c43; --butter-w: #3a3118; }
     }
-    .bg { fill: var(--bg); }
+    .bg { fill: none; }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

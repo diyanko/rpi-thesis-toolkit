@@ -29,6 +29,24 @@ class SiteCss(unittest.TestCase):
             for value in re.findall(r"font-size: ([^;}]+)", line):
                 self.assertRegex(value.strip(), allowed, f"site.css line {number}: use a --text-* step")
 
+    def test_font_shorthand_sizes_come_from_the_type_scale(self):
+        for number, line in enumerate(CSS.splitlines(), 1):
+            for value in re.findall(r"(?<![-\w])font: (?:\d{3} )?([^ /;]+)", line):
+                self.assertRegex(value, r"var\(--text-|inherit", f"site.css line {number}: use a --text-* step")
+
+    def test_colors_come_from_the_tokens(self):
+        # Outside the print block, a color is a token, so both themes follow it.
+        screen = CSS.split("@media print", 1)[0]
+        for number, line in enumerate(screen.splitlines(), 1):
+            if not line.lstrip().startswith(("--", "/*", "*")):
+                self.assertNotRegex(line, r"#[0-9a-fA-F]{3,6}\b", f"site.css line {number}: use a color token")
+
+    def test_cards_holding_buttons_stay_put(self):
+        # A card with a button inside moves only the button, never both.
+        for selector, block in re.findall(r"([^{}]*help-card[^{}]*)\{([^}]*)\}", CSS):
+            if ":hover" in selector or ":focus-within" in selector:
+                self.assertNotIn("transform", block, selector.strip())
+
     def test_phone_note_goes_under_the_title(self):
         body = build_site.phone_note("<h1>Check your PDF</h1>\n<p>Intro</p>", "This tool works best on a computer.",
                                      "https://example.org/guide/check-pdf.html")

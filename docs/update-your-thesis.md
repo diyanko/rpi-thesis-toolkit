@@ -11,7 +11,7 @@ description: Get the newest formatting for a thesis or dissertation by replacing
 
 </div>
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls">Download the newest rpi-thesis.cls</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls" download>Download the newest rpi-thesis.cls</a></p>
 
 <p class="release-meta" data-newest-version>The newest version and what changed are in the <a href="../CHANGELOG.md">changelog</a>.</p>
 

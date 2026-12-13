@@ -1383,7 +1383,7 @@ class Site:
             body = body.replace('data-explain hidden', f'data-explain data-version="{RELEASE_VERSION}" hidden', 1)
             # Keyboard users must also be able to pan long code lines without
             # JavaScript, including Safari's non-focusable scroll containers.
-            body = re.sub(r"<pre\b", '<pre tabindex="0"', body)
+            body = re.sub(r"<pre\b(?![^>]*\btabindex=)", '<pre tabindex="0"', body)
             # Safari drops list semantics from lists without bullets unless told.
             body = re.sub(r'<ul class="task-list"', '<ul role="list" class="task-list"', body)
             toc = []
@@ -1560,6 +1560,7 @@ class Site:
                                         f'<span class="ext-last">The whole sample PDF</span>'
                                         f'<span class="visually-hidden"> (opens in a new tab)</span></a>'))
                 values["sample_strip"] = "".join(strip)
+                values["viewer"] = values.get("viewer") or 'class="viewer"' in values["sample_strip"]
         if self.cheatsheet:
             values.update(cheatsheet_url=self.relative(here, self.cheatsheet), cheatsheet_pdf=True)
         elif self.repo:

@@ -116,7 +116,7 @@
       line.appendChild(document.createTextNode("Did this help, or did something look wrong? "));
       var link = line.appendChild(document.createElement("a"));
       link.href = source.href;
-      link.textContent = "Tell us";
+      link.textContent = "Send a note";
       line.appendChild(document.createTextNode(", no account needed."));
       root.after(line);
     }

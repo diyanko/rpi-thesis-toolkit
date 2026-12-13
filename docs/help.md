@@ -8,7 +8,8 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Explain an er
 
 - **An error?** Paste it into [Explain my error](explain-my-error.md).
 - **Otherwise:** find your task below and follow the link to the answer.
-- **Tip:** press Ctrl+F (Cmd+F on a Mac) and type a word.
+- **Tip:** use **Search** at the top of the page, or press Ctrl+F (Cmd+F on
+  a Mac) to search this page.
 
 </div>
 
