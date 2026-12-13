@@ -24,10 +24,8 @@ Where do you start?
 
 ![Where each part of a Word or Google Docs draft goes: title and committee to metadata.tex, abstract and acknowledgments to frontmatter/, each chapter to its own file in chapters/ (tables and equations rebuilt in LaTeX), figures to figures/, references through Zotero to references.bib, appendices to appendices/.](diagrams/draft-to-files.svg)
 
-*In words:* from Word or Google Docs, text pastes in while equations,
-tables, and citations are rebuilt. Markdown needs them checked and mostly
-converted; a LaTeX paper keeps most of them. The title page, contents, lists,
-and page numbers are built for you.
+*In words:* text pastes in; equations, tables, and citations are rebuilt;
+the title page, contents, and page numbers are made for you.
 
 ## From Word or Google Docs
 
