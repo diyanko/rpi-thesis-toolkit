@@ -503,16 +503,28 @@ strong { font-weight: 700; }
 .sc-plain { border-top: 1.2pt dashed var(--line-strong); padding: 6pt 2pt 0; }
 .sc-list { display: grid; gap: 2.5pt; }
 .sc-list li { display: flex; gap: 6pt; align-items: flex-start; }
-.sc-list p { font-size: 9.2pt; line-height: 1.34; }
+.sc-list p { font-size: 9.6pt; line-height: 1.36; }
 .sc .ck { flex: none; width: 9pt; height: 8pt; margin-top: 3pt; overflow: visible; }
 .sc .ck path { fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sc .ck.no path { stroke: var(--terra); }
+.sc-path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8pt; margin-top: 20pt; counter-reset: stop; }
+.sc-path li { counter-increment: stop; border-top: 2pt solid var(--sage); padding-top: 5pt; }
+.sc-path strong { display: block; font-size: 11pt; }
+.sc-path strong::before { content: counter(stop) "  "; color: var(--terra); }
+.sc-path span { display: block; font-size: 8.8pt; line-height: 1.3; color: var(--ink-soft); }
+.sc-feature { margin-top: 24pt; padding: 10pt 12pt 10pt 13pt; }
+.sc-feature h2 { font-size: 15pt; margin-bottom: 8pt; }
+.sc-feature .sc-tools { grid-template-columns: repeat(5, 1fr); gap: 12pt; }
+.sc-feature .sc-tools strong { font-size: 10.5pt; }
+.sc-feature .sc-tools p { font-size: 9.4pt; line-height: 1.38; }
+.sc-feature + .sc-grid { margin-top: 22pt; }
+.sc-why { margin-top: 8pt; font-size: 9.5pt; font-weight: 600; }
 .sc-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10pt; }
 .sc-tools li { border-left: 1pt dashed var(--line-strong); padding-left: 8pt; }
 .sc-tools li:first-child { border-left: 0; padding-left: 0; }
 .sc-tools strong { display: block; font-size: 9.5pt; line-height: 1.2; margin-bottom: 2pt; }
 .sc-tools p { font-size: 8.8pt; line-height: 1.32; color: var(--ink-soft); }
-.sc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin-top: 10pt; padding: 7pt 11pt; background: var(--butter-wash); border-radius: var(--sketch); }
+.sc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin-top: 22pt; padding: 9pt 12pt; background: var(--butter-wash); border-radius: var(--sketch); }
 .sc-facts p { font-size: 9.2pt; line-height: 1.32; }
 .sc .pv-foot { padding-top: 8pt; }
 .sc .qr-pair.rule { padding-top: 8pt; }
