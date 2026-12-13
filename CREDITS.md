@@ -14,6 +14,7 @@ testing, examples, and pull requests, large or small.
 | --- | --- |
 | Diyanko Bhowmik (maintainer) | Project initiation and maintenance |
 | Huzaifa Arif | Early testing and feedback |
+| Sudipta Paul | Early testing and feedback |
 
 Helped and not listed? Credit is optional and opt-in; see
 [add or update a credit](#add-or-update-a-credit).
