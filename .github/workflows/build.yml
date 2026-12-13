@@ -150,6 +150,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         # Does nothing when this version is already released; safe to re-run.
         run: python3 scripts/release.py publish
+      - name: Attach the outreach kit (poster, handout, system card, workshop slides) to this release
+        # Printed from outreach/ with the runner's Chrome on every push to main,
+        # and replaced in place (--clobber), so
+        # releases/latest/download/rpi-thesis-toolkit-poster.pdf and the rest
+        # always show the current pages (linked from CONTRIBUTING.md). Not
+        # student files: never part of the release guard. A failure here shows
+        # in the log and does not stop the deploy.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHROME: google-chrome
+        shell: bash
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+          python3 scripts/outreach.py
+          kit="$RUNNER_TEMP/kit" && mkdir -p "$kit"
+          for page in poster handout handout-2up system-card; do
+            cp "build/outreach/$page.pdf" "$kit/rpi-thesis-toolkit-$page.pdf"
+          done
+          cp build/outreach/workshop/slides.pdf "$kit/rpi-thesis-toolkit-workshop-slides.pdf"
+          for page in poster system-card; do
+            pdftoppm -r 150 -png -singlefile "build/outreach/$page.pdf" "$kit/rpi-thesis-toolkit-$page"
+          done
+          tag="v$(sed -n 's/^RELEASE_VERSION = "\(.*\)"/\1/p' scripts/build_site.py)"
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "$kit"/*
       - name: Refresh the Codespaces template repository (diyanko/rpi-thesis-starter)
         # Its files are the starter ZIP's thesis files (package.py --template).
         # Pushes only when they changed; needs the deploy key secret
