@@ -34,6 +34,10 @@ description: Paste a LaTeX error or the whole log from Overleaf or your editor, 
 Fix the first error and compile again, since the later ones are often side
 effects. The page marks the part of the `l.` line that LaTeX read before it
 stopped, and says where to find the file and line in VS Code and on Overleaf.
+When the fix follows from the log alone, such as `\_` for an underscore in
+a word or a setting written in the wrong capitals, it also shows the exact
+line to paste, with a **Copy** button. Check that the line still says what
+you meant before you paste it.
 If the page does not know the message, it shows the steps from
 [Read an error message](troubleshooting.md#read-an-error-message).
 

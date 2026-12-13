@@ -440,6 +440,51 @@ class Page(unittest.TestCase):
 
 
 
+    def test_exact_fixes_only_where_the_log_shows_them(self):
+        """A copyable line for a known problem when the fix follows from the log; none otherwise."""
+        fix = lambda text: self.explain(text)["fix"]
+        def error(message, top, rest="", file="./chapters/a.tex:9: "):
+            return file + message + "\nl.9 " + top + "\n" + " " * (len("l.9 " + top)) + rest + "\n"
+        # The real log: the _ TeX stopped at, the rest of the line kept.
+        self.assertEqual(self.explain(LOGS["starter-failed"])["error"]["source"], "The table shows \\textbff{results}.")
+        self.assertEqual(fix(error("Missing $ inserted.", "The file my_", "data is here.")),
+                         {"kind": "replace", "file": "chapters/a.tex", "line": "9", "text": "The file my\\_data is here."})
+        self.assertEqual(fix(error("Misplaced alignment tab character &.", "We thank R&", "D staff."))["text"],
+                         "We thank R\\&D staff.")
+        self.assertEqual(fix(error("Undefined control sequence.", "as in~\\citep", "[p.~3]{a} and \\citet{b}."))["text"],
+                         "as in~\\autocite[p.~3]{a} and \\textcite{b}.")
+        self.assertEqual(fix(error("LaTeX Error: There's no line here to end.", "\\section{Intro}\\\\"))["text"],
+                         "\\section{Intro}")
+        self.assertEqual(fix("./main.tex:3: Class rpi-thesis Error: Unknown degree choice \"PhD\" in metadata.tex: use x.\nl.3 }\n")["text"],
+                         "degree = doctoral,")
+        self.assertEqual(fix(FIXTURES["unknown-month"][0])["text"], "graduation-month = May,")
+        self.assertEqual(fix(FIXTURES["unknown-citation-style"][0])["text"], "citation-style = ieee,")
+        self.assertEqual(fix(FIXTURES["class-option"][0]), {"kind": "replace", "file": "main.tex", "line": "",
+                                                            "text": "\\documentclass{rpi-thesis}"})
+        self.assertEqual(fix(FIXTURES["undefined-siunitx"][0])["kind"], "add")
+        # The lines to uncomment are the starter's own, word for word.
+        preamble = (ROOT / "preamble.tex").read_text(encoding="utf-8")
+        for name in ("undefined-subcaption", "undefined-algpseudocode", "undefined-listings"):
+            with self.subTest(name):
+                found = fix(FIXTURES[name][0])
+                self.assertEqual(found["kind"], "uncomment")
+                for line in found["text"].split("\n"):
+                    self.assertIn("\n% " + line + "\n", preamble)
+        # No fix: math, a table row, a cut or indent-less line, a file not written by hand, an unknown value or error.
+        for text in (error("Missing $ inserted.", "where x_", "1 is"),
+                     error("Misplaced alignment tab character &.", "a &", "= b \\\\"),
+                     error("Missing $ inserted.", "...ong line my_", "data"),
+                     error("Missing $ inserted.", "The file my_", "data is...") ,
+                     "./chapters/a.tex:9: Missing $ inserted.\nl.9 The file my_\ndata is here.\n",
+                     error("Misplaced alignment tab character &.", "Theory &", "Practice", "./build/main.bbl:9: "),
+                     error("LaTeX Error: There's no line here to end.", "\\\\"),
+                     FIXTURES["unknown-degree"][0].replace("PhD", "Master"),
+                     FIXTURES["typo"][0], FIXTURES["unknown-error"][0], FIXTURES["no-error"][0]):
+            with self.subTest(text):
+                self.assertIsNone(fix(text))
+
+
+
 class FileNames(unittest.TestCase):
     def test_file_name_does_not_pick_a_problem(self):
         import re
