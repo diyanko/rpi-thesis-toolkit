@@ -212,7 +212,7 @@
     var a = found[1].split(".").map(Number), b = current.split(".").map(Number);
     for (var i = 0; i < 3 && a[i] === b[i]; i++);
     if (i === 3 || a[i] > b[i]) return null;
-    return { kind: "version", title: "Made with rpi-thesis v" + found[1] + "; the newest is v" + current,
+    return { kind: "version", title: "Made with rpi-thesis v" + found[1] + "; this guide offers v" + current,
              what: "Some messages are fixed in newer versions. If the fix above does not help, update rpi-thesis.cls.",
              count: 0, items: [], problem: "class-version" };
   }
