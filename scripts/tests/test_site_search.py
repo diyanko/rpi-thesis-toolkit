@@ -70,10 +70,12 @@ class SearchDiscovery(unittest.TestCase):
         self.assertTrue(any("OAI-SearchBot is blocked" in error for error in self.check()))
 
     def test_llms_lists_current_content_and_history_without_html_entities(self):
-        site = SimpleNamespace(url=self.url, meta=self.indexed, repo="https://github.com/example/toolkit")
+        site = SimpleNamespace(url=self.url, meta=self.indexed, repo="https://github.com/example/toolkit",
+                               markdown={"guide/write.md": "# Write"})
         write_llms(site, self.root)
         text = (self.root / "llms.txt").read_text()
         self.assertIn(f"({self.url}/guide/write.html)", text)
+        self.assertIn(f"Plain Markdown: {self.url}/guide/write.md", text)
         self.assertIn("Writing & citations", text)
         self.assertIn("/releases)", text)
         self.assertIn("/commits/main/)", text)

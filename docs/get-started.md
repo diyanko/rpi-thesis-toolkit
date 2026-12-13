@@ -16,7 +16,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 <ul class="guide-list doors action-rows" role="list">
 <li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. On the free plan, a compile stops after 10 seconds, history keeps 24 hours, and a project has one collaborator. Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan limits compile time, history, and collaborators (compared below). Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
 ![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
@@ -293,7 +293,7 @@ the folder; it tells assistants which files they may change.
 
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
 the first into [Explain my error](explain-my-error.md). Timed out? The free
-plan stops a compile after 10 seconds, and large photos are the usual cause.
+plan has a short compile time limit, and large photos are the usual cause.
 For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
 

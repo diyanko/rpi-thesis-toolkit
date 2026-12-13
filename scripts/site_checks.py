@@ -114,9 +114,11 @@ class SearchSections(HTMLParser):
         self.words = []
 
     def handle_starttag(self, tag, attrs):
-        # Picture-viewer controls ("View larger", the dialog's Close and hint) are not section text,
-        # nor is what screen readers skip (an animation's frames).
+        # Picture-viewer controls ("View larger", the dialog's Close and hint), "What it looks
+        # like" pictures (nothing but an image), and what screen readers skip (an animation's
+        # frames) are not section text.
         if (tag in {"script", "style", "svg", "dialog"} or (tag == "a" and dict(attrs).get("data-viewer"))
+                or (tag == "details" and "looks-like" in (dict(attrs).get("class") or "").split())
                 or dict(attrs).get("aria-hidden") == "true" or (self.skip and tag == self.skipped[-1])):
             self.skip += 1   # a tag like the skipped one, nested inside it, closes before it does
             self.skipped.append(tag)
@@ -353,7 +355,7 @@ def validate(destination, beside=(), search=()):
             errors.append(f"Symlink not allowed in the website: {relative}")
         elif FORBIDDEN_FOLDERS.intersection(relative.parts):
             errors.append(f"Private or source folder in the website: {relative}")
-        elif path.is_dir() or suffix in ALLOWED:
+        elif path.is_dir() or suffix in ALLOWED or (top == "guide" and suffix == ".md"):   # plain copies for AI assistants
             pass
         elif relative.as_posix() in {"og-image.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
                                      "sitemap.xml", "robots.txt", "llms.txt",
