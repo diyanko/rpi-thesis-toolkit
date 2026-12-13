@@ -6,19 +6,20 @@ saves the next student the same hours. No LaTeX or GitHub skills needed;
 everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Send a note</h3><p>A question, an idea, a tip, or what OGE asked you to change.</p><p class="kicker">Two minutes, no account</p></div><p class="help-action"><a class="button" data-form href="docs/troubleshooting.md#ask-for-help">Open the form</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>Use GitHub</h3><p>Open an issue, or fix a page yourself, right in your browser.</p><p class="kicker">Free GitHub account, nothing to install</p></div><p class="help-action"><a class="button button-secondary" href="#ways-to-help">See how</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Ask for help</h3><p>Stuck on an error, a step, or a page that looks wrong.</p><p class="kicker">On GitHub, about two minutes</p></div><p class="help-action"><a class="button button-secondary" href="https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=latex-help.yml">Ask a question</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Suggest an idea</h3><p>Something unclear, missing, or worth adding, or a tip that saved you time.</p><p class="kicker">On GitHub, about two minutes</p></div><p class="help-action"><a class="button button-secondary" href="https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=suggestion.yml">Suggest it</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Pass on an OGE comment</h3><p>Something OGE's review asked you to change that the tools missed.</p><p class="kicker">On GitHub, about two minutes</p></div><p class="help-action"><a class="button button-secondary" href="https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=oge-comment.yml">Report it</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Fix a page yourself</h3><p>Correct a sentence or a step, right in your browser.</p><p class="kicker">On GitHub, nothing to install</p></div><p class="help-action"><a class="button button-secondary" href="#suggest-an-edit">See how</a></p></li>
 </ul>
+
+**No GitHub account?** Send any of these through the <a data-form href="docs/troubleshooting.md#ask-for-help">help and feedback form</a>: two minutes, no sign-in.
 
 ## Ways to help
 
-**Open an issue.** A public note on the project's
-[Issues tab](https://github.com/diyanko/rpi-thesis-toolkit/issues); its
-answer stays there for the next student who searches.
-[Pick a short form](https://github.com/diyanko/rpi-thesis-toolkit/issues/new/choose)
-(help, a suggestion, or a comment from OGE's review) and fill in only what
-you know. The "open an issue" link at the end of every guide page fills in
-the page for you. Leave out private research and personal details.
+The buttons above open a short form on GitHub (a free account), where the
+answer stays public for the next student who searches. Fill in only what you
+know, and leave out private research and personal details. The "open an
+issue" link at the end of every guide page fills in the page for you.
 
 ### Suggest an edit
 
