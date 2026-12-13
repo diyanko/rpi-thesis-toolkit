@@ -291,7 +291,7 @@ Switched methods? Open the PDF from the method you just used, not an old copy.
 Same files, same programs; only *where* things live differs. To move or use
 both, see [going further](going-further.md#use-your-computer-and-overleaf).
 
-## The suggested workflow, and why
+## The recommended workflow, and why
 
 One way to connect drafting, advisor feedback, sources, and figures. It is a
 suggestion; you and your advisor decide how you work.
@@ -301,7 +301,7 @@ suggestion; you and your advisor decide how you work.
 *In words:* draft and discuss, move stable sections into chapter files, then
 compile and review. After a section moves, revise its `.tex` file.
 
-**Required versus suggested.** OGE's manual and your degree checklist, on the
+**Required versus recommended.** OGE's manual and your degree checklist, on the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation),
 win over anything here ([submitting](submission.md)). `rpi-thesis.cls` is
 this toolkit's reading of those rules, starting from RPI's official LaTeX
@@ -325,7 +325,7 @@ Everything else, from drafting apps and Zotero to
 ### Draft where you and your advisor can work comfortably
 
 Use whatever lets you and your advisor read, comment, and revise; you don't
-need a new app. If you are choosing, this guide suggests a Markdown tool
+need a new app. If you are choosing, this guide recommends a Markdown tool
 (plain text with a few symbols, such as `#` before a heading): the draft
 stays readable anywhere, and free tools such as Pandoc convert it. You never
 need to learn it.
