@@ -1,7 +1,8 @@
 # Change log
 
-What changed in each version, newest first. Every version so far is a beta
-pre-release. Each one starts with **Changes your PDF?**: **Yes** means
+What changed, newest first, grouped by the middle number of the version
+(0.12, 0.11, and so on). Every version before 1.0 is a beta: settings, files,
+and pages may still change. Each version starts with **Changes your PDF?**: **Yes** means
 updating `rpi-thesis.cls` may change how your thesis looks, so recompile and
 compare every page; **No** means only the guide, website, scripts, or
 examples changed. Before updating, read
@@ -9,9 +10,13 @@ examples changed. Before updating, read
 Your version is on the `\ProvidesClass` line of `rpi-thesis.cls`, and
 [Check your PDF](docs/check-pdf.md) names it too.
 
-## 0.12.11 (beta), 8 Dec 2026
+## 0.12 (beta)
 
-Published as the pre-release `v0.12.11`.
+Numbered citations and a new `citation-style` setting, a build helper that
+explains far more, VS Code settings that save and wrap for you, and `degree`
+is now required.
+
+### 0.12.11, 8 Dec 2026
 
 **Changes your PDF?** No.
 
@@ -20,9 +25,7 @@ Published as the pre-release `v0.12.11`.
   PDF or makes the next compile start from scratch; the error still shows
   under **View → Problems**.
 
-## 0.12.10 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.10`.
+### 0.12.10, 8 Dec 2026
 
 **Changes your PDF?** No.
 
@@ -32,9 +35,7 @@ Published as the pre-release `v0.12.10`.
   Spell Checker, and Codespaces installs it. The guide says how to change
   the text size or font.
 
-## 0.12.9 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.9`.
+### 0.12.9, 8 Dec 2026
 
 **Changes your PDF?** No.
 
@@ -42,9 +43,7 @@ Published as the pre-release `v0.12.9`.
   the ITS service portal; `assets/README.md` and the guide link the new
   address.
 
-## 0.12.8 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.8`.
+### 0.12.8, 8 Dec 2026
 
 **Changes your PDF?** No.
 
@@ -52,9 +51,7 @@ Published as the pre-release `v0.12.8`.
   one version to the next; updating means replacing `rpi-thesis.cls`
   alone. Check your PDF still names the version that made a PDF.
 
-## 0.12.7 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.7`.
+### 0.12.7, 8 Dec 2026
 
 **Changes your PDF?** No. A `metadata.tex` without a `degree` line now
 stops with "Missing degree" instead of printing Doctor of Philosophy.
@@ -68,9 +65,7 @@ stops with "Missing degree" instead of printing Doctor of Philosophy.
 - **Cleanups:** the class shares one DOI rule across citation styles, and
   `references.bib` says `\autocite`.
 
-## 0.12.6 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.6`.
+### 0.12.6, 8 Dec 2026
 
 **Changes your PDF?** No. Only the assistant rules, the build helper, the
 guide, and the website changed.
@@ -87,9 +82,7 @@ guide, and the website changed.
   and the Toolbox lists other free tools that help (VS Code, Overleaf,
   Zotero, Pandoc, Tables Generator, Detexify, latexdiff, GitHub Desktop).
 
-## 0.12.5 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.5`.
+### 0.12.5, 8 Dec 2026
 
 **Changes your PDF?** No. Only the examples, the build helper, the guide,
 the cheat sheet, and the website changed.
@@ -104,9 +97,8 @@ the cheat sheet, and the website changed.
 - **Code examples** on the website wrap instead of scrolling sideways.
 - **Cheat sheet:** the `40%` trap, `\nocite`, text running into the
   margin, and the citation style's new home in `metadata.tex`.
-## 0.12.4 (beta), 8 Dec 2026
 
-Published as the pre-release `v0.12.4`.
+### 0.12.4, 8 Dec 2026
 
 **Changes your PDF?** No. Only the build helper, `latexmkrc`, the
 AI-assistant rules, and the website changed.
@@ -125,9 +117,7 @@ AI-assistant rules, and the website changed.
 - **llms.txt** opens with a short start-here list for AI assistants and
   leaves out maintainer pages.
 
-## 0.12.3 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.3`.
+### 0.12.3, 8 Dec 2026
 
 **Changes your PDF?** No. Only the AI-assistant rules, the guide, and the
 website changed.
@@ -142,9 +132,7 @@ website changed.
 - **Writing basics** shows `\nocite{key}` for listing a source you do not
   cite in the text.
 
-## 0.12.2 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.2`.
+### 0.12.2, 8 Dec 2026
 
 **Changes your PDF?** No. Only the build helper, the editor settings, the
 guide, and the website changed.
@@ -163,9 +151,7 @@ guide, and the website changed.
   sample pages open large on the page; tool pages and Fixing problems fold
   their reference sections, so each page leads with what most readers need.
 
-## 0.12.1 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.1`.
+### 0.12.1, 8 Dec 2026
 
 **Changes your PDF?** Yes, only with `citation-style` set to `numeric`,
 `apa`, `chicago`, `mla`, or `acs`; IEEE is unchanged. Recompile and look
@@ -184,9 +170,7 @@ at your reference list.
   July, and Sept., are flagged as Jun., Jul., and Sep., as in the IEEE
   Reference Guide's examples.
 
-## 0.12.0 (beta), 8 Dec 2026
-
-Published as the pre-release `v0.12.0`.
+### 0.12.0, 8 Dec 2026
 
 Built from the formatting comments OGE returned on real theses in December
 2026, generalized; see the [requirements map](docs/project/requirements.md).
@@ -235,9 +219,13 @@ Everything else does not change your PDF:
   caption style, tables longer than a page, figure parts (a) and (b), and
   an updated "What OGE commonly flags".
 
-## 0.11.0 (beta), 7 Dec 2026
+## 0.11 (beta)
 
-Published as the pre-release `v0.11.0`.
+The guide in five stops, lists of tables and figures that appear only when
+needed, BibTeX and natbib reference lists formatted too, and more checks in
+the tools.
+
+### 0.11.0, 7 Dec 2026
 
 **Changes your PDF?** Only in these cases; otherwise the starter's PDF is
 the same:
@@ -278,9 +266,12 @@ Everything else does not change your PDF:
   working on?" with one card per job.
 - **Project:** a release is published when its pull request merges.
 
-## 0.10.3 (beta), 20 Oct 2026
+## 0.10 (beta)
 
-Published as the pre-release `v0.10.3`.
+A title page sketch in the Settings builder, whole logs in Explain my error,
+and a warmer website.
+
+### 0.10.3, 20 Oct 2026
 
 **Changes your PDF?** No. Only the guide, website, and scripts changed.
 
@@ -298,9 +289,7 @@ Published as the pre-release `v0.10.3`.
 - **Project:** conduct reports go through the feedback form instead of a
   personal address.
 
-## 0.10.2 (beta), 19 Oct 2026
-
-Published as the pre-release `v0.10.2`.
+### 0.10.2, 19 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -324,9 +313,7 @@ Published as the pre-release `v0.10.2`.
 - **Wording:** "unofficial, community-made" everywhere, without separate
   "not affiliated" lines.
 
-## 0.10.1 (beta), 19 Oct 2026
-
-Published as the pre-release `v0.10.1`.
+### 0.10.1, 19 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -345,9 +332,7 @@ Published as the pre-release `v0.10.1`.
   OGE's manual, apart from when the toolkit was released, as "5 days ago"
   (the full date without JavaScript).
 
-## 0.10.0 (beta), 18 Oct 2026
-
-Published as the pre-release `v0.10.0`.
+### 0.10.0, 18 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -416,9 +401,12 @@ Published as the pre-release `v0.10.0`.
   How it works and Going further also show which file changes which part
   of the PDF.
 
-## 0.9.0 (beta), 17 Oct 2026
+## 0.9 (beta)
 
-Published as the pre-release `v0.9.0`.
+Five tools with one design: Settings builder, Bring your work in (now Convert
+to LaTeX), Check your references, Explain my error, and Check your PDF.
+
+### 0.9.0, 17 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -442,9 +430,12 @@ Published as the pre-release `v0.9.0`.
   Overleaf; it finds the first real error, says what it means, and shows the
   fix and the guide section. Same knowledge as the build helper.
 
-## 0.8.1 (beta), 17 Oct 2026
+## 0.8 (beta)
 
-Published as the pre-release `v0.8.1`.
+Displayed equations and deep section numbers spaced correctly, and clearer
+error messages.
+
+### 0.8.1, 17 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -462,9 +453,7 @@ Published as the pre-release `v0.8.1`.
 - The VS Code settings in the download build on save, open the PDF beside your
   text, and keep the Problems list to text that runs into the margin.
 
-## 0.8.0 (beta), 17 Oct 2026
-
-Published as the pre-release `v0.8.0`.
+### 0.8.0, 17 Oct 2026
 
 **Changes your PDF?** Yes, in two places: the space around displayed
 equations, and the contents if your sections go four levels deep. Recompile
@@ -486,9 +475,12 @@ and look at pages with displayed equations and at the contents.
   - controls have clearer borders in light mode;
   - guide pages print more cleanly.
 
-## 0.7.1 (beta), 16 Oct 2026
+## 0.7 (beta)
 
-Published as the pre-release `v0.7.1`.
+AMS symbols print on LuaLaTeX and XeLaTeX, Check your PDF, and the reviewer
+checklist.
+
+### 0.7.1, 16 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -519,9 +511,7 @@ Published as the pre-release `v0.7.1`.
   "Differs from the manual's wording", separate from "Look at this". A check
   can be cancelled, and choosing another PDF replaces the old result.
 
-## 0.7.0 (beta), 16 Oct 2026
-
-Published as the pre-release `v0.7.0`.
+### 0.7.0, 16 Oct 2026
 
 **Changes your PDF?** Only if you compile with LuaLaTeX or XeLaTeX and use
 one of the 24 AMS symbols listed below: they printed as blank space before
@@ -551,9 +541,11 @@ not change.
 - **AI prompts to copy** for setting up, fixing an error, converting to
   LaTeX, and suggesting a change: [Going further](docs/going-further.md#prompts-to-copy).
 
-## 0.6.0 (beta), 16 Oct 2026
+## 0.6 (beta)
 
-Published as the pre-release `v0.6.0`.
+Chicago reference lists spaced correctly.
+
+### 0.6.0, 16 Oct 2026
 
 **Changes your PDF?** Only if you use Chicago (`biblatex-chicago`): the
 reference list now has one blank line between entries instead of about half
@@ -573,9 +565,11 @@ compare your reference pages. Other styles do not change.
 - `LICENSE.md` in both downloads linked a credits file the download does not
   include; such links now point to the project's online copy.
 
-## 0.5.0 (beta), 16 Oct 2026
+## 0.5 (beta)
 
-Published as the pre-release `v0.5.0`.
+A shorter guide.
+
+### 0.5.0, 16 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -587,9 +581,11 @@ Published as the pre-release `v0.5.0`.
   file, but a version may rename a setting or need another file changed; this
   log says so when it does. The one-file promise starts at 1.0.
 
-## 0.4.0 (beta), 16 Oct 2026
+## 0.4 (beta)
 
-Published as the pre-release `v0.4.0`.
+Updating is one file, and every compile log names the class version.
+
+### 0.4.0, 16 Oct 2026
 
 **Changes your PDF?** No.
 
@@ -602,9 +598,11 @@ Published as the pre-release `v0.4.0`.
 - Reference-list spacing moved from `preamble.tex` into the class; an older
   `preamble.tex` that still sets it keeps working.
 
-## 0.3.0 (beta), 15 Oct 2026
+## 0.3 (beta)
 
-Published as the pre-release `v0.3.0`.
+Search the guide, and AMS math on every engine.
+
+### 0.3.0, 15 Oct 2026
 
 **Changes your PDF?** Only if you use LuaLaTeX or XeLaTeX with AMS math
 commands such as `\square` or `\nleqslant`: they now compile. Recompile and
@@ -622,9 +620,11 @@ it, `scripts/build.py`) into your project.
   and when comparing two versions of your thesis.
 - **The offline guide** links to the project files of its own release.
 
-## 0.2.0 (beta), 15 Oct 2026
+## 0.2 (beta)
 
-Published as the pre-release `v0.2.0`.
+Easier starter files and a first compile that works from a fresh download.
+
+### 0.2.0, 15 Oct 2026
 
 **Changes your PDF?** No visible change.
 
@@ -649,9 +649,11 @@ lines from `\begin{singlespace}` to `\end{singlespace}` with
 - **Website:** readable tables on phones, sharper pictures, smooth diagram
   lines, and a dark mode switch.
 
-## 0.1.0 (beta), 14 Oct 2026
+## 0.1 (beta)
 
-Published as the pre-release `v0.1.0`.
+The first version: the class, the starter, and the guide.
+
+### 0.1.0, 14 Oct 2026
 
 **Changes your PDF?** Not applicable: the first version.
 

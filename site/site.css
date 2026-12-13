@@ -680,6 +680,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* The change log (website copy): each release's PDF answer as a tag, its links under the heading. */
 .release-meta { margin: -0.3rem 0 0.9rem; font-size: var(--text-md); color: var(--ink-soft); }
 .release-meta .sep { margin: 0 0.6em; }
+.guide-content h2 > .tag { margin-left: 0.25em; vertical-align: 0.3em; }   /* "0.12 beta": versions grouped by the middle number */
 /* "Changes your PDF?": the answer as a hand-drawn stamp, then what it means.
    Colors from the callouts: No sage, Yes terra, Some plum, the first version blue. */
 .release-pdf {

@@ -114,8 +114,14 @@ change log says what changed.
 - `Y` (minor): new settings, or formatting corrected to match OGE
   (**Changes your PDF? Yes**). Before 1.0.0, breaking changes also bump `Y`.
 - `X` (major): from 1.0.0, a breaking change to settings or commands.
-- Versions below 1.0.0 are the beta: plain `vX.Y.Z` tags, marked as
-  pre-releases on GitHub; the version never carries `-beta`.
+- Versions below 1.0.0 are the beta, and 1.0.0 leaves it. Say "beta" in
+  every student-facing place; tags are plain `vX.Y.Z` (never `-beta`), and
+  GitHub shows its own "Pre-release" badge on them.
+- `CHANGELOG.md` groups versions by `X.Y`: a `## 0.12 (beta)` heading, one
+  sentence on the group, then `### 0.12.11, 8 Dec 2026` per version, each
+  with its **Changes your PDF?** line. Write under `## Unreleased` at the
+  top; `bump.py` files it under its group, or starts a new group with a
+  summary for you to write (the website build refuses the placeholder).
 
 ### Compatibility
 
@@ -330,7 +336,7 @@ CI pins its tools so a build does not change by itself.
       token; a social preview image without RPI artwork; `site_url` and
       `repository_url` in `site/site.json` and `CITATION.cff`.
 
-**Before 1.0.0** (open; releases until then are pre-releases):
+**Before 1.0.0** (open; releases until then are betas):
 
 - [ ] A novice completes the first-PDF and first-edit workflows unaided.
 - [ ] Fresh installs and editors (VS Code with LaTeX Workshop, TeXShop,

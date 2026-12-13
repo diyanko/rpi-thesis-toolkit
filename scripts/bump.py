@@ -7,7 +7,9 @@ files students download.
 Edits the class line (version and today's date), main.tex's requested date,
 the release the website links, the README and Get started download links,
 the cheat sheet's version line, CITATION.cff, and turns the change log's
-"## Unreleased" heading into the version with today's date. Touches only
+"## Unreleased" section into "### X.Y.Z, <date>" under the "## X.Y (beta)"
+group, starting the group (with a placeholder summary to rewrite) if this is
+its first version. Touches only
 files; merging to main publishes the release. Which number to choose:
 docs/project/maintenance.md, "Versions and compatibility".
 """
@@ -17,6 +19,27 @@ import sys
 from datetime import date
 
 from common import CLASS_LINE, ROOT
+
+
+def changelog(text, new, today):
+    """CHANGELOG.md with "## Unreleased" (at the top) filed under its X.Y group."""
+    found = re.search(r"(?ms)^## Unreleased[ \t]*\n(.*?)(?=^## |\Z)", text)
+    if not found:
+        raise ValueError("CHANGELOG.md: expected release text is missing or repeated; add a "
+                         "'## Unreleased' section at the top before bumping.")
+    entry = f"### {new}, {today.day} {today:%b %Y}\n\n{found[1].strip()}\n\n"
+    text = text[:found.start()] + text[found.end():]
+    group = ".".join(new.split(".")[:2])
+    heading = re.search(rf"(?m)^## {re.escape(group)} \(beta\)\n", text)
+    if heading:   # after the group's summary, before its newest version
+        first = re.compile(r"(?m)^### ").search(text, heading.end())
+        if not first:
+            raise ValueError(f"CHANGELOG.md: the {group} group has no versions under it.")
+        return text[:first.start()] + entry + text[first.start():]
+    top = re.search(r"(?m)^## ", text)
+    at = top.start() if top else len(text)
+    summary = "TODO: one sentence on what this group of versions changed.\n\n"
+    return text[:at] + f"## {group} (beta)\n\n{summary}" + entry + text[at:]
 
 
 def plan(new, today):
@@ -37,9 +60,8 @@ def plan(new, today):
         ("cheatsheet/cheatsheet.tex", r"\\newcommand\{\\sheetversion\}\{[\d.]+\}",
          rf"\\newcommand{{\\sheetversion}}{{{new}}}"),
         ("CITATION.cff", r"version: [\d.]+\ndate-released: [\d-]+", f"version: {new}\ndate-released: {today}"),
-        ("CHANGELOG.md", r"^## Unreleased[ \t]*$",
-         f"## {new} (beta), {today.day} {today:%b %Y}\n\nPublished as the pre-release `v{new}`."),
     ]
+    prepared["CHANGELOG.md"] = changelog((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), new, today)
     for name, pattern, replacement in edits:
         text, count = re.subn(pattern, replacement, (ROOT / name).read_text(encoding="utf-8"), flags=re.M)
         if not count or (name not in {"README.md", "docs/get-started.md"} and count != 1):
