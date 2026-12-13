@@ -114,6 +114,9 @@ FEEDBACK = ("docs/troubleshooting.md", "Ask for help")
 # match the form word for word (scripts/health.py checks); otherwise nothing is filled.
 FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't working",
                                      "feedback": "I have feedback or an idea"})
+# The form's optional "Which page or tool?" question: a guide page's "Send a note"
+# link fills in the page's title, so a note says where it came from.
+FORM_PAGE = "entry.335479543"
 # Scripts that only one guide page loads: page -> script.
 PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
                  "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
@@ -146,12 +149,14 @@ FENCE = "`" * 12
 SVG_SCHEME = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)")
 
 
-def prefilled(form, reason):
-    """The form's address with "What brings you here?" answered (FORM_PREFILL)."""
+def prefilled(form, reason, page=""):
+    """The form's address with "What brings you here?" answered (FORM_PREFILL),
+    and "Which page or tool?" too when a page is named (FORM_PAGE)."""
     if not form.endswith("/viewform"):
         return form   # a short link would drop the answer
     entry, answers = FORM_PREFILL
-    return form + "?" + urlencode({"usp": "pp_url", entry: answers[reason]}, quote_via=quote)
+    fields = {"usp": "pp_url", entry: answers[reason], **({FORM_PAGE: page} if page else {})}
+    return form + "?" + urlencode(fields, quote_via=quote)
 
 
 def issue_link(repo, template, title, **fields):
@@ -1674,7 +1679,7 @@ class Site:
         if self.repo:
             values["repo_url"] = self.repo
         if kind == "guide" and self.form_url:   # "Something wrong or unclear here?" under each guide page
-            values["page_feedback"] = escape(self.form_feedback, quote=True)
+            values["page_feedback"] = escape(prefilled(self.form_url, "feedback", unescape(title)), quote=True)
             if self.repo:   # the same, for people with a GitHub account: an issue or an edit, no Git needed
                 values["page_issue"] = escape(issue_link(self.repo, "suggestion.yml", f"Suggestion: {title}",
                                                          page=(self.url + "/" + here) if self.url else here), quote=True)
