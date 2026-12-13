@@ -37,6 +37,9 @@ $if(og_image)$
 <meta name="twitter:card" content="summary_large_image">
 $endif$
 <link rel="icon" href="${root}logo.svg" type="image/svg+xml">
+$if(canonical)$
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
+$endif$
 <link rel="stylesheet" href="${root}site.css">
 <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*.html"}, {"not": {"selector_matches": "[download], [target]"}}]}, "eagerness": "moderate"}]}</script>
 <script src="${root}copy.js" defer></script>

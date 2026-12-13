@@ -35,11 +35,11 @@
 
   <!-- headline -->
   <text class="display" x="72" y="236" font-size="66" letter-spacing="-0.5">
-    <tspan x="72">Write your RPI thesis</tspan>
-    <tspan x="72" dy="78">in LaTeX — even if</tspan>
-    <tspan x="72" dy="78">you’ve never used it.</tspan>
+    <tspan x="72">Write where you like.</tspan>
+    <tspan x="72" dy="78">Let LaTeX handle</tspan>
+    <tspan x="72" dy="78">the formatting.</tspan>
   </text>
-  <path d="M298 410 q 12 -9 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0" stroke="#c8102e" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M188 410 q 12 -9 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0" stroke="#c8102e" stroke-width="3" fill="none" stroke-linecap="round"/>
   <text class="body" x="72" y="480" font-size="27">
     <tspan x="72">A free, unofficial starter and plain-language guide for</tspan>
     <tspan x="72" dy="38">master’s theses and PhD and DEng dissertations.</tspan>

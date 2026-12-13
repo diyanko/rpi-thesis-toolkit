@@ -357,7 +357,7 @@ def validate(destination, beside=(), search=()):
             errors.append(f"Private or source folder in the website: {relative}")
         elif path.is_dir() or suffix in ALLOWED or (top == "guide" and suffix == ".md"):   # plain copies for AI assistants
             pass
-        elif relative.as_posix() in {"og-image.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
+        elif relative.as_posix() in {"og-image.png", "apple-touch-icon.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
                                      "sitemap.xml", "robots.txt", "llms.txt",
                                      BUILD_FILE} | SITE_SCRIPTS:
             pass
