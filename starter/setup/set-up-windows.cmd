@@ -3,6 +3,9 @@ rem Set up this Windows PC for the RPI Thesis Toolkit starter: LaTeX (TeX Live),
 rem VS Code, and its LaTeX Workshop extension, then open this folder in VS Code.
 rem It asks before each install, skips what is already there, and changes
 rem nothing in your thesis files. Unofficial and community-made.
+rem RPI_SETUP_YES=1 answers yes to every question and skips the pauses;
+rem RPI_SETUP_TL_ARGS is passed to the TeX Live installer (both used by the
+rem toolkit's own tests on fresh machines).
 setlocal
 cd /d "%~dp0"
 set "FOLDER=%~dp0"
@@ -22,13 +25,13 @@ if %errorlevel%==0 (
   echo.
   echo LaTeX: already installed.
 ) else (
-  choice /c YN /m "Download the TeX Live installer and open it now"
+  if defined RPI_SETUP_YES (ver >nul) else (choice /c YN /m "Download the TeX Live installer and open it now")
   if errorlevel 2 goto :nolatex
   echo Downloading the TeX Live installer...
   curl.exe -fL --progress-bar -o "%WORK%\install-tl-windows.exe" https://mirror.ctan.org/systems/texlive/tlnet/install-tl-windows.exe
   if errorlevel 1 goto :fail
   echo In the installer, keep the default folder and choose Install. This window waits until it finishes.
-  start "" /wait "%WORK%\install-tl-windows.exe"
+  start "" /wait "%WORK%\install-tl-windows.exe" %RPI_SETUP_TL_ARGS%
 )
 
 rem 2. VS Code
@@ -36,7 +39,7 @@ if exist "%CODE%" (
   echo.
   echo VS Code: already installed.
 ) else (
-  choice /c YN /m "Download and install VS Code now"
+  if defined RPI_SETUP_YES (ver >nul) else (choice /c YN /m "Download and install VS Code now")
   if errorlevel 2 goto :nocode
   echo Downloading VS Code...
   curl.exe -fL --progress-bar -o "%WORK%\VSCodeUserSetup.exe" "https://update.code.visualstudio.com/latest/win32-x64-user/stable"
@@ -55,24 +58,24 @@ rem 4. Open the folder. A new VS Code window finds the LaTeX just installed.
 echo.
 echo Done. Opening this folder in VS Code: open main.tex and save to make the PDF.
 echo If VS Code says latexmk is not found, restart the computer once.
-call "%CODE%" "%FOLDER%"
+if not defined RPI_SETUP_YES call "%CODE%" "%FOLDER%"
 rmdir /s /q "%WORK%" >nul 2>&1
-pause
+if not defined RPI_SETUP_YES pause
 exit /b 0
 
 :nolatex
 echo.
 echo Stopped: LaTeX is needed to make the PDF. Nothing else was changed.
-pause
+if not defined RPI_SETUP_YES pause
 exit /b 1
 :nocode
 echo.
 echo Stopped: VS Code is the editor the starter is set up for. Another editor works too; see the guide.
-pause
+if not defined RPI_SETUP_YES pause
 exit /b 1
 :fail
 echo.
 echo Stopped: a step did not finish. Nothing else was changed.
 echo Follow the guide's Step 3a by hand instead, or run this again.
-pause
+if not defined RPI_SETUP_YES pause
 exit /b 1

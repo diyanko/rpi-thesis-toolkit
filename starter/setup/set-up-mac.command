@@ -3,7 +3,11 @@
 # and its LaTeX Workshop extension, then open this folder in VS Code.
 # It asks before each install, skips what is already there, and changes
 # nothing in your thesis files. Unofficial and community-made.
+# RPI_SETUP_YES=1 answers yes to every question and skips the pauses
+# (used by the toolkit's own tests on fresh machines).
 set -u
+YES="${RPI_SETUP_YES:-}"
+pause() { [ -n "$YES" ] || read -r -p "$1"; }
 cd "$(dirname "$0")" || exit 1
 FOLDER="$(pwd)"
 CODE_APP="/Applications/Visual Studio Code.app"
@@ -13,8 +17,8 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 say() { printf '\n%s\n' "$*"; }
-ask() { printf '\n%s [y/n] ' "$*"; read -r answer; [ "$answer" = "y" ] || [ "$answer" = "Y" ]; }
-stop() { say "Stopped: $*"; say "Nothing else was changed. You can follow the guide's Step 3a by hand instead."; read -r -p "Press Return to close."; exit 1; }
+ask() { printf '\n%s [y/n] ' "$*"; if [ -n "$YES" ]; then echo y; return 0; fi; read -r answer; [ "$answer" = "y" ] || [ "$answer" = "Y" ]; }
+stop() { say "Stopped: $*"; say "Nothing else was changed. You can follow the guide's Step 3a by hand instead."; pause "Press Return to close."; exit 1; }
 
 say "This sets up your Mac for the thesis starter in this folder:"
 say "  $FOLDER"
@@ -60,5 +64,5 @@ fi
 
 # 4. Open the folder
 say "Done. Opening this folder in VS Code: open main.tex and save to make the PDF."
-open -a "$CODE_APP" "$FOLDER"
-read -r -p "Press Return to close this window."
+[ -n "$YES" ] || open -a "$CODE_APP" "$FOLDER"
+pause "Press Return to close this window."

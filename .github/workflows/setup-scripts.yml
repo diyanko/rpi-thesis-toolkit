@@ -1,0 +1,105 @@
+name: Setup-script test
+
+# Run the starter's double-click setup files ("Set up my Mac.command" and
+# "Set up my Windows PC.cmd") on fresh runners, answering yes to every
+# question (RPI_SETUP_YES), then compile the unchanged starter with what they
+# installed. Runs on pull requests that change the setup files or this
+# workflow, once a month, and on demand. Each run downloads a full TeX
+# distribution, so it takes 20 minutes to over an hour. Not a required check;
+# a failure on main means a fix. GitHub's Windows image is Windows Server,
+# standing in for a Windows computer.
+
+on:
+  pull_request:
+    paths:
+      - starter/setup/**
+      - .github/workflows/setup-scripts.yml
+  schedule:
+    - cron: '17 8 4 * *'  # 08:17 UTC on the 4th of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  setup:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "macOS 15 (macos-15): Set up my Mac", os: macos-15 }
+          - { name: "Windows Server 2025 (windows-2025): Set up my Windows PC", os: windows-2025 }
+    env:
+      RPI_SETUP_YES: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Make a starter folder, as the ZIP lays it out
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/My Thesis"
+          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib latexmkrc .vscode chapters frontmatter appendices figures assets scripts "$RUNNER_TEMP/My Thesis/"
+          cp starter/setup/set-up-mac.command "$RUNNER_TEMP/My Thesis/Set up my Mac.command"
+          cp starter/setup/set-up-windows.cmd "$RUNNER_TEMP/My Thesis/Set up my Windows PC.cmd"
+
+      - name: "Info: what the runner has before setup"
+        shell: bash
+        run: |
+          command -v latexmk || echo "no LaTeX yet"
+          command -v code || echo "no VS Code on the PATH yet"
+
+      - name: Run Set up my Mac
+        if: runner.os == 'macOS'
+        run: '"$RUNNER_TEMP/My Thesis/Set up my Mac.command" < /dev/null'
+
+      - name: Run Set up my Windows PC
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Unattended TeX Live: the installer's own text mode with a profile,
+          # the same full scheme the window installs by default.
+          @"
+          selected_scheme scheme-full
+          TEXDIR C:/texlive/current
+          TEXMFLOCAL C:/texlive/texmf-local
+          TEXMFSYSCONFIG C:/texlive/current/texmf-config
+          TEXMFSYSVAR C:/texlive/current/texmf-var
+          instopt_adjustpath 1
+          tlpdbopt_install_docfiles 0
+          tlpdbopt_install_srcfiles 0
+          tlpdbopt_autobackup 0
+          "@ | Set-Content -Encoding ascii C:\tl.profile
+          $env:RPI_SETUP_TL_ARGS = "-no-gui -profile C:\tl.profile"
+          cmd /c "`"$env:RUNNER_TEMP\My Thesis\Set up my Windows PC.cmd`"" < NUL
+          if ($LASTEXITCODE -ne 0) { throw "the setup file stopped (exit $LASTEXITCODE)" }
+          "C:\texlive\current\bin\windows" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Check what it installed
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            export PATH="/Library/TeX/texbin:$PATH"
+            CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+          else
+            CODE="$LOCALAPPDATA/Programs/Microsoft VS Code/bin/code.cmd"
+          fi
+          latexmk -v | head -2 | tail -1
+          biber --version | head -1
+          "$CODE" --list-extensions | grep -i '^james-yu.latex-workshop$'
+
+      - name: Compile the starter with the build helper
+        shell: bash
+        run: |
+          [ "$RUNNER_OS" = macOS ] && export PATH="/Library/TeX/texbin:$PATH"
+          cd "$RUNNER_TEMP/My Thesis"
+          (python3 scripts/build.py --fresh || python scripts/build.py --fresh)
+          test -s build/main.pdf
