@@ -17,7 +17,7 @@
  ["my paper is under review can i include it", ["If your sole-authored paper is submitted but not yet published", "Chapters based on published papers"]],
  ["how do I get permission to reuse a figure", ["Reproduced figures and permissions"]],
  ["how to install latex on mac", ["Step 3a: On your computer", "If the LaTeX installation fails: fixes for Windows and macOS"]],
- ["overleaf or local", ["Your computer or Overleaf?", "Compare the two, and questions before you install", "Step 1: Choose your route"]],
+ ["overleaf or local", ["Your computer or Overleaf?", "Help me choose: the two routes side by side", "Step 1: Choose your route"]],
  ["overleaf compile timeout", ["Overleaf says the compile timed out"]],
  ["overleaf is too slow", ["Overleaf says the compile timed out", "Compile selected chapters"]],
  ["how do i compile only one chapter", ["Compile selected chapters"]],

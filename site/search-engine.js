@@ -128,7 +128,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     // Where to write: moving between Overleaf and a computer, or choosing.
     [/\b(move|moving|switch|switching|migrate|transfer|take)\b.*\boverleaf\b.*\b(computer|laptop|local|locally|desktop|offline|mac|windows)\b/, ["Overleaf to your computer"]],
     [/\b(move|moving|switch|switching|migrate|transfer|upload)\b.*\b(computer|laptop|local|desktop|mac|windows)\b.*\boverleaf\b/, ["Your computer to Overleaf"]],
-    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Compare the two, and questions before you install"]],
+    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Help me choose: the two routes side by side"]],
     [/\boverleaf\b.*\b(slow|slowly|timed out|forever|lag|laggy|stuck)\b|\b(slow|timed out|laggy)\b.*\boverleaf\b/, ["Overleaf says the compile timed out", "Compile selected chapters"]],
     // Everyday formatting someone would do with a button in Word.
     [/^(?!.*\b(contents|list|lists|captions?|headings?|citation|citations)\b).*\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
