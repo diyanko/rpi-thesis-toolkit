@@ -155,6 +155,10 @@ FIXTURES = {
         "Class rpi-thesis Warning: RPI seal not found. Download it from RPI's Thesis Pre\n"
         "paration page and save it as assets/rpi-seal.jpg (see assets/README.md) on inpu\n"
         "t line 14.\n", "seal-missing", None, None),
+    "old-ieee-style": (
+        "Class rpi-thesis Warning: Your TeX Live's IEEE citation style is\n"
+        "(rpi-thesis)              older than 2023, so web pages may print without \"Accessed:\" as OGE\n"
+        "(rpi-thesis)              expects. Update TeX Live, or compile on Overleaf.\n", "old-ieee-style", None, None),
     "math-font": (
         "Class rpi-thesis Warning: STIX Two Math font not found. Some math\n"
         "(rpi-thesis)              symbols may be blank. Update your full TeX Live\n", "math-font", None, None),

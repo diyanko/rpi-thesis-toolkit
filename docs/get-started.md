@@ -115,7 +115,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.11/rpi-thesis-starter-v0.12.11.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.12/rpi-thesis-starter-v0.12.12.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, this
 guide for offline reading (`START-HERE.html`), a cheat sheet, and
@@ -196,7 +196,8 @@ Anything else: [Explain my error](explain-my-error.md).
 
 <details id="linux-steps"><summary>If you use Linux: install LaTeX and VS Code</summary>
 
-Install your distribution's full LaTeX package. Ubuntu or Debian:
+Install your distribution's full LaTeX package (several gigabytes; it
+includes `latexmk` and `biber`). Ubuntu or Debian:
 
 ```sh
 sudo apt update
@@ -214,7 +215,10 @@ Fedora:
 sudo dnf install texlive-scheme-full latexmk biber
 ```
 
-Check with `latexmk -v`. If the compile later says LaTeX is too old, install
+Check with `latexmk -v` and `biber -v`. Distributions often ship an older
+TeX Live (Ubuntu 24.04 has 2023), and then web pages in an IEEE reference
+list print without "Accessed:"; the build says so. If it does, or the compile
+says LaTeX is too old, install
 the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
 and add its `bin` folder to your `PATH` as its guide describes, or use
 [Overleaf](#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
@@ -292,9 +296,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.11%2Frpi-thesis-overleaf-v0.12.11.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.12%2Frpi-thesis-overleaf-v0.12.12.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.11/rpi-thesis-overleaf-v0.12.11.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.12/rpi-thesis-overleaf-v0.12.12.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a

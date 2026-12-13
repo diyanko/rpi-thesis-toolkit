@@ -16,6 +16,20 @@ Numbered citations and a new `citation-style` setting, a build helper that
 explains far more, VS Code settings that save and wrap for you, and `degree`
 is now required.
 
+### 0.12.12, 13 Dec 2026
+
+**Changes your PDF?** No.
+
+- **Linux and older TeX Live:** the build now says when your LaTeX is from
+  2023 or earlier (Ubuntu 24.04's packages are), which makes web pages in an
+  IEEE reference list print without "Accessed:", and how to fix it. The
+  Linux steps say the same and name `biber`.
+- **AI setup:** an assistant can now take you from no LaTeX to a first PDF
+  of your own thesis, asking one question at a time, and bring in your draft
+  ([Get started](docs/get-started.md#let-an-ai-assistant-set-it-up)).
+  Releases also carry the starter as `rpi-thesis-starter.zip`, so
+  `releases/latest/download/rpi-thesis-starter.zip` is always the newest.
+
 ### 0.12.11, 8 Dec 2026
 
 **Changes your PDF?** No.
