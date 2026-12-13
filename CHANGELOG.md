@@ -16,6 +16,20 @@ Numbered citations and a new `citation-style` setting, a build helper that
 explains far more, VS Code settings that save and wrap for you, a
 double-click setup for Mac and Windows, and `degree` is now required.
 
+### 0.12.14, 13 Dec 2026
+
+**Changes your PDF?** Yes, only in a paragraph that had a line running into
+the right margin: that paragraph now gets slightly looser lines instead.
+
+- **Fewer lines in the margin:** when TeX cannot set a paragraph within its
+  usual spacing (long terms, URLs, names), it now spreads the words a little
+  more instead of letting a line run into the margin.
+- **Three new build hints** for common revision comments: a table shrunk with
+  `\resizebox`, `\scalebox`, or `adjustbox` (or set in `\scriptsize`), whose
+  text may print under 10 pt; an unnumbered equation (`\[ \]`, `align*`)
+  outside a proof, theorem, lemma, or algorithm; and a seal file that is not
+  the size of the current seal on RPI's Thesis Preparation page.
+
 ### 0.12.13, 13 Dec 2026
 
 **Changes your PDF?** No.
