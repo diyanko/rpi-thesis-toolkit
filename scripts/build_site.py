@@ -140,8 +140,8 @@ SAMPLE_PAGES = [("contents", "Contents"), ("chapter", "Chapter 1"), ("figure-tab
 REQUIRED_PREVIEWS = ["compile-pass-1-chapter", "compile-pass-2-chapter", "class-demo-ams", "class-demo-ieee"]
 OFFLINE_CHEATSHEET = "rpi-thesis-cheatsheet.pdf"
 CHEATSHEET_SOURCES = {"cheatsheet", "cheatsheet/cheatsheet.tex", "cheatsheet/README.md"}
-OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter: write your RPI thesis or "
-          "dissertation in LaTeX, even if you've never used it.")
+OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter for RPI theses and "
+          "dissertations: write where you like, and let LaTeX handle the formatting.")
 FENCE = "`" * 12
 SVG_SCHEME = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)")
 
@@ -852,6 +852,7 @@ class Site:
         if not offline:  # GitHub Pages serves /404.html; the link-preview picture is online only
             self.pages["site/404.html"] = "404.html"
             self.assets["site/og-image.png"] = "og-image.png"
+            self.assets["site/apple-touch-icon.png"] = "apple-touch-icon.png"
         for folder, output, suffixes in (
             ("site/fonts", "fonts", {".woff2", ".txt"}),
             ("site/art", "art", {".svg"}),  # landing-page drawings
