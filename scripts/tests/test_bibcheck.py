@@ -549,6 +549,9 @@ class BibCheck(unittest.TestCase):
         self.assertNotIn('nameCount', self.ids(article(names(12)), preamble=acs))
         self.assertNotIn('nameCount', self.ids(article(names(16)), preamble=r'\usepackage[style=chem-acs,maxbibnames=10,minbibnames=10]{biblatex}'))
         self.assertIn('maxbibnames=10', next(f['fix'] for f in self.check(article(names(16)), preamble=acs)['findings'] if f['id'] == 'nameCount'))
+        # citation-style = acs in metadata.tex loads chem-acs with ten names (rpi-thesis.cls).
+        self.assertNotIn('nameCount', self.ids(article(names(16)), metadata='citation-style = acs,'))
+        self.assertNotIn('style', self.ids(article(names(3)), metadata='citation-style = acs,'))
         apa = r'\usepackage[style=apa]{biblatex}'
         self.assertNotIn('nameCount', self.ids(article(names(21)), preamble=apa))
         self.assertIn('nameCount', self.ids(article(names(21)), preamble=r'\usepackage[style=apa,maxbibnames=99]{biblatex}'))

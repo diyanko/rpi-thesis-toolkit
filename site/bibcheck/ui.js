@@ -282,7 +282,7 @@ if (root) {
     heading.tabIndex = -1;
     node('p', plural(report.entries, 'entry', 'entries') + '; style: ' + report.style + '. ' + report.coverage, results);
     consistency();
-    if (report.styleSource === 'default') node('p', 'No preamble.tex or metadata.tex supplied. Using the starter’s numeric style for field advice.', results);
+    if (report.styleSource === 'default') node('p', 'No metadata.tex or preamble.tex supplied, so only general numeric checks ran. The starter’s style is ieee: add metadata.tex for its checks.', results);
     if (report.styleSource === 'metadata') node('p', 'Style from the citation-style setting in metadata.tex.', results);
     if (report.ieee) {
       const p = node('p', 'IEEE checks follow the ', results);
