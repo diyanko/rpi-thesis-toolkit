@@ -57,12 +57,15 @@ class SiteCss(unittest.TestCase):
 
     def test_markdown_copy_for_assistants(self):
         from types import SimpleNamespace
-        site = SimpleNamespace(url="https://example.org/t", pages={
-            "docs/help.md": "guide/help.html", "CHANGELOG.md": "project/changelog.html"})
+        site = SimpleNamespace(url="https://example.org/t", repo="https://github.com/e/t", pages={
+            "docs/help.md": "guide/help.html", "CHANGELOG.md": "project/changelog.html"},
+            assets={"docs/diagrams/a.svg": "diagrams/a.svg"})
         text = ("# Check your PDF\n\n<!-- maintainer note -->\n"
                 '<div class="tool pdf-check" hidden>widget</div>\n'
                 "See [Help](help.md#ask), the [changes](../CHANGELOG.md), "
-                "[OGE](https://graduate.rpi.edu/), and [notes](missing.md).\n")
+                "[OGE](https://graduate.rpi.edu/), and [notes](missing.md).\n"
+                "![A diagram](diagrams/a.svg) and [the class](../rpi-thesis.cls).\n"
+                '<p class="pdf-check-nojs tool-nojs">Needs JavaScript.</p>\n')
         copy = build_site.Site.markdown_copy(site, text, "docs/check-pdf.md", "guide/check-pdf.html")
         self.assertTrue(copy.startswith("<!-- https://example.org/t/guide/check-pdf.html as Markdown."))
         self.assertNotIn("maintainer note", copy)
@@ -71,6 +74,9 @@ class SiteCss(unittest.TestCase):
         self.assertIn("[changes](https://example.org/t/project/changelog.html)", copy)
         self.assertIn("[OGE](https://graduate.rpi.edu/)", copy)
         self.assertIn("[notes](missing.md)", copy)
+        self.assertIn("(https://example.org/t/diagrams/a.svg)", copy)
+        self.assertIn("(https://github.com/e/t/blob/main/rpi-thesis.cls)", copy)
+        self.assertNotIn("Needs JavaScript", copy)
 
     def test_phone_note_goes_under_the_title(self):
         body = build_site.phone_note("<h1>Check your PDF</h1>\n<p>Intro</p>", "This tool works best on a computer.",
