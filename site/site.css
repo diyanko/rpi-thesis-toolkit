@@ -2660,6 +2660,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .bibcheck details.bibcheck-keys { margin: 0.2rem 0 0; padding: 0; background: none; border: 0; }
 .guide-content .bibcheck-keys > summary { min-height: var(--control-h); margin: 0; padding: 0 4px; align-items: center; font-weight: 600; }
 .guide-content .bibcheck-keys[open] > summary { margin: 0; border-bottom: 0; }
+.guide-content .bibcheck-keys > summary::before { margin-top: 0; }   /* centred like its one-line label */
+.bibcheck-changes code { overflow-wrap: anywhere; }   /* a long DOI or field wraps instead of running out of the box */
 .bibcheck-keys p { margin: 0 0 0.4rem; }
 .bibcheck .bibcheck-summary-title { margin: 1rem 0 0.2rem; font-weight: 700; }
 .guide-content .bibcheck .bibcheck-summary { margin-top: 0; }
