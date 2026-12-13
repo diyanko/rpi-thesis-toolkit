@@ -66,14 +66,14 @@ may move to the next page; that is normal.
    recompile. Leave `references.bib` alone: the book is already in it.
 
    ```tex
-   This example cites the sample book~\parencite{lamport1994}.
+   This example cites the sample book~\autocite{lamport1994}.
    ```
 
 2. **You should see** another [1] pointing to Lamport's book, already listed
    under REFERENCES.
 3. Optional: copy the BibTeX entry of a source you use (from Google Scholar,
    a library database, or the publisher), paste it into `references.bib`,
-   and cite it with `\parencite{key}`, where the key is the word after
+   and cite it with `\autocite{key}`, where the key is the word after
    `@article{` or `@book{`. Recompile: a new number and a new entry under
    REFERENCES. With Zotero, export your collection as **BibLaTeX** to
    `references.bib` instead.

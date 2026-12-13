@@ -77,7 +77,7 @@ after slide 22.
 
 1. Run every live step yourself on a fresh Overleaf account: **Open in
    Overleaf** from the website, **Recompile**, the Settings builder, each
-   snippet, and the broken `\parencit`. Steps and button names come from
+   snippet, and the broken `\autocit`. Steps and button names come from
    [Get started](../../docs/get-started.md) and the tool pages; if anything
    on screen differs from the slides, follow the website and note it for the
    [deck update](#keep-the-deck-current).
@@ -207,8 +207,8 @@ quotes are a starting point, not a script.
 - **Do** on slide 25: on Overleaf, click **Logs and output files**, copy the
   first error, paste it into Explain my error, and click **Explain the
   error**.
-- **Exercise** on slide 26 (5 minutes): everyone changes `\parencite` to
-  `\parencit` in `chapters/01-introduction.tex`, recompiles, finds the
+- **Exercise** on slide 26 (5 minutes): everyone changes `\autocite` to
+  `\autocit` in `chapters/01-introduction.tex`, recompiles, finds the
   error, pastes it into Explain my error, then fixes it.
 - **Expected:** "Undefined control sequence" in
   `chapters/01-introduction.tex` on the changed line; after the fix, the
@@ -266,7 +266,7 @@ produce:
 | C. Cite a source | Another [1] for Lamport's book; with a pasted entry, a new number and a new entry under REFERENCES | [Citations](../../docs/citations.md#try-the-sample-citation) |
 | D. One section of a draft | The text with headings, bold, italics, and lists in LaTeX; a list of what the page left to do by hand | [Convert to LaTeX](../../docs/convert-to-latex.md) |
 
-The snippets in B and C, and the broken `\parencit` on slide 26, were
+The snippets in B and C, and the broken `\autocit` on slide 26, were
 compiled with the unchanged starter and give the results above. The section
 number in the section exercise depends on the sections already in chapter 1.
 
@@ -327,7 +327,7 @@ details to get help.
   [Writing basics](../../docs/writing.md) and
   [Citations](../../docs/citations.md); copy any change exactly.
 - **When the starter changes,** recompile the snippets in exercises B and C
-  and the broken `\parencit` (the error must still point at line 13 of
+  and the broken `\autocit` (the error must still point at line 13 of
   `chapters/01-introduction.tex`), and update the expected results.
 - **Drawings and fonts** are linked from `docs/diagrams/`, `site/art/`, and
   `site/fonts/` by relative path, so they update with the website. If one is

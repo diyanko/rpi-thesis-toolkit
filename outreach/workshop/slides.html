@@ -328,7 +328,7 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
     <div class="card">
       <div class="big-num">2</div>
       <h3>Your computer</h3>
-      <p>An editor that compiles when you save. No compile time limit; the files stay with you.</p>
+      <p>One double-click sets up an editor that compiles when you save. No time limit; the files stay with you.</p>
     </div>
     <div class="card">
       <div class="big-num">3</div>
@@ -479,9 +479,9 @@ This is another paragraph.</pre>
     <div>
       <h2>One key, two places</h2>
       <p>Each source has a <strong>key</strong>, like <code>lamport1994</code>.</p>
-      <p>It sits in <span class="file">references.bib</span> and in <code>\parencite{key}</code> in your chapter.</p>
+      <p>It sits in <span class="file">references.bib</span> and in <code>\autocite{key}</code> in your chapter.</p>
     </div>
-    <div class="fig"><img src="../../docs/diagrams/citation-flow.svg" alt="A source's key goes into references.bib and into \parencite in the chapter; compiling prints [1] and the full reference."></div>
+    <div class="fig"><img src="../../docs/diagrams/citation-flow.svg" alt="A source's key goes into references.bib and into \autocite in the chapter; compiling prints [1] and the full reference."></div>
   </div>
 </section>
 
@@ -489,7 +489,7 @@ This is another paragraph.</pre>
   <div class="head"><h2>Try the sample citation <span class="tag live">live</span></h2></div>
   <div class="body">
     <p>In <span class="file">chapters/01-introduction.tex</span>, add a new paragraph:</p>
-<pre class="code big">This example cites the sample book~<span class="c">\parencite</span>{lamport1994}.</pre>
+<pre class="code big">This example cites the sample book~<span class="c">\autocite</span>{lamport1994}.</pre>
     <p style="margin-top:0.7em">Leave <span class="file">references.bib</span> alone: the book is already in it.</p>
     <div class="see bottom"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4 C 4.4 9.4, 5.5 10.6, 6.6 12 C 8.4 8.6, 10.6 5.6, 13.4 3.4" fill="none" stroke="#4a6b42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Recompile:</strong> another [1] pointing to Lamport's book, already listed under REFERENCES.</span></div>
   </div>
@@ -503,7 +503,7 @@ This is another paragraph.</pre>
       <li>Save sources into one thesis collection</li>
       <li>Export the collection as <strong>BibLaTeX</strong> to <span class="file">references.bib</span></li>
       <li>On Overleaf, upload it over the old one</li>
-      <li>Cite with <code>\parencite{your-key}</code> and compile</li>
+      <li>Cite with <code>\autocite{your-key}</code> and compile</li>
     </ol>
     <div>
       <div class="tip" style="margin-bottom:0.5em">The key is the word after <code>@article{</code> or <code>@book{</code> in the entry.</div>
@@ -526,13 +526,13 @@ This is another paragraph.</pre>
   <h2>Read the first error</h2>
   <div class="body">
 <pre class="code err">./<span class="hl">chapters/01-introduction.tex</span>:<span class="hl">13</span>: <span class="hl">Undefined control sequence.</span>
-l.13 example~<span class="hl-red">\parencit</span>
+l.13 example~<span class="hl-red">\autocit</span>
                       {lamport1994}. Replace it with ...</pre>
     <div class="error-notes">
       <b>1</b><span><strong>The file</strong> to open: <span class="file">chapters/01-introduction.tex</span>, not <span class="file">main.tex</span></span>
       <b>2</b><span><strong>The line:</strong> 13</span>
       <b>3</b><span><strong>The message:</strong> LaTeX does not know a command, usually a typo</span>
-      <b>4</b><span><strong>Where it stopped:</strong> the end of the <code>l.13</code> line, <code>\parencit</code></span>
+      <b>4</b><span><strong>Where it stopped:</strong> the end of the <code>l.13</code> line, <code>\autocit</code></span>
     </div>
     <p class="small bottom" style="margin:0.6em 0 0">Several errors? Fix only the first, then compile again. The later ones are often side effects.</p>
   </div>
@@ -556,7 +556,7 @@ l.13 example~<span class="hl-red">\parencit</span>
   <div class="head"><h2>Break it on purpose <span class="tag try">hands-on</span></h2><div class="timer"><svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><g class="dd"><circle class="w-terra" cx="26.5" cy="27.5" r="16.5"/><circle class="k" cx="24" cy="25" r="16.5"/><path d="M24 8.4C33.3 8.2 40.7 15.6 40.6 25C40.5 34.3 33.1 41.6 23.8 41.5C14.6 41.4 7.2 34 7.3 24.7C7.4 15.8 14.4 8.7 23.3 8.5"/><path d="M24.1 15.2C24 18 24.1 22 24 25C26.2 26.3 28.4 27.6 30.6 28.8"/><path d="M20.6 3.6C22.4 3.5 25.4 3.5 27.4 3.7M24 3.8C24 5.1 24 6.4 24 8"/></g></svg>5 min</div></div>
   <div class="body">
     <ol class="steps">
-      <li>In <span class="file">chapters/01-introduction.tex</span>, change <code>\parencite</code> to <code>\parencit</code></li>
+      <li>In <span class="file">chapters/01-introduction.tex</span>, change <code>\autocite</code> to <code>\autocit</code></li>
       <li>Recompile and open <span class="ui">Logs and output files</span></li>
       <li>Find the file, the line, and the message</li>
       <li>Paste it into <strong>Explain my error</strong></li>
