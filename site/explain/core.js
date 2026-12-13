@@ -2,14 +2,15 @@
 // or log, without any page or window code, so scripts/tests/test_explain.py
 // can run it in a headless browser. site/explain/ui.js shows the result.
 //
-//   explain(text, problems, current) -> {error, problem, notes}
+//   explain(text, problems, current) -> {error, problem, notes, fix}
 //       error: the first real error, or null:
-//              {file, line, message, context, block, read, rest, guessed};
+//              {file, line, message, context, block, read, rest, source, guessed};
 //              file, line, context, read and rest may be "". read is the
 //              part of the l.N line TeX had read when it stopped (it ends at
 //              the problem), rest the part it had not read yet. guessed is
 //              true when the message has no file name and the file is the
-//              one the log shows TeX reading at that point.
+//              one the log shows TeX reading at that point. source is the
+//              whole source line when the log shows all of it, else "".
 //       problem: the first known problem it matches, or null.
 //       notes: everything else worth knowing in a whole log, grouped and
 //              counted, in the order of NOTES below:
@@ -18,6 +19,11 @@
 //              thing ("Compile again") have count 0 and no items. items (at
 //              most MAX, widest box first) are {text, file, line, problem};
 //              problem is the KNOWN_PROBLEMS entry with the fix, or null.
+//       fix: the exact line to paste, or null: {kind, file, line, text}.
+//              kind is "replace" (put text in place of line N of file),
+//              "add" (add text to file) or "uncomment" (remove the % in
+//              front of these lines in file). Only for known problems whose
+//              fix follows from the log alone (FIXES below); never a guess.
 //       current is the version the page offers (data-version); a log from
 //       an older class gets one more note.
 //       problems is the page's <script type="application/json"
@@ -122,9 +128,10 @@
   }
 
   function errorAt(lines, pick) {
-    var block = lines.slice(pick, pick + 12), context = "", read = "", rest = "";
+    var block = lines.slice(pick, pick + 12), context = "", read = "", rest = "", source = "";
     for (var k = 0; k < block.length; k++) {
       if (/^l\.\d+/.test(block[k])) {
+        source = sourceLine(block[k], block[k + 1] || "");
         block = block.slice(0, k + 2);  // l.N and the rest of that source line
         context = block.slice(k).join("\n").replace(/\s+$/, "");
         read = block[k].replace(/^l\.\d+ ?/, "");
@@ -144,7 +151,90 @@
       if (at) line = at[1];
     }
     return { file: file, line: line, message: message.trim(), context: context, block: block.join("\n"),
-             read: read.replace(/\s+$/, ""), rest: rest, guessed: false };
+             read: read.replace(/\s+$/, ""), rest: rest, source: source, guessed: false };
+  }
+
+  // The whole source line from TeX's two context lines: "l.N " and what TeX
+  // read, then what it had not read yet, indented by the length of the first
+  // line (so extra indent is spaces in the source). "" when TeX cut the line
+  // ("..."), the indent is lost, or bytes and characters disagree on it.
+  function sourceLine(top, next) {
+    var first = top.replace(/\s+$/, ""), indent = next.match(/^ */)[0].length;
+    var tail = next.slice(indent).replace(/\s+$/, ""), read = first.replace(/^l\.\d+ ?/, "");
+    if (/^\.\.\.|\^\^/.test(read) || /\.\.\.$|\^\^/.test(tail)) return "";
+    if (!tail) return read;
+    var gap = indent - first.length;
+    if (indent < 4 || gap < 0 || gap !== indent - bytes(first)) return "";
+    return read + new Array(gap + 1).join(" ") + tail;
+  }
+
+  // Known problems whose fix is one exact line (or lines) to paste. A line
+  // from the log is changed only in a .tex file and only where the log shows
+  // it whole; otherwise there is no fix and the page shows the advice alone.
+  // The preamble.tex lines are the starter's own (test_explain.py checks).
+  var PREAMBLE = {
+    "undefined-siunitx": ["add", ["\\usepackage{siunitx}"]],
+    "undefined-multirow": ["add", ["\\usepackage{multirow}"]],
+    "undefined-subcaption": ["uncomment", ["\\usepackage[subrefformat=parens]{subcaption}"]],
+    "undefined-algpseudocode": ["uncomment", ["\\usepackage[chapter]{algorithm}", "\\usepackage{algpseudocode}",
+      "\\captionsetup[algorithm]{labelsep=colon,font=bf}", "\\AtBeginEnvironment{algorithm}{\\singlespacing}"]],
+    "undefined-listings": ["uncomment", ["\\usepackage{listings}", "\\lstset{basicstyle=\\small\\ttfamily\\setstretch{1}}",
+      "\\lstset{breaklines=true,showstringspaces=false}", "\\captionsetup[lstlisting]{font+=singlespacing}"]]
+  };
+  // metadata.tex values: the same word in other capitals, or the short forms
+  // the starter's metadata.tex names beside them.
+  var CHOICES = {
+    "unknown-degree": ["degree", /Unknown degree choice "([^"]*)"/, ["masters", "doctoral", "engineering-doctorate"],
+                       { phd: "doctoral", ms: "masters", deng: "engineering-doctorate" }],
+    "unknown-month": ["graduation-month", /Unknown graduation month "([^"]*)"/, ["May", "August", "December"],
+                      { aug: "August", dec: "December" }],
+    "unknown-citation-style": ["citation-style", /Unknown citation style "([^"]*)"/,
+                               ["ieee", "numeric", "apa", "chicago", "acs", "mla", "custom"], {}]
+  };
+  // An unescaped character at the end of what TeX read: an even number of \ before it.
+  function endsWith(read, character) {
+    var found = read.match(/(\\*)(.)$/);
+    return found && found[2] === character && found[1].length % 2 === 0;
+  }
+  var FIXES = {
+    // my_data: the _ TeX stopped at, in a word of two or more letters (x_1 is math).
+    "missing-dollar": function (error) {
+      if (!endsWith(error.read, "_") || !/[A-Za-z0-9]{2}_$/.test(error.read) || !/^[A-Za-z0-9]/.test(error.rest)) return "";
+      return error.read.slice(0, -1) + "\\_" + error.source.slice(error.read.length);
+    },
+    // R&D or Smith & Jones, not a table row or an aligned equation.
+    "alignment-tab": function (error) {
+      if (!endsWith(error.read, "&") || /\$|\\\\|\\\[|\\\(/.test(error.source) || /^[=<>\\]/.test(error.rest)) return "";
+      return error.read.slice(0, -1) + "\\&" + error.source.slice(error.read.length);
+    },
+    // natbib to biblatex, every \citep and \citet in the line.
+    "undefined-natbib": function (error) {
+      if (/\\cite(?:alp|alt|[pt]\*)/.test(error.source)) return "";
+      return error.source.replace(/\\citep(?![A-Za-z])/g, "\\autocite").replace(/\\citet(?![A-Za-z])/g, "\\textcite");
+    },
+    // A \\ at the end of what TeX read, with nothing after it on the line.
+    "no-line-to-end": function (error) {
+      if (!/(^|[^\\])(\\\\)+$/.test(error.read) || error.rest) return "";
+      var line = error.source.replace(/\\\\\s*$/, "").replace(/\s+$/, "");
+      return /\S/.test(line) ? line : "";
+    }
+  };
+
+  function fixFor(error, problem) {
+    if (!problem) return null;
+    var id = problem.id;
+    if (PREAMBLE[id]) return { kind: PREAMBLE[id][0], file: "preamble.tex", line: "", text: PREAMBLE[id][1].join("\n") };
+    if (id === "class-option") return { kind: "replace", file: "main.tex", line: "", text: "\\documentclass{rpi-thesis}" };
+    if (CHOICES[id] && error) {
+      var choice = CHOICES[id], found = error.message.match(choice[1]);
+      if (!found) return null;
+      var word = found[1].replace(/[\s.]/g, "").toLowerCase(), pick = choice[3][word] || "";
+      choice[2].forEach(function (value) { if (value.toLowerCase() === word) pick = value; });
+      return pick ? { kind: "replace", file: "metadata.tex", line: "", text: choice[0] + " = " + pick + "," } : null;
+    }
+    if (!FIXES[id] || !error || !error.source || !/\.tex$/.test(error.file)) return null;
+    var text = FIXES[id](error);
+    return text && text !== error.source ? { kind: "replace", file: error.file, line: error.line, text: text } : null;
   }
 
   // Everything after the first error, grouped by NOTES kind.
@@ -259,7 +349,7 @@
       if (!error.file && reading[error.index]) { error.file = reading[error.index]; error.guessed = true; }
       delete error.index;
     }
-    return { error: error, problem: problem, notes: notes };
+    return { error: error, problem: problem, notes: notes, fix: fixFor(error, problem) };
   }
 
   root.ExplainCore = { explain: explain, unwrap: unwrap, NOTES: NOTES };

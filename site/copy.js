@@ -3,6 +3,7 @@
 // Where the clipboard is not available (some offline file:// pages), the
 // button selects the code instead, ready for Ctrl+C or Cmd+C.
 // The link after each section heading also copies the section's address.
+// Pages that make code blocks later call window.CopyCode(code) for each.
 (function () {
   "use strict";
   var live = document.createElement("p");   // read out by screen readers
@@ -22,8 +23,6 @@
     });
   });
 
-  var blocks = document.querySelectorAll("pre > code");
-  if (!blocks.length) return;
 
   function show(button, label, message) {
     button.textContent = label;
@@ -33,7 +32,8 @@
     button.timer = setTimeout(function () { button.textContent = "Copy"; button.dataset.icon = "copy"; live.textContent = ""; }, 1500);
   }
 
-  Array.prototype.forEach.call(blocks, function (code) {
+  // window.CopyCode(code) adds the button to a block made later (Explain my error).
+  function attach(code) {
     var pre = code.parentNode, box = document.createElement("div"), button = document.createElement("button");
     var toolbar = document.createElement("div"), label = document.createElement("span");
     var labels = { tex: "LaTeX", latex: "LaTeX", sh: "Terminal command", bibtex: "BibTeX", prompt: "Example prompt", text: "Text" };
@@ -67,5 +67,7 @@
         select();
       }
     });
-  });
+  }
+  window.CopyCode = attach;
+  Array.prototype.forEach.call(document.querySelectorAll("pre > code"), attach);
 })();

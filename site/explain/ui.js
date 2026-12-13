@@ -143,6 +143,20 @@
     return box;
   }
 
+  // The exact line to paste (core.js fixFor), with a Copy button (copy.js).
+  function fixBlock(fix) {
+    var file = el("code", fix.file);
+    var lead = fix.kind === "add" ? ["Add this line to ", file, ", under Your packages:"]
+      : fix.kind === "uncomment" ? ["In ", file, ", remove the % in front of " +
+          (fix.text.indexOf("\n") < 0 ? "this line" : "these lines") + " under Optional extras:"]
+      : fix.line ? ["Replace " + lines(fix.line) + " of ", file, " with:"]
+      : ["In ", file, ", change the ", el("code", fix.text.match(/^\\?[\w-]+/)[0]), " line to:"];
+    result.appendChild(para(lead));
+    var pre = result.appendChild(el("pre", null, { "class": "tex" }));
+    var code = pre.appendChild(el("code", fix.text));
+    if (window.CopyCode) window.CopyCode(code);
+  }
+
   function show(found) {
     result.textContent = "";
     var error = found.error, problem = found.problem, notes = found.notes || [];
@@ -178,6 +192,7 @@
       result.appendChild(el("p", problem.means));
       result.appendChild(el("h3", "What to try"));
       result.appendChild(el("p", problem.fix));
+      if (found.fix) fixBlock(found.fix);
       // The l. line ends where TeX stopped: its last command is the unknown one.
       var stop = problem.id === "undefined-command" && error && error.read.match(/\\[A-Za-z@]+\*?/g);
       if (stop) result.appendChild(para(["Here that is probably ", el("code", stop[stop.length - 1]), "."]));
