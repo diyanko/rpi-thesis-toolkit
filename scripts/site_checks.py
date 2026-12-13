@@ -10,7 +10,7 @@ from html import unescape
 from html.parser import HTMLParser
 import json
 import re
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
@@ -272,6 +272,25 @@ PAGE_BUDGET = 350 * 1024
 EAGER = re.compile(r'<script\b[^>]*\bsrc="([^"]+)"|<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"')
 
 
+ISSUE_LINK = re.compile(r'href="https://github\.com/[^/"]+/[^/"]+/issues/new\?([^"]+)"')
+
+
+def issue_link_problems(html, forms=ROOT / ".github/ISSUE_TEMPLATE"):
+    """A link that opens an issue form must name a form that exists and only its
+    fields (their ids), or GitHub silently shows a blank form or drops the answer."""
+    problems = []
+    for match in ISSUE_LINK.finditer(html):
+        query = parse_qs(unescape(match[1]))
+        template = query.pop("template", [""])[0]
+        form = forms / template
+        if not template or not form.is_file():
+            problems.append(f"an issue link names no form in .github/ISSUE_TEMPLATE: {template or '(none)'}")
+            continue
+        ids = set(re.findall(r"(?m)^\s+id: (\S+)", form.read_text(encoding="utf-8"))) | {"title", "labels"}
+        problems += [f"an issue link fills {name}, which {template} does not have" for name in query if name not in ids]
+    return problems
+
+
 def page_weight(page):
     """Bytes a browser fetches before the page is usable (see PAGE_BUDGET)."""
     html = page.read_text(encoding="utf-8")
@@ -306,7 +325,9 @@ def validate(destination, beside=(), search=()):
 
     pages = sorted(root.rglob("*.html"))
     for page in pages:   # feedback links open the form with its first answer chosen (FORM_PREFILL)
-        for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', page.read_text(encoding="utf-8")):
+        html = page.read_text(encoding="utf-8")
+        errors += [f"{page.relative_to(root).as_posix()}: {problem}" for problem in issue_link_problems(html)]
+        for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', html):
             if link.startswith("https://docs.google.com/forms/") and "usp=pp_url" not in link:
                 errors.append(f"{page.relative_to(root).as_posix()}: the feedback link does not choose the form's first "
                               "answer; give the full .../viewform address in docs/troubleshooting.md")

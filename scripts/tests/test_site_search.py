@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Indexing regressions: inspect built HTML and discovery files. Stdlib only."""
 from pathlib import Path
+from html import escape
 import re
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, page_weight, validate, validate_search
-from build_site import FORM_PREFILL, MONO_RULE, Site, css_without_comments, keep_short_code, prefilled, share_button, write_llms
+from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, validate, validate_search
+from build_site import FORM_PREFILL, MONO_RULE, issue_link, Site, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
 
 
@@ -275,6 +276,15 @@ class ServedFiles(unittest.TestCase):
             self.assertIn("first answer", " ".join(validate(Path(folder))[0]))
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + prefilled(form, "feedback") + '">Send a note</a></p>')
             self.assertNotIn("first answer", " ".join(validate(Path(folder))[0]))
+
+    def test_issue_links_open_a_form_and_fill_only_its_fields(self):
+        repo = "https://github.com/o/r"
+        good = issue_link(repo, "suggestion.yml", "Suggestion: Writing", page="https://x/docs/writing.html")
+        self.assertEqual(issue_link_problems(f'<a href="{escape(good, quote=True)}">'), [])
+        missing = issue_link(repo, "nope.yml", "x")
+        self.assertIn("names no form", " ".join(issue_link_problems(f'<a href="{missing}">')))
+        unknown = issue_link(repo, "suggestion.yml", "x", chapter="2")
+        self.assertIn("does not have", " ".join(issue_link_problems(f'<a href="{unknown}">')))
 
 
 class ShareSite(unittest.TestCase):
