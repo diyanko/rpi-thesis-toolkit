@@ -487,3 +487,35 @@ strong { font-weight: 700; }
 .fb-tail .tk { fill: var(--card); }
 .fb-tail .ts { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .handout .back .fb + .fine { margin-top: 10pt; }
+
+/* ---------- 13. System card: US letter, single-sided ---------------------
+   What the toolkit contains, does, and does not do, in boxes on a grid. */
+.sc .page { padding: 0.45in 0.5in 0.4in; }
+.sc-title { display: flex; align-items: baseline; gap: 12pt; margin-top: 8pt; flex-wrap: wrap; }
+.sc h1 { font-size: 30pt; }
+.sc-title .hand { font-size: 13pt; }
+.sc .lead { margin-top: 6pt; font-size: 11pt; line-height: 1.38; }
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt 14pt; margin-top: 12pt; }
+.sc-wide { grid-column: 1 / -1; }
+.sc-box { padding: 7pt 10pt 7pt 11pt; }
+.sc-box h2 { font-size: 12.5pt; margin-bottom: 4pt; }
+.sc-box h2 .hand { font-size: 10pt; font-weight: 400; margin-left: 6pt; }
+.sc-plain { border-top: 1.2pt dashed var(--line-strong); padding: 6pt 2pt 0; }
+.sc-list { display: grid; gap: 2.5pt; }
+.sc-list li { display: flex; gap: 6pt; align-items: flex-start; }
+.sc-list p { font-size: 9.2pt; line-height: 1.34; }
+.sc .ck { flex: none; width: 9pt; height: 8pt; margin-top: 3pt; overflow: visible; }
+.sc .ck path { fill: none; stroke: var(--sage); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sc .ck.no path { stroke: var(--terra); }
+.sc-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10pt; }
+.sc-tools li { border-left: 1pt dashed var(--line-strong); padding-left: 8pt; }
+.sc-tools li:first-child { border-left: 0; padding-left: 0; }
+.sc-tools strong { display: block; font-size: 9.5pt; line-height: 1.2; margin-bottom: 2pt; }
+.sc-tools p { font-size: 8.8pt; line-height: 1.32; color: var(--ink-soft); }
+.sc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin-top: 10pt; padding: 7pt 11pt; background: var(--butter-wash); border-radius: var(--sketch); }
+.sc-facts p { font-size: 9.2pt; line-height: 1.32; }
+.sc .pv-foot { padding-top: 8pt; }
+.sc .qr-pair.rule { padding-top: 8pt; }
+.sc .qr-card h3 { font-size: 14pt; }
+.sc .qr-card p { font-size: 9.5pt; }
+.sc .disclaimer { margin-top: 6pt; font-size: 8.8pt; }
