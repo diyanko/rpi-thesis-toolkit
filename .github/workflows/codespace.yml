@@ -1,0 +1,48 @@
+name: Codespaces test
+
+# Start the starter's Codespaces setup (starter/.devcontainer) the way GitHub
+# Codespaces does, with the Dev Containers CLI, and compile the unchanged
+# starter inside it the way LaTeX Workshop does. Runs on pull requests that
+# change the container setup or this workflow, once a month (the image is
+# texlive/texlive:latest, which moves), and on demand. Not a required check.
+
+on:
+  pull_request:
+    paths:
+      - starter/.devcontainer/**
+      - .github/workflows/codespace.yml
+  schedule:
+    - cron: '29 9 5 * *'  # 09:29 UTC on the 5th of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  codespace:
+    name: Dev container + compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Make a starter folder, as the ZIP lays it out
+        run: |
+          mkdir -p "$RUNNER_TEMP/thesis"
+          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib latexmkrc .vscode chapters frontmatter appendices figures assets "$RUNNER_TEMP/thesis/"
+          cp -R starter/.devcontainer "$RUNNER_TEMP/thesis/"
+
+      - name: Start the container
+        run: npx --yes @devcontainers/cli@0 up --workspace-folder "$RUNNER_TEMP/thesis"
+
+      - name: Compile the way the editor does
+        run: |
+          npx --yes @devcontainers/cli@0 exec --workspace-folder "$RUNNER_TEMP/thesis" \
+            latexmk -pdf -no-shell-escape -synctex=1 -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build main.tex
+          test -s "$RUNNER_TEMP/thesis/build/main.pdf"
