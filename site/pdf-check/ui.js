@@ -33,6 +33,8 @@
   var button = root.querySelector(".tool-file-button");
   var names = root.querySelector("[data-file-names]");
   var current = root.getAttribute("data-version") || "";
+  // Versions whose change notes say they may change the PDF (build_site.py).
+  var changes = root.hasAttribute("data-pdf-changes") ? root.getAttribute("data-pdf-changes").split(" ").filter(Boolean) : null;
   // "Show an example": the sample thesis the website build compiled (previews.py), if any.
   var sample = root.getAttribute("data-sample") || "";
   var example = root.querySelector(".pdf-check-example");
@@ -808,7 +810,7 @@
       }, myJob);
     }).then(function (data) {
       latest();
-      var found = tools.checks.analyse(data, { current: current, rules: oge });
+      var found = tools.checks.analyse(data, { current: current, changes: changes, rules: oge });
       say("Checked " + name + ".", "done");
       checked = { file: file, size: data.fileSize };
       showResults(found, name);

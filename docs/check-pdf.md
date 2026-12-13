@@ -108,7 +108,7 @@ thesis.
 | Fonts | Information: every font is embedded in the PDF, so it looks the same on any computer. | none |
 | Blank pages | Information: pages with no text and nothing drawn on them. | none |
 | File size | Information: the size of the file. The requirements map lists no size limit. | none |
-| Toolkit version | Information: if the PDF was made with this toolkit, which version made it, so you can [update the formatting](update-your-thesis.md) before you submit. | none |
+| Toolkit version | Information: if the PDF was made with this toolkit, which version made it and, if it is older, which newer versions change how the PDF can look, so you can [update the formatting](update-your-thesis.md) before you submit. | none |
 
 </details>
 

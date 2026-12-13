@@ -280,6 +280,20 @@ def whats_new():
             "highlight": escape(plain[0].upper() + plain[1:])}
 
 
+def pdf_changing_versions():
+    """The versions whose **Changes your PDF?** answer in CHANGELOG.md is not
+    "No" (or "Not applicable"), newest first, for Check your PDF."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    found = []
+    for number, body in re.findall(r"(?ms)^## (\d+\.\d+\.\d+)\b[^\n]*\n(.*?)(?=^## |\Z)", text):
+        answer = re.search(r"\*\*Changes your PDF\?\*\*\s*(\S+(?:\s+\S+)?)", body)
+        if not answer:
+            raise SystemExit(f"CHANGELOG.md: version {number} has no **Changes your PDF?** line.")
+        if not re.match(r"(No\b|Not applicable)", answer[1]):
+            found.append(number)
+    return found
+
+
 def last_updated(source):
     """A <time> for the last commit that changed `source`; '' without Git history."""
     day = last_commit(source)
@@ -1363,9 +1377,10 @@ class Site:
                 body = body.replace("<p data-sample-pdf>", "<p>")
             else:
                 body = re.sub(r"<p data-sample-pdf>.*?</p>\s*", "", body, flags=re.S)
-            # The PDF checker compares a PDF's class version with the release the website links.
-            body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}"'
+            # Check your PDF and Explain my error compare a class version with the release the website links.
+            body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}" data-pdf-changes="{" ".join(pdf_changing_versions())}"'
                                 + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
+            body = body.replace('data-explain hidden', f'data-explain data-version="{RELEASE_VERSION}" hidden', 1)
             # Keyboard users must also be able to pan long code lines without
             # JavaScript, including Safari's non-focusable scroll containers.
             body = re.sub(r"<pre\b", '<pre tabindex="0"', body)

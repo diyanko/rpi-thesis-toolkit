@@ -530,6 +530,18 @@ class Measurements(unittest.TestCase):
         self.assertIn("newer than", found["summary"])
         self.assertNotIn("the newest version", found["summary"])
 
+    def test_older_version_names_the_versions_that_change_the_pdf(self):
+        made = document([], creator="LaTeX with rpi-thesis 2026/01/01 v0.5.0")
+        def summary(changes):
+            found = self.evaluate(f"PdfCheckCore.analyse({json.dumps(made)}, "
+                                  f"{{current: '0.7.0', changes: {json.dumps(changes)}, rules: {check_pdfs.RULES}}})")
+            return {f["id"]: f for f in found}["version"]["summary"]
+        self.assertIn("v0.6.0 changes how the PDF can look", summary(["0.8.0", "0.6.0", "0.3.0"]))
+        self.assertIn("2 of the versions since yours change how the PDF can look (v0.7.0, v0.6.0)",
+                      summary(["0.7.0", "0.6.0", "0.3.0"]))
+        self.assertIn("none of the versions since yours changes the PDF", summary(["0.3.0"]))
+        self.assertIn("Read its change notes", self.analyse(made)["version"]["summary"])
+
     def test_unread_fonts_and_drawing_are_unknown(self):
         page = {"width": 612, "height": 792, "items": [], "fonts": None, "drawn": None}
         found = self.analyse({"fileSize": 10, "pages": [page], "info": {}, "outline": None})
@@ -823,6 +835,19 @@ class Upload(unittest.TestCase):
         self.run_js("choose(0, 'starter.pdf').then(() => settle(() => heading() === 'Results for starter.pdf', 'results'))")
         self.assertFalse(self.run_js("Boolean(document.querySelector('.pdf-check-viewer'))"))
         self.released()
+
+
+class ChangingVersions(unittest.TestCase):
+    """build_site.py lists the versions whose change notes say the PDF changes."""
+
+    def test_reads_the_changes_your_pdf_answer(self):
+        import build_site
+        found = build_site.pdf_changing_versions()
+        self.assertIn("0.12.1", found)  # "Yes, only with citation-style ..."
+        self.assertIn("0.7.0", found)   # "Only if you compile with LuaLaTeX ..."
+        self.assertNotIn("0.12.11", found)  # "No."
+        self.assertNotIn("0.2.0", found)    # "No visible change."
+        self.assertNotIn("0.1.0", found)    # "Not applicable"
 
 
 if __name__ == "__main__":

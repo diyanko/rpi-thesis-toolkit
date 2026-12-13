@@ -20,7 +20,8 @@ description: Get the newest formatting for a thesis or dissertation by replacing
 ## Before you update
 
 1. **Find your version.** Drop your PDF into [Check your PDF](check-pdf.md):
-   it names the version that made it and says whether a newer one exists.
+   it names the version that made it, says whether a newer one exists, and
+   names the newer versions that change how the PDF can look.
    The `\ProvidesClass` line near the top of `rpi-thesis.cls` shows it too.
 2. **Read the [changelog](../CHANGELOG.md)** entries newer than yours,
    starting with **Changes your PDF?** Note any other edit they ask for.

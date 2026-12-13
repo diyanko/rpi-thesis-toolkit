@@ -228,7 +228,7 @@
     clearTimeout(pending);
     pending = setTimeout(function () {
       pending = 0;
-      show(window.ExplainCore.explain(text, problems));
+      show(window.ExplainCore.explain(text, problems, root.getAttribute("data-version") || ""));
     }, 30);
   }
 
