@@ -166,6 +166,8 @@ class PageLinks(HTMLParser):
         self.level = 0   # the last heading level seen; each heading goes at most one deeper
         self.in_dialog = False
         self.hidden_tools = self.nojs_notes = 0   # a tool hidden until its script runs needs a no-JS note
+        self.doubled = []   # tags that repeat an attribute: browsers keep only the first
+        self.viewers = self.viewer_script = False   # a picture viewer needs viewer.js
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_endtag(self, tag):
@@ -174,6 +176,12 @@ class PageLinks(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
+        if len(attributes) < len(attrs):
+            self.doubled.append(tag)
+        if tag == "dialog" and "viewer" in attributes.get("class", "").split():
+            self.viewers = True
+        if tag == "script" and attributes.get("src", "").endswith("viewer.js"):
+            self.viewer_script = True
         if re.fullmatch(r"h[1-6]", tag):
             level = int(tag[1])
             if level > self.level + 1:
@@ -273,6 +281,10 @@ def validate(destination, beside=(), search=()):
         if parse(page).hidden_tools > parse(page).nojs_notes:
             errors.append(f"{name}: a tool is hidden until its script runs but has no "
                           '<p class="tool-nojs"> note saying what to do without JavaScript')
+        for tag in parse(page).doubled[:3]:
+            errors.append(f"{name}: a <{tag}> repeats an attribute; browsers ignore the second")
+        if parse(page).viewers and not parse(page).viewer_script:
+            errors.append(f"{name}: a picture viewer without viewer.js; it would never open")
         for duplicate in sorted(parse(page).duplicates):
             errors.append(f"{name}: the id {duplicate!r} is used more than once")
         for link in parse(page).links:
@@ -347,6 +359,8 @@ def validate(destination, beside=(), search=()):
             )
         if suffix == ".svg" and re.search(r"<image\b|data:image", path.read_text(encoding="utf-8")):
             errors.append(f"{relative}: embedded picture in a diagram; draw it with vector shapes")
+        if suffix == ".svg" and top in {"diagrams", "themes"} and re.search(r"\.bg \{ fill: (?!none)", path.read_text(encoding="utf-8")):
+            errors.append(f"{relative}: a diagram paints its own background; use .bg {{ fill: none; }} so the page or box shows through")
     return errors, warnings, len(pages)
 
 

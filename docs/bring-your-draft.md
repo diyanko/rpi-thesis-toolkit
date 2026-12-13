@@ -184,8 +184,9 @@ Text, equations, figures, labels, and `\cite` keys usually carry over.
    [chapter attribution](writing.md#chapters-based-on-published-papers) and
    any [permission statements](writing.md#reproduced-figures-and-permissions).
 
-Paper used `\citep` or `\citet`? Add `natbib=true` to the biblatex options in
-`preamble.tex`. Two papers reuse a label such as `fig:results`? Prefix each
+Paper used `\citep` or `\citet`? Change them to `\autocite` and `\textcite`,
+or load biblatex yourself with `natbib=true`
+([another style](citations.md#change-the-citation-style)). Two papers reuse a label such as `fig:results`? Prefix each
 chapter's labels (`ch3:fig:results`).
 
 ## From RPI's official LaTeX template

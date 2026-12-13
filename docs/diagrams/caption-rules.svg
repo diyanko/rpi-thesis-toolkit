@@ -2,11 +2,11 @@
   <title id="t">Where captions and equation numbers go</title>
   <desc id="d">A sketch of one thesis page showing the formatting rules OGE checks most often, as the class prints them. 1: a table's caption goes above the table, in bold, with a colon after the number: Table 2.1: Values for three groups. 2: a figure's caption goes below the figure in the same style: Figure 2.1: A sample image. 3: a displayed equation, y = mx + b, has its number (2.1) in parentheses on the same line, at the right margin. 4: an equation that runs over two lines has one number, (2.2), centered vertically beside the lines. 5: the list of figures entry, 2.1 A sample image, repeats the full caption word for word, so do not write a short caption with \caption[short]{...}.</desc>
   <style>
-    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; }
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --sage-w: #e4ecd2; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; }
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --sage-w: #273b27; --blue-w: #1d2c43; }
     }
-    .bg { fill: var(--bg); }
+    .bg { fill: none; }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }

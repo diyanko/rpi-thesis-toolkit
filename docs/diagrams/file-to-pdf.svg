@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 606" width="720" height="606" role="img" aria-labelledby="t d">
   <title id="t">Which file changes which part of the PDF</title>
-  <desc id="d">Which project file changes which part of the PDF. Five files on the left each point to a part of main.pdf on the right. metadata.tex sets the title page: your title, name, and degree. main.tex sets the order of the chapters, as the contents show. The files in chapters/ hold your words. references.bib and preamble.tex set the reference list and the citation style. rpi-thesis.cls sets the formatting of every page, drawn as a dashed frame around the whole PDF; it is normally never edited.</desc>
+  <desc id="d">Which project file changes which part of the PDF. Five files on the left each point to a part of main.pdf on the right. metadata.tex sets the title page: your title, name, and degree. main.tex sets the order of the chapters, as the contents show. The files in chapters/ hold your words. references.bib holds your sources for the reference list; the citation style is a setting in metadata.tex. rpi-thesis.cls sets the formatting of every page, drawn as a dashed frame around the whole PDF; it is normally never edited.</desc>
   <style>
-    svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; }
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; }
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --plum: #e0b6dc; --blue: #a2c8fb; --terra-w: #3b2418; --sage-w: #273b27; --plum-w: #34233a; --blue-w: #1d2c43; }
     }
-    .bg { fill: var(--bg); }
+    .bg { fill: none; }
     .card { fill: var(--card); }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .thin { stroke-width: 1.6; }
@@ -105,9 +105,9 @@
   <path class="w-plum" transform="translate(5 5)" d="M24 380H340v90H24z"/>
   <path class="card" d="M24 380H340v90H24z"/>
   <path class="ln" d="M22.9 380.7c5.9 0 11.8-.1 17.7-.1s11.8-.2 17.6-.2 11.8-.1 17.7 0 11.8.1 17.7.1 11.8.2 17.6.2 11.8.1 17.7 0 11.8-.3 17.7-.4 11.8-.2 17.6-.2 11.8 0 17.7-.1 11.8-.2 17.7-.3 11.7-.5 17.6-.6 11.8 0 17.7.1 11.8.5 17.7.6 11.7.1 17.6 0 11.8-.3 17.7-.3 11.8 0 17.7.1 11.7.3 17.6.4 11.8.1 17.7.1m-1.1-.9c.1 7.6.3 15.3.4 22.9s.5 15.2.5 22.8-.4 15.3-.5 22.9-.1 15.2-.1 22.8m1-.7c-5.9 0-11.8 0-17.7.1s-11.8.1-17.7.1-11.7-.3-17.6-.4-11.8-.4-17.7-.4-11.8-.1-17.7 0-11.8.3-17.7.4-11.8.4-17.6.5-11.8-.2-17.7-.3-11.8-.3-17.7-.3-11.8.2-17.7.3-11.8.2-17.7.2-11.8 0-17.7 0-11.7 0-17.6.1-11.8 0-17.7.1-11.8.2-17.7.2-11.8.1-17.7.1-11.8 0-17.7 0-11.8-.1-17.7-.2m1.3.6c.1-10.2.5-20.4.5-30.5s-.5-20.4-.6-30.5 0-20.3-.1-30.5"/>
-  <text class="m" x="40" y="408" style="font-size:15px">references.bib + preamble.tex</text>
-  <text x="40" y="434" style="font-size:16px" font-weight="700">set the citation style</text>
-  <text x="40" y="456" style="font-size:16px" font-weight="700">and the reference list</text>
+  <text class="m" x="40" y="408" style="font-size:15px">references.bib</text>
+  <text x="40" y="434" style="font-size:16px" font-weight="700">holds your sources</text>
+  <text x="40" y="456" style="font-size:16px" font-weight="700">for the reference list</text>
   <path class="card" d="M452 450h84V558H452z"/>
   <path class="ln thin" d="M451.3 450c9.5-.1 19-.2 28.5-.2s18.9.2 28.4.2 19 0 28.5 0m-1.2-1.2c0 9.2.2 18.4.3 27.6s.5 18.4.6 27.6 0 18.4-.1 27.6-.4 18.5-.5 27.7m1.5-1.2c-7.1 0-14.3 0-21.4-.1s-14.3-.2-21.5-.2-14.3.3-21.5.4-14.3.1-21.5 0m.5 1.4c.1-6.2.2-12.4.1-18.6s-.2-12.3-.2-18.5 0-12.3.1-18.5.5-12.3.6-18.5.1-12.3 0-18.5-.4-12.3-.6-18.5"/>
   <text x="462.0" y="472.0" style="font-size:9.0px" font-weight="700">References</text>

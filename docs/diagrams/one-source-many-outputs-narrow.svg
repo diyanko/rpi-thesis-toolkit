@@ -2,11 +2,11 @@
   <title id="t">One source, many destinations</title>
   <desc id="d">One source, many destinations. Your content files (chapters, figures, and references.bib) sit in the middle. Arrows lead outward to: the thesis PDF, through rpi-thesis.cls; a journal or conference paper, through the venue's class such as IEEEtran or acmart; slides, through Beamer; a Word copy for reviewers, through Pandoc; and a web page. A caption reads "a world of possibilities, not a to-do list".</desc>
   <style>
-    svg { --bg: #faf5ea; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --red: #c8102e; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; }
+    svg { --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --red: #c8102e; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {
-      svg { --bg: #181614; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --red: #ff8d98; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; }
+      svg { --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --red: #ff8d98; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; }
     }
-    .bg { fill: var(--bg); }
+    .bg { fill: none; }
     .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .dash { stroke-dasharray: 7 7; }
     .terra { stroke: var(--terra); }
