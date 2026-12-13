@@ -1337,23 +1337,51 @@ class Site:
                     links.append(f'<a href="{self.repo}/compare/v{versions[later]}...v{version}">Code changes</a>')
                 else:
                     links.append(f'<a href="{self.repo}/tree/v{version}">Code</a>')
-            return (f'<h3 id="v{version.replace(".", "-")}">{version}</h3><p class="release-meta">'
-                    + '<span class="sep" aria-hidden="true">·</span>'.join(links) + '</p>')
+            return (f'<div class="release-head"><h3 id="v{version.replace(".", "-")}">{version}</h3><p class="release-meta">'
+                    + '<span class="sep" aria-hidden="true">·</span>'.join(links) + '</p></div>')
         body = re.sub(r'<h3 id="[^"]*">(\d+\.\d+\.\d+), ([^<]*)</h3>', meta, body)
-        # Groups by the middle number ("## 0.12 (beta)"): a summary, then its
-        # versions. Only the newest version stays open; the rest fold away.
-        parts = re.split(r'(?=<h2 id="[^"]*">\d+\.\d+ \(beta\)</h2>)', body)
-        for i, part in enumerate(parts[1:], start=1):
-            group = re.match(r'<h2 id="[^"]*">(\d+\.\d+) \(beta\)</h2>', part)
-            first = part.find("<h3 ", part.find("<h3 ") + 1) if i == 1 else part.find("<h3 ")
-            if not group or first < 0:
+        # One short list: each version shows up to three quick bullets, each
+        # clamped to two lines (site.css); "All N changes" or "Read in full"
+        # opens the whole list in place of the preview.
+        def top_items(html):
+            """The top-level <li> elements of one <ul>...</ul> string."""
+            items, depth, begin = [], 0, None
+            for tag in re.finditer(r"</?(ul|li)\b[^>]*>", html):
+                closing, name = tag[0].startswith("</"), tag[1]
+                if name == "ul":
+                    depth += -1 if closing else 1
+                elif depth == 1 and not closing:
+                    begin = tag.start()
+                elif depth == 1 and closing:
+                    items.append(html[begin:tag.end()])
+            return items
+        chunks = re.split(r"(?=<h[23] )", body)
+        for i, chunk in enumerate(chunks):
+            if not chunk.lstrip().startswith('<div class="release-head">') and not chunk.startswith("<h3 "):
                 continue
-            count = part[first:].count("<h3 ")
-            label = (f"Earlier in {group[1]}: {count} more version{'s' if count > 1 else ''}" if i == 1
-                     else f"The {count} versions in {group[1]}" if count > 1 else f"Version {group[1]}.0 in detail")
-            parts[i] = (part[:first] + f'<details class="release-group"><summary>{label}</summary>'
-                        + part[first:] + "</details>")
-        body = "".join(parts)
+            # The version's last top-level list is its changes (a "Yes" answer
+            # may list the affected cases first; those stay in full).
+            depth, first, stop = 0, -1, None
+            for tag in re.finditer(r"</?ul\b[^>]*>", chunk):
+                if not tag[0].startswith("</"):
+                    if depth == 0:
+                        start_at = tag.start()
+                    depth += 1
+                else:
+                    depth -= 1
+                    if depth == 0:
+                        first, stop = start_at, tag.end()
+            if first < 0:
+                continue
+            items = top_items(chunk[first:stop])
+            html = '<ul class="release-list release-preview">' + "".join(items[:3]) + "</ul>"
+            long = any(len(re.sub(r"<[^>]+>", "", item)) > 170 for item in items[:3])
+            if len(items) > 3 or long:
+                label = f"All {len(items)} changes" if len(items) > 3 else "Read in full"
+                html += (f'<details class="release-more"><summary>{label}</summary>'
+                         '<ul class="release-list">' + "".join(items) + "</ul></details>")
+            chunks[i] = chunk[:first] + html + chunk[stop:]
+        body = "".join(chunks)
         body = re.sub(r'<h2 id="[^"]*">(\d+)\.(\d+) \(beta\)</h2>',
                       r'<h2 id="v\1-\2">\1.\2 <span class="tag">beta</span></h2>', body)
         def answer(match):
@@ -1368,6 +1396,8 @@ class Site:
             else:   # "Only if ...": some theses
                 kind, word, rest = "some", "Some", text
             rest = rest[:1].upper() + rest[1:]
+            if kind == "no":   # most versions: one quiet line, so the ones that do change it stand out
+                return '<p class="release-pdf-no">Changes your PDF? <strong>No</strong></p>'
             return (f'<div class="release-pdf release-pdf-{kind}"><p class="release-pdf-word" aria-hidden="true">{word}</p>'
                     f'<div><p class="release-pdf-q">Changes your PDF?<span class="visually-hidden"> {word}.</span></p>'
                     f'<p>{rest}</p></div></div>')
