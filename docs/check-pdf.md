@@ -19,6 +19,13 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 
 <p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The checker needs JavaScript, which is off or not available in this browser. Everything it looks at is listed below; check those points by eye, then use the <a href="submission.md#final-pdf-checklist">final PDF checklist</a>.</p>
 
+## Writing in Word?
+
+![Writing in Word: draft.docx is saved as a PDF, and Check your PDF measures that PDF against the manual. The example result ticks page numbers, headings, and line spacing, and marks a margin on page 12 to look at.](diagrams/word-to-checked.svg)
+
+*In words:* keep writing in Word, save a copy as a PDF, and choose that PDF
+above. Fix what the page points out in Word, then check again.
+
 ## Check by eye
 
 <div class="pdf-check-eye" data-pdf-check-eye>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 764 256" width="764" height="256" role="img" aria-labelledby="t d">
+  <title id="t">Writing in Word? The check still works</title>
+  <desc id="d">A Word draft, draft.docx, is saved as a PDF; the PDF goes through Check your PDF, which lists what looks right (page numbers, headings, line spacing) and what to look at (a margin on page 12).</desc>
+  <style>
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --red: #c8102e; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; --terra-w: #f6dfcd; }
+    @media (prefers-color-scheme: dark) {
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --blue: #a2c8fb; --red: #ff8d98; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; --terra-w: #3b2418; }
+    }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .terra { stroke: var(--terra); }
+    .sage { stroke: var(--sage); }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    .w-butter { fill: var(--butter-w); }
+    .w-terra { fill: var(--terra-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+    .m { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-variant-ligatures: none; font-size: 15px; }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; font-size: 19px; fill: var(--terra); }
+    .hs { fill: var(--sage); }
+    .mid { text-anchor: middle; }
+  </style>
+  <rect class="w-blue" x="19" y="49" width="150" height="196" rx="8"/>
+  <rect class="card" x="14" y="44" width="150" height="196" rx="8"/>
+  <path class="ln" d="M13.5 43.2q75.5.5 149.8-.1.5 98.9 1.5 197.5-75.8.15-151.4-.5.2-98.1-.1-196.9z"/>
+  <path class="w-blue" d="M22 45H156q7 0 7 7V74H15V52q0-7 7-7z"/>
+  <text class="m b" x="28" y="65">draft.docx</text>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 94H142"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 110h96"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 126H146"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 142h84"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 158H142"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 174H134"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 190H92"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M32 206H140"/>
+  <path class="ln terra" d="M178 140q36-3 72 0m-9-5 9 5-9 5"/>
+  <text class="hand mid" x="214.0" y="124" style="font-size:16px">save as</text>
+  <text class="hand mid" x="214.0" y="166" style="font-size:16px">a PDF</text>
+  <rect class="w-butter" x="269" y="49" width="150" height="196" rx="8"/>
+  <rect class="card" x="264" y="44" width="150" height="196" rx="8"/>
+  <path class="ln" d="M263.4 44.9q75.6.15 151.2-.3-1.2 97.4-1 195.7-74.6.45-148.9.5-1.5-98.8-.5-196.5z"/>
+  <rect x="316.0" y="34" width="46" height="22" rx="4" style="fill:var(--red)"/>
+  <text class="b mid" x="339.0" y="50" style="fill:#fff;font-size:14px">PDF</text>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 92h98"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 108h98"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 124h84"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 140h98"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 156h90"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 172h98"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 188h70"/>
+  <path class="ln thin" style="stroke:var(--muted);opacity:.6" d="M290 204h98"/>
+  <path class="ln thin" style="stroke:var(--blue);stroke-dasharray:4 5" d="M282 72H396V222H282z"/>
+  <path class="ln terra" d="M428 140q30-3 60 0m-9-5 9 5-9 5"/>
+  <text class="hand mid" x="458.0" y="124" style="font-size:16px">check</text>
+  <text class="hand mid" x="458.0" y="166" style="font-size:16px">it</text>
+  <rect class="w-sage" x="509" y="49" width="242" height="196" rx="8"/>
+  <rect class="card" x="504" y="44" width="242" height="196" rx="8"/>
+  <path class="ln" d="M504 43.4q121 .45 241.2 1.5 1.5 97.1.9 194.7-121.1 1.6-242 1.2.6-98.8-.1-197z"/>
+  <path class="ln sage" d="M524 82l4 5 9-11"/>
+  <text class="b" x="550" y="88">Page numbers</text>
+  <path class="ln sage" d="M524 122l4 5 9-11"/>
+  <text class="b" x="550" y="128">Headings</text>
+  <path class="ln sage" d="M524 162l4 5 9-11"/>
+  <text class="b" x="550" y="168">Line spacing</text>
+  <circle class="w-terra" cx="530" cy="202" r="11"/>
+  <text class="b mid" x="530" y="208" style="fill:var(--red)">!</text>
+  <text class="b" x="550" y="208">Margin, page 12</text>
+  <text class="hand hs mid" x="89" y="28" style="font-size:17px">keep writing in Word</text>
+  <text class="hand mid" x="625" y="28" style="font-size:17px">measured against the manual</text>
+</svg>
