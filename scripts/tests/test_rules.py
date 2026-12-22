@@ -163,6 +163,17 @@ class RealMap(unittest.TestCase):
             self.assertIn("{{measure:%s}}" % key, text)
         self.assertNotRegex(text, r"\b(0\.75|0\.3|1\.2|0\.125|1\.5) in\b")
 
+    def test_drawings_cite_the_sections_the_map_names(self):
+        # A label with data-rule prints that row's section or page: a new manual
+        # that moves a rule must update the drawing too.
+        rows, cited = rules.load()[0], 0
+        for drawing in sorted((ROOT / "docs/diagrams").glob("*.svg")):
+            for rule, text in re.findall(r'data-rule="([^"]+)"[^>]*>([^<]+)<', drawing.read_text(encoding="utf-8")):
+                with self.subTest(drawing=drawing.name, rule=rule, text=text):
+                    self.assertIn(text, rows[rule]["cite"])
+                cited += 1
+        self.assertGreater(cited, 0)
+
     def test_embedded_json_is_inert_and_parses(self):
         block = rules.embed()
         self.assertNotIn("</", block[block.index(">") + 1:block.rindex("</script>")])
