@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" width="280" height="96" role="img" aria-labelledby="t d">
+  <title id="t">OGE's comments to-do list</title>
+  <desc id="d">Comments from OGE's email become a to-do list: margins on page 12, ticked off, and table captions, still to do.</desc>
+  <style>
+    svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --terra-w: #f6dfcd; --blue-w: #e0e6ef; }
+    @media (prefers-color-scheme: dark) {
+      svg { --card: #27231e; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --terra-w: #3b2418; --blue-w: #1d2c43; }
+    }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .mut { stroke: var(--muted); }
+    .terra { stroke: var(--terra); }
+    .sage { stroke: var(--sage); }
+    .w-terra { fill: var(--terra-w); }
+    .w-blue { fill: var(--blue-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+  </style>
+  <rect class="card" x="8" y="10" width="104" height="76" rx="8"/>
+  <path class="ln thin" d="M7.6 9.3q52 .3 104-.9.1 38-.3 76-52-.9-104 0-.9-38-.1-76"/>
+  <path class="w-terra" d="M18 22h84V40H18z"/>
+  <path class="w-blue" d="M18 50h84V68H18z"/>
+  <path class="ln thin mut" d="M24 31H94M24 59H78"/>
+  <path class="ln terra" d="M122 48q12 0 24 0m-8.8-4.8L146 48l-8.8 4.8"/>
+  <rect class="card" x="156" y="10" width="118" height="76" rx="8"/>
+  <path class="ln thin" d="M155.1 9.2q59-.2 118 .7-.8 38-.6 76-59 .3-118 .9.2-38-.2-76"/>
+  <rect class="ln thin" x="166" y="25" width="14" height="14" rx="3"/>
+  <path class="ln sage" d="M169 31l4 5 9-12"/>
+  <text class="b" x="188" y="36" style="font-size:11.5px">Margins, p. 12</text>
+  <rect class="ln thin" x="166" y="55" width="14" height="14" rx="3"/>
+  <text class="b" x="188" y="66" style="font-size:11.5px">Captions</text>
+</svg>

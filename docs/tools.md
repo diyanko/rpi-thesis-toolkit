@@ -1,12 +1,12 @@
 ---
-description: The toolkit's five browser tools in the order a thesis needs them, from setting up to submitting, plus other free tools that help. Nothing is uploaded.
+description: The toolkit's browser tools in the order a thesis needs them, from setting up to OGE's comments, plus other free tools that help. Nothing is uploaded.
 ---
 
 # Toolbox
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** see which of five small tools helps at each step, in the order you need them, from the first compile to submission.
+- **You'll:** see which small tool helps at each step, in the order you need them, from the first compile to OGE's comments.
 - **Privacy:** they run in your browser and keep working offline; nothing you paste or drop is uploaded.
 - **Optional:** every task also works by hand, with the guide.
 
@@ -34,6 +34,12 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 
 The [before you submit](before-you-submit.md) checklist puts these two
 in order, with the steps between them.
+
+## After you submit
+
+<ul class="guide-list doors action-rows" role="list">
+<li class="card help-card"><div class="help-text"><h3>OGE's comments to-do list</h3><p>Paste the comments from OGE's email; each becomes a line to tick off, with the part of the guide that helps.</p><img class="tool-thumb" src="diagrams/tool-oge-comments.svg" width="280" height="96" alt="Example: two pasted comments become a list, with the first one ticked off." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="submission.md#if-oge-asks-for-changes">Make a to-do list</a></p></li>
+</ul>
 
 ## Other free tools that help
 

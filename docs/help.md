@@ -100,5 +100,6 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Explain an er
 - [See the steps to graduation](submission.md#the-path-to-graduation)
 - [Run a final check of my PDF](before-you-submit.md)
 - [Check my PDF's page size, margins, page numbers, and contents](check-pdf.md)
+- [Turn OGE's comments into a to-do list](submission.md#if-oge-asks-for-changes)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
