@@ -76,6 +76,7 @@ set "TLF=%TL:\=/%"
   echo TEXMFSYSCONFIG %TLF%/texmf-config
   echo TEXMFSYSVAR %TLF%/texmf-var
   echo instopt_adjustpath 1
+  echo instopt_letter 1
   echo tlpdbopt_install_docfiles 0
   echo tlpdbopt_install_srcfiles 0
   echo tlpdbopt_autobackup 0
@@ -83,17 +84,16 @@ set "TLF=%TL:\=/%"
   echo tlpdbopt_file_assocs 0
   echo tlpdbopt_w32_multi_user 0
 )
-call "%TLDIR%\install-tl-windows.bat" -no-gui -profile "%WORK%\profile.txt" -repository "%MIRROR%" > "%WORK%\install.log" 2>&1 < nul
-if not exist "%TL%\bin\windows\tlmgr.bat" type "%WORK%\install.log"
+call "%TLDIR%\install-tl-windows.bat" -no-gui -profile "%WORK%\profile.txt" -repository "%MIRROR%" < nul
 if not exist "%TL%\bin\windows\tlmgr.bat" goto :fail
 set "PATH=%TL%\bin\windows;%PATH%"
 :packages
-echo LaTeX is in. Adding the packages theses use.
+echo LaTeX is in. Adding the packages theses use; each line below is one.
 set "WHY=some LaTeX packages did not install."
-rem One call per line of the list, so no command line grows too long.
-for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call tlmgr --repository "%MIRROR%" install %%L >> "%WORK%\packages.log" 2>&1 < nul
+set "PACKAGES="
+for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call set "PACKAGES=%%PACKAGES%% %%L"
+call tlmgr --repository "%MIRROR%" install %PACKAGES% < nul
 where latexmk >nul 2>&1 && where biber >nul 2>&1 && where pdflatex >nul 2>&1 && set "HAVE_LATEX=1"
-if not defined HAVE_LATEX type "%WORK%\packages.log"
 if not defined HAVE_LATEX goto :fail
 
 :code
@@ -142,7 +142,7 @@ type "%WORK%\package.log"
 goto :fail
 :built
 if not exist build\main.pdf goto :notclean
-if defined MISSING goto :notclean
+findstr /r /c:"^!" /c:"^[^ ]*:[0-9][0-9]*: " build\main.log >nul && goto :notclean
 echo.
 echo Done. Your PDF is build\main.pdf.
 goto :open
@@ -167,18 +167,19 @@ rem MIRROR: one that answers, with the installer downloaded from it
 set "URL="
 for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%RPI_SETUP_CTAN%/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
 if not defined URL exit /b 1
-curl.exe -fsL -o "%WORK%\install-tl.zip" "%URL%"
+curl.exe -fsL --speed-limit 20000 --speed-time 20 -o "%WORK%\install-tl.zip" "%URL%"
 if errorlevel 1 exit /b 1
 tar -tf "%WORK%\install-tl.zip" >nul 2>&1
 if errorlevel 1 exit /b 1
 set "MIRROR=%URL:/install-tl.zip=%"
 exit /b 0
 
-rem MISSING: the first file the last compile could not find
+rem MISSING: the first package, class, style, or font the last compile could not
+rem find (never a figure or chapter: those are the student's)
 :missing
 set "MISSING="
 if not exist build\main.log exit /b 0
-for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "$t=Get-Content -Raw 'build\main.log'; if($t -match 'File .([^'']+)'' not found'){$Matches[1]} elseif($t -match 'Style ''([^'']+)'' not found'){$Matches[1]+'.bbx'} elseif($t -match 'find file .([^'']+)'''){$Matches[1]}"`) do set "MISSING=%%F"
+for /f "usebackq delims=" %%F in (`powershell -NoProfile -Command "$t=Get-Content -Raw 'build\main.log'; if($t -match 'File .([^''/]+\.(sty|cls|def|clo|bbx|cbx))'' not found'){$Matches[1]} elseif($t -match 'Style ''([^'']+)'' not found'){$Matches[1]+'.bbx'} elseif($t -match ' Font [^ ]+=([A-Za-z0-9-]+) .*Metric \(TFM\)'){$Matches[1]+'.tfm'}"`) do set "MISSING=%%F"
 exit /b 0
 
 :notunzipped

@@ -61,7 +61,7 @@ if ! have_latex; then
   for try in 1 2 3 4 5; do
     url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "${RPI_SETUP_CTAN:-https://mirror.ctan.org}/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
     repo="${url%/install-tl-unx.tar.gz}"
-    curl -fsL -o "$WORK/install-tl-unx.tar.gz" "$url" || continue
+    curl -fsL --speed-limit 20000 --speed-time 20 -o "$WORK/install-tl-unx.tar.gz" "$url" || continue  # not a slow one
     expected="$(curl -fsL "$url.sha512" | awk '{print $1}')"
     if [ -n "$MAC" ]; then actual="$(shasum -a 512 "$WORK/install-tl-unx.tar.gz")"; else actual="$(sha512sum "$WORK/install-tl-unx.tar.gz")"; fi
     [ -n "$expected" ] && [ "$expected" = "${actual%% *}" ] && { mirror="$repo"; break; }
@@ -77,18 +77,19 @@ TEXMFLOCAL $TL/texmf-local
 TEXMFSYSCONFIG $TL/texmf-config
 TEXMFSYSVAR $TL/texmf-var
 instopt_adjustpath 0
+instopt_letter 1
 tlpdbopt_install_docfiles 0
 tlpdbopt_install_srcfiles 0
 tlpdbopt_autobackup 0
 PROFILE
-    "$WORK"/install-tl-2*/install-tl -profile "$WORK/profile" -repository "$mirror" > "$WORK/install.log" 2>&1 \
-      || { tail -5 "$WORK/install.log"; stop "the LaTeX installer did not finish."; }
+    "$WORK"/install-tl-2*/install-tl -profile "$WORK/profile" -repository "$mirror" \
+      || stop "the LaTeX installer did not finish."
     PATH="$(own_bin):$PATH"
   fi
-  say "LaTeX is in. Adding the packages theses use."
+  say "LaTeX is in. Adding the packages theses use; each line below is one."
   # shellcheck disable=SC2046  # one argument per package name
-  tlmgr --repository "$mirror" install $(grep -v '^#' "$LIST") > "$WORK/packages.log" 2>&1
-  have_latex || { tail -5 "$WORK/packages.log"; stop "some LaTeX packages did not install."; }
+  tlmgr --repository "$mirror" install $(grep -v '^#' "$LIST")
+  have_latex || stop "some LaTeX packages did not install."
 fi
 # So that editors and new terminal windows find it too.
 if [ -n "$(own_bin)" ]; then
@@ -115,9 +116,9 @@ fi
 
 # 3. The PDF. When LaTeX cannot find a file, install the package that has it
 # and try again (only in the LaTeX this file installed).
-missing_file() {  # the first file the last compile could not find
-  [ -f build/main.log ] || return
-  sed -nE "s/.*File \`([^']+)' not found.*/\1/p; s/.*Style '([^']+)' not found.*/\1.bbx/p; s/.*I can't find file \`([^']+)'.*/\1/p" build/main.log | head -1
+missing_file() {  # the first package, class, style, or font the last compile could not find
+  [ -f build/main.log ] || return  # (never a figure or chapter: those are the student's)
+  sed -nE "s/.*File \`([^'/]+\.(sty|cls|def|clo|bbx|cbx))' not found.*/\1/p; s/.*Style '([^']+)' not found.*/\1.bbx/p; s/.* Font [^ ]+=([A-Za-z0-9-]+) .*Metric \(TFM\).*/\1.tfm/p" build/main.log | head -1
 }
 say "3 of 3: your PDF."
 rm -f build/main.pdf; last=""
@@ -135,7 +136,7 @@ for _ in $(seq 1 25); do
     fi
     tail -3 "$WORK/package.log"; stop "$package did not install."; }
 done
-if [ -s build/main.pdf ] && [ -z "$(missing_file)" ]; then
+if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
   say "Done. Your PDF is build/main.pdf."
 else
   say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Explain my error page says what to do."

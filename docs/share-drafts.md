@@ -76,8 +76,8 @@ the command for your system ([AI help](going-further.md#use-ai-for-technical-hel
 
 ## Show what changed between drafts
 
-`latexdiff`, included in full TeX Live, makes a PDF with additions and
-deletions marked.
+`latexdiff`, which the setup file and full TeX Live include, makes a PDF
+with additions and deletions marked.
 
 1. Keep the version your committee last saw: download a dated source ZIP
    when you send each draft (Overleaf's free plan keeps only recent

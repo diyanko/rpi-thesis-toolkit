@@ -7,7 +7,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 <div class="in-short"><p class="in-short-title">In short</p>
 
 - **You'll:** compile the sample thesis, then put your own name on its title page.
-- **Time:** about 15 minutes on Overleaf; about an hour on your computer, mostly waiting for a download.
+- **Time:** about 15 minutes on Overleaf; about the same on your computer, mostly waiting for one download.
 - **You need:** no LaTeX experience. Every route works the same way: edit, save, see the PDF.
 
 </div>
@@ -22,11 +22,11 @@ Your progress:
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. About an hour once, mostly waiting; no Terminal on Windows or macOS.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. One double-click, then about ten minutes of waiting; no Terminal.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan limits compile time, history, and collaborators (compared below). Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
-Not sure? Choose your computer: about an hour once, then no limits until
+Not sure? Choose your computer: set it up once, then no limits until
 you submit. You can switch later with the same files.
 
 - **New to LaTeX?** That is expected: follow the steps as written.
@@ -38,7 +38,7 @@ you submit. You can switch later with the same files.
 
 <details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
 
-![Two routes over the months of a thesis. On your computer: set up once, about an hour, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
+![Two routes over the months of a thesis. On your computer: set up once, about ten minutes, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
 
 <!-- Checked 8 Dec 2026 on Overleaf's own pages. Plans page: free plan has
 1 collaborator per project, 24 hours of history, 2 minutes of offline
@@ -52,9 +52,9 @@ https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits
 https://www.overleaf.com/blog/changes-to-free-compile-timeout
 https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 
-*In words:* an hour once on your computer buys a setup with no limits for
-the rest of your degree. Overleaf is quicker to start and easier to share,
-but it sets the limits, and has
+*In words:* ten minutes once on your computer buys a setup with no limits
+for the rest of your degree. Overleaf needs no install and is easier to
+share, but it sets the limits, and has
 [shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
 twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
 with the same files.
@@ -69,7 +69,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
-| **Setting up** | One-time install, large download | Nothing to install |
+| **Setting up** | One double-click, about 10 minutes | Nothing to install |
 | **Cost** | Free | Free plan; [paid plans](https://www.overleaf.com/user/subscription/plans) add features |
 | **Compiling** | No time limit | Free plan: [10 seconds](https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits) a compile |
 | **Internet** | Works offline | Needed |
@@ -86,12 +86,10 @@ It is your choice, not an OGE requirement, and you can
 
 **Questions before you install**
 
-- **Is it technical?** No Terminal on Windows or macOS: two downloads and one
-  extension, in [Step 3a](#step-3a-on-your-computer). Or let
+- **Is it technical?** No: you double-click one file and answer yes
+  ([Step 3a](#step-3a-on-your-computer)). Or let
   [an AI assistant](#let-an-ai-assistant-set-it-up) do it while you watch.
-- **How much space?** Several gigabytes: the MacTeX download alone is about
-  6 GB ([MacTeX](https://tug.org/mactex/mactex-download.html)). Make room
-  first, and use a fast connection.
+- **How much space?** About 1 GB with the editor. No administrator password.
 - **My advisor or coauthors use Overleaf.** Send them the PDF to comment on,
   or keep a copy on Overleaf for them and
   [move the files](going-further.md#use-your-computer-and-overleaf) when
@@ -115,7 +113,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.15/rpi-thesis-starter-v0.12.15.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-starter-v0.13.0.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, this
 guide for offline reading (`START-HERE.html`), a cheat sheet, and
@@ -132,20 +130,62 @@ Reading this in `START-HERE.html`? You already have the files.
 
 ## Step 3a: On your computer
 
-Two free installs: **LaTeX**, the programs that make the PDF, and **VS
-Code** with its LaTeX extension, which shows the PDF beside your text and
-updates it as you type. Another editor works too
-([other editors](#other-editors)).
+One file sets up everything: **LaTeX**, the programs that make the PDF, and
+**VS Code**, an editor that shows the PDF beside your text and updates it as
+you type. Both are free, and it needs no administrator password.
+
+1. **Open the setup file** in the starter folder from Step 2. It lists what
+   it will install and asks once before it starts.
+
+   <div class="os-list" data-os-list>
+   <div class="os-item" data-os="windows">
+
+   **Windows:** double-click **Set up my Windows PC**. "Windows protected
+   your PC"? Choose **More info → Run anyway**.
+
+   </div>
+   <div class="os-item" data-os="mac">
+
+   **macOS:** double-click **Set up my Mac**. If macOS won't open it, choose
+   **System Settings → Privacy & Security → Open Anyway**.
+
+   </div>
+   <div class="os-item" data-os="linux">
+
+   <!-- TODO(verify): the right-click menu's name on desktops other than GNOME. -->
+
+   **Linux:** right-click **Set up my Linux PC** and choose **Run as a
+   Program**. It installs LaTeX and opens VS Code's download page; install
+   VS Code (the `.deb` or `.rpm`, not the Flatpak, which
+   [can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code)),
+   then open the file again.
+
+   </div>
+   </div>
+
+2. **Wait about ten minutes.** The download is about 200 MB for LaTeX, plus
+   VS Code. Keep the window open.
+3. **See your PDF.** VS Code opens with `main.tex` and the finished PDF. If
+   it asks whether you trust the authors of the folder, choose **Yes**.
+4. **Try it:** change a word in `main.tex` or a chapter and save (Ctrl+S, or
+   Cmd+S on macOS). The PDF updates a moment later. Ctrl+click (Cmd+click)
+   in the PDF jumps to that line.
 
 > [!TIP]
-> **Fastest:** in the starter folder from Step 2, double-click **Set up my
-> Mac** or **Set up my Windows PC**. It installs only what is missing, asks
-> before each install, and opens the folder in VS Code when done. If your
-> computer won't open it: on macOS, **System Settings → Privacy & Security →
-> Open Anyway**; on Windows, **More info → Run anyway**. Or
-> [let an AI assistant do it](#let-an-ai-assistant-set-it-up).
+> **Keep that file.** Open it again whenever LaTeX says a file ending in
+> `.sty` is not found: it finds the package that has it and installs it.
 
-1. **Install LaTeX.** Allow an hour or more, mostly waiting.
+Something stopped? The window says what, and opening the file again picks up
+where it left off. If the compile failed, **View → Problems** in VS Code
+lists the errors; start with the first, or use
+[Explain my error](explain-my-error.md).
+
+<details id="set-up-by-hand"><summary>Optional: set it up by hand, with all of LaTeX (several GB)</summary>
+
+Use this if the setup file can't run on your computer, or you want every
+LaTeX package from the start. Allow an hour or more, mostly waiting.
+
+1. **Install LaTeX.**
 
    <!-- TODO(verify): the two direct download links (mirror.ctan.org) could not be re-fetched from the maintainer's agent environment on 7 Dec 2026; they are the links tug.org's MacTeX and TeX Live pages give. -->
 
@@ -198,7 +238,9 @@ Compile failed? **View → Problems** lists the errors; start with the first.
 VS Code completely and reopen it (on Windows, restart the computer).
 Anything else: [Explain my error](explain-my-error.md).
 
-<details id="linux-steps"><summary>If you use Linux: install LaTeX and VS Code</summary>
+</details>
+
+<details id="linux-steps"><summary>If you use Linux: install LaTeX by hand</summary>
 
 Install your distribution's full LaTeX package (several gigabytes; it
 includes `latexmk` and `biber`). Ubuntu or Debian:
@@ -300,9 +342,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.15%2Frpi-thesis-overleaf-v0.12.15.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.0%2Frpi-thesis-overleaf-v0.13.0.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.15/rpi-thesis-overleaf-v0.12.15.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-overleaf-v0.13.0.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a

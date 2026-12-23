@@ -100,7 +100,10 @@ STUDENT_README = """\
 # RPI Thesis Toolkit: starter files
 
 1. Open START-HERE.html in a web browser. The guide works offline.
-2. Compile main.tex once to see the sample PDF with a seal placeholder.
+2. Open the setup file for your computer (Set up my Mac, Windows PC, or
+   Linux PC). It installs LaTeX and VS Code, asking first, and makes the
+   sample PDF, with a seal placeholder. Open it again any time LaTeX says a
+   package (.sty file) is not found.
 3. Add the RPI seal: see assets/README.md.
 4. Put your details in metadata.tex, then write in chapters/.
 

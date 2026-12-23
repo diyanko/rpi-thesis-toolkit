@@ -315,6 +315,13 @@ def layout_warnings(log_text):
 
 def install_hint(missing):
     """One next step, for this operating system, when LaTeX tools are missing."""
+    setup = {"win32": "Set up my Windows PC.cmd", "darwin": "Set up my Mac.command"}.get(
+        sys.platform, "Set up my Linux PC.sh")
+    if (Path(__file__).resolve().parents[1] / setup).is_file():
+        return (
+            f'Open "{setup}" in your thesis folder: it installs what is missing.'
+            " Then close this window and open a new one."
+        )
     if sys.platform == "win32":
         drive = Path(os.environ.get("SystemDrive", "C:") + "\\")
         if list(drive.glob("texlive/*/bin/win*")):
@@ -1373,8 +1380,8 @@ KNOWN_PROBLEMS = [
         "message": "latexmk, pdflatex, or biber not found, or spawn latexmk ENOENT",
         "means": "A LaTeX tool (latexmk, the engine, or Biber, the bibliography tool) is not"
                  " installed, or your editor started before the installation finished.",
-        "fix": "Finish installing the full LaTeX distribution, then quit your editor completely"
-               " and reopen it (on Windows, restart the computer if needed).",
+        "fix": "Open the starter's setup file (Set up my Mac, Windows PC, or Linux PC); it"
+               " installs what is missing. Then quit your editor completely and reopen it.",
         "editor": "On Linux, use VS Code's .deb or .rpm, not the Flatpak. The optional build"
                   " helper's setup check names the missing tool.",
         "overleaf": "Overleaf has every tool; this message comes from a LaTeX installation on a computer.",
@@ -1384,8 +1391,10 @@ KNOWN_PROBLEMS = [
         "pattern": r"LaTeX Error: File `[^']*\.sty' not found", "when": "failed",
         "message": "LaTeX Error: File `....sty' not found",
         "means": "A package named in \\usepackage is not installed, or its name is misspelled.",
-        "fix": "Check the spelling in \\usepackage; if it is right, install the full LaTeX"
-               " distribution or update it.",
+        "fix": "Check the spelling in \\usepackage. If it is right, open the starter's setup"
+               " file again (Set up my Mac, Windows PC, or Linux PC): it installs the package.",
+        "editor": "With a LaTeX you installed another way, install the package with its own"
+                  " package manager, such as TeX Live Utility on a Mac.",
         "overleaf": "Overleaf has nearly every package: check the spelling in \\usepackage.",
     },
     {
