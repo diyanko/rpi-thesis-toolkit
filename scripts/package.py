@@ -54,9 +54,12 @@ STARTER_FILES = {
     "AGENTS.md": "starter/AGENTS.md",
     "CLAUDE.md": "starter/CLAUDE.md",
     ".devcontainer/devcontainer.json": "starter/.devcontainer/devcontainer.json",
-    # Double-click setup: installs LaTeX, VS Code and LaTeX Workshop, asking first.
-    "Set up my Mac.command": "starter/setup/set-up-mac.command",
+    # Double-click setup: installs LaTeX, VS Code and LaTeX Workshop, asking first,
+    # then makes the PDF. One script for Mac and Linux, and one package list.
+    "Set up my Mac.command": "starter/setup/set-up-mac-linux.sh",
+    "Set up my Linux PC.sh": "starter/setup/set-up-mac-linux.sh",
     "Set up my Windows PC.cmd": "starter/setup/set-up-windows.cmd",
+    "scripts/latex-packages.txt": "starter/setup/latex-packages.txt",
 }
 NOT_FOR_STUDENTS = (
     "starter/", "docs/", "site/", "_local/", "build/", "dist/",

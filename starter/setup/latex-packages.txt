@@ -1,0 +1,40 @@
+# The LaTeX packages the setup files install on top of TeX Live's basic set.
+# Short on purpose: about 200 MB to download instead of several GB. Anything
+# else is one more run of the setup file away (it installs what a compile
+# could not find). One group per line; TeX Live adds what each one needs.
+# The setup files for Mac, Linux, and Windows all read this list.
+
+# What the starter needs: compiler helpers, fonts, every built-in citation style
+latexmk biber biblatex biblatex-ieee biblatex-apa biblatex-chicago biblatex-chem biblatex-mla
+collection-latexrecommended newtx txfonts fontaxes xpatch xkeyval xstring csquotes titlesec tocloft mwe
+xetex fontspec unicode-math tex-gyre tex-gyre-math
+
+# Math, science, and units
+siunitx mhchem chemfig chemformula physics braket cancel mathdots tensor esint stmaryrd wasysym wasy
+marvosym nicematrix bbm bbm-macros bbold doublestroke rsfs jknapltx esvect diffcoeff thmtools nth units
+
+# Algorithms and code
+algorithms algorithmicx algorithm2e algpseudocodex listings minted fancyvrb tcolorbox mdframed framed
+
+# Drawings and plots
+pgf pgfplots circuitikz tikz-cd forest quantikz standalone pgfgantt overpic svg transparent epstopdf
+
+# Tables and figures
+multirow makecell tabularray threeparttable threeparttablex pdflscape arydshln colortbl xltabular ltablex
+diagbox tablefootnote csvsimple subfig wrapfig floatrow placeins float adjustbox pdfpages sidecap
+
+# Text, lists, and notes
+cleveref enumitem todonotes soul ulem microtype lipsum blindtext glossaries glossaries-extra acronym acro
+nomencl appendix chngcntr comment footmisc fancyhdr lineno changepage changes ragged2e titling tocbibind
+epigraph quoting relsize xifthen lastpage needspace hyphenat upquote textcase import subfiles
+
+# References and journal classes (for published chapters)
+natbib cite bibunits multibib notoccite doi biblatex-nature biblatex-science biblatex-phys biblatex-trad
+revtex achemso ieeetran elsarticle acmart
+
+# Fonts
+cm-super lm lm-math psnfss times helvetic courier libertinus libertinus-fonts libertinus-type1 newpx
+inconsolata stix2-type1 stix2-otf cmbright fontawesome5
+
+# Tools: marked changes between drafts, word counts, tidy source
+latexdiff texcount latexindent chktex

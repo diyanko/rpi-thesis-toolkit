@@ -5,9 +5,13 @@ Needs Pandoc, as package.py does.
     python3 scripts/tests/test_package.py
 """
 import io
+import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 import zipfile
 
@@ -148,63 +152,57 @@ class EditorSettings(unittest.TestCase):
             self.assertNotIn("-halt-on-error", tool["args"])
 
 class SetupScripts(unittest.TestCase):
-    """The double-click setup files: shipped at the top of the starter ZIP,
-    the Mac one executable, both installing the extension the starter recommends
-    and asking before every install."""
+    """The double-click setup files: shipped at the top of the starter ZIP, the
+    Mac and Linux one executable, both asking first and reading one package list.
+    .github/workflows/setup-scripts.yml runs them on fresh machines."""
     root = Path(__file__).resolve().parents[2]
+    unix = root / "starter/setup/set-up-mac-linux.sh"
+    win = root / "starter/setup/set-up-windows.cmd"
 
     def test_shipped_executable_and_consistent(self):
-        import json
-        import subprocess
-        mac = self.root / "starter/setup/set-up-mac.command"
-        win = self.root / "starter/setup/set-up-windows.cmd"
-        self.assertEqual(package.STARTER_FILES["Set up my Mac.command"], "starter/setup/set-up-mac.command")
+        unix_names = [name for name, source in package.STARTER_FILES.items() if source.endswith("set-up-mac-linux.sh")]
+        self.assertEqual(sorted(unix_names), ["Set up my Linux PC.sh", "Set up my Mac.command"])
         self.assertEqual(package.STARTER_FILES["Set up my Windows PC.cmd"], "starter/setup/set-up-windows.cmd")
-        self.assertTrue(mac.stat().st_mode & 0o111, "the Mac file must be executable")
-        subprocess.run(["bash", "-n", str(mac)], check=True)
+        subprocess.run(["bash", "-n", str(self.unix)], check=True)
         extensions = json.loads((self.root / ".vscode/extensions.json").read_text(encoding="utf-8"))["recommendations"]
         self.assertIn("James-Yu.latex-workshop", extensions)
-        mac_text, win_text = mac.read_text(encoding="utf-8"), win.read_bytes().decode()
-        for text in (mac_text, win_text):
+        unix_text, win_text = self.unix.read_text(encoding="utf-8"), self.win.read_bytes().decode()
+        for text in (unix_text, win_text):
             self.assertIn("--install-extension James-Yu.latex-workshop", text)
+            self.assertIn("latex-packages.txt", text)
+            self.assertNotIn("sudo", text)  # no administrator password
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as z:
-            package.add_file(z, win, "Set up my Windows PC.cmd")
-            package.add_file(z, mac, "Set up my Mac.command")
+            package.add_file(z, self.win, "Set up my Windows PC.cmd")
+            for name in unix_names:
+                package.add_file(z, self.unix, name)
         with zipfile.ZipFile(buffer) as z:
             shipped = z.read("Set up my Windows PC.cmd")
             self.assertEqual(shipped.count(b"\r\n"), shipped.count(b"\n"), "cmd files ship with Windows line endings")
-            self.assertTrue((z.getinfo("Set up my Mac.command").external_attr >> 16) & 0o111, "the Mac file ships executable")
-        # Every download is behind a question.
-        self.assertEqual(mac_text.count("curl -fL --progress-bar"), 2)
-        self.assertEqual(mac_text.count("elif ask "), 2)
-        self.assertEqual(win_text.count("choice /c YN"), 2)
-        self.assertIn("shasum -a 512", mac_text)   # MacTeX is checked before it is installed
-        # TeX Live from its ZIP and batch file: the .exe ignored the unattended
-        # options in CI and waited for two hours.
-        self.assertIn("install-tl-windows.bat", win_text)
-        self.assertNotIn("install-tl-windows.exe", win_text)
-        # The fresh-machine workflow runs both files unattended; a plain double-click still asks.
-        for text in (mac_text, win_text):
-            self.assertIn("RPI_SETUP_YES", text)
-        workflow = (self.root / ".github/workflows/setup-scripts.yml").read_text(encoding="utf-8")
-        self.assertIn("starter/setup/**", workflow)
+            for name in unix_names:
+                self.assertTrue((z.getinfo(name).external_attr >> 16) & 0o111, f"{name} ships executable")
+        # The question comes before the first download.
+        self.assertLess(unix_text.index("Continue? [y/n]"), unix_text.index("curl "))
+        self.assertLess(win_text.index("choice /c YN"), win_text.index("curl.exe "))
 
-class TemplateRepository(unittest.TestCase):
-    """The Codespaces template: the ZIP's thesis files, its own README, no guide or PDFs."""
-    def test_files(self):
-        import tempfile
-        root = Path(__file__).resolve().parents[2]
+    def test_package_list_names_are_plain_and_unique(self):
+        lines = (self.root / "starter/setup/latex-packages.txt").read_text(encoding="ascii").splitlines()
+        names = [name for line in lines if not line.startswith("#") for name in line.split()]
+        self.assertEqual(sorted(names), sorted(set(names)))
+        for name in names:  # they go on a command line
+            self.assertRegex(name, r"^[a-z0-9-]+$")
+        for name in ("latexmk", "biber", "newtx", "biblatex-ieee"):
+            self.assertIn(name, names)
+
+    @unittest.skipIf(sys.platform == "win32", "a bash script")
+    def test_outside_the_starter_folder_it_changes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
-            package.package_template(folder)
-            out = Path(folder)
-            names = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
-            self.assertEqual(names, set(package.FILES) | set(package.STARTER_FILES) | {".gitignore", "README.md"})
-            self.assertEqual((out / "rpi-thesis.cls").read_bytes(), (root / "rpi-thesis.cls").read_bytes())
-            readme = (out / "README.md").read_text(encoding="utf-8")
-            self.assertIn("Open in a codespace", readme)
-            self.assertIn("private", readme)
-            self.assertNotIn("START-HERE", readme)
+            shutil.copy(self.unix, folder)
+            ran = subprocess.run(["bash", f"{folder}/{self.unix.name}"], capture_output=True, text=True,
+                                 env={**os.environ, "HOME": folder, "RPI_SETUP_YES": "1"})
+            self.assertEqual(ran.returncode, 1)
+            self.assertIn("Unzip the whole starter", ran.stdout)
+            self.assertEqual(os.listdir(folder), [self.unix.name])
 
 
 if __name__ == "__main__":

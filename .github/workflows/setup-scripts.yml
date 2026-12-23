@@ -1,13 +1,12 @@
 name: Setup-script test
 
-# Run the starter's double-click setup files ("Set up my Mac.command" and
-# "Set up my Windows PC.cmd") on fresh runners, answering yes to every
-# question (RPI_SETUP_YES), then compile the unchanged starter with what they
-# installed. Runs on pull requests that change the setup files or this
-# workflow, once a month, and on demand. Each run downloads a full TeX
-# distribution, so it takes 20 minutes to over an hour. Not a required check;
-# a failure on main means a fix. GitHub's Windows image is Windows Server,
-# standing in for a Windows computer.
+# Run the starter's double-click setup files on fresh runners, answering yes
+# (RPI_SETUP_YES), in a folder laid out like the ZIP. Each installs a small
+# TeX Live and VS Code and ends with the PDF. Then it runs again on a thesis that
+# uses packages it did not install, which it must find and add by itself.
+# Runs on pull requests that change the setup files or this workflow, once a
+# month, and on demand. Not a required check; a failure on main means a fix.
+# GitHub's Windows image is Windows Server, standing in for a Windows computer.
 
 on:
   pull_request:
@@ -29,15 +28,18 @@ jobs:
   setup:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 180
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: "macOS 15 (macos-15): Set up my Mac", os: macos-15 }
-          - { name: "Windows Server 2025 (windows-2025): Set up my Windows PC", os: windows-2025 }
+          # The Mac run lets CTAN choose the mirror, as students' computers do.
+          - { name: "macOS 15 (macos-15): Set up my Mac", os: macos-15, source: set-up-mac-linux.sh, file: Set up my Mac.command }
+          - { name: "Ubuntu 24.04: Set up my Linux PC", os: ubuntu-24.04, source: set-up-mac-linux.sh, file: Set up my Linux PC.sh, ctan: "https://mirrors.mit.edu/CTAN" }
+          - { name: "Windows Server 2025 (windows-2025): Set up my Windows PC", os: windows-2025, source: set-up-windows.cmd, file: Set up my Windows PC.cmd, ctan: "https://mirrors.mit.edu/CTAN" }
     env:
       RPI_SETUP_YES: "1"
+      RPI_SETUP_CTAN: ${{ matrix.ctan || 'https://mirror.ctan.org' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,69 +48,57 @@ jobs:
       - name: Make a starter folder, as the ZIP lays it out
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/My Thesis"
-          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib latexmkrc .vscode chapters frontmatter appendices figures assets scripts "$RUNNER_TEMP/My Thesis/"
-          cp starter/setup/set-up-mac.command "$RUNNER_TEMP/My Thesis/Set up my Mac.command"
-          cp starter/setup/set-up-windows.cmd "$RUNNER_TEMP/My Thesis/Set up my Windows PC.cmd"
+          mkdir -p "$RUNNER_TEMP/My Thesis/scripts"
+          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib latexmkrc .vscode chapters frontmatter appendices figures assets "$RUNNER_TEMP/My Thesis/"
+          cp scripts/build.py starter/setup/latex-packages.txt "$RUNNER_TEMP/My Thesis/scripts/"
+          cp "starter/setup/${{ matrix.source }}" "$RUNNER_TEMP/My Thesis/${{ matrix.file }}"
 
-      - name: "Info: what the runner has before setup"
-        shell: bash
-        run: |
-          command -v latexmk || echo "no LaTeX yet"
-          command -v code || echo "no VS Code on the PATH yet"
+      - name: Set up (Mac, Linux)
+        if: runner.os != 'Windows'
+        run: time "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null
 
-      - name: Run Set up my Mac
-        if: runner.os == 'macOS'
-        run: '"$RUNNER_TEMP/My Thesis/Set up my Mac.command" < /dev/null'
-
-      - name: Write the TeX Live profile (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          # Unattended TeX Live: the installer's own text mode with a profile,
-          # the same full scheme the window installs by default.
-          @"
-          selected_scheme scheme-full
-          TEXDIR C:/texlive/current
-          TEXMFLOCAL C:/texlive/texmf-local
-          TEXMFSYSCONFIG C:/texlive/current/texmf-config
-          TEXMFSYSVAR C:/texlive/current/texmf-var
-          instopt_adjustpath 1
-          tlpdbopt_install_docfiles 0
-          tlpdbopt_install_srcfiles 0
-          tlpdbopt_autobackup 0
-          "@ | Set-Content -Encoding ascii C:\tl.profile
-          "C:\texlive\current\bin\windows" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-
-      - name: Run Set up my Windows PC
+      - name: Set up (Windows)
         if: runner.os == 'Windows'
         shell: cmd
-        env:
-          # One concrete mirror for both the ZIP and the packages (mirror.ctan.org
-          # picks a random one, some of which answer with a bot-check page).
-          RPI_SETUP_CTAN: https://mirrors.mit.edu/CTAN
-          RPI_SETUP_TL_ARGS: -no-gui -profile C:\tl.profile -repository https://mirrors.mit.edu/CTAN/systems/texlive/tlnet
         run: |
-          call "%RUNNER_TEMP%\My Thesis\Set up my Windows PC.cmd" < NUL
+          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
           if errorlevel 1 exit /b 1
 
-      - name: Check what it installed
+      - name: Check what it installed, with the PATH a new window gets
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then
-            export PATH="/Library/TeX/texbin:$PATH"
-            CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-          else
-            CODE="$LOCALAPPDATA/Programs/Microsoft VS Code/bin/code.cmd"
-          fi
-          latexmk -v | head -2 | tail -1
+          case "$RUNNER_OS" in
+            macOS) PATH="$(zsh -lc 'echo "$PATH"')"; CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ;;
+            Linux) PATH="$(bash -lc 'echo "$PATH"')"; CODE="" ;;
+            Windows) PATH="$(cygpath -up "$(powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','User')")"):$PATH"
+                     CODE="$LOCALAPPDATA/Programs/Microsoft VS Code/bin/code.cmd"
+                     [ -e "$CODE" ] || CODE="$PROGRAMFILES/Microsoft VS Code/bin/code.cmd" ;;
+          esac
+          command -v latexmk | grep rpi-thesis
           biber --version | head -1
-          "$CODE" --list-extensions | grep -i '^james-yu.latex-workshop$'
+          if [ -n "$CODE" ]; then "$CODE" --list-extensions | grep -i '^james-yu.latex-workshop$'; fi
+          cd "$RUNNER_TEMP/My Thesis"
+          test -s build/main.pdf
+          (python3 scripts/build.py --fresh || python scripts/build.py --fresh)
 
-      - name: Compile the starter with the build helper
+      - name: Use packages it did not install
         shell: bash
         run: |
-          [ "$RUNNER_OS" = macOS ] && export PATH="/Library/TeX/texbin:$PATH"
           cd "$RUNNER_TEMP/My Thesis"
-          (python3 scripts/build.py --fresh || python scripts/build.py --fresh)
-          test -s build/main.pdf
+          printf '%s\n' '\usepackage{lettrine}' '\usepackage{musicography}' >> preamble.tex
+          rm -rf build
+
+      - name: Set up again (Mac, Linux)
+        if: runner.os != 'Windows'
+        run: '"$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null'
+
+      - name: Set up again (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
+          if errorlevel 1 exit /b 1
+
+      - name: The PDF is there
+        shell: bash
+        run: test -s "$RUNNER_TEMP/My Thesis/build/main.pdf"
