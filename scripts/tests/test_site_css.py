@@ -21,6 +21,20 @@ class SiteCss(unittest.TestCase):
         used = {int(width) for text in sources for width in re.findall(r"\((?:max|min)-width: (\d+)px\)", text)}
         self.assertLessEqual(used, WIDTHS, "add a width to the list in site.css section 2 and here, or use a listed one")
 
+    def test_every_copy_of_the_mark_matches_the_logo(self):
+        """The braces, the dot, and the line weight are those of site/logo.svg."""
+        braces = re.findall(r'class="brace" d="([^"]+)"', (ROOT / "site/logo.svg").read_text(encoding="utf-8"))
+        self.assertEqual(len(braces), 2)
+        for name in ("site/guide-template.html", "site/og-card.svg", "outreach/handout.html", "outreach/poster.html", "outreach/system-card.html"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            left, right = (re.findall(rf'd="({start}[^"]+)"', text) for start in ("M12 4\\.5 ", "M20 4\\.5 "))
+            self.assertTrue(left, f"{name}: the mark is missing")
+            self.assertEqual({*left, *right}, set(braces), f"{name}: copy the braces from site/logo.svg")
+            self.assertRegex(text, 'M12 16\\.2 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z|cx="16" cy="16\\.2" r="4"', f"{name}: copy the dot from site/logo.svg")
+        for name in ("site/logo.svg", "site/site.css", "outreach/outreach.css"):
+            weights = re.findall(r"\.brace \{[^}]*stroke-width: ([\d.]+)", (ROOT / name).read_text(encoding="utf-8"))
+            self.assertEqual(set(weights), {"2.5"}, f"{name}: the mark's line is 2.5 wide")
+
     def test_font_sizes_come_from_the_type_scale(self):
         allowed = re.compile(r"var\(--text-(xs|sm|md|lg|xl|2xl)\)|1rem|inherit|1em|0\.8[256]em|1\.08em|11pt|calc\(.*|clamp\(.*|max\(16px, var\(--text-sm\)\)|1[0-9.]*%")
         for number, line in enumerate(CSS.splitlines(), 1):

@@ -97,6 +97,24 @@ not the one spot where it showed up.
   light and dark copies, chosen by the page; only reduced motion is left to
   the reader's system setting.
 
+## The mark
+
+Two braces around a red dot: `site/logo.svg` is the original, and every other
+place carries an exact copy (`scripts/tests/test_site_css.py` compares them).
+
+- **One per view.** The header has it, so page content, tools, and drawings do
+  not repeat it. A page without the header may show it once.
+- **Always whole.** Do not separate, stretch, rotate, outline, or recolor the
+  parts, and put nothing between the braces but the dot. It may be drawn once,
+  when a video opens: the dot first, then the braces. On a dark ground the
+  braces are light; inside a QR code they are white, with a heavier line, on a
+  plain disc.
+- **Room around it:** at least the width of its dot, and never under 16 px.
+- **With the name** wherever someone may not know it yet, and never beside
+  RPI's name or seal as if RPI issued it.
+- **The red dot alone means "you are here"** (a video's progress line). It is
+  not a bullet or a decoration. Braces alone are LaTeX code, not the logo.
+
 ## Headings and text
 
 Body text with a [link to another page](../writing.md), an

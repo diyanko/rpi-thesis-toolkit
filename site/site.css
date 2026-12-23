@@ -469,7 +469,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* The mark is inline (a copy of site/logo.svg) so it follows the chosen theme
    with or without JavaScript: braces in the text color, the dot in --logo-dot. */
 .wordmark-logo { width: 28px; height: 28px; flex: none; overflow: visible; }
-.wordmark-logo .brace { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.wordmark-logo .brace { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .wordmark-logo .dot { fill: var(--logo-dot); }
 .header-tools { display: flex; align-items: center; gap: var(--space-2); }
 .appearance {
