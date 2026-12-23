@@ -13,6 +13,14 @@ Numbered citations and a new `citation-style` setting, a build helper that
 explains far more, VS Code settings that save and wrap for you, a
 double-click setup for Mac and Windows, and `degree` is now required.
 
+### 0.12.15, 23 Dec 2026
+
+**Changes your PDF?** No.
+
+- **An optional credit line:** `frontmatter/acknowledgments.tex` ends with a
+  commented-out sentence naming the toolkit. Keep it (delete the `%`) if you
+  would like other students to find the toolkit, or delete it.
+
 ### 0.12.14, 13 Dec 2026
 
 **Changes your PDF?** Yes, only in a paragraph that had a line running into
