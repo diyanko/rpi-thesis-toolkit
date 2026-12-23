@@ -51,6 +51,7 @@ if errorlevel 2 set "WHY=nothing was installed."& goto :fail
 rem 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
 rem mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
 rem and keep the one that answers for everything that follows.
+set "TEXLIVE_INSTALL_ENV_NOCHECK=1"
 if defined HAVE_LATEX goto :code
 echo.
 echo 1 of 3: LaTeX. This takes several minutes; keep this window open.
@@ -63,8 +64,6 @@ if exist "%TL%\bin\windows\tlmgr.bat" goto :packages
 rem Only ever a half-finished install by this file:
 if exist "%TL%" rmdir /s /q "%TL%"
 set "WHY=the LaTeX installer did not finish."
-tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
-if errorlevel 1 goto :fail
 set "TLDIR="
 for /d %%D in ("%WORK%\install-tl-2*") do set "TLDIR=%%D"
 if not defined TLDIR goto :fail
@@ -165,11 +164,13 @@ exit /b 0
 rem MIRROR: one that answers, with the installer downloaded from it
 :mirror
 set "URL="
+echo Downloading the LaTeX installer...
 for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%RPI_SETUP_CTAN%/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
 if not defined URL exit /b 1
 curl.exe -fsL --speed-limit 20000 --speed-time 20 -o "%WORK%\install-tl.zip" "%URL%"
 if errorlevel 1 exit /b 1
-tar -tf "%WORK%\install-tl.zip" >nul 2>&1
+echo Unpacking the installer...
+tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
 if errorlevel 1 exit /b 1
 set "MIRROR=%URL:/install-tl.zip=%"
 exit /b 0

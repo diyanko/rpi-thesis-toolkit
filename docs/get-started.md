@@ -22,7 +22,7 @@ Your progress:
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. One double-click, then about ten minutes of waiting; no Terminal.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. One double-click, then 10 to 20 minutes of waiting; no Terminal.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan limits compile time, history, and collaborators (compared below). Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
@@ -38,7 +38,7 @@ you submit. You can switch later with the same files.
 
 <details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
 
-![Two routes over the months of a thesis. On your computer: set up once, about ten minutes, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
+![Two routes over the months of a thesis. On your computer: set up once, 10 to 20 minutes, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
 
 <!-- Checked 8 Dec 2026 on Overleaf's own pages. Plans page: free plan has
 1 collaborator per project, 24 hours of history, 2 minutes of offline
@@ -52,7 +52,7 @@ https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits
 https://www.overleaf.com/blog/changes-to-free-compile-timeout
 https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 
-*In words:* ten minutes once on your computer buys a setup with no limits
+*In words:* 10 to 20 minutes once on your computer buys a setup with no limits
 for the rest of your degree. Overleaf needs no install and is easier to
 share, but it sets the limits, and has
 [shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
@@ -69,7 +69,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
-| **Setting up** | One double-click, about 10 minutes | Nothing to install |
+| **Setting up** | One double-click, 10 to 20 minutes | Nothing to install |
 | **Cost** | Free | Free plan; [paid plans](https://www.overleaf.com/user/subscription/plans) add features |
 | **Compiling** | No time limit | Free plan: [10 seconds](https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits) a compile |
 | **Internet** | Works offline | Needed |
@@ -163,7 +163,7 @@ you type. Both are free, and it needs no administrator password.
    </div>
    </div>
 
-2. **Wait about ten minutes.** The download is about 200 MB for LaTeX, plus
+2. **Wait 10 to 20 minutes**, depending on your connection. The download is about 200 MB for LaTeX, plus
    VS Code. Keep the window open.
 3. **See your PDF.** VS Code opens with `main.tex` and the finished PDF. If
    it asks whether you trust the authors of the folder, choose **Yes**.

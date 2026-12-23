@@ -57,6 +57,7 @@ fi
 # and keep the one that answers for everything that follows.
 if ! have_latex; then
   say "1 of 3: LaTeX. This takes several minutes; keep this window open."
+  export TEXLIVE_INSTALL_ENV_NOCHECK=1
   mirror=""
   for try in 1 2 3 4 5; do
     url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "${RPI_SETUP_CTAN:-https://mirror.ctan.org}/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
