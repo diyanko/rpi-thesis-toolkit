@@ -108,6 +108,7 @@
       save.setAttribute("data-icon", "download");
       save.addEventListener("click", download);
       var list = out.appendChild(node("ol", "search-list-items"));
+      list.setAttribute("role", "list");   // cards without numbers, which phones cut off at the edge
       made.forEach(function (item) {
         var row = list.appendChild(node("li", "search-list-item"));
         var head = row.appendChild(node("div", "search-list-head"));

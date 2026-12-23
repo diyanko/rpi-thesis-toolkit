@@ -583,7 +583,10 @@ def search_quality(chrome: str, url: str) -> list[str]:
           return [...document.querySelectorAll(".search-list-item")].map(li => [
             li.querySelector(".search-list-comment").textContent, li.querySelectorAll(".search-list-where a").length]);
         })()""")
+        plain = browser.evaluate('document.querySelector(".search-list-items").matches("[role=list]")')
     misses = []
+    if not plain:
+        misses.append("OGE comments to-do list: its cards show list numbers, which phones cut off; give the list role=\"list\"")
     if len(todo) != 5 or not all(links for _, links in todo) or any(text.startswith(("Dear", "Thank")) for text, _ in todo):
         misses.append(f"OGE comments to-do list: expected 5 comments with links from its example, got {todo}")
     for case, got in zip(cases, found):
