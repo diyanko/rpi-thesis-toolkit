@@ -7,7 +7,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 <div class="in-short"><p class="in-short-title">In short</p>
 
 - **You'll:** compile the sample thesis, then put your own name on its title page.
-- **Time:** about 15 minutes on Overleaf; about the same on your computer, mostly waiting for one download.
+- **Time:** about 15 minutes on Overleaf; about half an hour on your computer, mostly waiting for one download.
 - **You need:** no LaTeX experience. Every route works the same way: edit, save, see the PDF.
 
 </div>
