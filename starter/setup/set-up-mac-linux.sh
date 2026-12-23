@@ -1,0 +1,152 @@
+#!/bin/bash
+# Set up this Mac or Linux computer for the RPI Thesis Toolkit starter: a small
+# LaTeX (TeX Live), VS Code, and its LaTeX Workshop extension. Then make the
+# PDF and open it beside main.tex. It asks once, skips what is already there,
+# needs no administrator password, and changes nothing in your thesis files.
+# Run it again any time: it also installs LaTeX packages your thesis now needs.
+# To undo it, delete the folder named in TL below. Unofficial, community-made.
+#
+# For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
+# RPI_SETUP_CTAN picks the CTAN mirror.
+set -u
+YES="${RPI_SETUP_YES:-}"
+TL="$HOME/texlive/rpi-thesis"
+cd "$(dirname "$0")" || exit 1
+FOLDER="$(pwd)"
+LIST="$FOLDER/scripts/latex-packages.txt"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+MAC=""; [ "$(uname)" = Darwin ] && MAC=1
+
+say() { printf '\n%s\n' "$*"; }
+pause() { [ -n "$YES" ] || read -r -p "$1"; }
+stop() { say "Stopped: $*"; say "Your thesis files were not changed. You can open this file again to continue, or see the guide's Get started page."; pause "Press Return to close."; exit 1; }
+
+if [ ! -f main.tex ] || [ ! -f "$LIST" ]; then
+  stop "this file must stay in the starter folder, next to main.tex. Unzip the whole starter first."
+fi
+
+# What is here already
+[ -d /Library/TeX/texbin ] && PATH="$PATH:/Library/TeX/texbin"
+own_bin() { ls -d "$TL"/bin/* 2>/dev/null | head -1; }
+[ -n "$(own_bin)" ] && PATH="$(own_bin):$PATH"
+export PATH
+have_latex() { command -v latexmk && command -v biber && command -v pdflatex; } >/dev/null 2>&1
+find_code() {
+  for app in "/Applications" "$HOME/Applications"; do
+    CODE="$app/Visual Studio Code.app/Contents/Resources/app/bin/code"
+    [ -x "$CODE" ] && return 0
+  done
+  CODE="$(command -v code)"
+}
+
+say "This sets up your computer for the thesis in this folder:"
+say "  $FOLDER"
+have_latex && say "  LaTeX: already installed" || say "  LaTeX: will be installed in $TL (about 200 MB to download)"
+if find_code; then say "  VS Code: already installed"
+elif [ -n "$MAC" ]; then say "  VS Code: will be installed"
+else say "  VS Code: not found; this file will open its download page"; fi
+say "Then it makes your PDF and opens it."
+if [ -z "$YES" ]; then
+  read -r -p "Continue? [y/n] " answer
+  case "$answer" in y|Y|yes|Yes) ;; *) stop "nothing was installed." ;; esac
+fi
+
+# 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
+# mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
+# and keep the one that answers for everything that follows.
+if ! have_latex; then
+  say "1 of 3: LaTeX. This takes several minutes; keep this window open."
+  mirror=""
+  for try in 1 2 3 4 5; do
+    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "${RPI_SETUP_CTAN:-https://mirror.ctan.org}/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
+    repo="${url%/install-tl-unx.tar.gz}"
+    curl -fsL -o "$WORK/install-tl-unx.tar.gz" "$url" || continue
+    expected="$(curl -fsL "$url.sha512" | awk '{print $1}')"
+    if [ -n "$MAC" ]; then actual="$(shasum -a 512 "$WORK/install-tl-unx.tar.gz")"; else actual="$(sha512sum "$WORK/install-tl-unx.tar.gz")"; fi
+    [ -n "$expected" ] && [ "$expected" = "${actual%% *}" ] && { mirror="$repo"; break; }
+  done
+  [ -n "$mirror" ] || stop "the LaTeX download did not answer. Check your internet connection."
+  if [ -z "$(own_bin)" ]; then
+    rm -rf "$TL"  # only ever a half-finished install by this file
+    tar -xzf "$WORK/install-tl-unx.tar.gz" -C "$WORK" || stop "the LaTeX download could not be unpacked."
+    cat > "$WORK/profile" <<PROFILE
+selected_scheme scheme-basic
+TEXDIR $TL
+TEXMFLOCAL $TL/texmf-local
+TEXMFSYSCONFIG $TL/texmf-config
+TEXMFSYSVAR $TL/texmf-var
+instopt_adjustpath 0
+tlpdbopt_install_docfiles 0
+tlpdbopt_install_srcfiles 0
+tlpdbopt_autobackup 0
+PROFILE
+    "$WORK"/install-tl-2*/install-tl -profile "$WORK/profile" -repository "$mirror" > "$WORK/install.log" 2>&1 \
+      || { tail -5 "$WORK/install.log"; stop "the LaTeX installer did not finish."; }
+    PATH="$(own_bin):$PATH"
+  fi
+  say "LaTeX is in. Adding the packages theses use."
+  # shellcheck disable=SC2046  # one argument per package name
+  tlmgr --repository "$mirror" install $(grep -v '^#' "$LIST") > "$WORK/packages.log" 2>&1
+  have_latex || { tail -5 "$WORK/packages.log"; stop "some LaTeX packages did not install."; }
+fi
+# So that editors and new terminal windows find it too.
+if [ -n "$(own_bin)" ]; then
+  case "${SHELL:-}" in
+    */zsh) profile="$HOME/.zprofile" ;;
+    *) profile="$HOME/.profile"; [ -f "$HOME/.bash_profile" ] && profile="$HOME/.bash_profile" ;;
+  esac
+  grep -qs "texlive/rpi-thesis" "$profile" || printf '\n# LaTeX, added by the RPI Thesis Toolkit setup\nexport PATH="%s:$PATH"\n' "$(own_bin)" >> "$profile"
+fi
+
+# 2. VS Code and LaTeX Workshop
+say "2 of 3: VS Code."
+if ! find_code && [ -n "$MAC" ]; then
+  apps=/Applications; [ -w "$apps" ] || { apps="$HOME/Applications"; mkdir -p "$apps"; }
+  curl -fL --progress-bar -o "$WORK/VSCode.zip" "https://update.code.visualstudio.com/latest/darwin-universal/stable" || stop "the VS Code download failed."
+  ditto -x -k "$WORK/VSCode.zip" "$apps" || stop "VS Code could not be copied to $apps."
+  find_code || stop "VS Code did not install."
+fi
+if [ -n "$CODE" ]; then
+  "$CODE" --list-extensions 2>/dev/null | grep -qi '^james-yu.latex-workshop$' \
+    || "$CODE" --install-extension James-Yu.latex-workshop >/dev/null \
+    || say "The LaTeX Workshop extension did not install. In VS Code, open Extensions, search for LaTeX Workshop, and choose Install."
+fi
+
+# 3. The PDF. When LaTeX cannot find a file, install the package that has it
+# and try again (only in the LaTeX this file installed).
+missing_file() {  # the first file the last compile could not find
+  [ -f build/main.log ] || return
+  sed -nE "s/.*File \`([^']+)' not found.*/\1/p; s/.*Style '([^']+)' not found.*/\1.bbx/p; s/.*I can't find file \`([^']+)'.*/\1/p" build/main.log | head -1
+}
+say "3 of 3: your PDF."
+rm -f build/main.pdf; last=""
+for _ in $(seq 1 25); do
+  max_print_line=1000 latexmk -pdf -g -interaction=nonstopmode -file-line-error -synctex=1 -outdir=build main.tex > "$WORK/build.log" 2>&1
+  file="$(missing_file)"
+  [ -n "$file" ] && [ "$file" != "$last" ] && [ -n "$(own_bin)" ] || break
+  last="$file"
+  package="$(tlmgr search --global --file "/$file" 2>/dev/null | awk -v f="/$file" '/^[^ \t].*:$/ {p = substr($0, 1, length($0) - 1)} /^[ \t]/ {if (substr($0, length($0) - length(f) + 1) == f) {print p; exit}}')"
+  [ -n "$package" ] || break
+  say "Your thesis uses $file. Installing the LaTeX package $package."
+  tlmgr install "$package" > "$WORK/package.log" 2>&1 || {
+    if grep -qi "cross release" "$WORK/package.log"; then
+      stop "TeX Live has a new yearly edition, so the old one takes no more packages. Delete the folder $TL and open this file again."
+    fi
+    tail -3 "$WORK/package.log"; stop "$package did not install."; }
+done
+if [ -s build/main.pdf ] && [ -z "$(missing_file)" ]; then
+  say "Done. Your PDF is build/main.pdf."
+else
+  say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Explain my error page says what to do."
+  [ -n "$YES" ] && { tail -20 "$WORK/build.log"; exit 1; }
+fi
+if [ -n "$YES" ]; then exit 0; fi
+if [ -n "$CODE" ]; then
+  say "Opening VS Code. If it asks whether you trust the authors of this folder, choose Yes. If VS Code was already open, quit it and open it again."
+  if [ -s build/main.pdf ]; then "$CODE" "$FOLDER" main.tex build/main.pdf; else "$CODE" "$FOLDER" main.tex; fi
+else
+  say "Last step: install VS Code from https://code.visualstudio.com/Download, then open this file again."
+  xdg-open "https://code.visualstudio.com/Download" >/dev/null 2>&1
+fi
+pause "Press Return to close this window."
