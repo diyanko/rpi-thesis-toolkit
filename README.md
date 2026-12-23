@@ -22,9 +22,9 @@ guide and the browser tools (or read the guide [in this repository](docs/get-sta
 
 ## Download
 
-**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.14/rpi-thesis-starter-v0.12.14.zip)**: the thesis files, the guide for
+**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.12.15/rpi-thesis-starter-v0.12.15.zip)**: the thesis files, the guide for
 offline reading, and the cheat sheet (no account needed). Prefer Overleaf?
-**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.14%2Frpi-thesis-overleaf-v0.12.14.zip)**. The
+**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.12.15%2Frpi-thesis-overleaf-v0.12.15.zip)**. The
 [get-started guide](docs/get-started.md) covers both your computer and Overleaf.
 
 ## Where to start
