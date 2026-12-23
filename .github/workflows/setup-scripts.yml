@@ -68,8 +68,8 @@ jobs:
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            macOS) PATH="$(zsh -lc 'echo "$PATH"')"; CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ;;
-            Linux) PATH="$(bash -lc 'echo "$PATH"')"; CODE="" ;;
+            macOS) PATH="$("$SHELL" -lc 'echo "$PATH"')"; CODE="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ;;
+            Linux) PATH="$("$SHELL" -lc 'echo "$PATH"')"; CODE="" ;;
             Windows) PATH="$(cygpath -up "$(powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','User')")"):$PATH"
                      CODE="$LOCALAPPDATA/Programs/Microsoft VS Code/bin/code.cmd"
                      [ -e "$CODE" ] || CODE="$PROGRAMFILES/Microsoft VS Code/bin/code.cmd" ;;

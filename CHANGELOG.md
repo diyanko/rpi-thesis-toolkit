@@ -7,19 +7,32 @@ those pages. Before updating, read
 [update your thesis](docs/update-your-thesis.md); your version is on the
 `\ProvidesClass` line of `rpi-thesis.cls`.
 
+## 0.13 (beta)
+
+Setup takes one double-click and minutes, not an hour, on Mac, Windows, and
+Linux, with no administrator password, and it adds missing LaTeX packages
+for you.
+
+### 0.13.0, 23 Dec 2026
+
+**Changes your PDF?** No.
+
+- **Set up in minutes:** the setup file now installs a small LaTeX (about
+  200 MB to download, no administrator password) and VS Code, then makes
+  your PDF and opens it. It used to take about an hour and several GB.
+- **Missing packages, fixed for you:** when LaTeX says a `.sty` file is not
+  found, open the setup file again; it finds the package and installs it.
+- **Linux too:** the starter has **Set up my Linux PC**, beside the Mac and
+  Windows ones.
+- **An optional credit line:** `frontmatter/acknowledgments.tex` ends with a
+  commented-out sentence naming the toolkit. Keep it (delete the `%`) if you
+  would like other students to find the toolkit, or delete it.
+
 ## 0.12 (beta)
 
 Numbered citations and a new `citation-style` setting, a build helper that
 explains far more, VS Code settings that save and wrap for you, a
 double-click setup for Mac and Windows, and `degree` is now required.
-
-### 0.12.15, 23 Dec 2026
-
-**Changes your PDF?** No.
-
-- **An optional credit line:** `frontmatter/acknowledgments.tex` ends with a
-  commented-out sentence naming the toolkit. Keep it (delete the `%`) if you
-  would like other students to find the toolkit, or delete it.
 
 ### 0.12.14, 13 Dec 2026
 

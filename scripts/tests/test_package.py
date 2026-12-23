@@ -191,6 +191,7 @@ class SetupScripts(unittest.TestCase):
         self.assertEqual(sorted(names), sorted(set(names)))
         for name in names:  # they go on a command line
             self.assertRegex(name, r"^[a-z0-9-]+$")
+        self.assertLess(len(" ".join(names)), 6000)  # Windows stops at 8191 characters
         for name in ("latexmk", "biber", "newtx", "biblatex-ieee"):
             self.assertIn(name, names)
 

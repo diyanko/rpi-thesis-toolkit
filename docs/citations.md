@@ -164,7 +164,7 @@ In `metadata.tex`, change the word after `citation-style`:
 ```
 
 Compile, and the citations and the reference list change together. The
-styles are included in full TeX Live and on Overleaf.
+styles come with the setup file, full TeX Live, and Overleaf.
 
 | Your style | Write | In the text |
 | --- | --- | --- |
