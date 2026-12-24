@@ -69,6 +69,8 @@ Theorem~\ref{thm:bound} and Appendix~\ref{app:more} say more about the limits of
     Control group & 12.5 & Nothing unusual was seen \\
   \end{tabularx}
 \end{table}
+\begin{figure}\centering\includegraphics{example-image}\caption{A sample picture.}\end{figure}
+\begin{figure}\centering\fbox{\parbox[c][1in][c]{2in}{\centering A framed box of words.}}\caption{A framed box.}\end{figure}
 """
 THESIS = {"main.tex": MAIN, "preamble.tex": "\\newtheorem{theorem}{Theorem}[chapter]\n", "chapters/one.tex": ONE, "chapters/two.tex": TWO,
           "appendices/more.tex": "\\chapter{ADDITIONAL MATERIAL}\\label{app:more}\nExtra tables that support the second chapter go here.\n",
@@ -279,6 +281,10 @@ class Feedback(unittest.TestCase):
             let s = ""; out.forEach(c => s += String.fromCharCode(c)); return btoa(s);""", data=base64_of(data)))
         with zipfile.ZipFile(io.BytesIO(made)) as copy:
             self.assertIsNone(copy.testzip())
+            words = re.sub(r"<[^>]*>", "", copy.read("word/document.xml").decode())
+            for shown in ("[Picture: example-image]", "Figure 2.1. A sample picture.", "A framed box of words.", "Table 2.1. Yield in each plot."):
+                self.assertIn(shown, words)
+            self.assertNotRegex(copy.read("word/document.xml").decode(), r"</w:tblGrid></w:tbl>")   # Word may refuse a table with no rows
             self.assertIn("<w:trackRevisions/>", copy.read("word/settings.xml").decode())
         found, changed = self.read("C.fromWord(C.readWord(await C.wordParts(C.unzip(bytes(data)))), chapters)", data=base64_of(made))
         self.assertEqual((found["edits"], found["comments"], changed), ([], [], {}))

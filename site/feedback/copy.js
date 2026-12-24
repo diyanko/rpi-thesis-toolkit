@@ -177,6 +177,7 @@
     }
     out = out.replace(/\u0001[^\u0002]*\u0002|\u0003/g, "")
       .replace(/\\(?:thesissetup|committeemember)\b/g, "")
+      .replace(/\\(?:fbox|frame|framebox|centerline|makebox)\s*XX with their text
       .replace(/\\(begin|end)\{tabular[xy*]\*?\}|\\(begin|end)\{tabulary\}/g, function (_, a, b) { return "\\" + (a || b) + "{tabular}"; })
       .replace(/\\eqref\s*\{([^}]*)\}/g, function (_, l) { return "(" + (labels[l] || "??") + ")"; })
       .replace(/\\(?:ref|cref|Cref|autoref|vref)\*?\s*\{([^}]*)\}/g, function (_, l) {
@@ -187,7 +188,7 @@
       .replace(/\\(?:maketitle|thesisfrontmatter|thesismainmatter|tableofcontents|listoffigures|listoftables|thesisreferences|printbibliography)\b(?:\[[^\]]*\])?/g, "")
       .replace(/\\includegraphics(\s*\[[^\]]*\])?\s*\{([^}]*)\}/g, function (_, options, name) {
         var file = picture(name.trim());
-        if (!file) return "[Picture: " + name.replace(/[\\_#%&$]/g, " ") + "]";
+        if (!file) return "{}[Picture: " + name.replace(/[\\_#%&$]/g, " ") + "]";
         var had = images.filter(function (i) { return i.path === file.path; })[0];
         if (!had) images.push(had = { path: file.path, name: "picture-" + (images.length + 1) + (/\.(png|jpe?g|gif)$/i.exec(file.path) || [".png"])[0].toLowerCase() });
         return "\\includegraphics" + (options || "") + "{" + had.name + "}";
