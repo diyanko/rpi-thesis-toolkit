@@ -48,7 +48,7 @@ Planned for 60 minutes. The minutes include the live steps.
 | Live: a section, a figure, a table | 14-18 | 8 |
 | Live: cite a source; Zotero | 19-22 | 5 |
 | When it breaks; exercise: break it on purpose | 23-26 | 7 |
-| Before you submit: OGE first, Check your thesis | 27-29 | 3 |
+| Check and submit: OGE first, Check your thesis | 27-29 | 3 |
 | Bring your draft | 30 | 2 |
 | Hands-on: your turn | 31 | 12 |
 | Feedback and close | 32-33 | 3 |
@@ -75,8 +75,8 @@ after slide 22.
 
 ### The day before
 
-1. Run every live step yourself on a fresh Overleaf account: **Open in
-   Overleaf** from the website, **Recompile**, the Title page builder, each
+1. Run every live step yourself on a fresh Overleaf account: **Open the
+   starter in Overleaf** from the website, **Recompile**, the Title page builder, each
    snippet, and the broken `\autocit`. Steps and button names come from
    [Get started](../../docs/get-started.md) and the tool pages; if anything
    on screen differs from the slides, follow the website and note it for the
@@ -135,15 +135,16 @@ quotes are a starting point, not a script.
 
 ### Three ways in (slide 9)
 
-- **Say:** "Today is Overleaf: nothing to install. For a whole thesis, the
-  guide suggests an editor on your computer: no compile time limit, and the
-  files stay with you. You can switch later." Point people with a draft to
-  slide 30, which comes later.
+- **Say:** "For a whole thesis, the guide recommends your own computer: one
+  file sets it up, there is no compile time limit, and the files stay with
+  you. Today we use Overleaf, because there is nothing to install. You can
+  switch later." Point people with a draft to slide 30, which comes later.
 
 ### Live: compile the sample (slides 10-12)
 
-- **Do:** on the website home page, click **Open in Overleaf**; sign in if
-  asked; check that `main.tex` is at the top of the file list; click
+- **Do:** on the website home page, choose **Start my thesis**, then **Use
+  Overleaf**, and click **Open the starter in Overleaf**; sign in if asked;
+  check that `main.tex` is at the top of the file list; click
   **Recompile**.
 - **Expected:** the PDF appears beside the editor: a title page reading
   "YOUR THESIS TITLE" with a seal placeholder, the contents, and three short
@@ -202,8 +203,8 @@ quotes are a starting point, not a script.
 - **Do** on slide 24: walk through the real error: the file, the line, the
   message, and where LaTeX stopped (the end of the `l.13` line).
   ([Read an error message](../../docs/help.md#read-an-error-message))
-- **Do** on slide 25: on Overleaf, click **Logs and output files**, copy the
-  first error, paste it into Check your thesis, and click **Check the
+- **Do** on slide 25: on Overleaf, click the logs icon beside
+  **Recompile**, copy the first error, paste it into Check your thesis, and click **Check the
   text**.
 - **Exercise** on slide 26 (5 minutes): everyone changes `\autocite` to
   `\autocit` in `chapters/01-introduction.tex`, recompiles, finds the
@@ -211,24 +212,26 @@ quotes are a starting point, not a script.
 - **Expected:** "Undefined control sequence" in
   `chapters/01-introduction.tex` on the changed line; after the fix, the
   PDF is back to normal.
-  <!-- TODO(verify): the guide marks Overleaf's "Logs and output files" button label as not rechecked in the current editor; check it during the dry run. -->
+  <!-- TODO(verify): the guide marks the tooltip of Overleaf's logs icon as not rechecked in the current editor; check it during the dry run. -->
 
-### Before you submit (slides 27-29)
+### Check and submit (slides 27-29)
 
 - **Say:** "OGE's rules win. The manual, checklists, forms, and dates are on
   the OGE submission page; start there each term. Request OGE's preliminary
   formatting review before your defense; it is not available afterwards."
-  ([Submitting](../../docs/submission.md))
-- **Do** on slide 29: open Check your thesis, click **Choose your PDF**, and
+  ([Submit your thesis](../../docs/submission.md))
+- **Do** on slide 29: open Check your thesis, click **Choose a file**, and
   pick the sample PDF you downloaded. Show the four results: **Looks
   right**, **Differs from the manual's wording**, **Look at this**, and
   **Could not tell**.
-- **Say:** "Nothing is uploaded. It is not an OGE review: use the final PDF
-  checklist too."
+- **Say:** "Nothing is uploaded, and it reads a PDF made in Word too. It is not
+  an OGE review: go through Submit your thesis as well."
 
 ### Bring your draft (slide 30)
 
-- **Say:** "Keep your original untouched and move one small section first."
+- **Say:** "Convert to LaTeX takes your whole Word file and gives you a file
+  for each chapter. It is a first pass: read it next to your original, which
+  stays as it is. For one section, paste it."
 - **Do:** paste a short passage with a heading and a bulleted list into
   Convert to LaTeX (or click **Show an example**), choose **Part of a
   chapter**, click **Copy**, paste it below the `\chapter` and `\label`
@@ -275,7 +278,7 @@ and in Check your thesis, which give the same advice.
 
 | Snag | What to do |
 | --- | --- |
-| Overleaf asks you to sign in and opens no project | Sign in, then go back to the website and click **Open in Overleaf** again. |
+| Overleaf asks you to sign in and opens no project | Sign in, then go back to the website and click **Open the starter in Overleaf** again. |
 | ``File `rpi-thesis.cls' not found`` | `main.tex` and `rpi-thesis.cls` must be at the top of the file list, not inside a folder ([Overleaf route](../../docs/get-started.md#step-2-on-overleaf)). |
 | Odd errors on a fresh project | Open **Settings** (the gear icon): under **Compiler**, the main document is `main.tex`, the compiler is **pdfLaTeX**, and the TeX Live version is the newest. |
 | A box where the seal should be | Expected: the seal is not included. Download it from RPI ITS's Thesis Preparation page and save it as `assets/rpi-seal.jpg` ([add the seal](../../docs/get-started.md#add-the-rpi-seal-one-minute)). |
@@ -315,10 +318,11 @@ details to get help.
   numbers, deadlines, or staff, so it does not expire on its own. Keep it
   that way.
 - **When the guide changes,** recheck the slides and `exercises.md` against
-  it. The names to look for: **Open in Overleaf**, **Recompile**, **Logs and
-  output files**, **Title page builder**, **Copy settings**, **Explain the
-  error**, **Convert to LaTeX**, **Part of a chapter**, **Copy**, **Check
-  your PDF**, **Choose your PDF** and its four results, and the files
+  it. The names to look for: **Start my thesis**, **Use Overleaf**, **Open
+  the starter in Overleaf**, **Recompile** and the logs icon, **Title page
+  builder**, **Copy settings**, **Convert to LaTeX**, **Choose your Word
+  file**, **Part of a chapter**, **Copy**, **Check your thesis**, **Check
+  the text**, **Choose a file** and its four results, and the files
   `metadata.tex`, `chapters/01-introduction.tex`, `references.bib`, and
   `assets/rpi-seal.jpg`. The snippets come from
   [Writing basics](../../docs/writing.md) and
