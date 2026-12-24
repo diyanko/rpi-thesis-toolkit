@@ -32,6 +32,8 @@ for Overleaf, you download the changed chapters and replace the old ones.
   stay the PDF's job: the copy shows citations as author and year.
 - **Keep writing meanwhile.** A change to text you have since rewritten is
   listed for you to make by hand.
+- **A paragraph they split or joined** is counted under the list, and left
+  for you to do.
 - **Track changes was off?** Bring the file back anyway. Its text is compared
   with your chapters.
 - **Show what changed since last time?** Keep each copy you send. In Word,

@@ -684,6 +684,12 @@ class Convert(unittest.TestCase):
         result = self.word("<p>All my words.</p><h1>References</h1><p>One</p>")
         self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex", "left-out.tex"])
         self.assertIn("All my words.", result["files"][0]["latex"])
+        # Titles typed as text, among chapters with a heading style: named, and pointed at.
+        result = self.word("<h1>ONE</h1><p>Words.</p><p><strong>Chapter 2: </strong><strong>Methods</strong></p><p><strong>Study area</strong></p>"
+                           "<p>Chapter 3</p><p>Chapter 4 is short</p><p><strong>Note.</strong> Bold first.</p><p><strong>All of it is bold.</strong></p>")
+        self.assertTrue(self.notes(result)["lookalike"].startswith("3 lines look like titles"), self.notes(result))
+        places = next(note["places"] for note in result["notes"] if note["id"] == "lookalike")
+        self.assertEqual([result["latex"].split("\n")[p["from"]] for p in places], [r"\textbf{Chapter 2:} \textbf{Methods}", r"\textbf{Study area}", "Chapter 3"])
         # The same picture address in pasted text is not a file of theirs.
         self.assertNotIn("includegraphics", self.convert('<p><img src="media/image1.png"></p>')["latex"])
 
@@ -696,8 +702,20 @@ class Convert(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="test_convert_") as tmp:
             shutil.copyfile(ROOT / "site/apple-touch-icon.png", Path(tmp) / "plot.png")
             subprocess.run(["pandoc", "--from=markdown", "-o", "draft.docx"], cwd=tmp, check=True, encoding="utf-8",
-                           input="# INTRODUCTION\n\nBudget: 5% & $x^2$.[^1]\n\n[^1]: Noted.\n\n![Figure 1: Flow.](plot.png)\n\n# METHODS\n\nWords.\n")
-            draft = (Path(tmp) / "draft.docx").read_bytes()
+                           input="---\ntitle: Rivers & rain\nauthor: A Student\n---\n\n# INTRODUCTION\n\nBudget: 5% & $x^2$, see Figure 1.[^1]\n\n[^1]: Noted.\n\n"
+                                 "![Figure NUMBER: Flow.](plot.png)\n\n# METHODS\n\n[Why?]{.comment-start id=\"0\" author=\"Prof\"}Words[]{.comment-end id=\"0\"}.\n")
+            # The caption's number as Word's Insert Caption writes it.
+            made = io.BytesIO()
+            with zipfile.ZipFile(Path(tmp) / "draft.docx") as old, zipfile.ZipFile(made, "w", zipfile.ZIP_DEFLATED) as new:
+                for name in old.namelist():
+                    data = old.read(name)
+                    if name == "word/document.xml":
+                        text = data.decode("utf-8")
+                        self.assertIn(">Figure NUMBER: Flow.<", text)
+                        data = text.replace(">Figure NUMBER: Flow.", '>Figure </w:t></w:r><w:fldSimple w:instr=" SEQ Figure \\* ARABIC "><w:r><w:t>1</w:t></w:r>'
+                                            "</w:fldSimple><w:r><w:t>: Flow.").encode("utf-8")
+                    new.writestr(name, data)
+            draft = made.getvalue()
             picture = (Path(tmp) / "plot.png").read_bytes()
         self.ui()
         found = self.browser.evaluate("""(async function (text) {
@@ -720,11 +738,13 @@ class Convert(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(found["zip"]))) as made:
             self.assertIsNone(made.testzip())
             pictures = [n for n in made.namelist() if n.startswith("figures/")]
-            self.assertEqual(sorted(made.namelist()), sorted(["chapters/introduction.tex", "chapters/methods.tex", *pictures]))
+            self.assertEqual(sorted(made.namelist()), sorted(["chapters/introduction.tex", "chapters/methods.tex", "left-out.tex", *pictures]))
             self.assertEqual([made.read(n) for n in pictures], [picture])
             text = made.read("chapters/introduction.tex").decode("utf-8")
-            self.assertIn("Budget: 5\\% \\& $x^{2}$.\\footnote{Noted.}", text)
+            self.assertIn("Budget: 5\\% \\& $x^{2}$, see Figure~\\ref{fig:flow}.\\footnote{Noted.}", text)
             self.assertIn("{" + pictures[0] + "}\n  \\caption{Flow.}", text)
+            self.assertIn("Rivers \\& rain\n\nA Student", made.read("left-out.tex").decode("utf-8"))
+        self.assertIn("1 comment was left out.", found["results"])
 
     def test_ui_late_file_read_is_ignored(self):
         self.ui()

@@ -66,6 +66,9 @@ whole draft: the text, footnotes, and tables as above, and also
 - **Pictures** (PNG and JPEG) go to `figures/`, each in a figure, with the
   line below it, such as "Figure 2.1: The site", as its caption. A `%` line
   marks a picture in another format; save it from Word as PNG.
+- **Titles without a heading style** stay as text, and the page points to
+  each one. Give it **Heading 1** or **Heading 2** in Word, and choose the
+  file again.
 - **Left out:** the title page, contents, and lists, which the starter makes,
   and your reference list, which goes in `references.bib`: paste it into
   [Check your thesis](check-your-thesis.md). All of it is in
@@ -94,7 +97,7 @@ in the LaTeX, or in the preview; press it again for the next place.
   `\section{Data collection}`. Check each heading's level.
 - **Equations pasted from Word:** each is marked `[equation]`. Write it again in
   LaTeX ([equations](figures-tables-equations.md#equations)).
-- **Comments** from Word or Google Docs are left out.
+- **Comments** from Word or Google Docs are left out; the page says how many.
 - **Citations:** typed citations, such as (Smith, 2020) or [12, 13], and
   citation-manager fields stay as text, and the page points to each line.
   Add each source to `references.bib`, check it with

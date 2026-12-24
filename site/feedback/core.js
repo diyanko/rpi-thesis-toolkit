@@ -8,7 +8,7 @@
 //   wordParts(files) -> the parts readWord needs, from an unzipped .docx
 //   readWord(parts) -> {paras, comments, formatting}   tracked changes and
 //       comments of a .docx (its unzipped parts).
-//   fromWord(word, chapters) -> {edits, comments, formatting, joins}
+//   fromWord(word, chapters) -> {edits, comments, formatting, joins, splits}
 //   fromTex(theirs, chapters) -> {edits}               an edited copy of a chapter
 //   fromPdf(notes, chapters) -> {comments}             notes: [{quote, text, ...}]
 //   apply(chapter, edits) -> source with those edits made
@@ -340,7 +340,7 @@
   }
 
   function readWord(parts) {
-    var out = { paras: [], comments: [], formatting: 0, joins: 0 }, open = {}, said = {};
+    var out = { paras: [], comments: [], formatting: 0, joins: 0, splits: 0 }, open = {}, said = {};
     function parse(name) {
       return parts[name] ? new DOMParser().parseFromString(parts[name], "application/xml") : null;
     }
@@ -434,14 +434,22 @@
         } else list.push(edit);
         return list;
       }, []);
+      para.edits.forEach(function (edit) {   // Enter pressed inside a paragraph, and nothing typed
+        if (/\n\n/.test(edit.added) && !(edit.added + para.text.slice(edit.a, edit.b)).trim() && para.text.slice(0, edit.a).trim() && para.text.slice(edit.b).trim()) out.splits++;
+      });
     });
     out.comments = Object.keys(said).map(function (id) { return said[id]; }).filter(function (note) { return note.text; });
     return out;
   }
 
   // ---------- Their changes, in the student's files --------------------------
-  function latex(text) {   // typed words -> LaTeX: the converter's escaping, with LaTeX's own quotes
-    return text.split("\n\n").map(function (part) {
+  // Typed words -> LaTeX: the converter's escaping, with LaTeX's own quotes.
+  // before: the character in front of them, which says what a straight " is.
+  function latex(text, before) {
+    return text.split("\n\n").map(function (part, n) {
+      part = part.replace(/"/g, function (_, k) {
+        return /^[\s~([{`\u2013\u2014-]?$/.test(k ? part.charAt(k - 1) : n ? "" : before) ? "\u201c" : "\u201d";
+      });
       return root.ConvertCore.escapeText(part.replace(/\u2018/g, "\u0002").replace(/\u2019/g, "'").replace(/\u201c/g, "\u0003").replace(/\u201d/g, "''")
         .replace(/\u0002/g, "`").replace(/\u0003/g, "``"), null);
     }).join("\n\n");
@@ -510,9 +518,9 @@
     return { from: from, to: to };
   }
   // As LaTeX, with a blank line after a new paragraph where the next one would join it.
-  function typed(added, source, at) {
+  function typed(added, source, from, at) {
     var next = /^[ \t]*(\n?)[ \t]*(?!\\(?:begin|end|\[)|%)\S/.exec(source.slice(at, at + 400));
-    return latex(added) + (/^\n\n/.test(added) && next ? next[1] ? "\n" : "\n\n" : "");
+    return latex(added, source.charAt(from - 1)) + (/^\n\n/.test(added) && next ? next[1] ? "\n" : "\n\n" : "");
   }
   function fromWord(word, chapters) {
     var places = index(chapters), edits = [], comments = [];
@@ -544,7 +552,7 @@
         if (mine) { item.file = mine.file; item.line = lineOf(mine.chapter, at.why ? near(map, edit.a, mine) : at.from); }
         if (para.reference) item.file = "references.bib";
         if (at.why) item.why = at.why;
-        else { item.from = at.from; item.to = at.to; item.put = typed(edit.added, mine.chapter.source, at.to); }
+        else { item.from = at.from; item.to = at.to; item.put = typed(edit.added, mine.chapter.source, at.from, at.to); }
         edits.push(item);
       });
     });
@@ -565,7 +573,7 @@
       if (!item.quote && para) item.quote = snippet(para.text, note.at, note.at)[0].trim();
       comments.push(item);
     });
-    return { edits: edits, comments: comments, formatting: word.formatting, joins: word.joins, untracked: untracked && edits.length + missing.length > 0,
+    return { edits: edits, comments: comments, formatting: word.formatting, joins: word.joins, splits: word.splits, untracked: untracked && edits.length + missing.length > 0,
              missing: untracked ? missing.map(function (para) { return { file: para.file, line: lineOf(para.chapter, para.from[0]) }; }) : [] };
   }
 
@@ -652,7 +660,7 @@
                      removed: "", added: added, after: "", who: "" };
         if (para.note) { item.file = item.before = ""; item.added = text.trim(); item.why = "place"; }
         else if (/\ufffc|\[Picture: /.test(text) || (text.match(/\p{L}{2,}/gu) || []).length < 5 || boxed(last.chapter.source, end)) item.why = "markup";
-        else { item.from = item.to = end; item.put = typed(added, last.chapter.source, end); }
+        else { item.from = item.to = end; item.put = typed(added, last.chapter.source, end, end); }
         edits.push(item);
       }
       if (!para.note) last = mine || last;
@@ -685,7 +693,7 @@
         var item = { file: mine.file, line: lineOf(mine.chapter, from), before: around[0], removed: removed, added: added, after: around[1], who: "" };
         var numbered = !gap[0] && !gap[1] && /\d/.test(added);   // typed before a number LaTeX makes
         if (numbered || removed.indexOf(OBJECT) >= 0 || added.indexOf(OBJECT) >= 0 || !whole(mine.chapter.source.slice(from, to))) item.why = "markup";
-        else { item.from = from; item.to = to; item.put = latex(added); }
+        else { item.from = from; item.to = to; item.put = latex(added, mine.chapter.source.charAt(from - 1)); }
         edits.push(item);
       });
     });
@@ -784,7 +792,7 @@
             var end = edit.added ? 0 : /^\s/.test(para.text.slice(map[edit.b - 1] + 1)) ? 1 : 0;   // the space goes with a deleted word
             var around = snippet(para.text, map[0], map[edit.b - 1] + 1);
             out.edits.push({ file: item.file, line: item.line, page: note.page, who: note.who, before: around[0], removed: note.quote, added: edit.added,
-                             after: around[1], from: at.from, to: end ? para.to[map[edit.b - 1] + 1] : at.to, put: latex(edit.added) });
+                             after: around[1], from: at.from, to: end ? para.to[map[edit.b - 1] + 1] : at.to, put: latex(edit.added, para.chapter.source.charAt(at.from - 1)) });
             return;
           }
         }

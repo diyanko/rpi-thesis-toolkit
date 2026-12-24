@@ -124,6 +124,8 @@
   var NOTES = {
     unstyled: ["No chapter titles were found, so everything is in one file. In Word, give each chapter title the style Heading 1 and each section title Heading 2, save, and choose the file again.",
                "", "", ""],
+    lookalike: ["1 line looks like a title but has no heading style, so it stayed as text, inside the chapter before it. In Word, give it the style Heading 1 for a chapter or Heading 2 for a section, save, and choose the file again.",
+                "{n} lines look like titles but have no heading style, so they stayed as text, inside the chapter before them. In Word, give each one the style Heading 1 for a chapter or Heading 2 for a section, save, and choose the file again.", "", ""],
     left: ["", "", "", ""],   // a Word file's parts that the starter makes itself; written in convert()
     picture: ["1 picture was not copied; a % line in the LaTeX marks where it was. Save it in figures/ and add a figure there.",
               "{n} pictures were not copied; a % line in the LaTeX marks where each was. Save each one in figures/ and add a figure there.",
@@ -1050,6 +1052,7 @@
         var ctx = { pictures: [] };
         var text = line(b.children, ctx);
         if (text) { out.push(indent + text, ""); place(ctx, out.length - 2); }
+        if (b.lookalike) { notes.add("lookalike"); at("lookalike", out.length - 2); }
         pictureLines(ctx.pictures, indent);
         if (ctx.pictures.length && out[out.length - 1] !== "") out.push("");
         return;
@@ -1168,6 +1171,14 @@
     ];
   }
 
+  // A chapter or section title typed as text: "Chapter 3: Methods", or a short
+  // line all in bold that does not end like a sentence.
+  function titleLike(nodes) {
+    var text = plain(nodes).replace(/\s+/g, " ").trim();
+    if (!text || text.length > 100 || /[.,:;?!]$/.test(text) || !/[A-Za-z]/.test(text) || /^(?:figure|fig|table)\b/i.test(text)) return false;
+    return /^(?:chapter|appendix) (?:[0-9]{1,2}|[A-Z]|[IVX]{1,4})(?: ?[:.\u2013\u2014-] ?.*)?$/i.test(text) ||
+      nodes.every(function (n) { return n.type === "strong" || (n.type === "text" && !/\S/.test(n.text)); });
+  }
   // The parts of a whole Word file that the starter makes itself, or keeps
   // elsewhere, by the title of their top heading. What comes before the first
   // chapter is the title page. left gets the titles, and left.blocks the text.
@@ -1180,6 +1191,7 @@
     // With no chapter of its own, the text above the reference list is the draft.
     var started = !heads.some(function (b) { return b.level === top && !made(b); });
     left.blocks = [];
+    blocks.forEach(function (b) { b.lookalike = b.type === "para" && titleLike(b.children); });
     return blocks.filter(function (b, k) {
       if (b.type === "heading" && b.level === top) {
         var title = plain(b.children).replace(/\s+/g, " ").trim(), next = blocks[k + 1];
@@ -1210,6 +1222,7 @@
     var html = String(input && input.html || ""), text = String(input && input.text || "");
     if (html.length > LIMIT) { html = ""; notes.add("plain"); }
     if (text.length > LIMIT) { text = text.slice(0, LIMIT); notes.add("cut"); }
+    if (options.comments) notes.add("comment", options.comments);
     var read = null;
     if (/<[a-z][\s\S]*>/i.test(html)) {
       read = readHtml(html, notes, !!options.word);

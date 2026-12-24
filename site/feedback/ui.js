@@ -322,7 +322,9 @@
     var p = el("p", "", { "class": "feedback-text" });
     p.appendChild(document.createTextNode(shown(item.before)));
     if (item.removed) p.appendChild(el("del", shown(item.removed)));
-    if (item.added) p.appendChild(el("ins", shown(item.added.replace(/^\n+/, ""))));
+    if (/^\n/.test(item.added) && item.before) p.appendChild(el("br"));
+    if (item.added) p.appendChild(el("ins", shown(item.added.trim() ? item.added.replace(/^\n+|\n+$/g, "") : item.added)));
+    if (/\S\s*\n$/.test(item.added) && item.after) p.appendChild(el("br"));
     p.appendChild(document.createTextNode(shown(item.after)));
     return p;
   }
@@ -355,7 +357,13 @@
     var ready = found.edits.filter(function (e) { return !e.why; }), hand = found.edits.filter(function (e) { return e.why; });
     var comments = found.comments || [], missing = found.missing || [];
     result.textContent = "";
-    if (!found.edits.length && !comments.length && !missing.length) {
+    var left = [];
+    if (found.formatting) left.push(count(found.formatting, "formatting change", "formatting changes") + " (LaTeX does the formatting)");
+    if (found.joins) left.push(count(found.joins, "place", "places") + " where two paragraphs were joined");
+    if (found.splits) left.push(count(found.splits, "place", "places") + " where a paragraph was split in two");
+    if (missing.length) left.push(count(missing.length, "paragraph", "paragraphs") + " of yours that their file does not have (" + missing.slice(0, 5).map(where).join("; ") + (missing.length > 5 ? "; \u2026" : "") + ")");
+    if (found.untracked) left.push("changes to the title or the reference list, which show only with track changes on");
+    if (!found.edits.length && !comments.length && !left.length) {
       if (found.unknown) fail("That file does not match a chapter", "Its text is too different from the chapters that are open. Check that it is from this thesis.");
       else say("No changes or comments in " + name + ".", "done");
       return;
@@ -398,11 +406,6 @@
       });
     }
     if (!row.childNodes.length) row.remove();
-    var left = [];
-    if (found.formatting) left.push(count(found.formatting, "formatting change", "formatting changes") + " (LaTeX does the formatting)");
-    if (found.joins) left.push(count(found.joins, "place", "places") + " where two paragraphs were joined");
-    if (missing.length) left.push(count(missing.length, "paragraph", "paragraphs") + " of yours that their file does not have (" + missing.slice(0, 5).map(where).join("; ") + (missing.length > 5 ? "; \u2026" : "") + ")");
-    if (found.untracked) left.push("changes to the title or the reference list, which show only with track changes on");
     if (left.length) result.appendChild(el("p", "Not listed: " + left.join(", and ") + ".", { "class": "feedback-fine" }));
     head.focus();
   }
@@ -411,7 +414,7 @@
       return "- [" + (e.box.checked ? "x" : " ") + "] " + (where(e) || "Place not found") + "\n  " +
         (!e.why ? (e.quote ? "\"" + e.quote + "\": " : "") + e.text.replace(/\n/g, "\n  ")
           : e.removed && e.added ? "Change \"" + e.removed + "\" to \"" + e.added.trim() + "\""
-          : e.added ? "Add \"" + e.added.trim() + "\" after \"" + e.before + "\"" : "Delete \"" + e.removed + "\"") + "\n";
+          : e.added ? "Add \"" + e.added.trim() + "\"" + (e.before ? " after \"" + e.before + "\"" : e.after ? " before \"" + e.after + "\"" : "") : "Delete \"" + e.removed + "\"") + "\n";
     }).join("\n");
   }
 

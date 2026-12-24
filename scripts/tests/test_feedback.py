@@ -202,6 +202,18 @@ class Feedback(unittest.TestCase):
         _, made = self.docx(paragraph("The same words appear twice here. The same words appear twice here.", TYPED), "{+A new paragraph, 100% theirs.+}")
         self.assertEqual(made["chapters/one.tex"], ONE.replace("twice here.\n\\begin", "twice here.\n\nA new paragraph, 100\\% theirs.\n\\begin"))
 
+    def test_a_split_paragraph_is_counted(self):
+        found, made = self.docx(paragraph("The same words appear twice here.", TYPED), "The same words appear twice here.")
+        self.assertEqual((made, found["edits"], found["splits"], found["joins"]), ({}, [], 1, 0))
+        found, _ = self.docx(paragraph("The same words appear twice here. The same words appear twice here.", TYPED), "{+A new paragraph.+}")
+        self.assertEqual(found["splits"], 0)
+
+    def test_straight_quotes_become_latex_quotes(self):
+        for theirs, now in (('{-often-}{+"rarely"+} overlooked', "``rarely'' overlooked"), ('{+"+}often overlooked{+"+}', "``often overlooked''"),
+                            ('often overlooked{+ (a "wild" guess)+}', "often overlooked (a ``wild'' guess)")):
+            _, made = self.docx(FIRST.replace("often overlooked", theirs))
+            self.assertEqual(made["chapters/one.tex"], ONE.replace("often overlooked", now), theirs)
+
     def test_a_paragraph_typed_after_a_heading_or_a_caption(self):
         _, made = self.docx(paragraph("2.1 Yield by site", TYPED), "{+Sites were chosen by hand.+}")
         self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand.\n")})
@@ -365,7 +377,8 @@ class Page(unittest.TestCase):
             for step in name[:-1]:
                 place = place.setdefault(step, {})
             place[name[-1]] = text
-        data = word(FIRST.replace("explains", "{-explains-}{+shows+}").replace("often", "{-often-}{+rarely+}"), "2.1 Yield by {-site-}{+place+}")
+        data = word(FIRST.replace("explains", "{-explains-}{+shows+}").replace("often", "{-often-}{+rarely+}"), "2.1 Yield by {-site-}{+place+}",
+                    paragraph("The same words appear twice here.", TYPED), "The same words appear twice here.", paragraph("{+Closing words.+}", TYPED), "Chapter 2. Results")
         with LocalServer(ROOT / "site", dynamic) as server, Chrome(find_chrome()) as browser:
             folder_fixture.install(browser)
             browser.open(server.url + "/__feedback_ui__.html")
@@ -380,16 +393,22 @@ class Page(unittest.TestCase):
               files.items.add(new File([Uint8Array.from(atob("%s"), c => c.charCodeAt(0))], "draft.docx"));
               $("#feedback-file").files = files.files;
               $("#feedback-file").dispatchEvent(new Event("change"));
-              const boxes = await wait(() => { const b = document.querySelectorAll(".search-list-item input"); return b.length === 3 && b; });
+              const boxes = await wait(() => { const b = document.querySelectorAll(".search-list-item input"); return b.length === 4 && b; });
               boxes[0].click();   // not this one
-              const button = $(".feedback-results .button"), label = button.textContent;
+              const list = [], url = URL.createObjectURL;
+              URL.createObjectURL = blob => { list.push(blob); return "data:,"; };
+              $(".feedback-results .button-secondary").click();
+              URL.createObjectURL = url;
+              const button = $(".feedback-results .button"), label = button.textContent, fine = $(".feedback-fine").textContent;
               button.click();
               await wait(() => /made/.test(said()));
-              return {parts, label, said: said(), files: window.nextFolder.files};
+              return {parts, label, fine, todo: await list[0].text(), said: said(), files: window.nextFolder.files};
             })()""" % (json.dumps(folders), base64_of(data)))
         self.assertEqual(result["parts"], ["The whole thesis", "Growing Things (chapters/one.tex)", "Results (chapters/two.tex)",
                                            "ADDITIONAL MATERIAL (appendices/more.tex)"])
         self.assertEqual(result["label"], "Put 2 changes in my chapters")
+        self.assertEqual(result["fine"], "Not listed: 1 place where a paragraph was split in two.")
+        self.assertIn('Add "Closing words." before "Chapter 2. Results"', result["todo"])
         self.assertEqual(result["files"]["chapters"], {
             "one.tex": ONE.replace("explains", "shows"), "one.tex.bak": ONE,
             "two.tex": TWO.replace("by site}", "by place}"), "two.tex.bak": TWO})
