@@ -185,15 +185,20 @@ $endfor$
 $endif$
   <main class="guide-content" id="main">
 $body$
+$-- How every page ends: a rule, a row (say what is wrong; on long pages, those
+$-- with "On this page", a way back up), then previous and next.
+$if(page_feedback)$
+    <div class="guide-end">
+$elseif(toc)$
+    <div class="guide-end">
+$elseif(pager)$
+    <div class="guide-end">
+$endif$
 $if(page_feedback)$
     <p class="page-feedback">Something wrong or unclear here? <a href="$page_feedback$">Send a note</a>, no account needed$if(page_edit)$, or <a href="$page_edit$">suggest an edit</a> on GitHub$endif$.</p>
 $endif$
-$-- Long pages (those with "On this page") end with a way back up.
 $if(toc)$
-    <div class="guide-end">
     <p class="to-top"><a class="paper-button" href="#top" data-icon="up">Back to top</a></p>
-$elseif(pager)$
-    <div class="guide-end">
 $endif$
 $if(pager)$
     <nav class="pager" aria-label="Previous and next page">
@@ -205,7 +210,9 @@ $if(next)$
 $endif$
     </nav>
 $endif$
-$if(toc)$
+$if(page_feedback)$
+    </div>
+$elseif(toc)$
     </div>
 $elseif(pager)$
     </div>
@@ -254,7 +261,7 @@ $endif$
         </ul>
       </div>
       <div class="footer-col">
-        <h2 class="footer-head">Help and learn more</h2>
+        <h2 class="footer-head">Help and more</h2>
         <ul role="list">
 $for(footer_more)$
           <li><a href="$it.href$"$if(it.current)$ aria-current="page"$endif$>$it.label$</a></li>

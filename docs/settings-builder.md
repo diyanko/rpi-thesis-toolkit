@@ -15,15 +15,15 @@ description: Fill in your title page details and download the starter with them 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The form and any file you choose stay in your browser and clear when you leave the page. A thesis folder you save to is remembered in this browser until you choose <strong>Forget this folder</strong>.</p>
 
 <div class="tool settings-builder" data-settings-builder hidden>
-<label class="tool-drop tool-file settings-load" for="settings-load"><span class="tool-file-button" data-icon="file">Start from your metadata.tex</span> <span class="tool-file-or">or drop it here. Optional: it fills in the form, read in your browser.</span></label><input class="visually-hidden" id="settings-load" type="file" accept=".tex,text/plain" data-settings-load>
-<p class="tool-actions"><button type="button" class="button button-secondary" id="example" data-settings-example data-icon="eye">Show an example</button></p>
-<p class="tool-file-names" data-settings-loaded aria-live="polite"></p>
+<div class="tool-drop tool-open settings-load"><p class="tool-actions"><label class="tool-pick" for="settings-load"><span class="tool-file-button" data-icon="file">Start from your metadata.tex</span></label><input class="visually-hidden" id="settings-load" type="file" accept=".tex,text/plain" data-settings-load> <button type="button" class="button button-secondary" id="example" data-settings-example data-icon="eye">Show an example</button></p>
+<p class="tool-file-or">or drop it here. Optional: it fills in the form, read in your browser.</p>
+<p class="tool-file-names" data-settings-loaded aria-live="polite"></p></div>
 <div class="settings-layout">
 <form autocomplete="off" novalidate>
 <fieldset><legend>Title page settings</legend><div class="settings-fields" data-settings-fields></div></fieldset>
 <fieldset><legend>Committee</legend><p>Every approved member, with at least one Chair or Co-Chair.</p><div data-settings-members></div><button class="button button-secondary button-small" type="button" data-settings-add data-icon="add">Add a member</button></fieldset>
 </form>
-<figure class="settings-preview" data-settings-preview><label class="tool-switch"><input type="checkbox" role="switch" checked data-settings-sketch> <span>Show a sketch of the title page</span></label><figcaption>A sketch drawn from the form, for spacing and spelling. Your PDF from LaTeX is the real title page.</figcaption></figure>
+<figure class="settings-preview" data-settings-preview><label class="tool-switch"><input type="checkbox" role="switch" checked data-settings-sketch> <span>Title page sketch</span></label><figcaption>A sketch drawn from the form, for spacing and spelling. Your PDF from LaTeX is the real title page.</figcaption></figure>
 </div>
 <div class="tool-status" role="status" aria-live="polite" data-settings-status></div>
 <ul class="settings-errors" data-settings-errors></ul>

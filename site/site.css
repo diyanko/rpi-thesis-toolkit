@@ -167,10 +167,11 @@
   --font-body: "Plain Zero", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --radius: 14px;
-  --control-h: 44px;      /* every control and row target: buttons, switches, menus */
+  --radius: 12px;         /* boxes that hold text: folds, tables, code, menus */
+  --radius-sm: 6px;       /* small things: inline code, list rows, pictures of pages */
+  --control-h: 44px;      /* every control and row target: buttons, fields, switches, menus */
   --control-h-sm: 36px;   /* small buttons beside text (Copy, Share, Previous/Next): compact where 44px looks bulky */
-  --control-h-lg: 48px;   /* tool inputs and primary tool buttons */
+  --control-h-lg: 48px;   /* the home page's two ways to start, nothing else */
   --wobble: 58% 42% 55% 45% / 48% 56% 44% 52%;   /* hand-drawn circle */
   --sketch: 14px 18px 13px 17px / 17px 13px 18px 14px;  /* hand-drawn box */
   --sketch-callout: 6px 18px 8px 16px / 16px 8px 18px 6px;   /* hand-drawn note: one corner tucked in */
@@ -187,16 +188,25 @@
   --gutter: clamp(16px, 4vw, 40px);
 
   /* Spacing: one scale for gaps, padding and the space between blocks. A
-     component picks a step; it never invents a number. The two fluid steps
-     shrink on phones by themselves, so no page needs a phone-only margin. */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-block: clamp(16px, 2.4vw, 26px);     /* between blocks of one section */
-  --space-section: clamp(28px, 4.5vw, 52px);   /* between sections of a page */
+     component picks a step; it never invents a number (test_site_css.py
+     enforces it). In rem, so space grows with the type. What the steps are for:
+       1  lines that belong together      5  inside a box; between boxes
+       2  an icon and its word; rows      6  above a heading inside a section
+       3  buttons in a row; tight boxes   7  between columns
+       4  between paragraphs; cards in a grid
+     Large steps stop growing at a share of the screen, so large text on a
+     phone keeps its room, and the box, block and section steps shrink on
+     phones by themselves: no page needs a phone-only margin. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: min(0.75rem, 4vw);
+  --space-4: min(1rem, 5vw);
+  --space-5: min(1.5rem, 7.5vw);
+  --space-6: min(2rem, 10vw);
+  --space-7: min(3rem, 15vw);
+  --space-box: clamp(var(--space-4), 2.4vw, var(--space-5));        /* the padding inside a box */
+  --space-block: clamp(1.25rem, 2.4vw, 1.5rem);   /* above and below a box */
+  --space-section: clamp(2.25rem, 4.5vw, 3.25rem);   /* between sections of a page */
 
   /* Type: one scale for everything that is not a heading (h1 to h4 in
      section 3) or the body size. */
@@ -363,32 +373,33 @@ a[target="_blank"]:not(:has(.ext-last))::after {
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   color: var(--ink);
   font-variation-settings: "SOFT" 100;
   text-wrap: balance;
 }
 /* One type scale, a calm step between levels: page title, section, part, aside. */
-h1 { font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3rem); margin: 0 0 0.4em; }
-h2 { font-size: clamp(1.45rem, 1.3rem + 0.7vw, 1.8rem); margin: 1.9em 0 0.5em; }
-h3 { font-size: 1.3rem; margin: 1.6em 0 0.35em; }
-h4 { font-size: 1.125rem; margin: 1.4em 0 0.3em; }
+h1 { font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3rem); margin: 0 0 var(--space-4); }
+h2 { font-size: clamp(1.45rem, 1.3rem + 0.7vw, 1.8rem); margin: var(--space-section) 0 var(--space-3); }
+h3 { font-size: 1.3rem; margin: var(--space-6) 0 var(--space-2); }
+h4 { font-size: 1.125rem; margin: var(--space-5) 0 var(--space-1); }
 p, li, dd, figcaption, summary, td { text-wrap: pretty; }   /* no single word alone on a last line */
-p { margin: 0 0 1.1em; }
+:is(h2 + h3, h3 + h4) { margin-top: var(--space-4); }   /* a heading right under another belongs to it */
+p { margin: 0 0 var(--space-4); }
 strong, b { font-weight: 700; }
 
 code, kbd, pre { font-family: var(--font-mono); font-variant-ligatures: none; }   /* -- stays two hyphens */
 code {
   font-size: 0.86em;
   background: color-mix(in srgb, var(--paper-2) 75%, transparent);   /* a wash, no edge: a sentence with five names still reads as one sentence */
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 0.08em 0.28em;
   overflow-wrap: anywhere;   /* long file paths wrap instead of widening the page */
   -webkit-box-decoration-break: clone;
@@ -401,10 +412,10 @@ kbd {
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-bottom-width: 3px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
-mark { background: var(--butter-wash); color: inherit; border-radius: 4px; padding: 0 2px; }
+mark { background: var(--butter-wash); color: inherit; border-radius: var(--radius-sm); padding: 0 2px; }
 ::selection { background: var(--select); color: var(--ink); }
 /* One scrollbar look everywhere (it inherits): the page, text boxes, tool
    output, code and tables, in the theme's colors. */
@@ -421,9 +432,9 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   z-index: 10;
   background: var(--card);
   color: var(--ink);
-  padding: 10px 14px;
+  padding: var(--space-2) var(--space-4);
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 .skip-link:focus { top: 12px; }
 
@@ -441,7 +452,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   position: relative;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: clamp(var(--space-3), 2.5vw, 20px) var(--gutter) clamp(var(--space-2), 2vw, 18px);
+  padding: var(--space-4) var(--gutter);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: "mark tag tools" "nav nav nav";
@@ -456,7 +467,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   color: var(--ink);
   text-decoration: none;
   font-family: var(--font-display);
@@ -481,10 +492,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .diagram-open[hidden] { display: none; }   /* viewer.js hides it when the drawing is already near full size */
 .appearance-toggle {
   display: grid; place-items: center;
-  width: 44px; height: 44px; padding: 10px;
+  width: 44px; height: 44px; padding: var(--space-2);
   color: var(--ink); background: var(--card);
-  border: 2px solid var(--btn-edge-2);   /* the secondary button's hand-drawn edge */
-  border-radius: var(--sketch); box-shadow: var(--lift-btn); cursor: pointer;
+  border: 1.5px solid var(--control-edge);   /* as .paper-button: the page's own buttons come first */
+  border-radius: var(--sketch); box-shadow: var(--lift); cursor: pointer;
 }
 .appearance-toggle:hover { color: var(--ink); background: var(--paper-2); }
 .theme-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -494,18 +505,18 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .appearance[data-mode="dark"] .theme-icon-dark { display: block; }
 .appearance-menu {
   position: absolute; top: 54px; right: 0; width: 220px;
-  padding: 8px; color: var(--ink); background: var(--card);
-  border: 1.5px solid var(--control-edge); border-radius: 14px;
+  padding: var(--space-2); color: var(--ink); background: var(--card);
+  border: 1.5px solid var(--control-edge); border-radius: var(--radius);
   box-shadow: 0 8px 24px var(--scroll-hint);
 }
-.appearance-menu p { margin: 4px 10px 8px; color: var(--muted); font-size: var(--text-sm); }
+.appearance-menu p { margin: var(--space-1) var(--space-2) var(--space-2); color: var(--muted); font-size: var(--text-sm); }
 .appearance-menu button {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--control-h-lg); padding: 8px 12px;
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-h); padding: var(--space-2) var(--space-3);
   font: inherit; font-size: 1rem; text-align: left;
   color: var(--ink); background: transparent; border: 1.5px solid transparent;
-  border-radius: 8px; cursor: pointer;
+  border-radius: var(--radius-sm); cursor: pointer;
 }
-.appearance-menu button .choice { display: block; line-height: 1.25; }
+.appearance-menu button .choice { display: block; line-height: 1.2; }
 .appearance-menu button .choice span { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
 .appearance-menu .theme-icon { flex: none; width: 20px; height: 20px; color: var(--ink-soft); }
 .appearance-menu button:hover { background: var(--paper-2); }
@@ -513,7 +524,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .appearance-menu button:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
 .unofficial-tag {   /* "not an RPI resource", said calmly next to the name */
   display: inline-block;
-  padding: 1px 10px;
+  padding: 1px var(--space-2);
   font-size: var(--text-xs);
   line-height: 1.6;
   white-space: nowrap;
@@ -521,7 +532,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border: 1.5px dashed var(--line-strong);
   border-radius: var(--pill);
 }
-.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: -10px; }   /* the first name lines up with the wordmark */
+.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: calc(-1 * var(--space-2)); }   /* the first name lines up with the wordmark */
 @media (min-width: 1000px) {   /* the header fits on one row: the name, its tag, the links, search and appearance */
   .site-header { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "mark tag nav tools"; }
   .site-nav { justify-self: center; margin-left: 0; }
@@ -539,11 +550,12 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   color: var(--ink-soft);
   text-decoration: none;
   font-size: 1rem;
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--sketch);
 }
 .site-nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); }
-:is(.site-nav, .stage-strip, .guide-nav) a[aria-current] { color: var(--ink); font-weight: 700; background: var(--sage-wash); text-decoration: none; }
+:is(.site-nav, .guide-nav) a[aria-current] { color: var(--ink); font-weight: 700; background: var(--sage-wash); text-decoration: none; }
+.stage-strip a[aria-current] { color: var(--ink); font-weight: 700; }   /* its number is filled instead: a pill round three lines is a blob */
 
 /* ---------- 5. Shared pieces -------------------------------------------- */
 .wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--gutter); }
@@ -554,16 +566,18 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   font-style: italic;
   font-size: var(--text-lg);
   color: var(--terra);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
 }
 
 /* Buttons. Three kinds, used the same way everywhere:
      .button                    primary, RPI red: the ONE main action on a page
-     .button.button-secondary   paper: other actions next to the primary one
+     .button.button-secondary   paper, a softer shadow: other actions
+     .paper-button              small and quiet: Copy, Back to top, the header's
      .text-link                 tertiary: a bold link with an arrow ("Start on Overleaf →")
    Paper-card feel: hover lifts the card (shadow grows), pressing pushes it flat.
    Disabled: add aria-disabled="true" (links) or the disabled attribute. */
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; }
+.hero-actions .button { min-height: var(--control-h-lg); padding-inline: var(--space-4); font-size: var(--text-lg); }   /* the one place buttons are larger */
 @media (max-width: 600px) {   /* phones: the actions stack, one width, the primary on top */
   .hero-actions { flex-direction: column; align-items: stretch; max-width: 24rem; margin-inline: auto; }
 }
@@ -571,13 +585,13 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: var(--control-h-lg);
-  padding: 12px 22px;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: var(--space-2) var(--space-5);
   font: inherit;
   font-weight: 700;
-  font-size: var(--text-lg);
-  line-height: 1.25;
+  font-size: 1rem;
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -591,7 +605,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .button:is(:hover, :focus-visible) { transform: translate(-1px, -1px); box-shadow: var(--lift-btn-up); }
 .button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--btn-shadow); }
 .button:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: var(--sketch); }
-.button-secondary { background: var(--card); color: var(--ink); border-color: var(--btn-edge-2); }
+.button-secondary { background: var(--card); color: var(--ink); border-color: var(--btn-edge-2); box-shadow: var(--lift); }   /* a soft shadow: only the primary casts a dark one */
+.button-secondary:is(:hover, :focus-visible) { box-shadow: var(--lift-up); }
 .button-secondary:is(:hover, :focus-visible) { background: var(--butter-wash); }   /* a warm wash: never the page color */
 .button > span { display: inline; }
 .button svg {
@@ -612,7 +627,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* Tertiary: a text link with a little arrow that nudges on hover */
 .text-link {
   display: inline-block;
-  padding: 4px 0;
+  padding: var(--space-1) 0;
   font-weight: 700;
   color: var(--link);
   text-decoration: underline;
@@ -654,7 +669,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
-  padding: clamp(20px, 3vw, 30px);
+  padding: var(--space-box);
 }
 
 /* Tags: a short label in a calm wash with its own ink (AA), such as
@@ -662,7 +677,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .tag {
   --c: var(--sage); --w: var(--sage-wash);
   display: inline-block;
-  padding: 1px 12px;
+  padding: 1px var(--space-3);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -679,8 +694,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 /* The change log (website copy): the newest version in full, then one plain
    list per 0.x group, a row per version (its link, date, download, code
    changes) and each change in a few words. "Changes your PDF" is a terra tag. */
-.release-meta { margin: -0.3rem 0 0.9rem; font-size: var(--text-md); color: var(--ink-soft); }
-.release-meta .sep { margin: 0 0.6em; }
+.release-meta { margin: calc(-1 * var(--space-1)) 0 var(--space-4); font-size: var(--text-md); color: var(--ink-soft); }
 .guide-content h2:has(> .tag) { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-3); }   /* "0.12 beta": centered on the number */
 .tag-pdf { --c: var(--terra); --w: var(--terra-wash); }
 .guide-content .release-index { list-style: none; padding-left: 0; }
@@ -708,21 +722,23 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7'%3E%3Cpath d='M-1 4.2 C 2 1.6, 6 1.4, 10 3.5 S 17 5.6, 21 2.9' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 0.4em 100%;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7'%3E%3Cpath d='M-1 4.2 C 2 1.6, 6 1.4, 10 3.5 S 17 5.6, 21 2.9' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 0.4em 100%;
 }
-.lead { font-size: var(--text-xl); line-height: 1.55; color: var(--ink-soft); max-width: 36ch; margin-bottom: 1.5em; }
+.lead { font-size: var(--text-xl); line-height: 1.6; color: var(--ink-soft); max-width: 36ch; margin-bottom: var(--space-5); text-wrap: balance; }
+
+.sep { margin: 0 0.6em; color: var(--muted); }   /* the dot between two links or facts in one line */
 
 .kicker { margin: 0; color: var(--muted); font-size: 1rem; }
 
 /* Action rows (.guide-list.action-rows of .card.help-card): one row per way
    of doing something, what it is on the left and its button on the right;
    stacked on phones (Get started, Toolbox, Help, Contribute). */
-.guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 1.6rem 0 2.2rem; padding: 0; }
-.guide-content .action-rows .help-card { display: flex; align-items: center; gap: 20px; padding: 12px 18px; }
-.action-rows .help-text > :is(h2, h3, h4) { margin: 0 0 2px; font-size: var(--text-xl); }   /* the build sets the level */
+.guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: var(--space-block) 0; padding: 0; }
+.guide-content .action-rows .help-card { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) var(--space-4); }
+.action-rows .help-text > :is(h2, h3, h4) { margin: 0 0 var(--space-1); font-size: var(--text-xl); }   /* the build sets the level */
 .action-rows .help-text { flex: 1 1 auto; min-width: 0; }
 .action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: var(--text-md); }
 .action-rows .help-action { flex: none; min-width: 14rem; }   /* one button column on every page (ui_check) */
 .action-rows .help-action .button { width: 100%; }
-.action-rows .help-action .text-link { display: block; margin-top: 6px; text-align: center; font-size: var(--text-md); }
+.action-rows .help-action .text-link { display: block; margin-top: var(--space-2); text-align: center; font-size: var(--text-md); }
 .action-rows .tool-thumb { display: block; max-width: 100%; height: auto; margin: var(--space-3) 0 var(--space-1); }   /* Toolbox: a before-and-after sketch */
 .action-rows .button { white-space: nowrap; }
 .help-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--ink) 45%, var(--line-strong)); }
@@ -738,25 +754,22 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    three stages ("What are you working on?"); then feedback, "What's new" and
    "Share this guide". */
 .home-top { max-width: var(--page-max); margin: 0 auto; padding: var(--space-block) var(--gutter) 0; }
-.home-top h1 { max-width: 20ch; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem); margin-bottom: 0.3em; }
-.home-top .lead { max-width: 44ch; margin-bottom: 0.9em; }
-.home-top.center { text-align: center; }
-.home-top.center h1 { max-width: 26ch; }
-.home-top.center .lead { max-width: 66ch; }
-.home-top.center :is(h1, .lead) { margin-inline: auto; }
-.home-actions { margin: 0 0 var(--space-3); }
-.home-top.center .home-actions { justify-content: center; }
-.home-local { max-width: 66ch; margin: 0 auto var(--space-4); font-size: var(--text-md); line-height: 1.5; color: var(--ink-soft); }
+.home-top h1 { max-width: 26ch; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem); margin-bottom: var(--space-4); }
+.home-top .lead { max-width: 68ch; }
+.home-top { text-align: center; }
+.home-top :is(h1, .lead) { margin-inline: auto; }
+.home-actions { margin: 0 0 var(--space-4); }
+.home-top .home-actions { justify-content: center; }
+.home-local { max-width: 68ch; margin: 0 auto var(--space-4); text-wrap: balance; font-size: var(--text-md); line-height: 1.45; color: var(--ink-soft); }
 /* Four more ways in: a row on wide screens, a 2 by 2 grid on phones, each a
    short question with its link. */
 .home-more { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-5); margin: 0 0 var(--space-3); padding: 0; font-size: var(--text-md); color: var(--ink-soft); }
 .home-more li { margin: 0; }
 .stages .home-more { margin-top: var(--space-5); }
-.home-more a { display: inline-block; padding: 6px 0; }
+.home-more a { display: inline-block; padding: var(--space-2) 0; }
 @media (max-width: 860px) {   /* tablets: two by two rather than three and one */
   .home-more { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; column-gap: var(--space-6); }
 }
-.home-news .sep { margin: 0 0.7em; color: var(--muted); }
 /* "On a phone?" (the home page, Get started, the tools): a visitor from a
    poster's QR code sends the page to the computer they will use. Touch phones
    only; on the home page it takes the place of the setup line. */
@@ -773,11 +786,11 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure { max-width: var(--page-max); margin: var(--space-block) auto 0; padding: 0 var(--gutter); }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
-.home-sample { max-width: var(--page-max); margin: 10px auto 0; padding: 0 var(--gutter); text-align: center; }
-.home-sample-note { margin: 0 0 16px; font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }   /* reads like the drawing's labels above */
+.home-sample { max-width: var(--page-max); margin: var(--space-2) auto 0; padding: 0 var(--gutter); text-align: center; }
+.home-sample-note { margin: 0 0 var(--space-4); font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }   /* reads like the drawing's labels above */
 /* A loose sheaf of pages: each sits at a slight angle and straightens when picked. */
-.sample-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; margin: 0; }
-.sample-page { display: grid; justify-items: center; gap: 8px; width: 7.5rem; font-size: var(--text-sm); color: var(--ink-soft); text-decoration: none; }
+.sample-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-5); margin: 0; }
+.sample-page { display: grid; justify-items: center; gap: var(--space-2); width: 7.5rem; font-size: var(--text-sm); color: var(--ink-soft); text-decoration: none; }
 .sample-page img {
   display: block; width: 100%; height: auto; background: var(--page-paper);
   border: 1.5px solid var(--line-strong); border-radius: 2px;
@@ -792,7 +805,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .sample-page:is(:hover, :focus-visible) span { text-decoration: underline; }
 .viewer-step {   /* Previous and Next in the sample pages' viewer, bottom corners */
   position: fixed; bottom: 14px; display: inline-flex; align-items: center; min-height: var(--control-h);
-  padding: 6px 16px; color: var(--overlay-ink); font-weight: 700; text-decoration: none;
+  padding: var(--space-2) var(--space-4); color: var(--overlay-ink); font-weight: 700; text-decoration: none;
   background: rgb(0 0 0 / 0.35); border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent); border-radius: var(--pill);
 }
 dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
@@ -802,73 +815,75 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .viewer-next::after { content: "\00a0\2192" / ""; }
 .viewer-step:hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
 .viewer-step:focus-visible { outline: 2px solid var(--overlay-ink); outline-offset: 3px; }
-.section-title { margin: 0 0 16px; }
-.section-title:has(+ .section-lead) { margin-bottom: 4px; }
-.section-lead { margin: 0 0 16px; color: var(--ink-soft); }
+.section-title { margin: 0 0 var(--space-4); }
+.stages :is(.section-title, .section-lead) { text-align: center; }   /* the home page has one axis: message, drawing, map */
+.section-title:has(+ .section-lead) { margin-bottom: var(--space-1); }
+.section-lead { margin: 0 0 var(--space-4); color: var(--ink-soft); }
 
-.toolkit-isnt { max-width: 72ch; margin: 18px 0 0; font-size: var(--text-md); line-height: 1.5; color: var(--ink-soft); }
+.toolkit-isnt { max-width: 76ch; margin: var(--space-3) auto 0; text-align: center; text-wrap: balance; font-size: var(--text-md); line-height: 1.45; color: var(--ink-soft); }
 .toolkit-isnt strong { color: var(--ink); }
 
 /* The home page's map: a drawn road over three cards, one per stage, each with
    what a student comes to do there. A row is one link: the task, then a hint. */
 .stages { padding-top: var(--space-section); }
 .stage-road { display: block; width: 100%; height: auto; }
-.stage-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 22px; }
+.stage-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); }
 .stage-map > li { margin: 0; }
-.stage-card { padding: 14px 20px 8px; }
+.stage-card { padding: var(--space-4) var(--space-5) var(--space-2); }
 .stage-card h3 { margin: 0; font-size: var(--text-2xl); text-align: center; }
 .stage-card h3 a { color: inherit; text-decoration: none; }
 .stage-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
 .stage-card h3 .stage-num { display: none; }   /* the drawing numbers the rings */
-.stage-card > p { margin: 0 0 10px; font-size: var(--text-md); text-align: center; color: var(--ink-soft); }
+.stage-card > p { margin: 0 0 var(--space-2); font-size: var(--text-md); text-align: center; color: var(--ink-soft); }
 .stage-card ul { list-style: none; margin: 0; padding: 0; }
-.stage-card ul li { margin: 0; border-top: 1.5px dashed var(--line-strong); }
-.stage-card ul a { display: block; padding: 9px 0; line-height: 1.4; text-decoration: none; }
+.stage-card ul li { margin: 0; border-top: 1.5px solid var(--line); }
+.stage-card ul a { display: block; padding: var(--space-2) 0; line-height: 1.35; text-decoration: none; }
 .stage-card ul a:hover .stage-task { text-decoration-thickness: 2px; }
 .stage-task { display: block; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .stage-hint { display: block; color: var(--ink-soft); font-size: var(--text-md); }
 @media (max-width: 860px) {   /* one card per row, numbered; the road needs three columns */
   .stage-road { display: none; }
-  .stage-map { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .stage-card h3 { display: flex; align-items: center; gap: 10px; text-align: left; }
+  .stage-map { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .stage-card h3 { display: flex; align-items: center; gap: var(--space-2); text-align: left; }
   .stage-card h3 .stage-num { display: grid; }
-  .stage-card > p { margin-top: 4px; text-align: left; }
+  .stage-card > p { margin-top: var(--space-1); text-align: left; }
 }
 
 /* A tool card's stage, above its name on the Toolbox page. */
 .action-rows .kicker { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.action-rows .help-card p + .kicker { margin-top: var(--space-1); color: var(--muted); font-size: var(--text-sm); font-weight: 400; letter-spacing: 0; text-transform: none; }   /* under the words it is a detail, not a label */
 
 .home-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px 28px;
+  gap: var(--space-2) var(--space-6);
   margin-bottom: var(--space-section);
-  padding-top: 14px;
-  border-top: 1.5px dashed var(--line-strong);
+  padding-top: var(--space-4);
+  border-top: 1.5px solid var(--line);
 }
 /* "Every fix helps every student": the feedback ask, text beside a drawing */
 .home-feedback {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); align-items: center; gap: var(--space-block);
-  margin-top: var(--space-section); padding: 26px 30px;
+  margin-top: var(--space-section); padding: var(--space-5) var(--space-6);
   background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
 }
-.home-feedback .kicker { margin: 0 0 4px; }
-.home-feedback .section-title { margin: 0 0 10px; }
-.home-feedback p { max-width: 52ch; margin: 0 0 16px; }
-.home-feedback .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 10px; }
+.home-feedback .kicker { margin: 0 0 var(--space-1); }
+.home-feedback .section-title { margin: 0 0 var(--space-2); }
+.home-feedback p { max-width: 52ch; margin: 0 0 var(--space-4); }
+.home-feedback .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-2); }
 .home-feedback-note { color: var(--muted); font-size: var(--text-md); }
 .home-feedback p.home-feedback-note { margin: 0; }
 .home-feedback-art { grid-area: 1 / 2; display: block; width: 100%; height: auto; }
 @media (max-width: 860px) {
-  .home-feedback { grid-template-columns: 1fr; padding: 22px; }
+  .home-feedback { grid-template-columns: 1fr; padding: var(--space-5); }
   .home-feedback-art { grid-area: 1 / 1; max-width: 420px; justify-self: center; }
   .home-feedback-text { grid-area: 2 / 1; }
 }
 .home-feedback + .home-foot { margin-top: var(--space-block); }
-.home-news { margin: 0; flex: 1 1 30rem; max-width: 60rem; color: var(--ink-soft); }
+.home-news { margin: 0; flex: 1 1 30rem; font-size: var(--text-md); color: var(--ink-soft); }
 .home-news .tag { margin-right: 0.4em; }
 .home-news a { white-space: nowrap; }   /* "All changes" and "How to update" stay whole */
 @media (max-width: 480px) { .home-news a { white-space: normal; } }   /* except where even two words may not fit */
-.home-share { margin: 0; display: flex; align-items: center; gap: 12px; }
+.home-share { margin: 0; display: flex; align-items: center; gap: var(--space-3); }
 /* Icons for actions, drawn by hand like the callout icons: a button, file
    picker or quiet button opts in with data-icon="copy" (or download, add,
    remove, clear, search, bulb, eye, file, print, again, prev, next, up,
@@ -881,7 +896,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   -webkit-mask: var(--icon) no-repeat center / contain;
           mask: var(--icon) no-repeat center / contain;
 }
-.tool-file-button[data-icon] { gap: 10px; }
+.tool-file-button[data-icon] { gap: var(--space-2); }
 [data-icon="next"]::before { order: 2; }   /* the arrow points the way: after the words */
 .button-quiet[data-icon]::before { width: 20px; height: 20px; }
 [data-icon="copy"] { --icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M8.6 8.3C11.9 8.1 15.9 8.2 19.2 8.4C19.4 12.2 19.3 16.1 19.1 19.8C15.6 20 12.1 20 8.6 19.8C8.4 16 8.4 12.1 8.6 8.3Z%27/%3E%3Cpath d=%27M15.6 8.1C15.6 6.9 15.5 5.7 15.4 4.6C11.8 4.4 8.2 4.5 4.6 4.7C4.4 8.5 4.5 12.3 4.7 16C5.8 16.1 6.9 16.2 8.3 16.1%27/%3E%3C/svg%3E"); }
@@ -910,7 +925,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 }
 .button-quiet:is(:hover, :focus-visible) { color: var(--terra); border-color: currentColor; background: var(--terra-wash); }
 .button-quiet:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-.button-small { min-height: var(--control-h-sm); padding: 5px 14px; font-size: var(--text-md); gap: 8px; box-shadow: var(--lift-btn); }
+.button-small { min-height: var(--control-h-sm); padding: var(--space-1) var(--space-4); font-size: var(--text-md); }
 .button-small svg { width: 18px; height: 18px; }
 .share-status { display: inline-flex; align-items: center; min-height: var(--control-h-sm); margin-left: var(--space-3); vertical-align: middle; font-weight: 700; font-size: var(--text-md); color: var(--sage); }   /* "Link copied": beside its button, centered on it */
 .share-inline { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: var(--space-2); margin-top: var(--space-2); }
@@ -919,30 +934,29 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 }
 @media (max-width: 600px) {
   .home-top br { display: none; }   /* the message wraps naturally on phones */
-  .home-top .lead { margin-bottom: var(--space-4); }
-  .home-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-3); line-height: 1.35; }
+  .home-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); line-height: 1.35; }
   .home-more li { display: grid; justify-items: center; font-size: var(--text-sm); }   /* the question above its link */
-  .home-more a { padding: 4px 0; font-size: var(--text-md); }
+  .home-more a { padding: var(--space-1) 0; font-size: var(--text-md); }
   .home-foot { justify-content: flex-start; }
 }
 
 /* Page not found (site/404.html) */
-.notfound { padding: clamp(24px, 6vw, 72px) var(--gutter) clamp(48px, 8vw, 96px); }
+.notfound { padding: var(--space-section) var(--gutter) calc(2 * var(--space-section)); }
 .notfound-inner { max-width: 38rem; margin: 0 auto; text-align: center; }
-.notfound-art { display: block; width: 130px; height: auto; margin: 0 auto 1rem; }
+.notfound-art { display: block; width: 130px; height: auto; margin: 0 auto var(--space-4); }
 .dd .qmark { stroke: var(--terra); stroke-width: 5; }
 .notfound .lead { margin-inline: auto; }
-.notfound .hero-actions { justify-content: center; margin-bottom: 0.6rem; }
+.notfound .hero-actions { justify-content: center; margin-bottom: var(--space-2); }
 
 /* ---------- 7. Guide layout --------------------------------------------- */
 .guide-frame {
   --sidebar: 14rem;   /* fits the longest page name, in bold ("Update your thesis"), on one line; scales with the type */
   max-width: var(--page-max);
-  margin: 0 auto clamp(32px, 5vw, 56px);
-  padding: 8px var(--gutter) 0;
+  margin: 0 auto var(--space-section);
+  padding: var(--space-2) var(--gutter) 0;
   display: grid;
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
-  gap: 56px;
+  gap: var(--space-7);
   align-items: start;
 }
 
@@ -960,8 +974,8 @@ body > .stage-strip { display: none; }
 }
 .stage-strip a {
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
-  min-width: var(--control-h); max-width: 100%; padding: 4px 10px;
-  font-size: var(--text-sm); line-height: 1.3; color: var(--ink-soft); text-decoration: none;
+  min-width: var(--control-h); max-width: 100%; padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm); line-height: 1.35; color: var(--ink-soft); text-decoration: none;
   border-radius: var(--sketch);
 }
 .stage-name { max-width: 100%; overflow-wrap: anywhere; }   /* large text on a phone: a name may break rather than widen the page */
@@ -979,26 +993,26 @@ body > .stage-strip { display: none; }
   top: var(--sticky-gap);
   max-height: calc(100dvh - 2 * var(--sticky-gap));   /* stuck, it uses the whole screen; ui_check holds every sticky column to this */
   overflow-y: auto;
-  padding: 30px 8px 8px 16px;
-  margin-left: -16px;   /* room for focus outlines outside the indented links */
+  padding: var(--space-6) var(--space-2) var(--space-2) var(--space-4);
+  margin-left: calc(-1 * var(--space-4));   /* room for focus outlines outside the indented links */
   scrollbar-width: thin;
 }
 .guide-sidebar-title {
   font-family: var(--font-display);
   font-style: italic;
   color: var(--muted);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
 }
 /* Every group by name: the three stages numbered, then Toolbox, Help and
    Learn more, each with a hand-drawn ring in the same marker column. The
    group this page is in lists its pages (and a stage its tools) under it. */
 .guide-groups { list-style: none; margin: 0; padding: 0; }
-.guide-sidebar .guide-groups { margin-inline: -10px 0; }   /* text, not the pill, sits on the page's left edge */
+.guide-sidebar .guide-groups { margin-inline: calc(-1 * var(--space-2)) 0; }   /* text, not the pill, sits on the page's left edge */
 .guide-groups > li { margin: 0 0 2px; }
-.guide-groups > li:has(.guide-num) + li:not(:has(.guide-num)) { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+.guide-groups > li:has(.guide-num) + li:not(:has(.guide-num)) { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1.5px solid var(--line); }
 :is(.guide-group, .guide-nav a) {
-  display: flex; gap: 10px; align-items: center;
-  padding: 6px 10px;
+  display: flex; gap: var(--space-2); align-items: center;
+  padding: var(--space-2);
   border-radius: var(--sketch);
   color: var(--ink-soft);
   text-decoration: none;
@@ -1018,9 +1032,9 @@ body > .stage-strip { display: none; }
 }
 .guide-group[aria-current] { color: var(--ink); font-weight: 700; }
 .guide-group[aria-current] .guide-num { color: var(--ink); background: var(--butter-wash); border-color: var(--ink); }
-.guide-nav { list-style: none; margin: 0 0 6px calc(1.6rem + 10px); padding: 0; }   /* under the group's name, past its marker */
+.guide-nav { list-style: none; margin: 0 0 var(--space-2) calc(1.6rem + var(--space-2)); padding: 0; }   /* under the group's name, past its marker */
 .guide-nav li { margin: 1px 0; }
-.guide-nav-label { margin: 4px 0 0 calc(1.6rem + 20px); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.guide-nav-label { margin: var(--space-1) 0 0 calc(1.6rem + var(--space-4)); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .guide-nav .nav-text, .guide-group .nav-text { min-width: 0; }
 :is(.guide-group, .guide-nav a):hover { color: var(--ink); }
 :is(.guide-group, .guide-nav a):hover .nav-text { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.22em; }
@@ -1033,11 +1047,13 @@ body > .stage-strip { display: none; }
 /* The reading measure, in the text's own ch, worked out once here so every
    block that uses it (tool pages below) ends at the same place. */
 @property --measure { syntax: "<length>"; inherits: true; initial-value: 0px; }
-.guide-content { --measure: 68ch; min-width: 0; max-width: var(--measure); padding-bottom: 8px; }   /* one reading width: text, boxes, tables and drawings share both edges (ui_check) */
-.page-tool .guide-content { max-width: none; }   /* a tool page: the tool and wide tables take the whole column */
-/* ...and its text keeps the reading measure, so a line stays about 70 characters. */
-.page-tool .guide-content > :is(p, ul, ol, h2, h3, details, .in-short, .note, .tip, .warning, .important, .tool-privacy, .pdf-check-eye) { max-width: var(--measure); }
-.guide-content > h1 { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
+.guide-content { --measure: 68ch; min-width: 0; max-width: var(--measure); padding-bottom: var(--space-2); }   /* one reading width: text, boxes, tables and drawings share both edges (ui_check) */
+.page-tool .guide-content { max-width: none; }   /* a tool page: every box takes the whole column, so they share both edges... */
+/* ...and sentences keep the reading measure, so a line stays about 70 characters. */
+.page-tool .guide-content > :is(p, ul, ol, h2, h3, .pdf-check-eye):not(:has(> :is(img, picture.theme-pick):only-child)),
+.page-tool .guide-content > :is(details, .note, .tip, .important, .warning) > :is(p, ul, ol),
+.page-tool .in-short li { max-width: var(--measure); }
+.guide-content > h1 { margin-top: var(--space-5); font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
 .guide-content > h1 + p { font-size: var(--text-xl); color: var(--ink-soft); line-height: 1.6; }
 /* Lists that are navigation, not text, also inside a page (the component gallery). */
 /* .tag sets one size for every tag: page tags, the home page's "What's new". */
@@ -1048,7 +1064,7 @@ body > .stage-strip { display: none; }
    address and says "Copied". */
 .heading-link {
   position: relative; display: inline-flex; vertical-align: middle;
-  margin-left: 0.35em; padding: 4px; border-radius: 8px;
+  margin-left: 0.35em; padding: var(--space-1); border-radius: var(--radius-sm);
   color: var(--muted); text-decoration: none; opacity: 0;
   transition: opacity .12s ease;
 }
@@ -1058,7 +1074,7 @@ body > .stage-strip { display: none; }
 @media (hover: none) { .heading-link { opacity: 0.7; } }   /* touch: present and readable, quieter than the heading */
 .heading-link.is-copied::after {
   content: "Copied"; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
-  margin-left: 4px; padding: 2px 8px; white-space: nowrap;
+  margin-left: var(--space-1); padding: 2px var(--space-2); white-space: nowrap;
   font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700; color: var(--ink);
   background: var(--card); border: 1.5px solid var(--control-edge); border-radius: var(--sketch);
 }
@@ -1068,26 +1084,26 @@ body > .stage-strip { display: none; }
 /* "On this page" (pages with many sections): a box under the "In short"
    box (or the opening paragraph), or a list beside the text on wide screens. */
 .guide-content .page-toc {
-  margin: 0 0 1.8rem;
-  padding: 0 16px;
+  margin: var(--space-block) 0;
+  padding: 0 var(--space-box);
   background: transparent;
-  border: 1.5px dashed var(--line-strong);
-  border-radius: var(--sketch);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
   font-size: 1rem;
 }
-.guide-content .page-toc > summary { margin: 0 -10px; padding: 9px 10px; font-weight: 700; }
-.guide-content .page-toc[open] > summary { margin-bottom: 6px; }
+.guide-content .page-toc > summary { margin: 0 calc(-1 * var(--space-2)); padding: var(--space-2); font-weight: 700; }
+.guide-content .page-toc[open] > summary { margin-bottom: var(--space-2); }
 .page-toc ol, .page-toc-wide ol { list-style: none; margin: 0; padding: 0; }
-.guide-content .page-toc ol { padding: 0 0 10px 24px; columns: 2 16rem; column-gap: 28px; }
+.guide-content .page-toc ol { padding: 0 0 var(--space-2) var(--space-5); columns: 2 16rem; column-gap: var(--space-6); }
 .guide-content .page-toc li { margin: 0; break-inside: avoid; }
-.page-toc a, .page-toc-wide a { display: inline-block; padding: 4px 0; line-height: 1.35; }
+.page-toc a, .page-toc-wide a { display: inline-block; padding: var(--space-1) 0; line-height: 1.35; }
 .page-toc-wide { display: none; }
 @media (min-width: 1180px) {
   /* Every guide page keeps the same text column; the right rail stays empty
      on pages without "On this page", so text never jumps between pages. */
   /* The text column grows only a little past the 68ch measure, so
      "On this page" stays next to the text. */
-  .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 74ch) var(--rail, 11rem); gap: 44px; }
+  .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 74ch) var(--rail, 11rem); gap: var(--space-7); }
   .guide-sidebar { grid-column: 1; grid-row: 1; }
   .guide-content { grid-column: 2; grid-row: 1; }
   .has-toc .guide-content .page-toc { display: none; }
@@ -1095,13 +1111,13 @@ body > .stage-strip { display: none; }
     grid-column: 3; grid-row: 1;   /* keyboard order puts this before the article */
     display: block;
     position: sticky; top: var(--sticky-gap);
-    padding: 30px 8px 8px 0;   /* room for the focus ring, which overflow would clip */
+    padding: var(--space-6) var(--space-2) var(--space-2) 0;   /* room for the focus ring, which overflow would clip */
     max-height: calc(100dvh - 2 * var(--sticky-gap));
     overflow-y: auto;
     font-size: var(--text-sm);
   }
-  .page-toc-wide li { border-left: 1.5px dashed var(--line-strong); padding-left: 12px; }
-  .page-toc-wide a { color: var(--ink-soft); text-decoration: none; padding: 5px 0; }
+  .page-toc-wide li { border-left: 1.5px solid var(--line); padding-left: var(--space-3); }
+  .page-toc-wide a { color: var(--ink-soft); text-decoration: none; padding: var(--space-1) 0; }
   .page-toc-wide a:hover { color: var(--link); text-decoration: underline; }
 }
 
@@ -1111,9 +1127,9 @@ body > .stage-strip { display: none; }
    Prose keeps its 68ch measure. */
 @media (min-width: 1180px) {
   /* Tools use the text and "On this page" columns together. */
-  .page-tool .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 1fr); gap: 44px; }
+  .page-tool .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 1fr); gap: var(--space-7); }
   /* Wide reference pages (the requirements map): the same, with "On this page" kept in the text. */
-  .page-wide .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 1fr); gap: 44px; }
+  .page-wide .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 1fr); gap: var(--space-7); }
   .page-wide .page-toc-wide { display: none; }
   .page-wide.page-wide .guide-content .page-toc { display: block; }
 }
@@ -1121,21 +1137,25 @@ body > .stage-strip { display: none; }
 @media (max-width: 600px) { .tool-mark { width: 0.85em; height: 0.85em; margin-right: 0.2em; vertical-align: -0.1em; } }
 
 /* Previous / next */
-.guide-end {   /* the dashed rule, then "Back to top" at the end of the column, then previous / next */
-  margin: 3.4rem 0 0;
-  padding-top: 1.1rem;
-  border-top: 1.5px dashed var(--line-strong);
+.guide-end {   /* how a page ends: a rule, a row (feedback, back to top), previous and next */
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-5);
+  margin: var(--space-section) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1.5px solid var(--line);
 }
+.guide-end > * { margin: 0; }
+.guide-end .page-feedback { flex: 1 1 20rem; }
+.guide-end .pager { flex: 1 1 100%; }
 .pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--space-4);
   margin: 0;
 }
 .pager a {   /* card-like buttons: lift on hover, press flat when clicked */
   display: block;
   min-height: var(--control-h);
-  padding: 14px 18px;
+  padding: var(--space-4);
   background: var(--card);
   color: var(--link);
   border: 1.5px solid var(--control-edge);   /* >= 3:1 UI boundary; the soft shadow stays decorative */
@@ -1158,32 +1178,28 @@ body > .stage-strip { display: none; }
 .pager-prev .pager-label::before { content: "← " / ""; }
 .pager-next .pager-label::after { content: " →" / ""; }
 .pager-next { grid-column: 2; text-align: right; }
-.guide-content :is(.page-feedback, .tool-feedback) { margin: 2.2rem 0 0.6rem; font-size: var(--text-md); line-height: 1.45; color: var(--muted); }
-.guide-content .tool-feedback { margin-top: 0.8rem; }
-.guide-content .to-top { margin: 0 0 1.1rem; text-align: right; }
+.guide-content :is(.page-feedback, .tool-feedback) { margin: 0; font-size: var(--text-md); line-height: 1.45; color: var(--muted); }
+.guide-content .tool-feedback { margin-top: var(--space-3); }
 
 /* ---------- 8. Guide content (what Pandoc makes from Markdown) ----------- */
-.guide-content ul, .guide-content ol { padding-left: 1.4em; margin: 0 0 1.1em; }
+.guide-content ul, .guide-content ol { padding-left: 1.4em; margin: 0 0 var(--space-4); }
 .guide-content ol { padding-left: 1.7em; }
 /* A list of links only (link_lists in build_site.py, the Help page): rows
    to scan, each a whole touch target. */
 .guide-content .link-list {
   list-style: none; padding: 0;
 }
-.guide-content .link-list li { margin: 0; border-top: 1.5px dashed var(--line); }
+.guide-content .link-list li { margin: 0; border-top: 1.5px solid var(--line); }
 .guide-content .link-list a {
   display: block; padding: var(--space-2) 0 var(--space-2) 1.5em; text-indent: -1.5em;   /* the arrow hangs; wrapped lines align with the words */
-  line-height: 1.4; text-decoration: none;
+  line-height: 1.35; text-decoration: none;
 }
 .guide-content .link-list a::before { content: "→" / ""; display: inline-block; width: 1.5em; text-indent: 0; color: var(--terra); transition: transform .15s ease; }
 .guide-content .link-list a:hover { text-decoration: underline; }
 .guide-content .link-list a:is(:hover, :focus-visible)::before { transform: translateX(3px); }   /* room for "10." and its space */
-.guide-content li { margin: 0.4em 0; }
-/* Each main section starts below a light dashed rule, so a long page reads
-   as a few pieces rather than one column of text. */
-.guide-content > h2 { margin-top: 1.5em; padding-top: 0.9em; border-top: 1.5px dashed var(--line); }
+.guide-content li { margin: var(--space-2) 0; }
 .guide-content li > p { margin-bottom: 0.4em; }
-.guide-content li > :is(ul, ol) { margin: 0.3em 0 0; }   /* a nested list keeps the items' rhythm */
+.guide-content li > :is(ul, ol) { margin: var(--space-1) 0 0; }   /* a nested list keeps the items' rhythm */
 .guide-content li::marker { color: var(--terra); }
 .guide-content ul > li::marker { color: var(--muted); }   /* bullets stay quiet; numbered steps keep the accent */
 .guide-content ol > li::marker { font-family: var(--font-display); font-weight: 600; }
@@ -1191,13 +1207,13 @@ body > .stage-strip { display: none; }
    Only on numbered lists: lists styled without markers carry role="list". */
 .guide-content ol:not([role="list"]) > li::marker { content: counter(list-item) ".\2002"; }
 .guide-content blockquote {   /* indented and softer; no rule at the edge */
-  margin: 1.4rem 0 1.4rem 1.4em;
+  margin: var(--space-block) 0 var(--space-block) var(--space-5);
   padding: 0;
   font-style: italic;
   color: var(--ink-soft);
 }
 .guide-content blockquote > :last-child { margin-bottom: 0; }
-.guide-content hr { border: 0; border-top: 1.5px dashed var(--line-strong); margin: 2.4rem 0; }
+.guide-content hr { border: 0; border-top: 1.5px solid var(--line); margin: var(--space-6) 0; }
 
 /* Glossary terms (mark_terms in scripts/build_site.py): the first use of a term
    on a page links to its row in the glossary, with the meaning as the native
@@ -1218,7 +1234,7 @@ body > .stage-strip { display: none; }
    clear when you leave the page). The box
    sits on the first line and wrapped lines align with the text. */
 .guide-content ul.task-list { list-style: none; padding-left: 0; }
-.guide-content .task-list li { margin: 0.55em 0; }
+.guide-content .task-list li { margin: var(--space-2) 0; }
 .task-list label { display: block; position: relative; padding-left: 1.9em; cursor: pointer; }
 .task-list input[type="checkbox"] {
   -webkit-appearance: none;
@@ -1248,17 +1264,18 @@ body > .stage-strip { display: none; }
    that says a picture in words is its caption (captions in scripts/build_site.py). */
 .guide-content img { display: block; margin: 0 auto; }
 .guide-content p:has(> :is(img, picture.theme-pick):only-child),
-.guide-content figure { margin: 1.5rem 0 1.8rem; text-align: center; }
-.guide-content :is(p, figure):has(+ .caption) { margin-bottom: 0.6rem; }
+.guide-content figure { margin: var(--space-block) 0; text-align: center; }
+.guide-content :is(p, figure):has(+ .caption) { margin-bottom: var(--space-2); }
 .guide-content :is(.caption, figcaption) {
   max-width: 54ch;
-  margin: 0 auto 1.8rem;
+  margin: 0 auto var(--space-block);
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--muted);
   text-align: center;
+  text-wrap: balance;
 }
-.guide-content figcaption { margin-top: 0.6rem; }
+.guide-content figcaption { margin-top: var(--space-2); }
 /* Diagrams (the build wraps each one): the link under the drawing opens it full size */
 .guide-content figure.diagram { scroll-margin-top: 20vh; }
 .guide-content .diagram-open {   /* centered under its picture, everywhere */
@@ -1267,9 +1284,9 @@ body > .stage-strip { display: none; }
   align-items: center;
   min-height: var(--control-h);
   margin: 2px auto 0;
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   font-size: var(--text-sm);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 /* With a mouse the drawing itself opens, and says so when pointed at or focused;
    on touch the link stays under it. */
@@ -1281,7 +1298,7 @@ body > .stage-strip { display: none; }
     border-radius: var(--sketch); cursor: zoom-in; text-decoration: none;
   }
   figure.diagram > .diagram-open > span {
-    padding: 2px 10px; opacity: 0;
+    padding: 2px var(--space-2); opacity: 0;
     background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
     transition: opacity .12s ease;
   }
@@ -1294,7 +1311,7 @@ body > .stage-strip { display: none; }
 dialog.viewer {
   position: fixed; inset: 0; z-index: 100;
   width: 100%; height: 100%; max-width: none; max-height: none;
-  margin: 0; padding: 64px clamp(12px, 4vw, 48px) clamp(12px, 3vw, 32px);
+  margin: 0; padding: calc(var(--control-h) + var(--space-5)) var(--gutter) var(--space-5);
   border: 0;
   color: var(--overlay-ink);
   background: var(--overlay-bg);   /* underlying page text must not compete with the picture */
@@ -1309,7 +1326,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   max-width: 100%; max-height: calc(100vh - 96px);
   width: auto; height: auto;
   background: var(--paper);   /* a diagram's own paper, in either theme */
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 10px 40px rgb(0 0 0 / 0.45);
 }
 .viewer-pan {   /* viewer.js wraps the picture so it can be panned from the keyboard */
@@ -1322,7 +1339,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 :is(.viewer-close, .viewer-more) {   /* Close top right; a link to more (the whole sample PDF) top left */
   display: inline-flex; align-items: center; min-height: var(--control-h);
   position: fixed; top: 14px; right: clamp(12px, 3vw, 28px);
-  padding: 6px 16px;
+  padding: var(--space-2) var(--space-4);
   color: var(--overlay-ink); font-weight: 700; text-decoration: none;
   background: rgb(0 0 0 / 0.35);
   border: 1.5px solid color-mix(in srgb, var(--overlay-ink) 70%, transparent);
@@ -1335,15 +1352,15 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-content .table-wrap { overflow: visible; }
   .guide-content .table-wrap :is(table, tbody, tr, td) { display: block; width: auto; }
   .guide-content .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .guide-content .table-wrap tr { padding: 12px 16px; border-top: 1px solid var(--line); }
+  .guide-content .table-wrap tr { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); }
   .guide-content .table-wrap tbody tr:first-child { border-top: 0; }
   .guide-content .table-wrap td { padding: 2px 0; border: 0; }
   .guide-content .table-wrap td:empty { display: none; }   /* no label over nothing */
-  .guide-content .table-wrap td:first-child { padding-bottom: 4px; font-weight: 700; color: var(--ink); }
+  .guide-content .table-wrap td:first-child { padding-bottom: var(--space-1); font-weight: 700; color: var(--ink); }
   .guide-content .table-wrap td[data-label]::before {
     content: attr(data-label);
     display: block;
-    margin-top: 6px;
+    margin-top: var(--space-2);
     font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
     color: var(--muted);
   }
@@ -1357,10 +1374,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     position: fixed;
     top: 64px; left: 12px; right: 12px;
     margin: 0;
-    padding: 6px 10px;
+    padding: var(--space-2);
     color: var(--overlay-ink);
     background: var(--overlay-bg);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: var(--text-sm);
     text-align: left;
   }
@@ -1372,24 +1389,24 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 /* Pictures of the sample PDF (scripts/previews.py), left-aligned under their text */
-.guide-content figure.shot { margin: 0.4rem 0 1.4rem; }
-.guide-content details.looks-like { margin: -0.4rem 0 1.4rem; }   /* "What it looks like": belongs to the code above */
-.guide-content .looks-like img { height: auto; margin-bottom: 10px; }
-.guide-content figure.shot figcaption { max-width: none; margin: 0.45rem 0 0; font-size: var(--text-md); text-align: left; }
+.guide-content figure.shot { margin: var(--space-4) 0 var(--space-block); }
+.guide-content details.looks-like { margin: calc(-1 * var(--space-2)) 0 var(--space-5); }   /* "What it looks like": belongs to the code above */
+.guide-content .looks-like img { height: auto; margin-bottom: var(--space-2); }
+.guide-content figure.shot figcaption { max-width: none; margin: var(--space-2) 0 0; font-size: var(--text-md); text-align: left; }
 .guide-content figure.shot img,
 .guide-content .looks-like img {
   display: block;
   width: 100%;
   background: var(--page-paper);
   border: 1.5px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 /* Callouts: > [!TIP] becomes <div class="tip"><div class="title"><p>Tip</p></div>… */
 .note, .tip, .important, .warning, .caution {
   --c: var(--blue); --w: var(--blue-wash);
-  margin: 1.6rem 0;
-  padding: 14px 20px 16px;
+  margin: var(--space-block) 0;
+  padding: var(--space-4) var(--space-5);
   background: color-mix(in srgb, var(--w) 45%, var(--card));   /* a tint: the words stand out, not the box */
   border: 1.5px solid color-mix(in srgb, var(--c) 28%, transparent);
   border-radius: var(--sketch-callout);
@@ -1398,8 +1415,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .important { --c: var(--plum);  --w: var(--plum-wash); }
 .warning, .caution { --c: var(--terra); --w: var(--terra-wash); }
 :is(.note, .tip, .important, .warning, .caution) > .title {
-  display: flex; align-items: center; gap: 8px;
-  margin-bottom: 4px;
+  display: flex; align-items: center; gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 :is(.note, .tip, .important, .warning, .caution) > .title p {
   margin: 0;
@@ -1428,8 +1445,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
    bold label ("You'll", "Time", "You need") and a few words; the labels hang
    in their own column on wide screens and run into the text on phones. */
 .in-short {
-  margin: 0 0 1.8rem;
-  padding: 12px 20px 12px;
+  margin: var(--space-block) 0;
+  padding: var(--space-3) var(--space-5);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
@@ -1442,7 +1459,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   color: var(--terra);
 }
 .guide-content .in-short ul { list-style: none; margin: 0; padding: 0; }
-.guide-content .in-short li { display: flow-root; margin: 0.25em 0; padding-left: 6.5em; line-height: 1.5; }
+.guide-content .in-short li { display: flow-root; margin: var(--space-1) 0; padding-left: 6.5em; line-height: 1.45; }
 /* A float, so the space after the label never indents the first line. */
 .in-short li > strong:first-child { float: left; width: 6.5em; margin-left: -6.5em; }
 @media (max-width: 480px) {
@@ -1452,43 +1469,37 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 /* Details: optional sections, closed until wanted */
 .guide-content details {
-  margin: 1.6rem 0;
-  padding: 0 20px;
+  margin: var(--space-block) 0;
+  padding: 0 var(--space-box);
   background: var(--card);
-  border: 1.5px dashed var(--line-strong);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
 }
 .guide-content summary {
   list-style: none;
   cursor: pointer;
-  margin: 0 -12px;   /* room inside the box for the focus ring, which then never crosses the dashed edge */
-  padding: 14px 12px;
-  border-radius: 10px;
+  margin: 0 calc(-1 * var(--space-3));   /* room inside the box for the focus ring, which then never crosses the edge */
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius);
   font-weight: 700;
-  line-height: 1.4;
-  display: flex; align-items: flex-start; gap: 12px;
+  line-height: 1.35;
+  display: flex; align-items: flex-start; gap: var(--space-3);
 }
 .guide-content summary::-webkit-details-marker { display: none; }
 .guide-content summary::before {   /* chevron: right when closed, down when open */
   content: "";
   width: 10px; height: 10px; flex: none;
-  margin: calc((1.4em - 10px) / 2) 0 0 2px;   /* centred on the first line */
+  margin: calc((1.35em - 10px) / 2) 0 0 2px;   /* centred on the first line */
   border-right: 2.5px solid var(--terra);
   border-bottom: 2.5px solid var(--terra);
   transform: rotate(-45deg);
   transition: transform .15s ease;
 }
-/* Two boxes in a row (a table, code, a note, a drawing, a folded part) keep one
-   even gap, whatever their own margins; a run of folded parts still joins up below. */
-.guide-content > :is(details, .note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows):not(details:has(+ details)):has(+ :is(details, .note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows)) { margin-bottom: var(--space-block); }
-.guide-content > :is(details, .note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows) + :is(.note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows) { margin-top: var(--space-block); }
-.guide-content > :is(.note, .tip, .important, .warning, .caution, .code-block, .table-wrap, figure, ul.action-rows) + details { margin-top: var(--space-block); }
 /* A run of details reads as one list: one box, a rule between the rows. */
-.guide-content details:has(+ details) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.guide-content details + details { margin-top: 0; border-top-style: none; border-top-left-radius: 0; border-top-right-radius: 0; }
-.guide-content details + details > summary { border-top: 1.5px dashed var(--line); border-radius: 0; }
-.guide-content details[open] { padding-bottom: 6px; }
-.guide-content details[open] > summary { margin-bottom: 14px; border-bottom: 1.5px dashed var(--line); border-radius: 10px 10px 0 0; }   /* a straight rule under the summary */
+.guide-content details:has(+ details) { margin-bottom: 0; border-bottom-style: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.guide-content details + details { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.guide-content details[open] { padding-bottom: var(--space-2); }
+.guide-content details[open] > summary { margin-bottom: var(--space-4); border-bottom: 1.5px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }   /* a straight rule under the summary */
 .guide-content details[open] > summary::before { transform: rotate(45deg); }
 .guide-content summary:hover { color: var(--link); }
 .guide-content summary:focus-visible { outline-offset: -3px; }
@@ -1507,7 +1518,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 .table-wrap::-webkit-scrollbar { height: 8px; }
 .table-wrap::-webkit-scrollbar-track { background: transparent; }
-.table-wrap::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--radius-sm); }
 /* Code blocks: every line stays in view. A long line wraps like it does in
    an editor with word wrap; spacing and indents are kept, and Copy copies the
    original lines. */
@@ -1515,10 +1526,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: var(--paper-2);
-  margin: 0 0 1.2rem;
-  padding: 16px 20px;
+  margin: var(--space-block) 0;
+  padding: var(--space-4) var(--space-box);
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   font-size: var(--text-md);
   line-height: 1.65;
   tab-size: 2;
@@ -1538,15 +1549,15 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 /* Optional Copy controls occupy their own row, never the example's text. */
 .code-block {
-  margin: 0 0 1.2rem;
+  margin: var(--space-block) 0;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--paper-2);
 }
 .code-toolbar {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px;
-  padding: 6px 10px 6px 20px;   /* the label starts where the code does */
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-box);   /* the label starts where the code does */
   border-bottom: 1px solid var(--line);
   line-height: 1.2;
   color: var(--muted);
@@ -1554,17 +1565,17 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 .guide-content .code-block > pre {
   margin: 0;
-  padding-top: 8px;
+  padding-top: var(--space-2);
   border: 0;
-  border-radius: 0 0 11px 11px;
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 /* Small paper button: Copy on code blocks, Back to top, and Close in search.
    One look, one size (.paper-button-sm for code-block corners); an icon
    from the data-icon set, with or without a word. */
 .paper-button {
   flex: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: var(--control-h); padding: 6px 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--control-h); padding: var(--space-2) var(--space-4);
   font: inherit; font-size: var(--text-sm); font-weight: 700; line-height: 1.2;
   color: var(--ink-soft); text-decoration: none;
   background: var(--card);
@@ -1579,16 +1590,16 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .paper-button:focus-visible { outline-offset: 2px; }
 .paper-button[data-icon]::before { width: 16px; height: 16px; }
 .paper-button:empty { width: var(--control-h); padding: 0; }   /* icon only: a square */
-.paper-button-sm { min-height: 30px; padding: 2px 12px; font-size: var(--text-xs); gap: 6px; }
+.paper-button-sm { min-height: var(--control-h-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
 .paper-button-sm[data-icon]::before { width: 14px; height: 14px; }
 
 /* Tables: the build wraps each one in .table-wrap, which scrolls if needed */
 .table-wrap {
   position: relative;   /* keep off-screen link labels inside the scroll box */
   --fill: var(--card);
-  margin: 1.4rem 0 1.8rem;
+  margin: var(--space-block) 0;
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 .guide-content table {
   width: 100%;
@@ -1601,11 +1612,11 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1rem;
-  padding: 11px 14px;
+  padding: var(--space-3) var(--space-4);
   background: var(--table-head);
   border-bottom: 2px solid var(--line-strong);
 }
-.guide-content td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.guide-content td { padding: var(--space-2) var(--space-4); border-top: 1px solid var(--line); vertical-align: top; }
 .guide-content tr:first-child td { border-top: 0; }
 .guide-content code.keep { white-space: nowrap; }   /* short names stay whole (build_site.py) */
 .guide-content :not(pre) > code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* a wrapped chip keeps its edges */
@@ -1635,20 +1646,20 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .footer-inner {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 30px var(--gutter) 34px;
+  padding: var(--space-6) var(--gutter);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
-  gap: 24px 56px;
+  gap: var(--space-5) var(--space-7);
 }
-.footer-name { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.footer-name { margin: 0 0 var(--space-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .footer-name strong { font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); color: var(--ink); }
-.footer-note { margin: 0 0 14px; max-width: 42ch; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-soft); }
+.footer-note { margin: 0 0 var(--space-4); max-width: 42ch; font-size: var(--text-sm); line-height: 1.45; color: var(--ink-soft); }
 
 /* The edition line, styled as a calm "last checked" stamp */
 .edition {
   display: inline-block;
   margin: 0;
-  padding: 6px 12px 6px 34px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
   font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--muted);
@@ -1660,18 +1671,17 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .edition::before {   /* small check mark */
   content: "";
   position: absolute; left: 11px; top: 50%;
-  width: 16px; height: 12px; margin-top: -6px;
+  width: 16px; height: 12px; margin-top: calc(-1 * var(--space-2));
   background: var(--sage);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.5 C 3 7.5, 4.5 9, 5.8 10.5 C 8 6.5, 11 3.5, 14.5 1.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6.5 C 3 7.5, 4.5 9, 5.8 10.5 C 8 6.5, 11 3.5, 14.5 1.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
 }
-.updated { margin: 0.6rem 0 0; font-size: var(--text-sm); color: var(--muted); }
-.footer-fine { margin: 0.8rem 0 0; font-size: var(--text-sm); color: var(--muted); }   /* license, privacy, source: one quiet line */
-.footer-fine a { display: inline-block; padding: 6px 0; color: var(--ink-soft); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
-.footer-fine .sep { margin: 0 0.5em; }
-.footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; }
+.updated { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.footer-fine { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--muted); }   /* license, privacy, source: one quiet line */
+.footer-fine a { display: inline-block; padding: var(--space-1) 0; color: var(--ink-soft); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
 .footer-head {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   font-family: var(--font-body);
   font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
   color: var(--muted);
@@ -1681,13 +1691,13 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .footer-col ul { list-style: none; margin: 0; padding: 0; }
 .footer-col li { margin: 0; line-height: 1.35; overflow-wrap: anywhere; }   /* a long name in bold, at large text sizes */
 .footer-col a {
-  display: inline-block; padding: 6px 0;
+  display: inline-block; padding: var(--space-1) 0;
   font-size: var(--text-md);
   color: var(--ink-soft);
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);   /* underline in the text's own color */
 }
 .footer-col a:hover { color: var(--link); }
-.footer-aside { display: block; margin-top: -4px; font-size: var(--text-sm); color: var(--muted); }
+.footer-aside { display: block; margin-top: calc(-1 * var(--space-1)); font-size: var(--text-sm); color: var(--muted); }
 .site-footer a[aria-current="page"] {   /* on the tan band a pill clashes: bold, with a hand-drawn wave */
   color: var(--ink); font-weight: 700;
   text-decoration: underline wavy var(--terra);
@@ -1698,20 +1708,20 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 /* Optional guide search: the same paper and ink in both themes. */
 .search-open {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: var(--space-2);
   color: var(--ink); background: var(--card);
-  border: 2px solid var(--btn-edge-2); border-radius: var(--sketch);   /* as .appearance-toggle */
-  box-shadow: var(--lift-btn);
+  border: 1.5px solid var(--control-edge); border-radius: var(--sketch);   /* as .appearance-toggle */
+  box-shadow: var(--lift);
   font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; min-height: var(--control-h);
-  padding: 8px 13px; text-align: left;
+  padding: var(--space-2) var(--space-3); text-align: left;
 }
 .search-open:hover { color: var(--ink); background: var(--paper-2); }
 .search-icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .search-open[hidden], .guide-search[hidden] { display: none; }
 .search-dialog {
   color: var(--ink); background: var(--paper);
-  border: 1.5px solid var(--control-edge); border-radius: 16px;
-  padding: 22px; width: min(680px, calc(100% - 24px));
+  border: 1.5px solid var(--control-edge); border-radius: var(--radius);
+  padding: var(--space-5); width: min(680px, calc(100% - 24px));
   max-width: none; max-height: min(760px, calc(100dvh - 64px));
   margin: 5vh auto auto; overflow: hidden;
   box-shadow: 0 18px 70px rgb(0 0 0 / 0.27);
@@ -1719,33 +1729,33 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .search-dialog::backdrop { background: color-mix(in srgb, var(--overlay-bg) 60%, transparent); }
 .search-dialog[open] { display: flex; flex-direction: column; }
 @media screen { html:has(.search-dialog[open]) { overflow: hidden; } }
-.search-dialog-bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.search-dialog-bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .search-dialog-bar > span { font-family: var(--font-display); font-size: var(--text-2xl); font-style: italic; }
-.guide-search { margin: 0 0 24px; }
+.guide-search { margin: 0 0 var(--space-5); }
 .search-dialog .guide-search { display: flex; flex-direction: column; min-height: 0; margin: 0; }
 .search-dialog .guide-search > :not(.search-results) { flex-shrink: 0; }
-.search-dialog .guide-search .search-results { overflow-y: auto; min-height: 0; padding: 0 4px; scrollbar-width: thin; }
+.search-dialog .guide-search .search-results { overflow-y: auto; min-height: 0; padding: 0 var(--space-1); scrollbar-width: thin; }
 .guide-search { position: relative; }
-.guide-search input[type="search"] { padding-left: 44px; -webkit-appearance: none; appearance: none; }
+.guide-search input[type="search"] { padding-left: var(--space-7); -webkit-appearance: none; appearance: none; }
 .guide-search label[data-icon] {   /* the label is the header button's magnifier, inside the field */
-  position: absolute; top: 0; left: 15px; display: flex; align-items: center; height: var(--control-h-lg); margin: 0; color: var(--muted); pointer-events: none;
+  position: absolute; top: 0; left: 15px; display: flex; align-items: center; height: var(--control-h); margin: 0; color: var(--muted); pointer-events: none;
 }
 .guide-search label[data-icon]::before { width: 20px; height: 20px; }
 .guide-search input::-webkit-search-cancel-button { display: none; }
 .guide-search input::placeholder { color: var(--muted); opacity: 1; }
-.guide-search .search-hint, .guide-search .search-status { color: var(--muted); font-size: var(--text-sm); line-height: 1.4; margin: 10px 0; }
-.guide-search .search-status { margin: 12px 0 8px; }
+.guide-search .search-hint, .guide-search .search-status { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; margin: var(--space-2) 0; }
+.guide-search .search-status { margin: var(--space-3) 0 var(--space-2); }
 .guide-search .search-results { list-style: none; padding: 0; margin: 0; }
 .guide-search .search-results li { margin: 0; border-top: 1px solid var(--line); }
-.search-result { display: block; padding: 12px 8px; color: var(--ink); text-decoration: none; border-radius: 6px; overflow-wrap: anywhere; }
+.search-result { display: block; padding: var(--space-3) var(--space-2); color: var(--ink); text-decoration: none; border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 .search-result:hover, .search-result:focus-visible { background: var(--paper-2); }
 .search-result:focus-visible { outline-offset: -3px; }
 .search-result span { display: block; }
 .search-result-page { color: var(--muted); font-size: var(--text-xs); }
-.search-result-title { font-weight: 700; line-height: 1.35; margin: 3px 0 5px; }
+.search-result-title { font-weight: 700; line-height: 1.35; margin: var(--space-1) 0; }
 .search-result .search-result-text { color: var(--ink-soft); font-size: var(--text-sm); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* A clear winner's short answer, in its section's own words (search-engine.js). */
-.guide-search .search-results li.search-answer { padding-bottom: var(--space-3); background: var(--paper-2); border-radius: 6px; }
+.guide-search .search-results li.search-answer { padding-bottom: var(--space-3); background: var(--paper-2); border-radius: var(--radius-sm); }
 .search-answer .search-result { padding-bottom: 0; }
 .search-answer-text { margin: 0 var(--space-2); font-size: var(--text-sm); line-height: 1.45; }
 .search-answer-code { margin: var(--space-2) var(--space-2) 0; font-size: var(--text-xs); }
@@ -1756,13 +1766,13 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content ul.task-list:has(input) { position: relative; }
 .guide-content ul.task-list:has(input):not(:has(input:not(:checked)))::after {
   content: "All done"; position: absolute; right: 0; bottom: -0.4rem;
-  padding: 2px 10px; font-family: var(--font-display); font-weight: 600; color: var(--sage);
+  padding: 2px var(--space-2); font-family: var(--font-display); font-weight: 600; color: var(--sage);
   border: 2px solid var(--sage); border-radius: var(--wobble); transform: rotate(-6deg);
   background: var(--card);
 }
 .guide-content tr:target { outline: 2px solid var(--focus); outline-offset: 2px; scroll-margin-top: 24px; }
 @media (max-width: 600px) {
-  .search-dialog { padding: 16px; margin-top: 12px; max-height: calc(100dvh - 24px); }
+  .search-dialog { padding: var(--space-4); margin-top: var(--space-3); max-height: calc(100dvh - 24px); }
 }
 @media print { .search-open, .guide-search, .search-dialog[open] { display: none; } }
 
@@ -1771,11 +1781,12 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
   .guide-frame { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .guide-sidebar { display: none; }
+  .page-tool .guide-topics { max-width: none; }   /* as wide as the tool's boxes */
   body > .stage-strip { display: block; }
   .guide-topics {
     display: block;
     max-width: 68ch;   /* the text column's width, so its edges line up with the page below */
-    margin: 4px 0 6px;
+    margin: var(--space-1) 0 var(--space-2);
     background: var(--card);
     border: 1.5px solid var(--line-strong);
     border-radius: var(--radius);
@@ -1783,8 +1794,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics > summary {
     list-style: none;
     cursor: pointer;
-    padding: 12px 16px;
-    display: flex; align-items: center; gap: 8px;
+    padding: var(--space-3) var(--space-4);
+    display: flex; align-items: center; gap: var(--space-2);
     font-weight: 700;
   }
   .guide-topics > summary::-webkit-details-marker { display: none; }
@@ -1799,33 +1810,28 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     transition: transform .15s ease;
   }
   .guide-topics[open] > summary::before { transform: rotate(45deg); }
-  .guide-topics > nav { padding: 0 12px 8px; }
-  .guide-topics .guide-groups { padding: 10px 0 4px; border-top: 1.5px dashed var(--line); }
-  .guide-topics :is(.guide-group, .guide-nav a) { min-height: var(--control-h); padding-inline: 8px; }   /* 44px rows */
-  .guide-topics .guide-nav { margin-left: calc(1.6rem + 8px); }
+  .guide-topics > nav { padding: 0 var(--space-3) var(--space-2); }
+  .guide-topics .guide-groups { padding: var(--space-2) 0 var(--space-1); border-top: 1.5px solid var(--line); }
+  .guide-topics :is(.guide-group, .guide-nav a) { min-height: var(--control-h); padding-inline: var(--space-2); }   /* 44px rows */
+  .guide-topics .guide-nav { margin-left: calc(1.6rem + var(--space-2)); }
 }
 
 @media (max-width: 600px) {
   body { font-size: 1.0625rem; }   /* 17px */
   .wordmark { font-size: var(--text-lg); gap: var(--space-2); }
   .wordmark-logo { width: 24px; height: 24px; }
-  .search-header { width: 44px; padding: 10px; justify-content: center; }
+  .search-header { width: 44px; padding: var(--space-2); justify-content: center; }
   .search-header > span { display: none; }
-  .site-nav { gap: 0 2px; margin-left: -8px; }
-  .site-nav a { font-size: var(--text-md); padding: 2px 8px; }
+  .site-nav { gap: 0 2px; margin-left: calc(-1 * var(--space-2)); }
+  .site-nav a { font-size: var(--text-md); padding: 2px var(--space-2); }
   .unofficial-more { display: none; }   /* phones: just "Unofficial" */
   .lead { font-size: var(--text-xl); }
   .guide-content > h1 + p { font-size: var(--text-lg); }
-  .guide-content :is(p:has(> :is(img, picture.theme-pick):only-child), figure.diagram) { margin-inline: -10px; }   /* diagrams get a little more room */
+  .guide-content :is(p:has(> :is(img, picture.theme-pick):only-child), figure.diagram) { margin-inline: calc(-1 * var(--space-2)); }   /* diagrams get a little more room */
   /* PDF crops keep a readable size and scroll sideways inside their box */
   .guide-content .shot-scroll { overflow-x: auto; scrollbar-width: thin; }
   .guide-content figure.shot img { width: 480px; max-width: none; }
-  .note, .tip, .important, .warning, .caution { padding: 12px 16px 14px; }
-  .guide-content details { padding: 0 16px; }
-  .guide-content pre { padding: 12px 14px; font-size: var(--text-md); }
-  .code-toolbar { padding-left: 14px; }
-  .paper-button-sm { min-height: 36px; }
-  .guide-content th, .guide-content td { padding: 9px 11px; }
+  .guide-content th, .guide-content td { padding: var(--space-2) var(--space-3); }
   .guide-content td:first-child code { white-space: normal; overflow-wrap: break-word; }
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager-next { grid-column: 1; }
@@ -1927,18 +1933,18 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
    so the dark-theme colors above never reach paper. */
 /* The optional one-word class example uses native radio buttons, no script. */
 .class-demo {
-  position: relative; min-width: 0; margin: 1.4rem 0; padding: 16px;
+  position: relative; min-width: 0; margin: var(--space-block) 0; padding: var(--space-4);
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   justify-content: start; gap: 0; background: var(--card); border: 1.5px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
-.class-demo legend { max-width: 100%; padding: 0 8px; font-weight: 700; font-size: var(--text-md); line-height: 1.4; }
+.class-demo legend { max-width: 100%; padding: 0 var(--space-2); font-weight: 700; font-size: var(--text-md); line-height: 1.35; }
 /* A segmented control: the native radios stay (keyboard, arrow keys) but are
    visually hidden; each label is a segment, same look as the appearance menu. */
 .class-demo > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .class-demo > label {
   display: flex; align-items: center; justify-content: center;
-  min-height: var(--control-h); padding: 6px 12px; text-align: center;
+  min-height: var(--control-h); padding: var(--space-2) var(--space-3); text-align: center;
   font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink); background: var(--card); cursor: pointer;
   border: 1.5px solid var(--control-edge);
   box-shadow: 0 2px 0 var(--line-strong);
@@ -1946,22 +1952,22 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .class-demo > label + input + label { border-left-width: 0; border-radius: 0 18px 13px 0 / 0 13px 18px 0; box-shadow: var(--lift); }
 .class-demo > label:first-of-type { border-radius: 14px 0 0 17px / 17px 0 0 14px; }
 .class-demo > label:hover { background: var(--paper-2); }
-@media (max-width: 480px) { .class-demo { padding: 12px; } }
+@media (max-width: 480px) { .class-demo { padding: var(--space-3); } }
 .class-demo > input:focus-visible + label { outline: var(--focus-ring); outline-offset: 2px; position: relative; z-index: 1; }
-.class-demo-panels { grid-column: 1 / -1; min-width: 0; margin-top: 8px; }
-.guide-content .class-demo-line { margin: 10px 0 14px; text-align: center; }
+.class-demo-panels { grid-column: 1 / -1; min-width: 0; margin-top: var(--space-2); }
+.guide-content .class-demo-line { margin: var(--space-2) 0 var(--space-4); text-align: center; }
 .class-demo-line code { padding: 0; border: 0; background: none; font-size: clamp(0.8rem, 2vw, 1rem); white-space: normal; overflow-wrap: anywhere; }
-.class-demo-line mark { padding: 2px 3px; border-radius: 3px; color: var(--ink); background: var(--blue-wash); font-weight: 700; }
+.class-demo-line mark { padding: 2px var(--space-1); border-radius: 3px; color: var(--ink); background: var(--blue-wash); font-weight: 700; }
 .guide-content .class-demo-panel > figure { margin: 0; }
 .guide-content .class-demo-panel > figure img {
   width: 100%; max-width: 560px; height: auto; border: 1px solid var(--line-strong); background: var(--page-paper);
 }
-.guide-content .class-demo-panel figcaption { margin: 10px 0; font-size: var(--text-xs); color: var(--muted); }
+.guide-content .class-demo-panel figcaption { margin: var(--space-2) 0; font-size: var(--text-xs); color: var(--muted); }
 @media (max-width: 600px) {
   .class-demo { padding: 0; border: 0; background: none; }
-  .class-demo legend { padding: 0; margin-bottom: 6px; }
+  .class-demo legend { padding: 0; margin-bottom: var(--space-2); }
   .class-demo-panels { margin-top: 0; }
-  .guide-content .class-demo-line { margin: 8px 0 10px; }
+  .guide-content .class-demo-line { margin: var(--space-2) 0; }
 }
 #choose-class-demo-ams:checked ~ .class-demo-panels > .class-demo-ieee,
 #choose-class-demo-ieee:checked ~ .class-demo-panels > .class-demo-ams { display: none; }
@@ -2040,18 +2046,18 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 /* Picture cards: each shows its drawing small and opens it in the optional
    image viewer (How it works, "Why LaTeX for a thesis"). */
-.benefit-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 1.4em 0; }
-.guide-content .benefit-card { display: flex; flex-direction: column; min-width: 0; padding: 17px 19px; color: var(--ink); text-decoration: none; border: 1.8px solid var(--ink-soft); border-radius: 11px 14px 10px 13px / 14px 10px 13px 11px; background: var(--card); }
+.benefit-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-block) 0; }
+.guide-content .benefit-card { display: flex; flex-direction: column; min-width: 0; padding: var(--space-4); color: var(--ink); text-decoration: none; border: 1.8px solid var(--ink-soft); border-radius: var(--sketch); background: var(--card); }
 .benefit-card strong { display: block; color: var(--link); font-size: 1.08em; line-height: 1.35; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.benefit-card span { display: block; margin-top: 7px; line-height: 1.45; }
+.benefit-card span { display: block; margin-top: var(--space-2); line-height: 1.45; }
 .guide-content .benefit-card { box-shadow: var(--lift); transition: transform .12s ease, box-shadow .12s ease; }
 .guide-content .benefit-card:hover { transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
 .guide-content .benefit-card:active { transform: translate(1px, 1px); box-shadow: none; }
 .guide-content .benefit-card:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
-.guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 12px; padding: 0; border: 0; background: none; }
+.guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 var(--space-3); padding: 0; border: 0; background: none; }
 @media (max-width: 600px) {
-  .benefit-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .guide-content .benefit-card { padding: 12px 14px; }   /* one column: the picture keeps its full width */
+  .benefit-cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .guide-content .benefit-card { padding: var(--space-3) var(--space-4); }   /* one column: the picture keeps its full width */
 }
 @media print {
   .benefit-cards { display: block; }
@@ -2063,40 +2069,40 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
    page's colors, so it follows the theme. Without motion (or with reduced
    motion) it shows its last frame, which says the same thing; the caption says
    it in words. Pause stops it; the frames live in the optional motion block. */
-.loop { margin: 1.5rem 0 1.8rem; }
+.loop { margin: var(--space-block) 0; }
 .loop-stage {
   --row: 1.9em;
-  display: grid; grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
-  padding: 16px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+  display: grid; grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3);
+  padding: var(--space-4); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
 }
 .loop-file, .loop-page {
-  display: flex; flex-direction: column; min-width: 0; padding: 10px 14px 14px;
-  border: 1.5px solid var(--ink); border-radius: 7px 10px 8px 9px; background: var(--paper-2);
+  display: flex; flex-direction: column; min-width: 0; padding: var(--space-2) var(--space-4) var(--space-4);
+  border: 1.5px solid var(--ink); border-radius: var(--sketch); background: var(--paper-2);
 }
 .loop-file { text-align: left; }
 .loop-page { background: var(--page-paper); color: var(--page-ink); align-items: center; text-align: center; }
-.loop-name { margin-bottom: 6px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+.loop-name { margin-bottom: var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
 .loop-page .loop-name { color: var(--page-muted); }
 .loop-file code { display: block; height: var(--row); padding: 0; border: 0; background: none; font-size: var(--text-xs); line-height: var(--row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.loop-stage i { display: block; width: 88%; height: 6px; margin-top: 9px; border-radius: 3px; background: var(--line); }
+.loop-stage i { display: block; width: 88%; height: 6px; margin-top: var(--space-2); border-radius: 3px; background: var(--line); }
 .loop-stage i + i { width: 72%; }
 .loop-page .loop-row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); width: 100%; height: var(--row); line-height: var(--row); font-size: var(--text-sm); text-align: left; }
 .loop-row > b { font-weight: 400; }
 .loop-swap { display: inline-grid; }
 .loop-swap > span { grid-area: 1 / 1; }
 .loop-swap > span:first-child { opacity: 0; }   /* still frame: the change already made */
-.loop-head { margin: 4px 0 2px; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; }
+.loop-head { margin: var(--space-1) 0 2px; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; }
 .loop-arrow { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); color: var(--terra); white-space: nowrap; }
 .loop-arrow::after { content: " \2192" / ""; }
 /* Swap two chapters: the last frame has them swapped; the contents' numbers never move. */
 .loop-chapters .loop-a { transform: translateY(var(--row)); }
 .loop-chapters .loop-b { transform: translateY(calc(-1 * var(--row))); }
 .loop-row .loop-a, .loop-row .loop-b { display: block; }
-.loop-bar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.loop-bar { display: flex; justify-content: flex-end; margin: 0 0 var(--space-2); }
 .loop-play > span + span, .loop-pause:checked ~ .loop-bar .loop-play > span:first-child { display: none; }
 .loop-pause:checked ~ .loop-bar .loop-play > span + span { display: inline; }
 .loop-pause:focus-visible ~ .loop-bar .loop-play { outline: var(--focus-ring); outline-offset: 2px; }
-.loop figcaption { margin: 10px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+.loop figcaption { margin: var(--space-2) 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 @media (max-width: 600px) {
   .loop-stage { grid-template-columns: minmax(0, 1fr); }
   .loop-arrow { justify-self: center; }
@@ -2104,8 +2110,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 /* These concept previews fit the phone drawing instead of requiring sideways pan. */
-dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
-.benefit-preview .viewer-hint { display: block; position: static; margin: 0; padding: 0; font-size: var(--text-sm); line-height: 1.4; text-align: center; }
+dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var(--space-3); }
+.benefit-preview .viewer-hint { display: block; position: static; margin: 0; padding: 0; font-size: var(--text-sm); line-height: 1.35; text-align: center; }
 .benefit-preview .viewer-pan { max-width: 1000px; }
 .benefit-preview picture { display: block; width: 100%; }
 .benefit-preview img, .benefit-preview img[src$=".svg"] { width: 100%; max-width: 100%; max-height: none; padding: 0; }
@@ -2117,10 +2123,12 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
      .tool          the tool's root; hidden until its script runs
      .tool-privacy  "Nothing is uploaded." under the one-line purpose
      labels         above their field; fields on card paper with a solid edge
-     .tool-drop     the main place to paste or drop: dashed
+     .tool-open     how the tool starts: a drop zone with a row of buttons and
+                    one line about dropping
+     .tool-drop     the main place to paste or drop: the only dashed box
      .tool-output   read-only output (LaTeX, the settings block)
      .tool-actions  a row of buttons: one .button, the rest .button-secondary
-     .tool-status   one bold line (a live region) that keeps its room when
+     .tool-status   one bold line (a live region) that takes no room while
                     empty; data-state="working" adds a small ring, and
                     "error" holds a .tool-error box
      .tool-results  a card under the actions; hidden while empty. Tools with
@@ -2136,28 +2144,28 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   .tool-nojs:not([hidden]) { animation: tool-nojs-wait 2.5s step-end; }
 }
 @keyframes tool-nojs-wait { from, to { display: none; } }
-.guide-content > .tool { margin: 1.8rem 0; }
+.guide-content > .tool { margin: var(--space-block) 0; }
 .guide-content .tool-privacy {   /* a quiet line with a drawn check, not a box */
-  margin: 1rem 0 1.2rem;
-  padding-left: 28px;
+  margin: var(--space-4) 0;
+  padding-left: var(--space-6);
   color: var(--ink-soft);
   background: var(--checkmark) no-repeat 0 0.3em / 18px 18px;
 }
 .guide-content .tool-privacy strong { color: var(--sage); }
 .guide-content .tool-nojs {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   background: var(--paper-2);
   border: 1.5px dashed var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 /* Controls, drawn like the buttons: a sketchy edge, a small offset shadow
    that grows on hover, and the blue focus ring. All are native controls, so
    keyboard use, forms and screen readers work as usual. */
-.tool :where(label:not(:has(input)), .tool-label) { display: block; margin: 1rem 0 6px; font-weight: 700; }
+.tool :where(label:not(:has(input)), .tool-label) { display: block; margin: var(--space-4) 0 var(--space-2); font-weight: 700; }
 .tool :where(input[type="text"], input:not([type]), select, textarea), .guide-search input {
-  display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--control-h-lg); margin: 0;
-  padding: 8px 14px;
-  font: inherit; line-height: 1.4; color: var(--ink);   /* one line of text fits the control height exactly */
+  display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--control-h); margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font: inherit; line-height: 1.35; color: var(--ink);   /* one line of text fits the control height exactly */
   background: var(--card);
   border: 2px solid var(--control-edge);
   border-radius: var(--sketch);
@@ -2170,10 +2178,10 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 .tool :where(select) {
   -webkit-appearance: none; appearance: none; cursor: pointer;
-  padding-right: 44px;
+  padding-right: var(--space-7);
   background: var(--card) var(--chevron) no-repeat right 14px center / 16px 16px;
 }
-.tool :where(textarea) { padding: 14px 16px; font: var(--text-sm)/1.6 var(--font-mono); tab-size: 2; resize: vertical; }
+.tool :where(textarea) { padding: var(--space-4); font: var(--text-sm)/1.6 var(--font-mono); tab-size: 2; resize: vertical; }
 @media (pointer: coarse) { .tool :where(textarea) { font-size: max(16px, var(--text-sm)); } }   /* under 16px, phones zoom in on tap */
 .tool ::placeholder { color: var(--muted); opacity: 1; font-family: var(--font-body); }
 .tool :where(input, select, textarea):focus-visible, .guide-search input:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
@@ -2182,13 +2190,13 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
    wobbly circle with a dot. The label is the click target; it sits beside the
    box and wraps under itself. */
 .tool label:has(> input:is([type="checkbox"], [type="radio"])) {
-  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  display: flex; align-items: flex-start; gap: var(--space-2); cursor: pointer;
 }
 .tool input:is([type="checkbox"], [type="radio"]):not(.tool-switch input) {
   -webkit-appearance: none; appearance: none;
   flex: none; font: inherit;
   width: 1.25em; height: 1.25em;
-  margin: 0.2em 0 0; margin-top: calc(0.5lh - 0.625em);
+  margin: var(--space-1) 0 0; margin-top: calc(0.5lh - 0.625em);
   background: var(--card) no-repeat center / 100%;
   border: 2px solid var(--control-edge);
   border-radius: 5px 4px 6px 4px / 4px 6px 4px 5px;
@@ -2211,7 +2219,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 
 /* A yes/no setting: a native checkbox (role="switch") drawn as a switch. */
-.tool .tool-switch { display: inline-flex; align-items: center; gap: 12px; min-height: var(--control-h); margin: 0; font-weight: 700; cursor: pointer; }
+.tool .tool-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); margin: 0; font-weight: 700; cursor: pointer; }
 .tool-switch input {
   -webkit-appearance: none; appearance: none;
   flex: none; position: relative; font: inherit;
@@ -2239,13 +2247,13 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 
 /* Fieldsets: card paper with an even edge. */
 .tool fieldset:not(.convert-options) {
-  min-width: 0; margin: 0 0 1.4rem; padding: 6px 20px 20px;
+  min-width: 0; margin: 0 0 var(--space-5); padding: var(--space-2) var(--space-5) var(--space-5);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
-.tool legend { padding: 0 6px; margin-left: -6px; font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); }
-.tool fieldset fieldset:not(.convert-options) { margin: 1rem 0 0; background: var(--paper); border-style: dashed; box-shadow: none; }
+.tool legend { padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2)); font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); }
+.tool fieldset fieldset:not(.convert-options) { margin: var(--space-4) 0 0; background: var(--paper); border-style: dashed; box-shadow: none; }
 .tool fieldset fieldset legend { font-family: var(--font-body); font-weight: 700; font-size: 1rem; }
 
 /* Drop zones: dashed, because something lands here. Blue while a file is over it. */
@@ -2262,44 +2270,55 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
    input, so a click, Enter or Space opens the file picker; the button look
    is a span. The chosen names show on their own line under the zone. */
 .tool .tool-file {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
-  margin: 0; padding: 20px; font-weight: 400;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4);
+  margin: 0; padding: var(--space-5); font-weight: 400;
   cursor: pointer;
 }
 .tool-file-button {
-  display: inline-flex; align-items: center; min-height: var(--control-h-lg); padding: 12px 22px;
-  font-weight: 700; font-size: var(--text-lg); line-height: 1.25;
+  display: inline-flex; align-items: center; min-height: var(--control-h); padding: var(--space-2) var(--space-5);
+  font-weight: 700; font-size: 1rem; line-height: 1.2;
   background: var(--card); color: var(--ink);
   border: 2px solid var(--btn-edge-2); border-radius: var(--sketch);
-  box-shadow: var(--lift-btn);
+  box-shadow: var(--lift);
   transition: transform .12s ease, box-shadow .12s ease;
 }
-.tool-file-button.is-primary { background: var(--rpi-red); color: var(--on-red); border-color: var(--btn-edge); }
-.tool-file:hover .tool-file-button { transform: translate(-1px, -1px); box-shadow: var(--lift-btn-up); }
+.tool-file-button.is-primary { background: var(--rpi-red); color: var(--on-red); border-color: var(--btn-edge); box-shadow: var(--lift-btn); }
+:is(.tool-file, .tool-pick):hover .tool-file-button { transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
+:is(.tool-file, .tool-pick):hover .tool-file-button.is-primary { box-shadow: var(--lift-btn-up); }
 .tool .tool-file:hover { background: var(--paper-2); }
-.tool-file:has(+ input:focus-visible) .tool-file-button { outline: var(--focus-ring); outline-offset: 4px; }
+:is(.tool-file, .tool-pick):has(+ input:focus-visible) .tool-file-button { outline: var(--focus-ring); outline-offset: 4px; }
 .tool-file-or { color: var(--muted); }
-.tool-file-names { margin: 8px 0 0; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
+/* How a tool opens: one drop zone that holds the ways to start as a row of
+   buttons (the first is the main one, a .tool-pick around a file input or a
+   .button) and, under them, one line about dropping. */
+.tool .tool-open { padding: var(--space-box); }
+.tool-open > * { margin: 0; }
+.guide-content .tool-open > .tool-actions { margin: 0 0 var(--space-3); }
+.tool .tool-pick { display: inline-flex; margin: 0; cursor: pointer; }
+.tool-open .tool-file-names:not(:empty) { margin-top: var(--space-2); }
+.tool-file-names { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
 .tool-file-names:empty { display: none; }
 .tool .tool-drop.is-over { border-color: var(--blue); border-style: dashed; background: var(--blue-wash); }
 .guide-content .tool .tool-output {
-  box-sizing: border-box; width: 100%; margin: 0; padding: 14px 16px;
+  box-sizing: border-box; width: 100%; margin: 0; padding: var(--space-4);
   font: var(--text-sm)/1.6 var(--font-mono); color: var(--ink);
   background: var(--paper-2);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
   white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; resize: vertical;
 }
-.guide-content .tool-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 10px 14px; margin: 1rem 0 0; }
-.guide-content > .tool-actions { margin: 1rem 0 1.4rem; }   /* a button in the text keeps room below it */
+.guide-content .tool-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; }
+.guide-content > .tool-actions { margin: var(--space-4) 0 var(--space-block); }   /* a button in the text keeps room below it */
 @media (max-width: 480px) {   /* phones: a row of actions becomes full-width buttons of one size */
-  .guide-content .tool-actions > .button:not(.button-small) { flex: 1 1 100%; }
+  .guide-content .tool-actions > :is(.button:not(.button-small), .tool-pick) { flex: 1 1 100%; }
+  .tool-pick .tool-file-button { flex: 1; justify-content: center; }
 }
-.tool-hint { margin: 6px 0 0; font-size: var(--text-sm); color: var(--muted); }
+.tool-hint { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--muted); }
 /* States (docs/project/components.md, "Tool states"; ToolState in
-   site/tools-highlight.js). The status line keeps one line of room even when
-   empty, so a message never pushes the page down. */
-.tool-status { min-height: 1.6em; margin: 1rem 0 0; font-weight: 600; }
+   site/tools-highlight.js). The status line takes no room until it speaks, so
+   a tool at rest leaves no hole above the text under it. */
+.tool-status { min-height: 1.6em; margin: var(--space-4) 0 0; font-weight: 600; }
+.tool-status:empty { min-height: 0; margin: 0; }
 .tool-results:empty { display: none; }
 .tool-status[data-state="working"]::before {   /* a small hand-drawn ring; it turns only for those who allow motion */
   content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.5em; vertical-align: -0.08em;
@@ -2311,7 +2330,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
    list's "2 of 5 done" (JS sets --done from 0 to 1). A finished to-do list
    ([data-complete]) gets a tick. */
 :is(.tool-status[data-state="working"][style*="--done"], .todo-progress)::after {
-  content: ""; display: block; max-width: 14rem; height: 4px; margin-top: 6px; border-radius: 2px;
+  content: ""; display: block; max-width: 14rem; height: 4px; margin-top: var(--space-2); border-radius: 2px;
   background: linear-gradient(var(--sage) 0 0) left / calc(var(--done, 0) * 100%) 100% no-repeat, var(--line);
 }
 .todo-progress[data-complete] { font-weight: 600; }
@@ -2320,7 +2339,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   background: var(--checkmark) no-repeat center / 100%;
 }
 .tool-error {   /* an even edge all round on a soft wash; the title says it in words */
-  margin: 0; padding: 10px 18px;
+  margin: 0; padding: var(--space-2) var(--space-4);
   font-weight: 400;
   background: var(--terra-wash);
   border: 1.5px solid color-mix(in srgb, var(--terra) 45%, transparent);
@@ -2328,52 +2347,52 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 .tool-error p { margin: 0; }
 .tool-error .tool-error-title { margin-bottom: 0.2em; font-weight: 700; }
-.button[data-busy], .tool-file:has(.tool-file-button[data-busy]) { cursor: progress; }
+.button[data-busy], :is(.tool-file, .tool-pick):has(.tool-file-button[data-busy]) { cursor: progress; }
 .tool-file-button[data-busy] { color: var(--muted); background: var(--paper-2); border-color: var(--line-strong); box-shadow: none; transform: none; }
 .tool :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--terra); }
-.tool-results { margin: 1.5rem 0 0; overflow-wrap: anywhere; }
+.tool-results { margin: var(--space-5) 0 0; overflow-wrap: anywhere; }
 .tool-results.tool-card, .tool-card {
-  padding: 6px 22px 16px;
+  padding: var(--space-2) var(--space-5) var(--space-4);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
 /* Results start at h2 under the page title; they keep the size of a small heading. */
-.tool-results h2 { margin: 1.1rem 0 0.4rem; font-size: var(--text-lg); }
+.tool-results h2 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-lg); }
 .tool-results h2:focus:not(:focus-visible) { outline: none; }   /* a keyboard user still sees where results start */
-.tool-results h3 { margin: 1.2rem 0 0.3rem; font-size: 1rem; }
-.tool-results li { margin: 0 0 0.45rem; }
-.guide-content .tool-results pre { margin: 0.4rem 0 0.6rem; }
+.tool-results h3 { margin: var(--space-4) 0 var(--space-1); font-size: 1rem; }
+.tool-results li { margin: 0 0 var(--space-2); }
+.guide-content .tool-results pre { margin: var(--space-2) 0; }
 
 /* Settings builder: two fieldsets; short fields side by side on wide screens. */
-.settings-builder fieldset > p { margin: 0.6rem 0 0; color: var(--muted); }
-.settings-more { margin-top: 1.2rem; }
-.settings-switches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 36px; margin-top: 1rem; }
+.settings-builder fieldset > p { margin: var(--space-2) 0 0; color: var(--muted); }
+.settings-builder .settings-more { margin: var(--space-4) 0 0; }
+.settings-switches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin-top: var(--space-4); }
 .settings-layout > form { container-type: inline-size; min-width: 0; }
-@container (min-width: 600px) {   /* the form's own width, so the sketch beside it never squeezes the fields */
-  .settings-builder .settings-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+@container (min-width: 480px) {   /* the form's own width, so the sketch beside it never squeezes the fields */
+  .settings-builder .settings-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
   .settings-more { grid-column: 1 / -1; }
-  .settings-builder .settings-fields > div:has(> :is(#setting-title, #setting-author, #setting-department, #setting-seal-file)) { grid-column: 1 / -1; }
+  .settings-builder .settings-fields > div:has(> :is(#setting-title, #setting-author, #setting-degree, #setting-department, #setting-citation-style, #setting-seal-file)) { grid-column: 1 / -1; }
 }
 /* The form and its title page sketch: side by side when the column is wide,
    the sketch under the form otherwise. The sketch is a US letter page with
    1 in margins, drawn in points of the page's width (1pt = 100cqw / 612), so
    the class's gaps (20, 20, 10, 40, 20, 12 pt) and 12 pt text keep their
    proportions at any size. A Times-like face, as in the PDF. */
-.settings-layout { display: grid; gap: 1.5rem; margin-top: 1.4rem; }
-@media (min-width: 1440px) {
-  .settings-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); align-items: start; }
-  .settings-preview { position: sticky; top: 1.5rem; }
+.settings-layout { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
+@media (min-width: 1180px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 340px); align-items: start; }
+  .settings-preview { position: sticky; top: var(--sticky-gap); }
 }
-.guide-content .settings-preview { container-type: inline-size; width: 100%; max-width: 340px; margin: 0.5rem 0 0; }
-.settings-preview figcaption { margin-top: 0.5rem; font-size: var(--text-sm); color: var(--muted); }
+.guide-content .settings-preview { container-type: inline-size; width: 100%; max-width: 340px; margin: 0 auto; }
+.settings-preview figcaption { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--muted); }
 .settings-page {   /* 100cqw is the page's width: its figure is the container */
   box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center;
   aspect-ratio: 8.5 / 11;
   padding: calc(100cqw * 72 / 612);
   background: var(--page-paper); color: var(--page-ink);
-  border: 1.5px solid var(--line-strong); border-radius: 4px;
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm);
   font-family: "Times New Roman", "STIX Two Text", Times, serif;
   text-align: center; line-height: 1.2; overflow-wrap: anywhere;
 }
@@ -2393,39 +2412,39 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 .settings-page .tp-seal + p { margin-top: calc(100cqw * 20 / 612); }
 .settings-page[hidden], .settings-page-full[hidden] { display: none; }   /* the sketch switch hides it */
-.tool .settings-seal-pick { margin-top: 0.8rem; }   /* the shared file picker, as on every tool */
-.settings-preview .tool-switch { margin: 0 0 0.6rem; }
+.tool .settings-seal-pick { margin-top: var(--space-3); }   /* the shared file picker, as on every tool */
+.settings-preview .tool-switch { text-align: left; margin: 0 0 var(--space-2); }
 .settings-preview.is-off figcaption { display: none; }
-.settings-builder .tool-hint { margin: 6px 0 0; }
+.settings-builder .tool-hint { margin: var(--space-2) 0 0; }
 /* Title and department: one line that grows with the text, in the field font. */
-.tool textarea.settings-grow { font: inherit; line-height: 1.4; padding: 8px 14px; min-height: var(--control-h-lg); field-sizing: content; resize: none; overflow: hidden; }
+.tool textarea.settings-grow { font: inherit; line-height: 1.35; padding: var(--space-2) var(--space-4); min-height: var(--control-h); field-sizing: content; resize: none; overflow: hidden; }
 /* The committee: a quiet list. One line per member (name, role, a small x);
    "Another role" opens a box under the menu. Column names show once, on wide forms. */
 .settings-member-head { display: none; }
 .settings-member {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center;
   grid-template-areas: "n x" "r r" "o o";
-  padding: 10px 0; border-bottom: 1.5px dashed var(--line);
+  padding: var(--space-2) 0; border-bottom: 1.5px solid var(--line);
 }
 .settings-member .m-name { grid-area: n; } .settings-member .m-role { grid-area: r; }
 .settings-member .m-other { grid-area: o; } .settings-member .m-remove { grid-area: x; }
 .settings-member [hidden] { display: none; }
-@container (min-width: 600px) {
-  .settings-member-head, .settings-member { grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem) 44px; column-gap: 12px; }
-  .settings-member-head { display: grid; margin: 1rem 0 -4px; font-weight: 700; }
+@container (min-width: 480px) {
+  .settings-member-head, .settings-member { grid-template-columns: minmax(0, 1fr) minmax(8rem, 32%) 44px; column-gap: var(--space-3); }
+  .settings-member-head { display: grid; margin: var(--space-4) 0 calc(-1 * var(--space-1)); font-weight: 700; }
   .settings-member { grid-template-areas: "n r x" ". o ."; }
 }
-.settings-builder [data-settings-add] { margin-top: 0.9rem; }
-.guide-content .settings-errors { margin: 0.6rem 0 0; padding: 10px 16px 10px 2.2rem; background: var(--paper-2); border-radius: 10px; color: var(--muted); }
+.settings-builder [data-settings-add] { margin-top: var(--space-4); }
+.guide-content .settings-errors { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-6); background: var(--paper-2); border-radius: var(--radius); color: var(--muted); }
 .guide-content .settings-errors:empty { display: none; }
-.guide-content .settings-errors li { margin: 0.15rem 0; }
+.guide-content .settings-errors li { margin: var(--space-1) 0; }
 
 /* Convert to LaTeX: the pasted text on the left, the LaTeX on the right;
    stacked on narrow screens. */
 .convert-options[hidden] { display: none; }
-.convert-options { margin: 1rem 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.convert-options legend { padding: 0; margin: 0 0 6px; font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
-.convert-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+.convert-options { margin: var(--space-4) 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.convert-options legend { padding: 0; margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+.convert-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); }
 .convert-pane { min-width: 0; display: flex; flex-direction: column; }
 /* Paired panes share their rows (head, box, buttons), so the boxes line up
    whatever each head holds, in every browser. */
@@ -2434,18 +2453,18 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 }
 .tool .convert-label { display: block; margin: 0; font-weight: 700; }
 .convert-head {   /* the same height over both panes, so the boxes line up */
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px;
-  min-height: var(--control-h); margin: 0 0 6px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-height: var(--control-h); margin: 0 0 var(--space-2);
 }
-.convert-source { font-weight: 400; color: var(--muted); }
+.convert-source { font-size: var(--text-sm); font-weight: 400; color: var(--muted); }
 /* LaTeX or Preview: a segmented control, as in the class demo. The native
    radios stay (keyboard, arrow keys) but are visually hidden; each label is a segment. */
 .tool fieldset.convert-view { display: flex; min-width: 0; margin: 0 2px 0 0;   /* its shadow stays inside the box edge below */
   padding: 0; background: none; border: 0; border-radius: var(--sketch); box-shadow: var(--lift); }
 .convert-view > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .tool .convert-view > label {
-  display: flex; align-items: center; min-height: var(--control-h); margin: 0; padding: 6px 16px;
-  gap: 6px; font-weight: 400; color: var(--ink); background: var(--card); cursor: pointer;
+  display: flex; align-items: center; min-height: var(--control-h); margin: 0; padding: var(--space-1) var(--space-4); font-size: 1rem;
+  gap: var(--space-2); font-weight: 400; color: var(--ink); background: var(--card); cursor: pointer;
   border: 1.5px solid var(--control-edge);
 }
 .convert-view > label:first-of-type { border-radius: 14px 0 0 17px / 17px 0 0 14px; }
@@ -2453,7 +2472,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .convert-view > label:hover { background: var(--paper-2); }
 .convert-view > input:checked + label, .class-demo > input:checked + label { background: var(--sage-wash); font-weight: 700; }
 .convert-view > input:checked + label::before, .class-demo > input:checked + label::before {   /* the hand-drawn check from the icon set */
-  content: ""; flex: none; width: 14px; height: 14px; margin-right: 6px; background: currentColor;
+  content: ""; flex: none; width: 14px; height: 14px; margin-right: var(--space-2); background: currentColor;
   -webkit-mask: var(--check) no-repeat center / contain; mask: var(--check) no-repeat center / contain;
 }
 .convert-view, .class-demo { --check: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4.8 12.8C6.4 14.2 8.1 15.8 9.6 17.6C12.4 13.1 15.6 9.1 19.3 5.6%27/%3E%3C/svg%3E"); }
@@ -2464,15 +2483,15 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 /* Marked by "Show where": every place of the note, the current one outlined. */
 .convert-output .is-marked { background: var(--butter-wash); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .convert-output .is-current { background: var(--select); outline: 2px solid var(--terra); outline-offset: 1px; }
-.convert-preview .is-marked { background: var(--butter-wash); border-radius: 4px; box-shadow: 0 0 0 4px var(--butter-wash); }
+.convert-preview .is-marked { background: var(--butter-wash); border-radius: var(--radius-sm); box-shadow: 0 0 0 4px var(--butter-wash); }
 .convert-preview tr.is-marked > * { background: var(--butter-wash); }
 .convert-preview .is-current { outline: 2px solid var(--terra); outline-offset: 4px; }
-.convert-results .convert-where { margin: 6px 0 0.8rem; }
+.convert-results .convert-where { margin: var(--space-2) 0 var(--space-3); }
 /* The preview: the LaTeX drawn as a page would show it, roughly, in a
    Times-like face as in the PDF. Headings are paragraphs, not page headings. */
 .guide-content .tool .convert-preview {
-  box-sizing: border-box; width: 100%; padding: 14px 18px; overflow: auto; resize: vertical;
-  font-family: "Times New Roman", "STIX Two Text", Times, serif; line-height: 1.5; color: var(--ink);
+  box-sizing: border-box; width: 100%; padding: var(--space-4); overflow: auto; resize: vertical;
+  font-family: "Times New Roman", "STIX Two Text", Times, serif; line-height: 1.45; color: var(--ink);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
@@ -2481,7 +2500,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .guide-content .convert-preview > * { max-width: none; }
 .guide-content .convert-preview p, .guide-content .convert-preview :is(ul, ol, blockquote) { margin: 0 0 0.8em; }
 .guide-content .convert-preview .convert-preview-note {
-  margin: 0 0 1em; padding-bottom: 8px; border-bottom: 1.5px dashed var(--line-strong);
+  margin: 0 0 var(--space-4); padding-bottom: var(--space-2); border-bottom: 1.5px dashed var(--line-strong);
   font-family: var(--font-body); font-size: var(--text-sm); color: var(--muted);
 }
 .guide-content .convert-preview .convert-heading { margin: 1.2em 0 0.5em; font-weight: 700; }
@@ -2498,50 +2517,47 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .convert-equation > .convert-math { grid-column: 2; }
 .convert-equation > .convert-number { grid-column: 3; justify-self: end; }
 .convert-preview .convert-picture { font-family: var(--font-body); font-size: var(--text-sm); color: var(--muted); }
-.guide-content .convert-preview p.convert-picture { padding: 8px 14px; border: 1.5px dashed var(--line-strong); border-radius: 10px; }
+.guide-content .convert-preview p.convert-picture { padding: 8px 14px; border: 1.5px dashed var(--line-strong); border-radius: var(--radius); }
 .convert-preview .convert-placeholder { font-weight: 400; font-style: italic; color: var(--muted); }
 /* Tables as booktabs draws them: caption above, a heavy rule at the top and
    the bottom, a light one under the heading row, no lines between columns. */
 .convert-table { margin: 0 0 1em; overflow-x: auto; }
 .guide-content .convert-preview table {
-  width: auto; margin: 0 auto; border-collapse: collapse; font-size: 1rem; line-height: 1.4;
+  width: auto; margin: 0 auto; border-collapse: collapse; font-size: 1rem; line-height: 1.35;
   border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
   overflow-wrap: normal;   /* words stay whole; a wide table scrolls sideways in .convert-table */
 }
 .convert-preview caption { caption-side: top; padding: 0 0 6px; text-align: left; font-weight: 700; }
 .guide-content .convert-preview :is(th, td) {
-  padding: 4px 12px; text-align: left; vertical-align: top;
+  padding: var(--space-1) var(--space-3); text-align: left; vertical-align: top;
   font: inherit; font-weight: 400; background: none; border: 0;
 }
 .guide-content .convert-preview thead th { border-bottom: 1px solid var(--ink); }
 .guide-content .convert-preview .is-number { text-align: right; }
-.convert-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-.convert-results section { padding: 12px 18px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.convert-results h2 { margin-top: 0.2rem; font-size: var(--text-lg); }
-.convert-results ol, .convert-results ul { margin: 0 0 0.4rem; padding-left: 1.3rem; }
+.convert-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
+.convert-results section { padding: var(--space-3) var(--space-4); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
+.convert-results h2 { margin-top: var(--space-1); font-size: var(--text-lg); }
+.convert-results ol, .convert-results ul { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
 @media (max-width: 1100px) {   /* below about 360px a pane is too narrow: stack (tablets in landscape too) */
   .convert-panes, .convert-results { grid-template-columns: minmax(0, 1fr); }
-  .convert-pane + .convert-pane { margin-top: 18px; }
+  .convert-pane + .convert-pane { margin-top: var(--space-4); }
   .tool .convert-input, .guide-content .tool .convert-output, .guide-content .tool .convert-preview { height: 15rem; }
 }
 
 /* Share drafts: open the thesis, then two steps side by side; under them the
    result and its button, then each chapter's changes, with what goes struck through and what comes in underlined. */
-.tool .feedback-open { padding: 18px 20px; }
-.feedback-open .tool-actions { margin: 0 0 0.6rem; }
-.feedback-open p:last-child { margin: 0; }
 .tool .feedback-zip { display: inline; margin: 0; font-weight: 700; color: var(--link); text-decoration: underline; cursor: pointer; }
 .feedback-zip:has(+ input:focus-visible) { outline: var(--focus-ring); outline-offset: 3px; }
-.guide-content .feedback-now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; }
-.feedback-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 18px; margin: 0.8rem 0 0; }
-.feedback-step { padding: 14px 18px 18px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.guide-content .feedback-step h2 { margin: 0 0 0.3rem; padding: 0; border: 0; font-size: var(--text-lg); }
-.guide-content .feedback-step p:not(.tool-actions) { margin: 0 0 0.6rem; }
+.guide-content .feedback-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: 0; }
+.feedback-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); margin: var(--space-3) 0 0; }
+.feedback-step { padding: var(--space-4) var(--space-4); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
+.guide-content .feedback-step h2 { margin: 0 0 var(--space-1); padding: 0; border: 0; font-size: var(--text-lg); }
+.guide-content .feedback-step p:not(.tool-actions) { margin: 0 0 var(--space-2); }
 .guide-content .feedback-results h2 { margin: 0; padding: 0; border: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
 .feedback-results h2:focus { outline: none; }   /* moved to by the script, not a control */
-.guide-content .feedback-results h3 { margin: 1.4rem 0 0.2rem; font-size: var(--text-lg); }
-.guide-content .feedback-results h4 { margin: 0.9rem 0 0; font-size: var(--text-md); overflow-wrap: anywhere; }
-.guide-content .feedback-results .search-list-items { margin-top: 0.4rem; }
+.guide-content .feedback-results h3 { margin: var(--space-5) 0 var(--space-1); font-size: var(--text-lg); }
+.guide-content .feedback-results h4 { margin: var(--space-4) 0 0; font-size: var(--text-md); overflow-wrap: anywhere; }
+.guide-content .feedback-results .search-list-items { margin-top: var(--space-2); }
 .feedback-text del { color: var(--terra); text-decoration-thickness: 2px; }
 .feedback-text ins { margin: 0 0.1em; padding: 0 0.15em; color: var(--sage); background: var(--sage-wash); text-decoration-thickness: 2px; font-weight: 600; white-space: pre-line; }
 .feedback-said { font-weight: 600; white-space: pre-line; }
@@ -2557,55 +2573,53 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
    measurements drawn over it. Each mark has a --card halo, so it shows on
    the white page in light and dark, and its own line style, so the legend
    does not rely on color. */
-.pdf-check-actions button[hidden] { display: none; }
-.pdf-check-actions:not(:has(button:not([hidden]))) { display: none; }
-.pdf-check-results .tool-card { margin: 0.6rem 0 0.4rem; padding: 12px 18px; }
+.pdf-check-results .tool-card { margin: var(--space-2) 0; padding: var(--space-3) var(--space-4); }
 .pdf-check-results .pdf-check-verdict { margin: 0; font-size: var(--text-xl); font-weight: 700; }
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
 .pdf-check-results .pdf-check-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
-.pdf-check-results :is(.tool-card, .pdf-check-item) .tool-actions { margin: 0.7rem 0; }
+.pdf-check-results :is(.tool-card, .pdf-check-item) .tool-actions { margin: var(--space-3) 0; }
 /* One to-do card for Check your thesis's points, Share drafts' changes, and pasted comments (search.js):
    an even edge, a Done tick at the right, and a done card that fades to dashes. */
-.guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: 0.6rem 0 0; }
-:is(.guide-content .pdf-check-list > li, .search-list-item) { margin: 0 0 14px; }
+.guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+:is(.guide-content .pdf-check-list > li, .search-list-item) { margin: 0 0 var(--space-4); }
 :is(.pdf-check-item, .search-list-item) {
-  padding: 12px 18px;
+  padding: var(--space-3) var(--space-4);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
-:is(.pdf-check-head, .search-list-head) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+:is(.pdf-check-head, .search-list-head) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 :is(.pdf-check-item, .search-list-item).is-done { background: transparent; border-style: dashed; }
 .pdf-check-item { --c: var(--muted); --w: var(--paper-2); }   /* the state label says the status in words */
 .pdf-check-item.is-check { --c: var(--terra); --w: var(--terra-wash); }
 .pdf-check-item.is-differs { --c: var(--blue); --w: var(--blue-wash); }
-.pdf-check-item p { margin: 0 0 0.4em; }
-.pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 0.4em; }
-.tool-done { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
-.pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; }
+.pdf-check-item p { margin: 0 0 var(--space-2); }
+.pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-2); }
+.tool-done { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
+.pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: var(--space-2); }
 .pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
 .pdf-check-body[hidden] { display: none; }
 /* "Comments in an email" (search.js): the to-do card above, with the guide sections that help. */
-.guide-content .search-list-item p { margin: 0 0 0.3em; }
+.guide-content .search-list-item p { margin: 0 0 var(--space-1); }
 .guide-content .search-list-comment { font-weight: 600; }
 .guide-content .search-list-where { margin: 0; color: var(--muted); }
 .search-list-item.is-done :is(.search-list-comment, .search-list-where) { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .guide-content .search-list-verdict { margin: 0; font-weight: 700; }
 .guide-content .search-list-progress { margin: 0; color: var(--muted); }
 .search-list textarea { width: 100%; }
-.guide-content .pdf-check-fine { margin: 0.6rem 0; }
-.guide-content .pdf-check-fine ul { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; }
-.guide-content .pdf-check-fine li { margin: 0 0 0.35rem; }
+.guide-content .pdf-check-fine { margin: var(--space-2) 0; }
+.guide-content .pdf-check-fine ul { margin: var(--space-2) 0; padding-left: var(--space-4); }
+.guide-content .pdf-check-fine li { margin: 0 0 var(--space-1); }
 .pdf-check-state {
   font-size: var(--text-sm); font-weight: 700; color: var(--c);
-  padding: 1px 8px; background: var(--w); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: var(--pill);
+  padding: 1px var(--space-2); background: var(--w); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius: var(--pill);
 }
 .pdf-check-source, .pdf-check-item .pdf-check-coverage { font-size: var(--text-sm); color: var(--muted); }
-.guide-content .pdf-check-item details { margin: 0.5rem 0; padding: 0 14px; }
-.pdf-check-item .pdf-check-show { margin: 0.6rem 0; }
+.guide-content .pdf-check-item details { margin: var(--space-2) 0; padding: 0 var(--space-4); }
+.pdf-check-item .pdf-check-show { margin: var(--space-2) 0; }
 .pdf-check-viewer {
   container-type: inline-size;
-  margin: 0.6rem 0 0.8rem; padding: 10px 14px 14px;
+  margin: var(--space-2) 0 var(--space-3); padding: var(--space-2) var(--space-4) var(--space-4);
   background: var(--paper-2);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
@@ -2614,7 +2628,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-viewer-title:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .pdf-check-page {   /* its aspect ratio is the page's own, set by ui.js */
   position: relative; box-sizing: content-box;
-  width: 100%; max-width: 32rem; aspect-ratio: 8.5 / 11; margin: 0.4rem 0 0.6rem;
+  width: 100%; max-width: 32rem; aspect-ratio: 8.5 / 11; margin: var(--space-2) 0;
   background: var(--page-paper);
   border: 1px solid var(--line-strong);
 }
@@ -2627,9 +2641,9 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-mark.is-number { stroke: var(--sage); stroke-dasharray: 2 3; }
 .pdf-check-mark.is-box { stroke: var(--terra); stroke-width: 2.5; }
 .pdf-check-viewer-status:empty { display: none; }
-.guide-content .pdf-check-legend { list-style: none; margin: 0 0 0.4rem; padding: 0; font-size: var(--text-sm); }
+.guide-content .pdf-check-legend { list-style: none; margin: 0 0 var(--space-2); padding: 0; font-size: var(--text-sm); }
 .pdf-check-legend[hidden], .pdf-check-viewer button[hidden] { display: none; }
-.guide-content .pdf-check-legend li { display: flex; align-items: baseline; gap: 10px; margin: 0 0 0.3rem; }
+.guide-content .pdf-check-legend li { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-1); }
 .pdf-check-key { flex: none; display: inline-block; box-sizing: border-box; width: 1.6em; height: 0.75em; }
 .pdf-check-key.is-box { border: 2.5px solid var(--terra); }
 .pdf-check-key.is-margin { height: 0.4em; border-bottom: 2px dashed var(--blue); }
@@ -2638,7 +2652,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-viewer p { margin: 0 0 0.4em; }
 @container (min-width: 44rem) {   /* the page on the left, what it shows beside it */
   .pdf-check-viewer-body {
-    display: grid; grid-template-columns: minmax(0, 32rem) minmax(12rem, 1fr); column-gap: 20px;
+    display: grid; grid-template-columns: minmax(0, 32rem) minmax(12rem, 1fr); column-gap: var(--space-5);
     grid-template-areas: "page note" "page status" "page legend" "page ."; grid-template-rows: auto auto auto 1fr;
   }
   .pdf-check-viewer-note { grid-area: note; }

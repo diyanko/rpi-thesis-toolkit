@@ -56,10 +56,39 @@ class SiteCss(unittest.TestCase):
             for value in re.findall(r"(?<![-\w])font: (?:\d{3} )?([^ /;]+)", line):
                 self.assertRegex(value, r"var\(--text-|inherit", f"site.css line {number}: use a --text-* step")
 
-    def test_colors_come_from_the_tokens(self):
-        # Outside the print block, a color is a token, so both themes follow it.
+    def test_spacing_comes_from_the_scale(self):
+        """Padding, margins and gaps use a --space-* step. Allowed beside it: 0, auto, a
+        hairline of 1 or 2 px, and em for what belongs to the words themselves (an icon in
+        a line, a list's indent). A drawing of a page keeps the page's own measures."""
+        step = r"-?var\(--(space-[\w]+|gutter|sticky-gap)\)"
+        allowed = re.compile(rf"^(({step}|0|auto|-?[12]px|-?[\d.]+(?:em|vh))(\s+|$))+$")
+        page = re.compile(r"\.settings-page|\.convert-|viewer|benefit-preview|\.tp-|100cqw|lh -|em - 10px")
+        seen = 0
+        for number, line in enumerate(self.screen().splitlines(), 1):
+            if line.lstrip().startswith(("--", "/*", "*")) or page.search(line):
+                continue
+            for name, value in re.findall(r"(?<![\w-])((?:padding|margin)(?:-[\w-]+)?|(?:row-|column-)?gap): ([^;}]+)", line):
+                seen += 1
+                plain = re.sub(r"calc\(-1 \* (var\([^)]*\))\)", r"\1", value.strip())
+                plain = re.sub(r"calc\([^p]*?var\([^)]*\)\)", "0", plain)   # a step added to a named size, never to pixels
+                self.assertRegex(plain, allowed, f"site.css line {number}: {name}: use a --space-* step")
+        self.assertGreater(seen, 200)
+
+    def test_corners_and_line_heights_come_from_a_short_list(self):
+        for number, line in enumerate(self.screen().splitlines(), 1):
+            if line.lstrip().startswith("--") or ".settings-page" in line or ".convert-" in line:
+                continue
+            for value in re.findall(r"border-radius: ([^;}]+)", line):
+                plain = " / " in value or " " in value   # a hand-drawn corner of its own, or one side of a box
+                self.assertTrue(plain or re.match(r"(var\(--(radius|radius-sm|sketch|sketch-callout|wobble|pill)\)|[0-3]px|0|50%)$", value.strip()),
+                                f"site.css line {number}: use --radius, --radius-sm or --sketch")
+            for value in re.findall(r"line-height: ([\d.]+)(?=[;}\s])", line):
+                self.assertIn(value, {"1", "1.2", "1.35", "1.45", "1.6", "1.65"}, f"site.css line {number}: use a listed line height")
+
+    def screen(self):
+        """site.css without its print rules (black on white on purpose), line numbers kept."""
         screen = CSS
-        while "@media print" in screen:   # print is black on white on purpose; keep line numbers
+        while "@media print" in screen:
             start = screen.index("@media print")
             depth, end = 0, start
             for end in range(screen.index("{", start), len(screen)):
@@ -67,7 +96,11 @@ class SiteCss(unittest.TestCase):
                 if depth == 0:
                     break
             screen = screen[:start] + "\n" * screen[start:end].count("\n") + screen[end + 1:]
-        for number, line in enumerate(screen.splitlines(), 1):
+        return screen
+
+    def test_colors_come_from_the_tokens(self):
+        # Outside the print block, a color is a token, so both themes follow it.
+        for number, line in enumerate(self.screen().splitlines(), 1):
             if not line.lstrip().startswith(("--", "/*", "*")):
                 self.assertNotRegex(line, r"#[0-9a-fA-F]{3,6}\b", f"site.css line {number}: use a color token")
 

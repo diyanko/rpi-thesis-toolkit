@@ -391,7 +391,7 @@ const COLUMN_SHORT = ".page-feedback";
 const ROW_CARDS = ".stage-card";
 // Components that must look the same wherever they appear (measured at one width).
 const STYLE_WIDTH = 1280;
-const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
+const STYLED = [".button:not(.button-small, .hero-actions .button)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
   ".tool-privacy", ".tool-results", ".tool-hint", ".tool-label", ".tool-switch", ".tool select",
   ".tool :is(input[type=text], textarea.settings-grow)", ".tool textarea:not(.tool-drop, .settings-grow)", ".tool textarea.tool-drop", ".tool-output", ".tag",
   ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".stage-strip a:not([aria-current])", ".guide-group:not([aria-current])", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];

@@ -16,16 +16,31 @@ When a new component appears in the guide, add one example of it here.
 Fix a visual bug by fixing the rule it breaks, here and in `site/site.css`,
 not the one spot where it showed up.
 
-- **One control height.** Buttons, switches and menu rows use
-  `--control-h` (44 px); tool fields and primary tool buttons use
-  `--control-h-lg` (48 px); small buttons that sit beside text (Copy,
+- **One control height.** Buttons, fields, switches and menu rows use
+  `--control-h` (44 px); small buttons that sit beside text (Copy,
   Share, Previous and Next) use `--control-h-sm` (36 px), since a 44 px
-  box there looks bulky. Borders and padding fit inside that height
+  box there looks bulky. Only the home page's two ways to start are larger
+  (`--control-h-lg`, 48 px). Borders and padding fit inside that height
   (`box-sizing: border-box`, one line of text at `line-height: 1.4`).
-- **One spacing scale.** Gaps, padding and the space between blocks use
-  `--space-1` to `--space-6`, `--space-block` (inside a section) and
-  `--space-section` (between sections). The last two shrink on phones by
-  themselves, so a page needs no phone-only margins.
+- **Button weight says what matters.** Red with a dark shadow is the one main
+  action; paper with an ink edge and a soft shadow is another action;
+  `.paper-button`, small and grey-edged, is a helper (Copy, Clear, Back to
+  top, the header's Search). A page's red button is never outweighed by its
+  neighbors.
+- **One spacing scale.** Gaps, padding and margins use `--space-1` (4 px) to
+  `--space-7` (48 px); section 2 of `site/site.css` says what each step is
+  for. `--space-box` is the padding inside a box, `--space-block` the gap
+  above and below one, `--space-section` the gap between sections; they
+  shrink on phones by themselves, so a page needs no phone-only margins. A
+  box takes the same margin above and below, so any two boxes in a row sit
+  one gap apart. `test_site_css.py` fails any other number.
+- **Space separates, lines divide.** Sections are set apart by space alone.
+  A thin solid line divides rows of one list; a dashed box is a place to drop
+  or paste something, a finished to-do, or a note such as "Unofficial".
+- **Corners and line heights** come from `--radius`, `--radius-sm`, the
+  `--sketch` shapes, and a short list (`test_site_css.py`).
+- **One axis on the home page.** The message, the drawing, the map and the
+  lines under it are centered; guide and tool pages are left-aligned.
 - **One type scale.** Text that is not a heading uses `--text-xs` to
   `--text-2xl`; `test_site_css.py` fails any other size.
 - **Named widths.** Media queries use only the widths listed in section 2
@@ -35,7 +50,7 @@ not the one spot where it showed up.
   one width, the primary on top, below 600 px; an action row's button keeps
   its own width under its text. Pages set no phone-only button widths.
 - **Link lists are rows.** A bullet list whose every item is one link
-  (the Help page) becomes `.link-list`: an arrow, no bullet, a dashed line
+  (the Help page) becomes `.link-list`: an arrow, no bullet, a thin line
   between rows, each row a full touch target (`link_lists` in
   `scripts/build_site.py`).
 - **Phone visitors can send a page on.** The home page, Get started and the
@@ -62,9 +77,9 @@ not the one spot where it showed up.
   differ by half a line (`ROW_CARDS`).
 - **One reading width.** The guide column is `--measure` wide (68ch of body
   text); every block in it spans that width or is centered in it, so text,
-  boxes, tables, code and drawings share both edges. On a tool page the tool
-  and tables use the whole column and the text keeps `--measure`, so lines
-  stay about 70 characters. `ui_check.py` fails a block that ends anywhere
+  boxes, tables, code and drawings share both edges. On a tool page every box
+  (In short, the tool, tables, folds) uses the whole column and sentences keep
+  `--measure`, so edges line up and lines stay about 70 characters. `ui_check.py` fails a block that ends anywhere
   else.
 - **One button column.** Action-row buttons share a minimum width, so their
   left edges line up down the page; `ui_check.py` fails a ragged column.
@@ -77,7 +92,7 @@ not the one spot where it showed up.
   reduced motion shows a still frame that makes sense alone. `ui_check.py`
   fails a concept loop without Pause or a caption, and its screenshots use
   reduced motion.
-- **Every tool can show an example.** Next to Clear, "Show an example" fills
+- **Every tool can show an example.** "Show an example" fills
   the tool with a small made-up input and runs it, so a first visit shows a
   real result. Results start at `h2` under the page title. Each example has a
   test in `scripts/tests/`.
@@ -87,8 +102,9 @@ not the one spot where it showed up.
 - **In short labels fit one line.** Keep them to a word or two
   ("You need:"); `ui_check.py` fails a label that wraps.
 - **One current pill.** The current page, or the part of the site it is in,
-  is bold text on sage with hand-drawn corners in the header, the stage
-  strip and the sidebar; the footer marks it with a wavy underline instead.
+  is bold text on sage with hand-drawn corners in the header and the sidebar.
+  The stage strip fills its number instead, and the footer draws a wavy
+  underline.
 - **Say where the reader is once.** On a wide screen that is the sidebar; on a
   phone, the strip. No breadcrumb, no second list of the same links.
 - **Quiet by default.** Filled color is for the one main button, the current
@@ -415,7 +431,9 @@ doodle from the home page before the title. The classes live in section 12 of `s
    one sentence on what stays in the browser: a quiet line with a drawn check.
 3. **Steps** (optional): three short numbered steps.
 4. **Tool:** `<div class="tool NAME" data-NAME hidden>`; the script removes
-   `hidden`. Inside: labels above fields; `.tool-drop` on the main paste area
+   `hidden`. Inside: `.tool-open` first (a drop zone that holds the ways to
+   start as one row of buttons, and one line about dropping); labels above
+   fields; `.tool-drop` on the main paste area
    or drop zone; `.tool-file` for a file drop zone (a label around a
    `.tool-file-button`, with a visually hidden native input after it and a
    `.tool-file-names` line); `.tool-output` on read-only output (a `<pre>`
@@ -476,8 +494,8 @@ the settings schema), so a change is usually one row.
 Every tool moves through the same four states, set by `ToolState.set` in
 `site/tools-highlight.js` (each `ui.js` falls back to plain status text
 without it). The status line is a `<div class="tool-status" role="status"
-aria-live="polite">` under the actions; it keeps one line of room when empty,
-so nothing jumps.
+aria-live="polite">` under the actions; it takes no room while empty,
+so a tool at rest leaves no hole on the page.
 
 1. **Empty:** placeholders say what to paste in one short line ("Paste
    references.bib here."); output shows its `data-empty` line; buttons that
@@ -498,9 +516,9 @@ so nothing jumps.
    tick.
    A clean result says what was checked, never that OGE will accept it.
 
-Start over is always the last button in the tool's actions row: "Clear" on
-the text tools, "Check another PDF" on Check your thesis. A drop zone turns blue
-and dashed while a file is over it (`ToolState.dropZone`), on every tool.
+Start over is a quiet button: "Clear" above the text it empties, or the last
+button in the row, "Check something else" on Check your thesis. A drop zone
+turns blue while a file is over it (`ToolState.dropZone`), on every tool.
 
 <div class="tool">
 <p class="tool-actions"><button type="button" class="button" data-busy aria-disabled="true">Check references</button> <button type="button" class="button button-secondary">Clear</button></p>
