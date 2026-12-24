@@ -76,12 +76,12 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   need a browser skip there (labelled "no browser, allowed in CI"); the
   `browser` job in `build.yml` runs them in Chrome without TeX and fails if any
   test skips for another reason than TeX Live. Tests that need both Chrome and
-  TeX Live (Check your PDF fixtures) run only locally.
+  TeX Live (Check your thesis fixtures) run only locally.
 - **Screenshots:** `ui_check.py --baseline save` keeps them in
   `_local/shots/baseline/`; `--baseline compare` lists which pages, widths,
   and themes changed (informational, exit status unaffected). The component
   gallery is shot full length, so its light and dark pair reviews the whole
-  design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your PDF
+  design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your thesis
   showing a result. Shared helpers live in `scripts/common.py` (paths, site
   settings, class version) and `scripts/chrome.py` (the headless browser).
 - **Drawings:** after drawing or editing an SVG in `docs/diagrams/` or
@@ -107,7 +107,7 @@ One version number everywhere. **The class is the version:** the
 `\ProvidesClass` line in `rpi-thesis.cls` holds a date and `vX.Y.Z`; the
 website footer, ZIP names, `CITATION.cff`, and every PDF's Creator property
 use the same number. `main.tex` names no version, so a release never
-changes it; Check your PDF names the class version that made a PDF, and the
+changes it; Check your thesis names the class version that made a PDF, and the
 change log says what changed.
 
 - `Z` (patch): fixes that change no PDF, and guide-only changes.
@@ -232,7 +232,7 @@ writes the ZIPs to `dist/`.
 - **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
   pattern Explain my error uses, and offers the tool that reads a paste
   whole: a log, a `.bib` entry, or a draft (`#text=` fills the tool's box).
-  Rows of the tables in `SEARCH_ROWS` (`build_site.py`: what Check your PDF
+  Rows of the tables in `SEARCH_ROWS` (`build_site.py`: what Check your thesis
   measures, what OGE commonly flags) are results of their own, so a comment
   such as "remove bold from the contents" lands on its row. Long sections
   count their body text for less, so a table of every message does not win.
@@ -245,7 +245,7 @@ writes the ZIPs to `dist/`.
   opening only introduces them, and `ANSWERS` in `ui_check.py` checks it. The same engine
   turns pasted OGE comments into a to-do list (`[data-search-list]` on the
   Submitting page); `ui_check.py` runs its example.
-- **Check your PDF** (`site/pdf-check/`) reads a PDF in the browser with
+- **Check your thesis** (`site/pdf-check/`) reads a PDF in the browser with
   pdf.js, vendored unchanged in `site/pdf-check/pdfjs/` with its license (to
   update it, follow the comment at the top of `core.js`). Its checks name
   rules and measurements by id from the requirements map, listed in

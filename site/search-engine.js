@@ -92,7 +92,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(settings|settings builder|settings form|metadata( tex)?|title page settings|thesis settings)$/, ["Settings builder", "All thesis settings", "Put your name on it"]],
     [/^(bib|bib file|references bib|(references?|bib|bibliography|citations?) (check|checker)|check (references?|bib|bibliography|citations?))$/, ["Check your references", "Citations and references"]],
     [/^(error|errors|error message|explain|explain error|compile error|latex error|log|log file|main log)$/, ["Explain my error", "Read an error message"]],
-    [/^(pdf (check|checker)|check pdf|check final pdf)$/, ["Check your PDF", "Step 3: Look at what no tool can"]],
+    [/^(pdf (check|checker)|check (your |my )?(pdf|thesis)|check final pdf)$/, ["Check your thesis", "Step 3: Look at what no tool can"]],
     [/^(list )?(abbreviations?|acronyms?|glossary|glossaries|nomenclature|symbols? list)$/, ["Add a list of symbols or abbreviations"]],
     [/^((landscape|sideways|rotate|rotated|rotating)( (page|pages|table|tables|figure|figures))?|(rotate|turn) (table|figure|page)( sideways)?)$/, ["Too wide for the page?"]],
     [/^(page (number|numbers|numbering)( roman| arabic| roman numerals| position| placement)?|pagination|roman( numerals?)?)$/,

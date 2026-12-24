@@ -1,14 +1,14 @@
 ---
-description: Check a thesis or dissertation PDF, made with any program, against OGE's manual for paper size, page numbers, headings, margins, line spacing, contents, and fonts.
+description: Check a thesis or dissertation before you submit it. The PDF, made with any program, is measured against OGE's manual; with the whole folder, the references and .tex files are checked too.
 ---
 
-# Check your PDF
+# Check your thesis
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** choose your PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
+- **You'll:** drop your thesis folder, or just the PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
 - **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents and lists, citation brackets, and fonts, plus signs of unfinished work such as sample text.
-- **Whole folder:** drop your thesis folder, and one report also covers your references, your `.tex` files, and the error that stopped the last compile, with the line to paste where there is one.
+- **With the whole folder,** the report also covers your references, your `.tex` files, and the error that stopped the last compile, with the line to paste where there is one.
 - **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist. Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
 
 </div>

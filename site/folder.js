@@ -1,4 +1,4 @@
-// Your thesis folder, for the Settings builder and Check your PDF, in browsers
+// Your thesis folder, for the Settings builder and Check your thesis, in browsers
 // that let a page use a folder you pick (Chrome and Edge on a computer:
 // showDirectoryPicker). Elsewhere the tools download and take dropped folders.
 //

@@ -48,7 +48,7 @@ Planned for 60 minutes. The minutes include the live steps.
 | Live: a section, a figure, a table | 14-18 | 8 |
 | Live: cite a source; Zotero | 19-22 | 5 |
 | When it breaks; exercise: break it on purpose | 23-26 | 7 |
-| Before you submit: OGE first, Check your PDF | 27-29 | 3 |
+| Before you submit: OGE first, Check your thesis | 27-29 | 3 |
 | Bring your draft | 30 | 2 |
 | Hands-on: your turn | 31 | 12 |
 | Feedback and close | 32-33 | 3 |
@@ -84,12 +84,12 @@ after slide 22.
 2. Keep a picture file (a PNG or JPG photo or plot) on your laptop for the
    figure demonstration.
 3. Download the compiled sample PDF from your Overleaf project, for the
-   Check your PDF demonstration.
+   Check your thesis demonstration.
 4. Open these tabs in order: the website home page, the
    [Settings builder](../../docs/settings-builder.md),
    [Explain my error](../../docs/explain-my-error.md),
    [Convert to LaTeX](../../docs/convert-to-latex.md), and
-   [Check your PDF](../../docs/check-pdf.md).
+   [Check your thesis](../../docs/check-pdf.md).
 5. Print `exercises.md` (one per attendee, double-sided is fine) and the
    slides PDF if you want notes in hand.
 
@@ -220,7 +220,7 @@ quotes are a starting point, not a script.
   the OGE submission page; start there each term. Request OGE's preliminary
   formatting review before your defense; it is not available afterwards."
   ([Submitting](../../docs/submission.md))
-- **Do** on slide 29: open Check your PDF, click **Choose your PDF**, and
+- **Do** on slide 29: open Check your thesis, click **Choose your PDF**, and
   pick the sample PDF you downloaded. Show the four results: **Looks
   right**, **Differs from the manual's wording**, **Look at this**, and
   **Could not tell**.

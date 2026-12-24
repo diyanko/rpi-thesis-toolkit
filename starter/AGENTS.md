@@ -72,6 +72,6 @@ or is dropped.
    Overleaf download)? Run `latexmk -pdf -interaction=nonstopmode main.tex`.
 2. Use the guide's browser tools (if you cannot open a browser, ask the
    student to): **Explain my error** (paste the log),
-   **Check your references** (`references.bib`), and **Check your PDF** (the
+   **Check your references** (`references.bib`), and **Check your thesis** (the
    compiled PDF), at https://diyanko.github.io/rpi-thesis-toolkit/.
 3. Tell the student which files you changed and what you did not check.

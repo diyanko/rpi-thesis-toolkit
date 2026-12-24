@@ -1656,7 +1656,7 @@ def build(root=ROOT, engine="pdflatex", fresh=False, output=None):
             return 1
         print("\nPDF built: " + str(output / "main.pdf") + (
             " (check the layout hints above: a figure or table does not fit)" if layout else "")
-            + "\nBuilt is not checked: before you submit, run Check your PDF on it.")
+            + "\nBuilt is not checked: before you submit, run Check your thesis on it.")
     return result.returncode
 
 

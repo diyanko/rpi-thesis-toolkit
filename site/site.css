@@ -2181,7 +2181,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 
 /* ---------- 12. Tools: one pattern ------------------------------------
    Settings builder, Convert to LaTeX, Check your references, Explain my
-   error, Check your PDF. Every tool page uses the same parts and classes
+   error, Check your thesis. Every tool page uses the same parts and classes
    (docs/project/components.md, "Tool pages"):
      .tool          the tool's root; hidden until its script runs
      .tool-privacy  "Nothing is uploaded." under the one-line purpose
@@ -2646,7 +2646,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .explain-more ul ul { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
 .explain-more li > p { margin: 0 0 0.2rem; }
 
-/* Check your PDF: the drop zone holds the primary button; a summary card
+/* Check your thesis: the drop zone holds the primary button; a summary card
    (how many points, how many done, ways to take the result away), then one
    card per point to look at and to check by eye, each with a Done tick that
    folds it to its title line; what looks right is folded at the end.
@@ -2662,7 +2662,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
 .pdf-check-results .pdf-check-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
 .pdf-check-results .tool-card .tool-actions { margin: 0.7rem 0; }
-/* One to-do card for Check your PDF's points and OGE's comments (search.js):
+/* One to-do card for Check your thesis's points and OGE's comments (search.js):
    an even edge, a Done tick at the right, and a done card that fades to dashes. */
 .guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: 0.6rem 0 0; }
 :is(.guide-content .pdf-check-list > li, .search-list-item) { margin: 0 0 14px; }

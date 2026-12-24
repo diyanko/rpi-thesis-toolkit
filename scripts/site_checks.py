@@ -24,7 +24,7 @@ ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.pn
 # "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every
 # page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
-# The "Check your PDF" page (docs/check-pdf.md) reads a student's PDF in the
+# The "Check your thesis" page (docs/check-pdf.md) reads a student's PDF in the
 # browser: ui.js (the page), core.js (the checks), source.js (the .tex files and
 # the log in a chosen folder), and Mozilla's pdf.js, kept
 # unchanged with its license. core.js lists every rule and measurement id it

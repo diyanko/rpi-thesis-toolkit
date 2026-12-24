@@ -72,7 +72,7 @@ NAV = [
     # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
                  ("convert-to-latex", "Convert to LaTeX"), ("explain-my-error", "Explain my error"),
-                 ("check-references", "Check your references"), ("check-pdf", "Check your PDF")]),
+                 ("check-references", "Check your references"), ("check-pdf", "Check your thesis")]),
     ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
@@ -324,7 +324,7 @@ def whats_new(text=None):
 
 def pdf_changing_versions():
     """The versions whose **Changes your PDF?** answer in CHANGELOG.md is not
-    "No" (or "Not applicable"), newest first, for Check your PDF."""
+    "No" (or "Not applicable"), newest first, for Check your thesis."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     found = []
     for number, body in re.findall(r"(?ms)^### (\d+\.\d+\.\d+),[^\n]*\n(.*?)(?=^##|\Z)", text):
@@ -760,7 +760,7 @@ def highlight_code(body):
 # screens the link itself is the way in. A term written as code is listed only.
 GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
-# section): what Check your PDF measures, and what OGE commonly flags.
+# section): what Check your thesis measures, and what OGE commonly flags.
 NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "What it looks at",
              "What it leaves for you", "Messages this page knows", "Settings reference", "Helpers for common tasks",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
@@ -998,7 +998,7 @@ class Site:
                        "site/os-first.js": "os-first.js"}   # optional: the visitor's system first in setup steps
         self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: "Explain my error" page
         self.assets["site/measurement.js"] = "measurement.js"
-        self.assets.update({f"site/{name}": name for name in PDF_CHECK})  # optional: "Check your PDF" page
+        self.assets.update({f"site/{name}": name for name in PDF_CHECK})  # optional: "Check your thesis" page
         self.assets.update({f"site/{name}": name for name in BIB_CHECK})
         self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
         self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
@@ -1536,7 +1536,7 @@ class Site:
                 body = body.replace("<p data-sample-pdf>", "<p>")
             else:
                 body = re.sub(r"<p data-sample-pdf>.*?</p>\s*", "", body, flags=re.S)
-            # Check your PDF and Explain my error compare a class version with the release the website links.
+            # Check your thesis and Explain my error compare a class version with the release the website links.
             body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}" data-pdf-changes="{" ".join(pdf_changing_versions())}"'
                                 + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
             body = body.replace('data-explain hidden', f'data-explain data-version="{RELEASE_VERSION}" hidden', 1)
@@ -2241,7 +2241,7 @@ def build_into(destination, previews, cheatsheet, publish):
         shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
     except OSError as error:   # no internet: everything else still builds
         (site.errors if publish else site.warnings).append(f"Convert to LaTeX cannot read Word files in this build: {error}")
-    # For a log in the folder on "Check your PDF"; the Explain my error page has them inline.
+    # For a log in the folder on "Check your thesis"; the Explain my error page has them inline.
     (destination / "explain/problems.js").write_text(
         "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")
     if previews:

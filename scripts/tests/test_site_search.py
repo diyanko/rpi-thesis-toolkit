@@ -270,7 +270,7 @@ class ServedFiles(unittest.TestCase):
         self.assertEqual(prefilled(form, "help"), form + "?usp=pp_url&" + entry + "=I%20need%20help%20or%20something%20isn%27t%20working")
         self.assertTrue(prefilled(form, "feedback").endswith("=I%20have%20feedback%20or%20an%20idea"))
         self.assertEqual(prefilled("https://forms.gle/abc", "help"), "https://forms.gle/abc")   # would drop it anyway
-        self.assertTrue(prefilled(form, "feedback", "Check your PDF").endswith("&entry.335479543=Check%20your%20PDF"))
+        self.assertTrue(prefilled(form, "feedback", "Check your thesis").endswith("&entry.335479543=Check%20your%20thesis"))
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "a.html"
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + form + '">Send a note</a></p>')

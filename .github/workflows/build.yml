@@ -101,7 +101,7 @@ jobs:
           path: dist/site
 
   browser:
-    # The website's tools (Check your PDF, Explain my error, Check my
+    # The website's tools (Check your thesis, Explain my error, Check my
     # bibliography, Convert to LaTeX, settings) in headless Chrome, which the
     # runner image has. Tests that also need TeX Live skip here; any other
     # skip fails the job.

@@ -68,7 +68,7 @@ class SiteCss(unittest.TestCase):
         site = SimpleNamespace(url="https://example.org/t", repo="https://github.com/e/t", pages={
             "docs/help.md": "guide/help.html", "CHANGELOG.md": "project/changelog.html"},
             assets={"docs/diagrams/a.svg": "diagrams/a.svg"})
-        text = ("# Check your PDF\n\n<!-- maintainer note -->\n"
+        text = ("# Check your thesis\n\n<!-- maintainer note -->\n"
                 '<div class="tool pdf-check" hidden>widget</div>\n'
                 "See [Help](help.md#ask), the [changes](../CHANGELOG.md), "
                 "[OGE](https://graduate.rpi.edu/), and [notes](missing.md).\n"
@@ -87,7 +87,7 @@ class SiteCss(unittest.TestCase):
         self.assertNotIn("Needs JavaScript", copy)
 
     def test_phone_note_goes_under_the_title(self):
-        body = build_site.phone_note("<h1>Check your PDF</h1>\n<p>Intro</p>", "This tool works best on a computer.",
+        body = build_site.phone_note("<h1>Check your thesis</h1>\n<p>Intro</p>", "This tool works best on a computer.",
                                      "https://example.org/guide/check-pdf.html")
         self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-pdf.html"')
         self.assertIn("mailto:?subject=", body)

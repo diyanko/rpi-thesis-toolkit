@@ -385,7 +385,7 @@ the names' positions into `site/site.css`.
 ## Tool pages
 
 Every tool (Settings builder, Convert to LaTeX, Check your references,
-Explain my error, Check your PDF) follows one pattern, so a new tool reuses
+Explain my error, Check your thesis) follows one pattern, so a new tool reuses
 it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 `scripts/build_site.py`) keep the same frame as every page, drop the
 right-hand rail so the tool uses the whole main column, and show the tool's
@@ -470,7 +470,7 @@ so nothing jumps.
    A clean result says what was checked, never that OGE will accept it.
 
 Start over is always the last button in the tool's actions row: "Clear" on
-the text tools, "Check another PDF" on Check your PDF. A drop zone turns blue
+the text tools, "Check another PDF" on Check your thesis. A drop zone turns blue
 and dashed while a file is over it (`ToolState.dropZone`), on every tool.
 
 <div class="tool">

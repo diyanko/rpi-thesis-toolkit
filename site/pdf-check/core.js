@@ -1,4 +1,4 @@
-// "Check your PDF" (docs/check-pdf.md): reading and analysis, without any page
+// "Check your thesis" (docs/check-pdf.md): reading and analysis, without any page
 // or window code, so scripts/tests/test_pdf_check.py and scripts/check_pdfs.py can
 // run it in a headless browser. site/pdf-check/ui.js shows the results.
 //

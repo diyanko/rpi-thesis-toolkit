@@ -35,7 +35,7 @@ What it does:
     is not affected). Images are compared by inflated PNG data, so a changed
     compression level does not count as a change.
   * --pdf-result runs no sweep: it drops a PDF (default build/main.pdf) on
-    the built "Check your PDF" page (guide/check-pdf.html) and saves the
+    the built "Check your thesis" page (guide/check-pdf.html) and saves the
     result at 390 and 1280 px in light and dark, the end of the result, and
     the printout as a PDF, to _local/shots/pdf-check-<timestamp>/.
 
@@ -667,7 +667,7 @@ DROP = """(async function () {
 
 
 def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
-    """Screenshots of the Check your PDF page with a result, and its printout."""
+    """Screenshots of the Check your thesis page with a result, and its printout."""
     if not (site / "guide" / "check-pdf.html").is_file():
         raise SystemExit("ui_check.py --pdf-result: guide/check-pdf.html not found; run build_site.py first.")
     dest = SHOTS / ("pdf-check-" + time.strftime("%Y%m%d-%H%M%S"))
@@ -750,7 +750,7 @@ def main() -> int:
                     help="only pages whose path matches (glob or substring)")
     ap.add_argument("--quick", action="store_true", help="only widths 390 and 1280")
     ap.add_argument("--pdf-result", nargs="?", const="build/main.pdf", metavar="PDF",
-                    help="only screenshots of the Check your PDF page with this PDF's result "
+                    help="only screenshots of the Check your thesis page with this PDF's result "
                          "(default build/main.pdf)")
     args = ap.parse_args()
     if args.baseline:

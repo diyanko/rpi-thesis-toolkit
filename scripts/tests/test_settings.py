@@ -360,7 +360,7 @@ class Browser(unittest.TestCase):
             self.browser.evaluate("document.querySelector('[data-settings-folder-other]').click(); true")
             self.browser.evaluate(f"{settle}(() => /already has/.test({status}))")
             self.assertEqual(self.browser.evaluate("nextFolder.files['metadata.tex.bak']"), "old")
-            # The folder's files as Check your PDF reads them: hidden folders skipped, paths kept.
+            # The folder's files as Check your thesis reads them: hidden folders skipped, paths kept.
             found = self.browser.evaluate("""(async () => (await (await import('../folder.js')).files(
               fakeFolder('t', {'main.pdf': 'p', '.git': {'HEAD': 'x'}, 'chapters': {'one.tex': 'c'}})))
               .map(f => f.path))()""")

@@ -1,7 +1,7 @@
 """Headless Chrome through its DevTools protocol, and a localhost file server.
 
 Used by ui_check.py (layout sweep and screenshots) and check_pdfs.py (the
-"Check your PDF" checks). Python standard library only: a minimal WebSocket
+"Check your thesis" checks). Python standard library only: a minimal WebSocket
 client speaks the DevTools protocol, and http.server serves the files, so
 nothing leaves this computer. Maintainer tooling only.
 """

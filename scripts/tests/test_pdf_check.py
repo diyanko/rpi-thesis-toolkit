@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the "Check your PDF" checks (site/pdf-check/core.js).
+"""Tests for the "Check your thesis" checks (site/pdf-check/core.js).
 
     python3 scripts/tests/test_pdf_check.py
 

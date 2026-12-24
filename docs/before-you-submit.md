@@ -12,7 +12,7 @@ description: One checklist before a thesis or dissertation goes to OGE, in three
 
 </div>
 
-Writing in Word or another app? [Check your PDF](check-pdf.md) reads any
+Writing in Word or another app? [Check your thesis](check-pdf.md) reads any
 PDF, so steps 2 and 3 help you too.
 
 ## Step 1: Compile cleanly
@@ -27,7 +27,7 @@ PDF, so steps 2 and 3 help you too.
 
 ## Step 2: Let the tools check it
 
-- [ ] Drop your whole thesis folder into [Check your PDF](check-pdf.md). It
+- [ ] Drop your whole thesis folder into [Check your thesis](check-pdf.md). It
   measures the PDF, such as its margins, page numbers, and contents, and
   checks your references and `.tex` files with it. Fix what it flags,
   compile, and check again.

@@ -58,7 +58,7 @@ The toolkit uses or recommends these free tools; none is bundled in the starter.
   [TeX Live](https://tug.org/texlive/)
 - [Pandoc](https://pandoc.org/), which builds this website
 - [pdf.js](https://github.com/mozilla/pdf.js), by Mozilla and contributors
-  (Apache License 2.0), which the website's optional "Check your PDF" page
+  (Apache License 2.0), which the website's optional "Check your thesis" page
   includes unchanged to read a PDF in your browser
 - [Zotero](https://www.zotero.org/) and
   [Better BibTeX for Zotero](https://retorque.re/zotero-better-bibtex/)

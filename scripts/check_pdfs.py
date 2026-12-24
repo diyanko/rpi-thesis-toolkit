@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the "Check your PDF" checks on every PDF in a folder, in headless Chrome.
+"""Run the "Check your thesis" checks on every PDF in a folder, in headless Chrome.
 
     python3 scripts/check_pdfs.py [FOLDER] [--details] [--json FILE]
 

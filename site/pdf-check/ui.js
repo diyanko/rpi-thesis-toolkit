@@ -1,4 +1,4 @@
-// "Check your PDF" (docs/check-pdf.md): the page part. An extra only: with
+// "Check your thesis" (docs/check-pdf.md): the page part. An extra only: with
 // JavaScript off the page explains the checks and links to the submission
 // checklist instead.
 //
@@ -653,7 +653,7 @@
   function checkedOn(name) {
     var today = new Date();
     return name + ", checked " + today.getDate() + " " + MONTHS[today.getMonth()] + " " + today.getFullYear() +
-      " with the RPI Thesis Toolkit's \"Check your PDF\" page" + (current ? " (toolkit v" + current + ")" : "") +
+      " with the RPI Thesis Toolkit's \"Check your thesis\" page" + (current ? " (toolkit v" + current + ")" : "") +
       ", an unofficial, community-made tool.";
   }
   function summary(found) {
@@ -1089,7 +1089,7 @@
       checked = null;
       if (error && error.message === "reader") {
         fail("The PDF reader did not start", location.protocol === "file:"
-          ? "This browser does not let a page opened from a file start the PDF reader. Open \"Check your PDF\" on the toolkit's website instead; your PDF still stays on your computer. Or check by eye with the"
+          ? "This browser does not let a page opened from a file start the PDF reader. Open \"Check your thesis\" on the toolkit's website instead; your PDF still stays on your computer. Or check by eye with the"
           : "It could not be loaded, perhaps because the connection dropped. Reload the page and try again, or check by eye with the",
           checklist, "Before you submit");
       } else if (error && error.name === "PasswordException") {

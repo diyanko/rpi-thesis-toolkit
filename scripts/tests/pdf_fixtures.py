@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the test PDFs for the "Check your PDF" page (site/pdf-check/).
+"""Make the test PDFs for the "Check your thesis" page (site/pdf-check/).
 
     python3 scripts/tests/pdf_fixtures.py OUT_FOLDER [NAME ...]
 
