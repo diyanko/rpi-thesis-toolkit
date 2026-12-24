@@ -115,7 +115,9 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^vs code( install| setup)?$/, ["Step 3a: On your computer", "Clean recompile"]],
     [/^(symbol|symbols)$/, ["Find a symbol's command", "Add a list of symbols or abbreviations"]],
     [/^(contents|table contents|list figures|list tables)$/, ["All thesis settings", 'What "compiling" does']],
-    [/^(margins|font|fonts|double spacing|line spacing)$/, ["Your words and your formatting are separate", "Step 3: Look at what no tool can"]],
+    [/^(margins?( requirements?| rules?| sizes?)?|font|fonts|double spacing|line spacing)$/, ["What the class sets", "Step 3: Look at what no tool can", "Your words and your formatting are separate"]],
+    [/\bdepartment\b/, ["Put your name on it", "All thesis settings"]],
+    [/\bbold\b.*\b(contents|lists?)\b|\b(contents|lists?)\b.*\bbold\b/, ["What OGE commonly flags", "What the class sets"]],
     [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]],
@@ -128,12 +130,12 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     // Where to write: moving between Overleaf and a computer, or choosing.
     [/\b(move|moving|switch|switching|migrate|transfer|take)\b.*\boverleaf\b.*\b(computer|laptop|local|locally|desktop|offline|mac|windows)\b/, ["Overleaf to your computer"]],
     [/\b(move|moving|switch|switching|migrate|transfer|upload)\b.*\b(computer|laptop|local|desktop|mac|windows)\b.*\boverleaf\b/, ["Your computer to Overleaf"]],
-    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Help me choose: the two routes side by side"]],
+    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Help me choose: the two routes side by side"]],
     [/\boverleaf\b.*\b(slow|slowly|timed out|forever|lag|laggy|stuck)\b|\b(slow|timed out|laggy)\b.*\boverleaf\b/, ["Overleaf says the compile timed out", "Compile selected chapters"]],
     // Everyday formatting someone would do with a button in Word.
     [/^(?!.*\b(contents|list|lists|captions?|headings?|citation|citations)\b).*\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
     [/\b(grouped citations|numbered citation)\b/, ["One reference in each pair of brackets", "Change the citation style"]],
-    [/\btables?\b.*\b(one page|single page|fit on|fits on|split|splits|broken across)\b/, ["Tables longer than a page"]],
+    [/\btables?\b.*\b(one page|single page|fit on|fits on|split|splits|broken across)\b/, ["If a table is longer than a page"]],
     [/\blists? (tables|figures)\b.*\b(empty|missing|blank|remove|delete|drop)\b|\b(empty|blank|remove|delete|drop)\b.*\blists? (tables|figures)\b/, ["Lists of tables and figures", "All thesis settings"]],
     // What changed between drafts, before "send it to my advisor".
     [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Show what changed between drafts"]],

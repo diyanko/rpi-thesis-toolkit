@@ -59,9 +59,9 @@ HOME_DESCRIPTION = (
 )
 
 # The guide, grouped: the five stops of the journey through a thesis (STOPS),
-# then the Toolbox, Help, Learn more, and For advisors and OGE. Each page is in one group:
+# then the Toolbox, Help, and Learn more. Each page is in one group:
 # (group, [(file in docs/, label), ...]); a group's name links its first page.
-# The header, sidebar, breadcrumb, journey strip, previous/next links and the
+# The header, sidebar, journey strip, previous/next links and the
 # footer all come from here.
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft")]),
@@ -76,9 +76,9 @@ NAV = [
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
-                    ("from-word", "If you know Word")]),
-    # Readers who check a thesis rather than write one.
-    ("For advisors and OGE", [("reviewer-checklist", "Reviewer checklist")]),
+                    ("from-word", "If you know Word"),
+                    # For readers who check a thesis rather than write one.
+                    ("reviewer-checklist", "For advisors and OGE")]),
 ]
 # The journey: numbered in the sidebar and the strip; previous/next run on from one stop to the next.
 STOPS = [group for group, _ in NAV[:5]]
@@ -89,7 +89,7 @@ GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
              "check-pdf": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
@@ -159,12 +159,6 @@ def prefilled(form, reason, page=""):
     entry, answers = FORM_PREFILL
     fields = {"usp": "pp_url", entry: answers[reason], **({FORM_PAGE: page} if page else {})}
     return form + "?" + urlencode(fields, quote_via=quote)
-
-
-def issue_link(repo, template, title, **fields):
-    """A new GitHub issue with one of .github/ISSUE_TEMPLATE's forms open and filled in.
-    Each extra field names a form field by its id (scripts/tests/test_issue_forms.py)."""
-    return f"{repo}/issues/new?" + urlencode({"template": template, "title": title, **fields}, quote_via=quote)
 
 
 def svg_appearance(text, theme):
@@ -487,6 +481,16 @@ def last_updated(source):
     return stamp(day) if day else ""
 
 
+def captions(body):
+    """The text after a picture that says it in words ("*In words:* ..." in
+    Markdown) becomes its caption. The label helps on GitHub, where nothing
+    ties the two together; on the website the caption's place says it."""
+    def caption(match):
+        text = match[2]
+        return (match[1] or '<p class="caption">') + text[:1].upper() + text[1:]
+    return re.sub(r"(?:<p>|(<figcaption>))<em>In words:</em>\s*(.)", caption, body, flags=re.S)
+
+
 def heading_links(body):
     """A small link at the end of each ## and ### heading, so a section can be
     shared; site/copy.js also copies its address when clicked."""
@@ -775,10 +779,10 @@ GLOSSARY_MAX = 150   # one plain line
 TERM_SKIP_TAGS = {"a", "abbr", "b", "button", "code", "dfn", "dialog", "fieldset", "h1", "h2", "h3", "h4", "h5",
                   "h6", "kbd", "label", "legend", "nav", "option", "pre", "script", "select", "style",
                   "strong", "summary", "svg", "table", "textarea", "title"}
-# ... and inside tool interfaces, the "In short" box (kept quiet; the body
-# marks the term), and page furniture, by class.
+# ... and inside tool interfaces, the "In short" box and choice cards (kept
+# quiet; the body marks the term), and page furniture, by class.
 TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-toc'
-                             r'|class-demo|viewer|loop-stage)(?![\w-])')
+                             r'|class-demo|viewer|loop-stage|help-card)(?![\w-])')
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -1181,7 +1185,7 @@ class Site:
     @staticmethod
     def diagrams(html):
         """Each diagram from docs/diagrams/ becomes a figure with a "View larger"
-        link under it that shows the drawing large on the same page (viewer_dialog).
+        link that shows the drawing large on the same page (viewer_dialog).
         If docs/diagrams/NAME-narrow.svg exists, phones get that taller drawing
         instead (the <picture> element picks it)."""
         seen = {}
@@ -1205,7 +1209,7 @@ class Site:
                        f'{size_attrs(svg_size(narrow_path))}>{tag}</picture>')
             return (
                 f'<figure class="diagram{" has-narrow" if narrow_file else ""}" id="fig-{key}">{tag}'
-                + viewer_link("diagram-open", f"view-{key}", f"open-{key}", src, "View larger")
+                + viewer_link("diagram-open", f"view-{key}", f"open-{key}", src, "<span>View larger</span>")
                 + viewer_dialog(f"view-{key}", f"open-{key}", "Diagram, full size", big)
                 + "</figure>"
             )
@@ -1295,26 +1299,20 @@ class Site:
 
     @staticmethod
     def page_top(body):
-        """On a page with TOC_MIN or more ## sections and named disclosures, put
-        an "On this page" list after the opening paragraph and the "In short" box.
-        A disclosure the source names (<details id="...">, not an example the
-        build names) is listed under its section, so what is folded away can
-        still be found; search.js opens it. Returns (body, [{href, label, sub}]);
-        the template also shows the list beside the text on wide screens."""
+        """On a page with TOC_MIN or more ## sections, put an "On this page" list of
+        them after the opening paragraph and the "In short" box. Only the main
+        sections: a list that repeats every folded part is as long to read as
+        the page (search finds those). Returns (body, [{href, label}]); the
+        template also shows the list beside the text on wide screens."""
         def label(html):
             text = unescape(re.sub(r"<[^>]+>", "", html)).strip()
             text = re.sub(r"^Optional:\s*", "", text)
             return escape(text[:1].upper() + text[1:])
-        toc = []
-        for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>'
-                             r'|<details\b[^>]*\bid="(?!example-)([^"]+)"[^>]*>\s*<summary\b[^>]*>(.*?)</summary>',
-                             body, flags=re.S):
-            folded = bool(m[3])
-            toc.append({"href": "#" + (m[3] if folded else m[1]), "label": label(m[4] if folded else m[2]), "sub": folded})
-        if sum(not entry["sub"] for entry in toc) < 2 or len(toc) < TOC_MIN:
+        toc = [{"href": "#" + m[1], "label": label(m[2])}
+               for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body, flags=re.S)]
+        if len(toc) < TOC_MIN:
             return body, []
-        links = "".join(('<li class="toc-sub">' if entry["sub"] else "<li>")
-                        + f'<a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
+        links = "".join(f'<li><a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
         box = (f'<details class="page-toc"><summary>On this page</summary>'
                f'<nav aria-label="On this page"><ol role="list">{links}</ol></nav></details>')
         opening = re.search(r'</h1>\s*(?:<p>.*?</p>\s*)?(?:<div class="in-short">.*?</div>)?', body, flags=re.S)
@@ -1513,6 +1511,7 @@ class Site:
                         self.search_tasks.append((target, address.fragment, SearchText(label).text))
             body = self.card_headings(body)
             body = self.diagrams(body)
+            body = captions(body)
             body = self.pictures(body, source, here)
             body = responsive_tables(body)
             body = keep_short_code(body)
@@ -1604,8 +1603,7 @@ class Site:
             # Footer columns: the stops (above), the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
             "footer_tools": pages(dict(NAV)["Toolbox"][1:]),
-            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]
-                                 + dict(NAV)["For advisors and OGE"]),
+            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
             "project": [
                 link(self.pages[path], label)
                 for path, (_, label) in PROJECT.items()
@@ -1644,8 +1642,6 @@ class Site:
                     values[key] = link(self.pages[f"docs/{chain[other]}.md"], labels[chain[other]])
                     if near != group:
                         values[key + "_label"] = ("Previous" if key == "prev" else "Next") + " stop: " + escape(near)
-            values["crumb"] = {"href": next(entry["href"] for entry in groups if entry.get("current")),
-                               "label": escape(group), "page": escape(labels[stem])}
             if stop:
                 values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
                                      for entry in stops]
@@ -1684,9 +1680,7 @@ class Site:
             values["repo_url"] = self.repo
         if kind == "guide" and self.form_url:   # "Something wrong or unclear here?" under each guide page
             values["page_feedback"] = escape(prefilled(self.form_url, "feedback", unescape(title)), quote=True)
-            if self.repo:   # the same, for people with a GitHub account: an issue or an edit, no Git needed
-                values["page_issue"] = escape(issue_link(self.repo, "suggestion.yml", f"Suggestion: {title}",
-                                                         page=(self.url + "/" + here) if self.url else here), quote=True)
+            if self.repo:   # the same, for people with a GitHub account: an edit in the browser, no Git needed
                 values["page_edit"] = escape(f"{self.repo}/edit/main/{source}", quote=True)
         if self.build_id:
             values["build_id"] = self.build_id

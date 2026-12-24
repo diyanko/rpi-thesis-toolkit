@@ -295,7 +295,8 @@ step differs by degree, say so explicitly ("Doctoral students: ...").
 - One standalone SVG per diagram in `docs/diagrams/`, with `<title>` and
   `<desc>` inside the file and no scripts or external fonts.
 - In Markdown, give the image meaningful alt text, then a short text fallback
-  directly below it, starting with *In words:*.
+  directly below it, starting with *In words:* (the website shows it as the
+  caption, without those words). Keep it to what the picture says.
 - The page must still make sense if the picture does not load.
 
 ## Page or section

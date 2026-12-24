@@ -1,5 +1,5 @@
-// Setup steps for one system at a time (Get started, "Install LaTeX"): moves
-// the visitor's system to the top of the list and labels it. An extra only:
+// Setup steps for one system at a time (Get started): shows the visitor's
+// system and folds the others away under "On another system?". An extra only:
 // with JavaScript off, or on an unknown system, every system shows in the
 // page's own order.
 (function () {
@@ -16,14 +16,13 @@
   Array.prototype.forEach.call(lists, function (list) {
     var item = list.querySelector('[data-os="' + os + '"]');
     if (!item) return;
-    list.insertBefore(item, list.firstElementChild);
-    item.classList.add("is-yours");
-    var first = item.querySelector("p");
-    if (!first) return;
-    var tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = "Your system";
-    first.insertBefore(document.createTextNode(" "), first.firstChild);
-    first.insertBefore(tag, first.firstChild);
+    var others = document.createElement("details");
+    var summary = document.createElement("summary");
+    summary.textContent = "On another system?";
+    others.appendChild(summary);
+    Array.prototype.slice.call(list.children).forEach(function (other) {
+      if (other !== item) others.appendChild(other);
+    });
+    list.appendChild(others);
   });
 })();

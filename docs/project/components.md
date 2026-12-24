@@ -90,6 +90,11 @@ not the one spot where it showed up.
 - **One current pill.** The current page, or the part of the site it is in,
   is bold text on sage with hand-drawn corners in the header, the journey
   strip and the sidebar; the footer marks it with a wavy underline instead.
+- **Say where the reader is once.** On a wide screen that is the sidebar; on a
+  phone, the strip. No breadcrumb, no second list of the same links.
+- **Quiet by default.** Filled color is for the one main button, the current
+  place, and callouts (a light tint, one or two per page). Inline code and
+  glossary terms stay close to the text. Detail few readers need folds away.
 - **Printed pages follow the same rules.** Posters, the handout, and the
   system card reuse these fonts, colors, drawings and icons; their own
   rules are in `outreach/README.md`, Design rules.
@@ -245,7 +250,10 @@ An example prompt in ordinary sentences. Prompts wrap like text instead of scrol
 
 ![Placeholder diagram: your files stay the same while the class file is swapped, and recompiling updates the formatting.](../diagrams/class-swap.svg)
 
-*In words:* a caption paragraph right after a picture reads as its caption.
+*In words:* a paragraph right after a picture that starts this way becomes its caption; the website drops the first two words.
+
+With a mouse, the whole diagram opens a larger copy and "View larger" shows on
+hover or focus; on touch screens the link sits below it.
 
 A crop of the sample PDF (made by `build_site.py --previews`; absent otherwise). Its caption is the alt text's first clause, and on phones it scrolls sideways:
 
@@ -355,20 +363,18 @@ Text after a horizontal rule.
 
 ## Navigation
 
-**Breadcrumb** (`.crumbs`), above the title of every guide page: the page's
-group, then the page.
-
-<nav class="crumbs" aria-label="Breadcrumb example"><ol role="list"><li><a href="../writing.md">Write</a></li><li aria-current="page">Writing basics</li></ol></nav>
-
 **Journey strip** (`.journey-strip`), above the stop pages and the tools of a
-stop: the five stops, the current one (`aria-current="step"`) in sage. One
-compact row at every width.
+stop on phones and tablets, where the sidebar is folded: the five stops, the
+current one (`aria-current="step"`) in sage, in one compact row.
 
 <nav class="journey-strip" aria-label="Journey strip example"><ol role="list"><li><a href="../get-started.md"><span class="journey-num">1</span><span class="journey-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="journey-num">2</span><span class="journey-name">Write</span></a></li><li><a href="../citations.md"><span class="journey-num">3</span><span class="journey-name">Cite</span></a></li><li><a href="../before-you-submit.md"><span class="journey-num">4</span><span class="journey-name">Check</span></a></li><li><a href="../submission.md"><span class="journey-num">5</span><span class="journey-name">Submit</span></a></li></ol></nav>
 
 **Sidebar.** Every group by name, the stops numbered; the group of the page
 lists its pages, and a stop also its tools. On phones the same list sits in
 the "Guide pages" disclosure.
+
+**On this page.** The page's main (`##`) sections only, from five of them up;
+folded parts and `###` headings are reached from their section.
 
 **Task cards** (`.task-card`, home page): a doodle from `site/doodles.html`,
 the task, one line, and what opens. The whole card is the link.

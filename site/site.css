@@ -388,15 +388,14 @@ strong, b { font-weight: 700; }
 code, kbd, pre { font-family: var(--font-mono); font-variant-ligatures: none; }   /* -- stays two hyphens */
 code {
   font-size: 0.86em;
-  background: var(--paper-2);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.08em 0.36em;
+  background: color-mix(in srgb, var(--paper-2) 75%, transparent);   /* a wash, no edge: a sentence with five names still reads as one sentence */
+  border-radius: 5px;
+  padding: 0.08em 0.28em;
   overflow-wrap: anywhere;   /* long file paths wrap instead of widening the page */
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+pre code { background: none; padding: 0; font-size: inherit; }
 kbd {
   font-size: 0.82em;
   padding: 0.1em 0.45em;
@@ -1014,8 +1013,10 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 }
 
 /* The journey strip (stop pages and the tools of a stop): the five stops,
-   this one highlighted. One compact row at every width: each stop a number
-   over its name, joined by a dashed road. */
+   this one highlighted, each a number over its name, joined by a dashed road.
+   Only where the sidebar is folded away: beside it, the strip would say the
+   same thing twice (section 10 shows it). */
+body > .journey-strip { display: none; }
 .journey-strip { max-width: var(--page-max); margin: 0 auto; padding: 2px var(--gutter) 0; }
 .journey-strip ol { list-style: none; display: flex; max-width: 34rem; margin: 0 auto; padding: 0; }
 .journey-strip li { position: relative; flex: 1 1 0; min-width: 0; margin: 0; text-align: center; }
@@ -1104,17 +1105,10 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .page-tool .guide-content > :is(p, ul, ol, h2, h3, details, .in-short, .note, .tip, .warning, .important, .tool-privacy, .pdf-check-eye) { max-width: var(--measure); }
 .guide-content > h1 { margin-top: 26px; font-size: clamp(2.2rem, 1.7rem + 2.2vw, 3.1rem); }
 .guide-content > h1 + p { font-size: var(--text-xl); color: var(--ink-soft); line-height: 1.6; }
-/* Breadcrumb above the title: the page's group, then the page. */
-.crumbs { margin: var(--space-block) 0 0; font-size: var(--text-sm); color: var(--muted); }
-.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; }
 /* Lists that are navigation, not text, also inside a page (the component gallery). */
-.guide-content :is(.crumbs ol, .journey-strip ol, .task-grid, .journey-stops, .side-card ul) { margin: 0; padding: 0; }
-.guide-content :is(.crumbs, .journey-strip, .task-grid, .journey-stops, .side-card) li { margin: 0; }
+.guide-content :is(.journey-strip ol, .task-grid, .journey-stops, .side-card ul) { margin: 0; padding: 0; }
+.guide-content :is(.journey-strip, .task-grid, .journey-stops, .side-card) li { margin: 0; }
 .guide-content > :is(nav.journey-strip, ul.task-grid, div.journey-map) { margin-block: 1.2rem 1.6rem; }
-.crumbs li { margin: 0; }
-.crumbs li + li::before { content: "›" / ""; margin: 0 0.5em; color: var(--muted); }
-.crumbs a { display: inline-block; padding: 2px 0; color: var(--ink-soft); }
-.guide-content > .crumbs + h1 { margin-top: 4px; }
 /* .tag sets one size for every tag: page tags, the home page's "What's new". */
 .guide-content :is(h2, h3, h4) { scroll-margin-top: 20px; }
 
@@ -1156,8 +1150,6 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .guide-content .page-toc ol { padding: 0 0 10px 24px; columns: 2 16rem; column-gap: 28px; }
 .guide-content .page-toc li { margin: 0; break-inside: avoid; }
 .page-toc a, .page-toc-wide a { display: inline-block; padding: 4px 0; line-height: 1.35; }
-/* A folded-away part (a named <details>) under its section: indented, smaller. */
-.page-toc .toc-sub, .page-toc-wide .toc-sub { margin-left: 14px; font-size: var(--text-xs); }
 .page-toc-wide { display: none; }
 @media (min-width: 1180px) {
   /* Every guide page keeps the same text column; the right rail stays empty
@@ -1288,7 +1280,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--muted);
+  text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
 }
 .guide-content a.term:is(:hover, :focus-visible) { color: var(--link); text-decoration-style: solid; text-decoration-color: currentColor; }
 .guide-content dfn { font-style: normal; font-weight: 700; }
@@ -1322,16 +1314,15 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .text-button { padding: 0; font: inherit; color: var(--link); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .text-button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 /* A stop whose checklist is all ticked (progress.js): its number becomes a tick. */
-.journey-strip a.is-done .journey-num { color: transparent; background: var(--sage-wash) var(--checkmark) no-repeat center / 70%; border-color: var(--sage); }
+:is(.journey-strip, .guide-groups) a.is-done :is(.journey-num, .guide-num) { color: transparent; background: var(--sage-wash) var(--checkmark) no-repeat center / 70%; border-color: var(--sage); }
 
-/* Pictures and diagrams: centered, never wider than the column. An italic
-   paragraph right after a picture ("*In words:* …") reads as its caption. */
+/* Pictures and diagrams: centered, never wider than the column. The paragraph
+   that says a picture in words is its caption (captions in scripts/build_site.py). */
 .guide-content img { display: block; margin: 0 auto; }
 .guide-content p:has(> :is(img, picture.theme-pick):only-child),
 .guide-content figure { margin: 1.5rem 0 1.8rem; text-align: center; }
-.guide-content :is(p:has(> :is(img, picture.theme-pick):only-child), figure.diagram):has(+ p > em:first-child) { margin-bottom: 0.8rem; }
-.guide-content :is(p:has(> :is(img, picture.theme-pick):only-child), figure.diagram) + p:has(> em:first-child),
-.guide-content figcaption {
+.guide-content :is(p, figure):has(+ .caption) { margin-bottom: 0.6rem; }
+.guide-content :is(.caption, figcaption) {
   max-width: 54ch;
   margin: 0 auto 1.8rem;
   font-size: 1rem;
@@ -1339,7 +1330,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   color: var(--muted);
   text-align: center;
 }
-.guide-content figcaption { font-family: var(--font-display); font-style: italic; margin-top: 0.8rem; }
+.guide-content figcaption { margin-top: 0.6rem; }
 /* Diagrams (the build wraps each one): the link under the drawing opens it full size */
 .guide-content figure.diagram { scroll-margin-top: 20vh; }
 .guide-content .diagram-open {   /* centered under its picture, everywhere */
@@ -1351,6 +1342,22 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
   padding: 0 6px;
   font-size: var(--text-sm);
   line-height: 1.4;
+}
+/* With a mouse the drawing itself opens, and says so when pointed at or focused;
+   on touch the link stays under it. */
+@media (hover: hover) {
+  .guide-content figure.diagram { position: relative; }
+  .guide-content figure.diagram > .diagram-open:not([hidden]) {
+    position: absolute; inset: 0; width: auto; margin: 0; padding: 0;
+    align-items: flex-end; justify-content: flex-end;
+    border-radius: var(--sketch); cursor: zoom-in; text-decoration: none;
+  }
+  figure.diagram > .diagram-open > span {
+    padding: 2px 10px; opacity: 0;
+    background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
+    transition: opacity .12s ease;
+  }
+  figure.diagram > .diagram-open:is(:hover, :focus-visible) > span { opacity: 1; }
 }
 /* Full-size pictures (viewer_dialog in scripts/build_site.py, and the class
    example): a dialog over the page that viewer.js opens as a modal. Without
@@ -1455,8 +1462,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   --c: var(--blue); --w: var(--blue-wash);
   margin: 1.6rem 0;
   padding: 14px 20px 16px;
-  background: var(--w);
-  border: 1.5px solid color-mix(in srgb, var(--c) 40%, transparent);
+  background: color-mix(in srgb, var(--w) 45%, var(--card));   /* a tint: the words stand out, not the box */
+  border: 1.5px solid color-mix(in srgb, var(--c) 28%, transparent);
   border-radius: var(--sketch-callout);
 }
 .tip       { --c: var(--sage);  --w: var(--sage-wash); }
@@ -1470,12 +1477,12 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   color: var(--c);
 }
 :is(.note, .tip, .important, .warning, .caution) > .title::before {
   content: "";
-  width: 22px; height: 22px; flex: none;
+  width: 18px; height: 18px; flex: none;
   background: var(--c);
   -webkit-mask: var(--icon) no-repeat center / contain;
           mask: var(--icon) no-repeat center / contain;
@@ -1836,6 +1843,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
   .guide-frame { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .guide-sidebar { display: none; }
+  body > .journey-strip { display: block; }
   .guide-topics {
     display: block;
     max-width: 68ch;   /* the text column's width, so its edges line up with the page below */
@@ -1877,8 +1885,6 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .search-header > span { display: none; }
   .site-nav { gap: 0 2px; margin-left: -8px; }
   .site-nav a { font-size: var(--text-md); padding: 2px 8px; }
-  .guide-topics-here { display: none; }   /* the breadcrumb just below already names the group */
-  .guide-topics-here::before { content: none; }
   .unofficial-more { display: none; }   /* phones: just "Unofficial" */
   .lead { font-size: var(--text-xl); }
   .guide-content > h1 + p { font-size: var(--text-lg); }
@@ -2040,7 +2046,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 
 @media print {
-  .site-header, .journey-strip, .crumbs, .guide-sidebar, .guide-topics, .pager, .guide-end, .skip-link, .site-footer, .hero-actions, .diagram-open, .viewer, .page-toc, .page-toc-wide, .code-toolbar, .page-feedback, .tool-feedback { display: none !important; }
+  .site-header, .journey-strip, .guide-sidebar, .guide-topics, .pager, .guide-end, .skip-link, .site-footer, .hero-actions, .diagram-open, .viewer, .page-toc, .page-toc-wide, .code-toolbar, .page-feedback, .tool-feedback { display: none !important; }
   .code-block { border: 0; background: none; }
   .guide-content .code-block > pre { padding-top: 16px; }
   :root, :root[data-theme], :root:not([data-theme]) {
