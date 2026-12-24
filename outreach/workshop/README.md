@@ -56,7 +56,7 @@ Planned for 60 minutes. The minutes include the live steps.
 **For 45 minutes:** skip slides 7 and 15, show slide 22 (Zotero) without the
 steps, demonstrate slide 26 instead of timing it, and shorten the hands-on
 time to 8 minutes. **For 90 minutes:** give the hands-on time 30 minutes and
-add a demonstration of [Check your references](../../docs/check-references.md)
+add a demonstration of the references part of [Check your thesis](../../docs/check-your-thesis.md)
 after slide 22.
 
 ## Prepare
@@ -87,9 +87,8 @@ after slide 22.
    Check your thesis demonstration.
 4. Open these tabs in order: the website home page, the
    [Settings builder](../../docs/settings-builder.md),
-   [Explain my error](../../docs/explain-my-error.md),
    [Convert to LaTeX](../../docs/convert-to-latex.md), and
-   [Check your thesis](../../docs/check-pdf.md).
+   [Check your thesis](../../docs/check-your-thesis.md).
 5. Print `exercises.md` (one per attendee, double-sided is fine) and the
    slides PDF if you want notes in hand.
 
@@ -204,11 +203,11 @@ quotes are a starting point, not a script.
   message, and where LaTeX stopped (the end of the `l.13` line).
   ([Read an error message](../../docs/help.md#read-an-error-message))
 - **Do** on slide 25: on Overleaf, click **Logs and output files**, copy the
-  first error, paste it into Explain my error, and click **Explain the
-  error**.
+  first error, paste it into Check your thesis, and click **Check the
+  text**.
 - **Exercise** on slide 26 (5 minutes): everyone changes `\autocite` to
   `\autocit` in `chapters/01-introduction.tex`, recompiles, finds the
-  error, pastes it into Explain my error, then fixes it.
+  error, pastes it into Check your thesis, then fixes it.
 - **Expected:** "Undefined control sequence" in
   `chapters/01-introduction.tex` on the changed line; after the fix, the
   PDF is back to normal.
@@ -272,7 +271,7 @@ number in the section exercise depends on the sections already in chapter 1.
 ## Common snags and fixes
 
 Most messages are also in [common messages](../../docs/help.md#common-messages)
-and in Explain my error, which give the same advice.
+and in Check your thesis, which give the same advice.
 
 | Snag | What to do |
 | --- | --- |
@@ -292,7 +291,7 @@ and in Explain my error, which give the same advice.
 | The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/help.md#clean-recompile)). |
 | Overleaf says the compile timed out | Large images are the usual cause: shrink photos, or try **Fast [draft]** from the **Recompile** menu for now. |
 
-Something else? Paste the first error into Explain my error, or use
+Something else? Paste the first error into Check your thesis, or use
 [Ask for help](../../docs/help.md#ask-for-help) after the
 session. Never ask attendees to share unpublished research or personal
 details to get help.

@@ -58,7 +58,7 @@ whole draft: the text, footnotes, and tables as above, and also
   marks a picture in another format; save it from Word as PNG.
 - **Left out:** the title page, contents, and lists, which the starter makes,
   and your reference list, which goes in `references.bib`: paste it into
-  [Check your references](check-references.md). All of it is in
+  [Check your thesis](check-your-thesis.md). All of it is in
   `left-out.tex`, so you can check that nothing is missing.
 
 **Download ZIP** gives you all of it, and the page shows the lines for
@@ -86,7 +86,7 @@ in the LaTeX, or in the preview; press it again for the next place.
 - **Citations:** typed citations, such as (Smith, 2020) or [12, 13], and
   citation-manager fields stay as text, and the page points to each line.
   Add each source to `references.bib`, check it with
-  [Check your references](check-references.md), and change each citation to
+  [Check your thesis](check-your-thesis.md), and change each citation to
   `\autocite{key}` with its key ([cite a source](writing.md#cite-a-source)).
 - **Cross-references:** "see Figure 3" stays as typed; change it to
   `Figure~\ref{fig:...}` ([cross-references](writing.md#cross-references)).

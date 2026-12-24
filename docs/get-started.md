@@ -184,7 +184,7 @@ you type. Both are free, and it needs no administrator password.
 Something stopped? The window says what, and opening the file again picks up
 where it left off. If the compile failed, **View → Problems** in VS Code
 lists the errors; start with the first, or use
-[Explain my error](explain-my-error.md).
+[Check your thesis](check-your-thesis.md).
 
 <details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
@@ -243,7 +243,7 @@ waiting.
 Compile failed? **View → Problems** lists the errors; start with the first.
 "latexmk not found" or `spawn latexmk ENOENT` right after installing: quit
 VS Code completely and reopen it (on Windows, restart the computer).
-Anything else: [Explain my error](explain-my-error.md).
+Anything else: [Check your thesis](check-your-thesis.md).
 
 **The LaTeX installer fails?**
 
@@ -329,7 +329,7 @@ the folder; it tells assistants which files they may change.
 4. Click **Recompile**. The sample PDF appears beside the editor.
 
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
-the first into [Explain my error](explain-my-error.md). Timed out? The free
+the first into [Check your thesis](check-your-thesis.md). Timed out? The free
 plan has a short compile time limit, and large photos are the usual cause.
 For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
@@ -435,7 +435,7 @@ The copyright page is optional ({{cite:copyright-page}}).
    GitHub repository; on Overleaf, download the source ZIP now and then
    ([backups](going-further.md#back-up-your-work)).
 
-Stuck? [Explain my error](explain-my-error.md), or an AI chat for technical
+Stuck? [Check your thesis](check-your-thesis.md), or an AI chat for technical
 help only ([how to ask well](going-further.md#use-ai-for-technical-help)).
 
 **Next:** have a draft? [Bring one small section in](bring-your-draft.md).

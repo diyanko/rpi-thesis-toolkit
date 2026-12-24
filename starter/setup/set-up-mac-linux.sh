@@ -182,7 +182,7 @@ done
 if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
   say "Done. Your PDF is build/main.pdf."
 else
-  say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Explain my error page says what to do."
+  say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Check your thesis page says what to do."
   [ -n "$old_class" ] && say "Did it compile before this update? To go back, delete rpi-thesis.cls and rename $old_class to rpi-thesis.cls."
   [ -n "$YES" ] && { tail -20 "$WORK/build.log"; exit 1; }
 fi

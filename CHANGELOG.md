@@ -23,10 +23,12 @@ updates the class, and nothing needs the Terminal.
 - **Your Word draft, in one go:** choose the whole `.docx` on
   [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
   chapter, with its equations, footnotes, tables, and pictures.
-- **One check before you submit:** Check your PDF is now
-  [Check your thesis](docs/check-pdf.md). Drop your whole thesis folder, and
-  one report covers the PDF, the references, the `.tex` files, and the error
-  that stopped the last compile, with the line to paste.
+- **One page for every check:** [Check your thesis](docs/check-your-thesis.md)
+  takes over from Check your PDF, Check your references, and Explain my
+  error. Drop your whole thesis folder, an Overleaf ZIP, a PDF, or
+  `references.bib`, or paste an error, and get one list: what to look at,
+  where, and the line to paste. It also makes a corrected `references.bib`.
+  Old links still work.
 - **One Help page:** [Help](docs/help.md) now holds the answers by task, the
   error messages, and how to ask a person. Old links still work.
 - **A small starter:** the ZIP has about 30 files, not over 300. The guide is
@@ -625,7 +627,7 @@ not change.
   `\subsetneqq`, and `\supsetneqq`. The class now takes just these from
   STIX Two Math, a Times-style math font included in TeX Live and Overleaf.
 - **Check your PDF:** a new optional guide page,
-  [Check your PDF](docs/check-pdf.md), reads your PDF in your browser (it is
+  [Check your PDF](docs/check-your-thesis.md), reads your PDF in your browser (it is
   never uploaded) and reports paper size, page numbering and its position,
   level-1 heading position, side margins, contents entries, and the toolkit
   version, each with the manual section it comes from. It is not an OGE

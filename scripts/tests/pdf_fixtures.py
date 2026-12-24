@@ -59,7 +59,7 @@ FIXTURES = {
         "chapters/02-research.tex": [("\\chapter{RESEARCH AND FINDINGS}",
                                       "\\chapter{RÉSULTATS: HOW $R^2$ CHANGED ACROSS THE FIELD SEASONS OF 2026 WITHIN STUDY 2}")]}),
     # Layouts the checker once misread, and small differences from the
-    # manual's wording that it reports as such (docs/check-pdf.md).
+    # manual's wording that it reports as such (docs/check-your-thesis.md).
     # "CHAPTER 1" over the title in the body, "1. TITLE" in the contents.
     "chapter-label": ("pdf", True, {"preamble.tex": r"""\titleformat{\chapter}[display]
   {\vskip-\baselinestretch\dimexpr18pt\relax\centering\normalfont\large\bfseries}
@@ -104,7 +104,7 @@ FIXTURES = {
         "metadata.tex": [("list-of-tables = auto", "list-of-tables = true")]}),
     # and 1.5 line spacing in the body.
     "one-half-spacing": ("pdf", True, {"preamble.tex": "\\AtBeginDocument{\\onehalfspacing}\n"}, {}),
-    # Points from OGE reviews (docs/check-pdf.md): several references in
+    # Points from OGE reviews (docs/check-your-thesis.md): several references in
     # one pair of brackets, typed as a student might,
     "citation-groups": ("pdf", True, {"chapters/01-introduction.tex": "\n\n".join([
         "Two studies agree [1, 2] on this point.", "Without a space [1,2] it is the same.",

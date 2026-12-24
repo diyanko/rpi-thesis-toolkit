@@ -1,16 +1,25 @@
-// Your thesis folder, for the Settings builder and Check your thesis, in browsers
-// that let a page use a folder you pick (Chrome and Edge on a computer:
-// showDirectoryPicker). Elsewhere the tools download and take dropped folders.
+// Opening a thesis, for every tool that reads one.
+//
+//   opened(files, entries)  the files in what was chosen or dropped, as
+//       [{file, path}]: folders are walked and ZIPs (Overleaf's Source
+//       download) are opened. entries: a drop's webkitGetAsEntry() results,
+//       asked for in the drop event itself. Hidden files (.git) are skipped.
+//   folder(mode, fresh), files(dir), remembered(), forget(), saveMetadata():
+//       a folder the page may use again, in browsers that offer it (Chrome and
+//       Edge on a computer: showDirectoryPicker). Elsewhere the tools download
+//       and take dropped folders.
 //
 // Nothing is uploaded. The browser asks before the page may read or change
 // the folder, and again after it is closed unless you allow every visit. The
 // folder's handle is kept in this browser (IndexedDB) so the other tool can
 // use the same folder; its name is kept in localStorage for the button label.
-// "Forget this folder" removes both. Each tool loads this file only on a click.
+// "Forget this folder" removes both.
+
+import {unzip} from "./zip.js";
 
 const DB = "rpi-thesis-toolkit", STORE = "folder", KEY = "thesis";
 export const NAME_KEY = "rpi-thesis-toolkit:folder";
-const WALK_LIMIT = 5000;   // files looked at, as for a dropped folder (pdf-check/ui.js)
+const WALK_LIMIT = 5000;   // files looked at in one folder
 
 export const supported = () => typeof window.showDirectoryPicker === "function";
 
@@ -95,8 +104,7 @@ export async function saveMetadata(dir, text) {
   return before === null ? "new" : "replaced";
 }
 
-// Every file in the folder, with its path in it, as a chosen folder gives them
-// (pdf-check/ui.js): hidden folders and files (.git) are skipped.
+// Every file in the folder, with its path in it, as opened() gives them.
 export async function files(dir) {
   const found = [];
   let seen = 0;
@@ -110,4 +118,33 @@ export async function files(dir) {
   }
   await walk(dir, "");
   return found;
+}
+
+const hidden = path => /(^|\/)(\.|__MACOSX\/)/.test(path);
+async function walkEntries(entries) {
+  const found = [];
+  let seen = 0;
+  async function walk(entry, path) {
+    if (seen++ > WALK_LIMIT || (path && hidden(entry.name))) return;
+    if (entry.isFile) {
+      await new Promise(resolve => entry.file(file => { found.push({file, path: path + entry.name}); resolve(); }, resolve));
+      return;
+    }
+    // readEntries gives a batch at a time, then an empty list.
+    const reader = entry.createReader(), next = () => new Promise(resolve => reader.readEntries(resolve, () => resolve([])));
+    for (let batch = await next(); batch.length; batch = await next())
+      await Promise.all(batch.map(child => walk(child, path + entry.name + "/")));
+  }
+  await Promise.all(entries.map(entry => walk(entry, "")));
+  return found;
+}
+export async function opened(files, entries = []) {
+  const found = entries.length && entries.every(Boolean) ? await walkEntries(entries)
+    : files.map(file => ({file, path: file.webkitRelativePath || file.name})).filter(c => !hidden(c.path.replace(/[^/]*$/, "")));
+  // A ZIP inside a chosen folder is a backup or data, not the thesis.
+  return (await Promise.all(found.map(async c => {
+    if (c.path.includes("/") || !/\.zip$/i.test(c.path)) return c;
+    const inside = await unzip(new Uint8Array(await c.file.arrayBuffer()), name => !hidden(name));
+    return Object.entries(inside).slice(0, WALK_LIMIT).map(([path, bytes]) => ({path, file: new File([bytes], path.split("/").pop())}));
+  }))).flat();
 }

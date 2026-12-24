@@ -384,8 +384,7 @@ the names' positions into `site/site.css`.
 
 ## Tool pages
 
-Every tool (Settings builder, Convert to LaTeX, Check your references,
-Explain my error, Check your thesis) follows one pattern, so a new tool reuses
+Every tool (Settings builder, Convert to LaTeX, Check your thesis) follows one pattern, so a new tool reuses
 it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 `scripts/build_site.py`) keep the same frame as every page, drop the
 right-hand rail so the tool uses the whole main column, and show the tool's

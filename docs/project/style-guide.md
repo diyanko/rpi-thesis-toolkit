@@ -25,7 +25,7 @@ next step in one or two clicks:
 | First-time student | Guide | Overleaf or your computer, first compile |
 | Draft written elsewhere | Toolbox: Convert to LaTeX | Choose the file or paste, convert, place into the starter |
 | Already uses LaTeX | Home: just the class | Swap the class, compile |
-| Stuck on an error | Help | Explain my error, or the first error by hand |
+| Stuck on an error | Help | Check your thesis, or the first error by hand |
 | Advisor or OGE reviewer | Toolbox: Check your thesis | Reviewer checklist |
 | Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
 

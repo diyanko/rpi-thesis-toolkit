@@ -1,6 +1,6 @@
-// "Explain my error" (docs/explain-my-error.md): reading a pasted LaTeX error
+// "Check your thesis" (docs/check-your-thesis.md): reading a pasted LaTeX error
 // or log, without any page or window code, so scripts/tests/test_explain.py
-// can run it in a headless browser. site/explain/ui.js shows the result.
+// can run it in a headless browser. site/pdf-check/source.js turns the result into points.
 //
 //   explain(text, problems, current) -> {error, problem, notes, fix}
 //       error: the first real error, or null:
@@ -26,9 +26,8 @@
 //              fix follows from the log alone (FIXES below); never a guess.
 //       current is the version the page offers (data-version); a log from
 //       an older class gets one more note.
-//       problems is the page's <script type="application/json"
-//       id="explain-problems"> block, parsed: KNOWN_PROBLEMS in
-//       scripts/build.py, the same table the build helper prints from.
+//       problems is explain/problems.js, which build_site.py makes from
+//       KNOWN_PROBLEMS in scripts/build.py, the table the build helper prints.
 //
 // The first error is found as build.py's first_error() finds it, so the page
 // and the build helper point at the same lines: a line starting "file:N: "
