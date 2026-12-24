@@ -423,8 +423,8 @@ setting are listed under [all thesis settings](settings-builder.md#all-thesis-se
    ([backups](update-your-thesis.md#back-up-your-work)).
 
 **Next:** [bring your draft](bring-your-draft.md), or start fresh with
-[writing basics](writing.md). Coming from Word?
-[Word habits beside their commands](writing.md#word-to-latex).
+[writing basics](writing.md). Coming from Word? See
+[what to type for each thing you do in Word](writing.md#word-to-latex).
 
 <details><summary>Optional: undergraduate theses, posters, proposals, and qualifying exams</summary>
 

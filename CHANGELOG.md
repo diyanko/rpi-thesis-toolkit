@@ -27,10 +27,9 @@ updates the class, and nothing needs the Terminal.
   its comment, and could not suggest citation keys from it. The spelling
   checker now knows the starter's own words.
 - **Your title page, already filled in:** the
-  [Title page builder](docs/settings-builder.md), before called Settings
-  builder, can download
-  the whole starter with your details in it. The form asks only for what
-  everyone needs; the rest is under **More choices**.
+  [Title page builder](docs/settings-builder.md), called Settings builder
+  before, can download the whole starter with your details in it. The form
+  asks only for what everyone needs; the rest is under **More choices**.
 - **Your Word draft, in one go:** choose the whole `.docx` on
   [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
   chapter, with its equations, footnotes, tables, and pictures. "See
