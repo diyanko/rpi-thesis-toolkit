@@ -15,6 +15,10 @@ authors:
 version: 0.13.0
 date-released: 2026-12-23
 license: MIT
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25580030
+    description: "All versions; Zenodo gives each release its own DOI as well."
 repository-code: "https://github.com/diyanko/rpi-thesis-toolkit"
 url: "https://diyanko.github.io/rpi-thesis-toolkit"
 keywords:

@@ -112,4 +112,6 @@ project and use [the MIT license](LICENSE.md). RPI's requirements, manual, origi
 seal, and name are RPI's, and tools such as LaTeX, Biber, Pandoc, and Zotero
 belong to their own projects: see
 [what's ours and what isn't](CREDITS.md#whats-ours-and-what-isnt). To cite
-the toolkit itself, use `CITATION.cff`.
+the toolkit itself, use `CITATION.cff` or its DOI,
+[10.5281/zenodo.25580030](https://doi.org/10.5281/zenodo.25580030), which
+covers all versions.
