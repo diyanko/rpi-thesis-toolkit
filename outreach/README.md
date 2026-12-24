@@ -23,7 +23,7 @@ side twice on US letter landscape, for printing two pamphlets per sheet. It is
 made on the fly, so the handout's words live only in its own file.
 
 A page can show the website's own drawings (`site/art/`, `docs/diagrams/`)
-with `<img src="../site/art/home-journey.svg?print=1">`: the script then serves
+with `<img src="../site/art/home-stages.svg?print=1">`: the script then serves
 the drawing with the website's fonts embedded and its animation off, so it
 prints the same on any computer.
 

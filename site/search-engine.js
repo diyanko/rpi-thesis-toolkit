@@ -139,9 +139,9 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/\bcaptions?\b.*\bmatch\b/, ["Use one full caption, not a short one"]],
     [/\blists? (tables|figures)\b.*\b(empty|missing|blank|remove|delete|drop)\b|\b(empty|blank|remove|delete|drop)\b.*\blists? (tables|figures)\b/, ["Lists of tables and figures", "All thesis settings"]],
     // What changed between drafts, before "send it to my advisor".
-    [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Show what changed between drafts"]],
+    [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Your advisor wants Word"]],
     // Working with other people: advisors, committees, co-authors.
-    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Your advisor reads a PDF", "Show what changed between drafts"]],
+    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Your advisor reads a PDF"]],
     [/\b(collaborat\w*|co ?authors?|lab ?mates?|coauthors?|together|same project|invite)\b/, ["Co-authors and lab-mates", "If co-authors use Word"]],
     [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["Your advisor wants Word"]],
     [/\b(cite|citing|reference|referencing) (a )?(website|web ?page|url|online source|link)\b|\b(urldate|access date|accessed)\b/, ["Web sources need an access date"]],

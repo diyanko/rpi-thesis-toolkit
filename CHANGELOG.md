@@ -37,6 +37,9 @@ updates the class, and nothing needs the Terminal.
   Old links still work.
 - **One Help page:** [Help](docs/help.md) now holds the answers by task, the
   error messages, and how to ask a person. Old links still work.
+- **One map of the thesis:** the site follows three stages, Set up, Write,
+  and Check and submit, and each page and tool sits in the stage where it
+  helps. The home page shows them with the tasks of each.
 - **A calmer guide:** shorter pages, each thing in one place.
   [Figures, tables, and equations](docs/figures-tables-equations.md) have
   their own page, with the recipes for theorems, algorithms, and code.

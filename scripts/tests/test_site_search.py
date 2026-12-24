@@ -7,8 +7,10 @@ import sys
 import tempfile
 import unittest
 
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, validate, validate_search
+import build_site
 from build_site import FORM_PREFILL, MONO_RULE, Site, captions, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
 
@@ -126,6 +128,26 @@ class SearchDiscovery(unittest.TestCase):
         self.assertIn("superseded advice", text)
         self.assertLess(text.index("## For AI assistants: start here"), text.index("## Current pages"))
         self.assertIn("python3 scripts/build.py", text)
+
+
+class SiteMap(unittest.TestCase):
+    """NAV, TASKS, and PAGE_SCRIPTS name every page once; what is written by hand must follow them."""
+
+    def test_toolbox_shows_every_tool_with_its_stage(self):
+        cards = re.findall(r'<p class="kicker">([^<]+)</p><h3>([^<]+)</h3>.*?href="([\w-]+)\.md"',
+                           (ROOT / "docs/tools.md").read_text(encoding="utf-8"))
+        labels = dict(build_site.GUIDE)
+        self.assertEqual(sorted(cards), sorted((build_site.GROUP_OF[page], labels[page], page) for page in build_site.PAGE_SCRIPTS))
+
+    def test_each_page_is_in_one_group_and_each_stage_has_as_many_tasks(self):
+        pages = [page for page, _ in build_site.GUIDE]
+        self.assertEqual(len(pages), len(set(pages)))
+        self.assertEqual(sorted(pages), sorted(path.stem for path in (ROOT / "docs").glob("*.md")))
+        self.assertEqual(build_site.STAGES, [group for group, _ in build_site.NAV][:len(build_site.STAGES)])
+        self.assertEqual(len({len(tasks) for _, tasks in build_site.TASKS.values()}), 1)
+        for _, tasks in build_site.TASKS.values():
+            for _, target, _ in tasks:
+                self.assertIn(target.partition("#")[0], pages)
 
 
 class PageGuards(unittest.TestCase):

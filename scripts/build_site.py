@@ -58,21 +58,19 @@ HOME_DESCRIPTION = (
     "master's theses and doctoral dissertations."
 )
 
-# The guide, grouped: the five stops of the journey through a thesis (STOPS),
-# then the Toolbox, Help, and Learn more. Each page is in one group:
+# The guide, grouped: the three stages of a thesis (STAGES), then the Toolbox,
+# Help, and Learn more. Each page is in one group:
 # (group, [(file in docs/, label), ...]); a group's name links its first page.
-# The header, sidebar, journey strip, previous/next links and the
-# footer all come from here.
+# The header, sidebar, stage strip, previous/next links and the footer all
+# come from here. A tool is listed in the stage where it helps.
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft"),
                 ("settings-builder", "Settings builder"), ("convert-to-latex", "Convert to LaTeX")]),
     ("Write", [("writing", "Writing basics"), ("figures-tables-equations", "Figures, tables, equations"),
-               ("share-drafts", "Share drafts")]),
-    ("Cite", [("citations", "Citations")]),
-    ("Check", [("before-you-submit", "Before you submit"), ("check-your-thesis", "Check your thesis")]),
-    ("Submit", [("submission", "Submitting")]),
-    # One page that lists the tools; each tool is in the stop where it helps.
-    ("Toolbox", [("tools", "Toolbox")]),
+               ("citations", "Citations"), ("share-drafts", "Share drafts")]),
+    ("Check and submit", [("before-you-submit", "Before you submit"), ("submission", "Submitting"),
+                          ("check-your-thesis", "Check your thesis")]),
+    ("Toolbox", [("tools", "Toolbox")]),   # one page that shows every tool
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Back up, move, update")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
@@ -80,12 +78,31 @@ NAV = [
                     # For readers who check a thesis rather than write one.
                     ("reviewer-checklist", "For advisors and OGE")]),
 ]
-# The journey: numbered in the sidebar and the strip; previous/next run on from one stop to the next.
-STOPS = [group for group, _ in NAV[:5]]
+# The home page's map: for each stage, one line about it and what a student comes
+# to do there: (task, page#section, a few words). The stages are numbered in the
+# sidebar and the strip, and previous/next run on from one to the next.
+TASKS = {
+    "Set up": ("Once, in 10 to 20 minutes", [
+        ("Start a thesis", "get-started", "The starter and your first PDF"),
+        ("Bring my draft", "bring-your-draft", "From Word, Google Docs, or Markdown"),
+        ("Fill in my title page", "settings-builder", "A form, with a preview"),
+        ("Use my own LaTeX files", "bring-your-draft#already-have-a-latex-thesis-use-just-the-class", "Add only the class file")]),
+    "Write": ("The months in between", [
+        ("Write a chapter", "writing", "Ten commands do most of it"),
+        ("Add a figure or table", "figures-tables-equations", "Paste an example and change it"),
+        ("Add a reference", "citations", "With Zotero, or by hand"),
+        ("Share a draft", "share-drafts", "Send Word or a PDF; bring edits back")]),
+    "Check and submit": ("Before OGE sees it", [
+        ("Check my thesis", "check-your-thesis", "One list of what to fix"),
+        ("Check a PDF from Word", "check-your-thesis#writing-in-word", "No LaTeX needed"),
+        ("Follow OGE’s steps", "submission", "In order, to graduation"),
+        ("Review a student’s thesis", "reviewer-checklist", "For advisors and committees")]),
+}
+STAGES = list(TASKS)
 GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one list
 GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STAGES + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
@@ -1547,8 +1564,7 @@ class Site:
 
         stem = Path(source).stem if kind == "guide" else ""
         group = GROUP_OF.get(stem)
-        stop = group if group in STOPS else None
-        tool = stem in PAGE_SCRIPTS   # listed under Tools in its stop, and part of the Toolbox in the header
+        tool = stem in PAGE_SCRIPTS   # listed under Tools in its stage, and part of the Toolbox in the header
 
         def link(path, label):
             entry = {"href": self.relative(here, path), "label": escape(label)}
@@ -1559,8 +1575,8 @@ class Site:
             return [link(self.pages[f"docs/{name}.md"], label) for name, label in entries
                     if f"docs/{name}.md" in self.pages]
 
-        # The sidebar: every group by name (the stops numbered); the current
-        # group also lists its pages, a stop's tools apart. A group that is
+        # The sidebar: every group by name (the stages numbered); the current
+        # group also lists its pages, a stage's tools apart. A group that is
         # one page of the same name (Toolbox) is that page's own link.
         groups = []
         for number, (name, entries) in enumerate(NAV, 1):
@@ -1568,13 +1584,13 @@ class Site:
             if not listed:
                 continue
             groups.append({"label": escape(name), "href": listed[0]["href"],
-                           **({"number": number} if name in STOPS else {})})
+                           **({"number": number} if name in STAGES else {})})
             if name == group and [label for _, label in entries] == [name]:
                 groups[-1].update(current=True, page=True)
             elif name == group:
                 groups[-1].update(current=True, pages=pages([entry for entry in entries if entry[0] not in PAGE_SCRIPTS]),
                                   tools=pages([entry for entry in entries if entry[0] in PAGE_SCRIPTS]))
-        stops = [{key: entry[key] for key in ("label", "href", "number")} for entry in groups if "number" in entry]
+        stages = [{key: entry[key] for key in ("label", "href", "number")} for entry in groups if "number" in entry]
         header = []
         for label, name, owns in HEADER:
             header.append(link(self.pages[f"docs/{name}.md"], label))
@@ -1592,8 +1608,8 @@ class Site:
             "license_url": self.relative(here, self.pages["LICENSE.md"]),
             "navgroups": groups,
             "header": header,
-            "stops": stops,
-            # Footer columns: the stops (above), the tools, then Help and the
+            "stages": stages,
+            # Footer columns: the stages (above), the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
             "footer_tools": pages([entry for entry in GUIDE if entry[0] in PAGE_SCRIPTS]),
             "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
@@ -1609,6 +1625,11 @@ class Site:
         }
         if kind == "home":
             values["home"] = True
+            values["map"] = [{"number": number, "label": escape(name), "hint": escape(TASKS[name][0]),
+                              "href": f"docs/{dict(NAV)[name][0][0]}.md",
+                              "tasks": [{"label": escape(label), "hint": escape(hint),
+                                         "href": "docs/" + re.sub(r"(?=#|$)", ".md", to, count=1)} for label, to, hint in TASKS[name][1]]}
+                             for number, name in enumerate(STAGES, 1)]
             values["doodle"] = {name.replace("-", "_"): doodle(name, "tk-icon") for name in
                                 re.findall(r'data-doodle="([\w-]+)"', (SITE / "doodles.html").read_text(encoding="utf-8"))}
             news = whats_new()
@@ -1624,21 +1645,21 @@ class Site:
             values["os_first"] = True
         if 'class="viewer"' in body:   # viewer.js only where a picture opens full size
             values["viewer"] = True
-        if group and stop:
-            values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
-                                 for entry in stops]
+        if group in STAGES:
+            values["strip"] = [{**entry, "current": True} if entry["label"] == escape(group) else entry
+                                 for entry in stages]
         if group and not tool:
-            # Previous and next stay inside one group; along the journey they
-            # run on from the last page of a stop to the next stop. Tools are
+            # Previous and next stay inside one group; along the stages they
+            # run on from the last page of one to the next. Tools are
             # side trips: they are not in the chain and have no previous or next.
             chain = [name for name, _ in GUIDE if f"docs/{name}.md" in self.pages and name not in PAGE_SCRIPTS]
             index, labels = chain.index(stem), dict(GUIDE)
             for key, other in (("prev", index - 1), ("next", index + 1)):
                 near = GROUP_OF[chain[other]] if 0 <= other < len(chain) else None
-                if near == group or (near in STOPS and group in STOPS):
+                if near == group or (near in STAGES and group in STAGES):
                     values[key] = link(self.pages[f"docs/{chain[other]}.md"], labels[chain[other]])
                     if near != group:
-                        values[key + "_label"] = ("Previous" if key == "prev" else "Next") + " stop: " + escape(near)
+                        values[key + "_label"] = ("Previous" if key == "prev" else "Next") + " stage: " + escape(near)
         if kind == "guide" and "data-share=" in body:
             values["share_url"] = True   # loads share.js
         if kind == "guide" and stem in PHONE_NOTE and self.site_url:

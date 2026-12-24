@@ -15,8 +15,10 @@ Workshop is the worked example) or Overleaf: edit, save, see the PDF, with no
 student step that needs a terminal or knowing what Biber is. These are
 suggestions, never the only way.
 
-The home page gives the message, one big-picture drawing, six task cards
-("What are you working on?"), and the guide in five stops. The header has
+The site has one idea: a thesis has three stages (**Set up**, **Write**,
+**Check and submit**), and each page and tool sits in the stage where it
+helps. The home page gives the message, one big-picture drawing, and that map,
+with the tasks of each stage ("What are you working on?"). The header has
 three doors, **Guide**, **Toolbox**, **Help**, so each visitor reaches their
 next step in one or two clicks:
 
@@ -25,7 +27,7 @@ next step in one or two clicks:
 | First-time student | Guide | Overleaf or your computer, first compile |
 | Draft written elsewhere | Home: Bring my draft | Convert to LaTeX, place into the starter |
 | Already uses LaTeX | Home: just the class | Swap the class, compile |
-| Stuck on an error | Home: Fix an error, or Help | Check your thesis, or the first error by hand |
+| Stuck on an error | Home: An error?, or Help | Check your thesis, or the first error by hand |
 | Writing in Word | Home: check your PDF | Check your thesis, Before you submit |
 | Advisor or OGE reviewer | Home: for advisors | Reviewer checklist, Check your thesis |
 | Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
@@ -303,9 +305,9 @@ step differs by degree, say so explicitly ("Doctoral students: ...").
 ## Page or section
 
 Add a new page only for a new student task with its own goal; add it to one
-group in `NAV` in `scripts/build_site.py` (a journey stop, Toolbox, Help, or
-Learn more), and to the matching card in `site/index.html` and list in
-`README.md`. Otherwise add a section to an existing page. Each topic has
+group in `NAV` in `scripts/build_site.py` (a stage, Toolbox, Help, or
+Learn more), and to the list in `README.md`. A task students arrive with also
+goes in `TASKS`, which the home page shows. Otherwise add a section to an existing page. Each topic has
 one canonical page; elsewhere, link to it instead of repeating it.
 
 Open every page with its "In short" box ([above](#a-toolkit-not-a-course)),
