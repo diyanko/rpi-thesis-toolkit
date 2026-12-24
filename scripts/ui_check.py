@@ -574,9 +574,9 @@ def search_quality(chrome: str, url: str) -> list[str]:
     with Chrome(chrome) as browser:
         browser.open(f"{url}/index.html")
         found = browser.evaluate(SEARCH_RUN % json.dumps(cases))
-        # "If OGE asks for changes": its example becomes five comments, each
+        # "Comments in an email" on Share drafts: its example becomes five comments, each
         # with a link, and the greeting and sign-off are left out.
-        browser.open(f"{url}/guide/submission.html")
+        browser.open(f"{url}/guide/share-drafts.html")
         todo = browser.evaluate("""(async () => {
           document.querySelector("[data-search-list-example]").click();
           for (let i = 0; i < 100 && !document.querySelector(".search-list-item"); i++) await new Promise(r => setTimeout(r, 100));

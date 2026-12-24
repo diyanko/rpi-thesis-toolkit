@@ -23,7 +23,7 @@
  ["how do i compile only one chapter", ["Compile selected chapters"]],
  ["how to back up my thesis", ["Back up your work"]],
  ["send my advisor a word file", ["Your advisor wants Word", "Optional: make a Word copy with Pandoc"]],
- ["show my advisor what changed", ["Show what changed between drafts", "Optional: make a changes PDF with latexdiff"]],
+ ["show my advisor what changed", ["Show what changed between drafts"]],
  ["convert my word document to latex", ["From Word or Google Docs", "Convert to LaTeX", "What it converts"]],
  ["I wrote my thesis in google docs", ["From Word or Google Docs", "Convert to LaTeX"]],
  ["I already have a thesis in latex", ["Already have a LaTeX thesis? Use just the class", "From RPI's official LaTeX template"]],

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" width="280" height="96" role="img" aria-labelledby="t d">
+  <title id="t">Share drafts</title>
+  <desc id="d">Share drafts: a change tracked in Word, matters to matter, goes into the chapter.</desc>
+  <style>
+    svg { --card: #fffcf5; --ink: #2d2620; --terra: #a24a24; --sage: #4a6b42; --sage-w: #e4ecd2; }
+    @media (prefers-color-scheme: dark) {
+      svg { --card: #27231e; --ink: #f2ece2; --terra: #f6a57f; --sage: #a6d49a; --sage-w: #273b27; }
+    }
+    .card { fill: var(--card); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .terra { stroke: var(--terra); }
+    .w-sage { fill: var(--sage-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+    .out { text-decoration: line-through; fill: var(--terra); }
+    .in { text-decoration: underline; fill: var(--sage); }
+  </style>
+  <rect class="card" x="6" y="10" width="112" height="76" rx="8"/><path class="ln thin" d="M5.5 10q56.8-.7 111.7-.1.4 38.3 1.5 76.4-56.7.1-112.4-1 .9-36.5.3-74.8"/>
+  <text x="16" y="38" style="font-size:13.5px">why they</text>
+  <text class="b" x="16" y="62" style="font-size:13.5px"><tspan class="out">matters</tspan> <tspan class="in">matter</tspan></text>
+  <path class="ln terra" d="M124 48q14 0 28 0m-8.8-4.8L152 48l-8.8 4.8"/>
+  <rect class="w-sage" x="160" y="10" width="114" height="76" rx="8"/><path class="ln thin" d="M159.8 9.8q56 .6 113.5-.5-.2 37.7.4 76-58.2-.3-114.3.5-.8-36.7.8-76.4"/>
+  <text class="b" x="172" y="38" style="font-size:13px">In your chapter</text>
+  <text x="172" y="57" style="font-size:13.5px">why they</text>
+  <text x="172" y="75" style="font-size:13.5px">matter</text>
+</svg>

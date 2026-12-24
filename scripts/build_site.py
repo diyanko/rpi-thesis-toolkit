@@ -46,7 +46,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 from common import ROOT, class_version, site_config
 import drawings
 import package  # scripts/package.py: the starter ZIP, also filled in by the Settings builder
-from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PANDOC, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SearchSections, STARTER_DOWNLOAD,
+from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PANDOC, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SHARE_DRAFTS, SearchSections, STARTER_DOWNLOAD,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Check your thesis"
 
@@ -65,13 +65,14 @@ HOME_DESCRIPTION = (
 # footer all come from here.
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft")]),
-    ("Write", [("writing", "Writing basics"), ("share-drafts", "Share drafts")]),
+    ("Write", [("writing", "Writing basics")]),
     ("Cite", [("citations", "Citations")]),
     ("Check", [("before-you-submit", "Before you submit")]),
     ("Submit", [("submission", "Submitting")]),
     # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
-                 ("convert-to-latex", "Convert to LaTeX"), ("check-your-thesis", "Check your thesis")]),
+                 ("convert-to-latex", "Convert to LaTeX"), ("share-drafts", "Share drafts"),
+                 ("check-your-thesis", "Check your thesis")]),
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
@@ -85,7 +86,7 @@ GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one l
 GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 # Tool -> the stop it helps with: its page shows that stop in the journey strip,
 # and the stop's sidebar lists it under Tools.
-TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-your-thesis": "Check"}
+TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "share-drafts": "Write", "check-your-thesis": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
 HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
@@ -123,7 +124,7 @@ FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't wor
 FORM_PAGE = "entry.335479543"
 # Scripts that only one guide page loads: page -> script.
 PAGE_SCRIPTS = {"check-your-thesis": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
-                 "settings-builder": "settings/ui.js"}
+                 "settings-builder": "settings/ui.js", "share-drafts": "feedback/ui.js"}
 # Pages a phone visitor (a poster's QR code) would rather open on a computer:
 # on a touch phone they show "On a phone?" and a button that shares or copies
 # the page's address (site/share.js; site.css .phone-note). Page -> what to say.
@@ -1000,7 +1001,7 @@ class Site:
         self.assets.update({f"site/{name}": name for name in BIB_CHECK})
         self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
         self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
-        self.assets.update({f"site/{name}": name for name in CONVERT + PANDOC})  # "Convert to LaTeX"
+        self.assets.update({f"site/{name}": name for name in CONVERT + SHARE_DRAFTS + PANDOC})
         self.assets["site/zip.js"] = "zip.js"   # ZIP files: the filled-in starter, a Word file's chapters
         self.starter_zip = self.overleaf = ""
         if self.repo:
@@ -2163,7 +2164,7 @@ def write_service_worker(destination):
 
 # Pandoc for the browser: the pandoc-wasm package, published by the Pandoc
 # organization, from the npm registry. To update: change both lines (the hash is
-# of the .tgz) and run scripts/tests/test_convert.py.
+# of the .tgz) and run scripts/tests/test_convert.py and test_feedback.py.
 PANDOC_NPM = "https://registry.npmjs.org/pandoc-wasm/-/pandoc-wasm-1.2.0.tgz"
 PANDOC_SHA256 = "854727ed0cf00ea47fd611019faa340a9fe730eb3cc786e0faa20b3a22c754c8"
 
@@ -2229,7 +2230,7 @@ def build_into(destination, previews, cheatsheet, publish):
     try:
         shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
     except OSError as error:   # no internet: everything else still builds
-        (site.errors if publish else site.warnings).append(f"Convert to LaTeX cannot read Word files in this build: {error}")
+        (site.errors if publish else site.warnings).append(f"Convert to LaTeX and Share drafts cannot use Word files in this build: {error}")
     # The known error messages, for "Check your thesis".
     (destination / "explain/problems.js").write_text(
         "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")
