@@ -133,7 +133,7 @@ PHONE_NOTE = {"get-started": "Setting up happens on a computer.",
 # from it; README.md and docs/get-started.md link the same files by hand, and the build
 # stops if they differ. --publish also requires the class version to match, so the site
 # never describes files the download does not contain (docs/project/maintenance.md).
-RELEASE_VERSION = "0.13.1"
+RELEASE_VERSION = "0.14.0"
 RELEASE_TAG = "v" + RELEASE_VERSION
 # Pictures the guide pages ask for; --publish fails without them.
 # The home page's "What you get" pages: previews.py picture name -> label.
@@ -1335,7 +1335,7 @@ class Site:
             last = re.search(r"(<code\b[^>]*>[^<]*</code>|[^\s<>]+)(\s*)$", text)
             if re.search(r'class="[^"]*\bbutton\b', attrs):   # a button's label is one piece, its arrow after it
                 text = f'<span class="ext-last">{text}</span>'
-            elif last and len(last[1]) <= 30:  # a long address may wrap (site.css)
+            elif last and len(last[1]) <= 20:  # a long address may wrap (site.css)
                 text = text[:last.start()] + f'<span class="ext-last">{last[1]}</span>' + last[2]
             return (f'<a{attrs} href="{href}" target="_blank" rel="noopener">{text}'
                     '<span class="visually-hidden"> (opens in a new tab)</span></a>')
