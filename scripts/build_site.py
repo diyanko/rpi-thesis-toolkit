@@ -760,11 +760,11 @@ def highlight_code(body):
 GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your thesis measures, and what OGE commonly flags.
-NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "What it looks at",
+NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "About these checks",
              "What it leaves for you", "Settings reference", "Helpers for common tasks",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
-SEARCH_ROWS = {"docs/check-your-thesis.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
+SEARCH_ROWS = {"docs/check-your-thesis.md": "About these checks", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
