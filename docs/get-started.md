@@ -99,9 +99,8 @@ It is your choice, not an OGE requirement, and you can
   stays the same.
 
 
-**Other ways in:** let [an AI assistant](#let-an-ai-assistant-set-it-up)
-set up your computer, or use [GitHub Codespaces](#use-github-codespaces),
-VS Code in your browser. Not sure LaTeX suits you? Read
+**A Chromebook, or a computer you can't install on?** Use Overleaf. **An AI
+assistant** can also [set up your computer](#let-an-ai-assistant-set-it-up). Not sure LaTeX suits you? Read
 [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
 
 </details>
@@ -185,10 +184,10 @@ where it left off. If the compile failed, **View → Problems** in VS Code
 lists the errors; start with the first, or use
 [Explain my error](explain-my-error.md).
 
-<details id="set-up-by-hand"><summary>Optional: set it up by hand, with all of LaTeX (several GB)</summary>
+<details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
-Use this if the setup file can't run on your computer, or you want every
-LaTeX package from the start. Allow an hour or more, mostly waiting.
+This installs all of LaTeX (several GB). Allow an hour or more, mostly
+waiting.
 
 1. **Install LaTeX.**
 
@@ -214,8 +213,8 @@ LaTeX package from the start. Allow an hour or more, mostly waiting.
    </div>
    <div class="os-item" data-os="linux">
 
-   **Linux:** the install needs a terminal; see [the Linux steps](#linux-steps)
-   below, or use [Overleaf](#step-3b-on-overleaf).
+   **Linux:** the install needs a terminal; see [the Linux steps](going-further.md#linux-steps),
+   or use [Overleaf](#step-3b-on-overleaf).
 
    </div>
    </div>
@@ -244,42 +243,7 @@ Compile failed? **View → Problems** lists the errors; start with the first.
 VS Code completely and reopen it (on Windows, restart the computer).
 Anything else: [Explain my error](explain-my-error.md).
 
-</details>
-
-<details id="linux-steps"><summary>If you use Linux: install LaTeX by hand</summary>
-
-Install your distribution's full LaTeX package (several gigabytes; it
-includes `latexmk` and `biber`). Ubuntu or Debian:
-
-```sh
-sudo apt update
-```
-
-```sh
-sudo apt install texlive-full
-```
-
-Fedora:
-
-<!-- TODO(verify): Fedora package names not tested on a Fedora machine; CI tests Ubuntu 24.04. -->
-
-```sh
-sudo dnf install texlive-scheme-full latexmk biber
-```
-
-Check with `latexmk -v` and `biber -v`. Distributions often ship an older
-TeX Live (Ubuntu 24.04 has 2023), and then web pages in an IEEE reference
-list print without "Accessed:"; the build says so. If it does, or the compile
-says LaTeX is too old, install
-the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
-and add its `bin` folder to your `PATH` as its guide describes, or use
-[Overleaf](#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
-not the Flatpak, which
-[can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code).
-
-</details>
-
-<details><summary>If the LaTeX installation fails: fixes for Windows and macOS</summary>
+**The LaTeX installer fails?**
 
 - **Windows:** virus scanners can stop the installer; pause scanning or run
   it again. Avoid install folders with non-English letters in the path
@@ -399,26 +363,6 @@ installing TeX as described here and compiling the starter. No separate
 Windows 11 test is recorded. Overleaf's free plan: opening and compiling it.
 A Mac: VS Code with LaTeX Workshop, and TeXShop. Tried another setup? Share
 how it went through the [help and feedback form](troubleshooting.md#ask-for-help).
-
-</details>
-
-<details id="use-github-codespaces"><summary>Optional: GitHub Codespaces, VS Code with LaTeX already installed, in your browser</summary>
-
-No installing: it suits a Chromebook or a shared computer. You need a free
-GitHub account. GitHub's free plan includes monthly Codespaces hours
-([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)),
-and students get more with the free
-[GitHub Student Developer Pack](https://education.github.com/pack).
-
-1. [Open the thesis starter in Codespaces](https://github.com/codespaces/new?template_repository=diyanko/rpi-thesis-starter)
-   and choose **Create new codespace**. The first start takes several minutes.
-2. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
-   To add the seal later, drag it into the `assets` folder.
-3. **Keep your work** before you stop: **Source Control** → **Publish
-   Branch** → a **private** repository. After that, send each change with
-   **Commit** → **Sync Changes**. GitHub deletes a codespace left unused for
-   some weeks, with anything not sent
-   ([automatic deletion](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)).
 
 </details>
 

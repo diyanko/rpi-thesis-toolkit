@@ -1288,7 +1288,7 @@ KNOWN_PROBLEMS = [
                  " pages in the reference list print without the \"Accessed:\" date OGE expects.",
         "fix": "Install the current TeX Live from tug.org, or compile on Overleaf, then compile"
                " again and check a web page's entry in the reference list.",
-        "guide": ("get-started", "linux-steps", "If you use Linux"),
+        "guide": ("going-further", "linux-steps", "Install LaTeX on Linux"),
     },
     {
         "id": "math-font", "section": "layout-and-the-pdf",

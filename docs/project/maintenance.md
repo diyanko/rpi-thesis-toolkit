@@ -22,7 +22,7 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   `scripts/outreach.py` into `build/outreach/`), `services/` (the download
   counter), `.vscode/` student editor settings (shipped in the ZIP), and
   `starter/` (student files whose names the repository already uses:
-  `AGENTS.md`, `CLAUDE.md`, `.devcontainer/`; copied to the ZIP's root by
+  `AGENTS.md`, `CLAUDE.md`; copied to the ZIP's root by
   `STARTER_FILES` in `scripts/package.py`).
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
@@ -259,7 +259,7 @@ writes the ZIPs to `dist/`.
 The student ZIP (`rpi-thesis-starter-v<version>.zip`) holds the thesis files,
 `assets/README.md`, `scripts/build.py`, the `.vscode` settings, a student
 `.gitignore`, `README.md`, `LICENSE.md`, `START-HERE.html` (a link to the guide),
-the cheat sheet PDF, `latexmkrc`, `.devcontainer/`, and the student copies of
+the cheat sheet PDF, `latexmkrc`, and the student copies of
 `AGENTS.md` and `CLAUDE.md` from `starter/`. Maintainer pages, the
 repository's own `AGENTS.md` and `CLAUDE.md`, site tooling, and every RPI file
 stay out; `package.py` refuses any seal file and
@@ -282,9 +282,6 @@ destinations are rewritten, and a broken or unfindable link stops the build.
   that change what a fresh install needs (the class, preamble, build files,
   figures, the citation style in `metadata.tex`), monthly, and on demand. It
   is not a required check.
-- **`codespace.yml`** starts `starter/.devcontainer` with the Dev Containers
-  CLI and compiles the starter in it: on changes to that folder, monthly
-  (the image is `texlive/texlive:latest`), and on demand.
 - **`health.yml`** runs monthly: external links (a failed one is tried once
   more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on
@@ -331,14 +328,6 @@ CI pins its tools so a build does not change by itself.
 - **A failed run** can be re-run from the Actions page. A published release
   never changes; fix forward with a new version.
 - The `github-pages` environment must allow `main` to deploy.
-- **Codespaces template.** The public template repository
-  [diyanko/rpi-thesis-starter](https://github.com/diyanko/rpi-thesis-starter)
-  holds the starter ZIP's thesis files with its own README
-  (`package.py --template`), so Get started can link one-click Codespaces.
-  After each release, the `release` job refreshes it with the deploy key in
-  the secret `STARTER_TEMPLATE_KEY` (a write deploy key on that repository);
-  without the secret it warns and skips. Never put anything but those files
-  there: students create codespaces and repositories from it.
 
 ## Public release readiness
 

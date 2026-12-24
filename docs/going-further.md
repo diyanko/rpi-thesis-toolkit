@@ -209,43 +209,6 @@ and compare.
 
 </details>
 
-<details>
-<summary>Optional: Git commands for local snapshots</summary>
-
-These commands save **local snapshots**; they upload nothing. First
-[install Git](https://git-scm.com/downloads) and follow
-[Git's first-time setup](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup).
-Open a terminal in the folder containing `main.tex`.
-
-Start a history:
-
-```sh
-git init
-```
-
-Save a snapshot (`git add .` stages every unignored file; run `git status`
-first to see the list):
-
-```sh
-git add .
-```
-
-```sh
-git commit -m "Start my thesis from the starter"
-```
-
-Later, run `git diff` to review a change, then add and commit it the same way.
-If `git diff` or `git log` fills the screen, press `q` to return.
-The `.gitignore` keeps generated files and PDFs next to `main.tex` out of Git;
-PDF figures in `figures/` are kept.
-
-If you **cloned** the toolkit's repository, it is your `origin` remote: never
-push your thesis there. Run `git remote -v` and point `origin` at your own
-private repository before pushing. An AI assistant can walk you through this
-for your system ([AI help](#use-ai-for-technical-help)).
-
-</details>
-
 ## Use AI for technical help
 
 Optional: an AI chat can make LaTeX and terminal steps much easier. Use a
@@ -258,7 +221,7 @@ too.
 - **Turn a screenshot or sketch into a table, equation, or figure**
   ([prompts](writing.md#ask-an-ai-assistant)).
 - **Convert a file** ([below](#ask-for-a-file-conversion)).
-- **Run terminal steps** such as Pandoc or latexdiff: give your system and
+- **Run terminal steps** such as Pandoc: give your system and
   goal, and ask for the exact commands and what to check.
 
 Share one small example or the first error, never confidential material. Try
@@ -379,57 +342,7 @@ Other class commands:
 other document types; those need their own requirements check. For a proposal
 or qualifying exam, see [write a proposal or qualifying exam](#write-a-proposal-or-qualifying-exam).
 
-## Build commands
-
-Optional: no step in this guide needs a terminal. These are for anyone who
-prefers typing commands, or wants the build helper's setup check and
-pre-submission hints. Run them from the folder containing `main.tex`. The
-plainest puts `main.pdf` next to `main.tex`:
-
-```sh
-latexmk -norc -pdf main.tex
-```
-
-The build helper needs Python 3.9 or newer and TeX Live 2022 or newer with
-`latexmk` and Biber. On Windows, type `py` instead of `python3`, and prefer
-TeX Live (MiKTeX also needs Perl).
-
-Check the installed tools:
-
-```sh
-python3 scripts/build.py --doctor
-```
-
-Compile; the PDF goes in `build/main.pdf`:
-
-```sh
-python3 scripts/build.py
-```
-
-Recompile everything from scratch:
-
-```sh
-python3 scripts/build.py --fresh
-```
-
-After a build, the helper prints **pre-submission hints**, such as URLs
-without an access date, short captions, a missing seal, and figures too
-large for a page.
-
-<details><summary>Optional: more about the helper and typed commands</summary>
-
-- If `python3` is not recognized on Windows or opens the Microsoft Store,
-  close the Store and use `py`. On macOS, the first `python3` may offer to
-  install developer tools; accept, or use `latexmk`.
-- The helper ignores personal `latexmkrc` files, disables shell escape, and
-  creates the output subfolders (`build/chapters/`, …) a first pass needs. If
-  you type `latexmk -outdir=...` yourself, create them first, or let
-  `latexmk` retry after "I can't write on file".
-- For TeXShop, TeXworks, or TeXstudio, see [other editors](get-started.md#other-editors).
-- An AI assistant can explain or adapt any command for your system
-  ([AI help](#use-ai-for-technical-help)).
-
-</details>
+## PDF and editor settings
 
 ### Name your PDF
 
@@ -630,6 +543,127 @@ same setup compiles them.
 Copy equations, tables, figures, and `references.bib` across as they are.
 Overleaf's [template gallery](https://www.overleaf.com/latex/templates) has
 ready-made examples of all three.
+
+## If you like the terminal
+
+Nothing in this guide needs a terminal: the setup file, your editor, and the
+browser tools do all of it. These are for people who prefer typing commands.
+
+<details id="build-commands"><summary>Compile, and check your setup</summary>
+
+Run these from the folder containing `main.tex`. The plainest puts `main.pdf` next to `main.tex`:
+
+```sh
+latexmk -norc -pdf main.tex
+```
+
+The build helper needs Python 3.9 or newer and TeX Live 2022 or newer with
+`latexmk` and Biber. On Windows, type `py` instead of `python3`, and prefer
+TeX Live (MiKTeX also needs Perl).
+
+Check the installed tools:
+
+```sh
+python3 scripts/build.py --doctor
+```
+
+Compile; the PDF goes in `build/main.pdf`:
+
+```sh
+python3 scripts/build.py
+```
+
+Recompile everything from scratch:
+
+```sh
+python3 scripts/build.py --fresh
+```
+
+After a build, the helper prints **pre-submission hints**, such as URLs
+without an access date, short captions, a missing seal, and figures too
+large for a page.
+
+- If `python3` is not recognized on Windows or opens the Microsoft Store,
+  close the Store and use `py`. On macOS, the first `python3` may offer to
+  install developer tools; accept, or use `latexmk`.
+- The helper ignores personal `latexmkrc` files, disables shell escape, and
+  creates the output subfolders (`build/chapters/`, …) a first pass needs. If
+  you type `latexmk -outdir=...` yourself, create them first, or let
+  `latexmk` retry after "I can't write on file".
+- For TeXShop, TeXworks, or TeXstudio, see [other editors](get-started.md#other-editors).
+- An AI assistant can explain or adapt any command for your system
+  ([AI help](#use-ai-for-technical-help)).
+
+</details>
+
+<details id="git-commands"><summary>Save snapshots with Git</summary>
+
+These commands save **local snapshots**; they upload nothing. First
+[install Git](https://git-scm.com/downloads) and follow
+[Git's first-time setup](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup).
+Open a terminal in the folder containing `main.tex`.
+
+Start a history:
+
+```sh
+git init
+```
+
+Save a snapshot (`git add .` stages every unignored file; run `git status`
+first to see the list):
+
+```sh
+git add .
+```
+
+```sh
+git commit -m "Start my thesis from the starter"
+```
+
+Later, run `git diff` to review a change, then add and commit it the same way.
+If `git diff` or `git log` fills the screen, press `q` to return.
+The `.gitignore` keeps generated files and PDFs next to `main.tex` out of Git;
+PDF figures in `figures/` are kept.
+
+If you **cloned** the toolkit's repository, it is your `origin` remote: never
+push your thesis there. Run `git remote -v` and point `origin` at your own
+private repository before pushing. An AI assistant can walk you through this
+for your system ([AI help](#use-ai-for-technical-help)).
+
+</details>
+
+<details id="linux-steps"><summary>Install LaTeX on Linux</summary>
+
+Install your distribution's full LaTeX package (several gigabytes; it
+includes `latexmk` and `biber`). Ubuntu or Debian:
+
+```sh
+sudo apt update
+```
+
+```sh
+sudo apt install texlive-full
+```
+
+Fedora:
+
+<!-- TODO(verify): Fedora package names not tested on a Fedora machine; CI tests Ubuntu 24.04. -->
+
+```sh
+sudo dnf install texlive-scheme-full latexmk biber
+```
+
+Check with `latexmk -v` and `biber -v`. Distributions often ship an older
+TeX Live (Ubuntu 24.04 has 2023), and then web pages in an IEEE reference
+list print without "Accessed:"; the build says so. If it does, or the compile
+says LaTeX is too old, install
+the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
+and add its `bin` folder to your `PATH` as its guide describes, or use
+[Overleaf](get-started.md#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
+not the Flatpak, which
+[can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code).
+
+</details>
 
 ## Not yet covered
 

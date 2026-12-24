@@ -140,11 +140,6 @@ class EditorSettings(unittest.TestCase):
         import json
         return json.loads((self.root / name).read_text(encoding="utf-8"))
 
-    def test_codespaces_installs_the_recommended_extensions(self):
-        recommended = self.load(".vscode/extensions.json")["recommendations"]
-        container = self.load("starter/.devcontainer/devcontainer.json")
-        self.assertEqual(container["customizations"]["vscode"]["extensions"], recommended)
-
     def test_tex_files_keep_a_fixed_width_font(self):
         # A proportional font breaks table and equation alignment in the editor.
         latex = self.load(".vscode/settings.json")["[latex]"]

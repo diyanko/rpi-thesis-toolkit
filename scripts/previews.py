@@ -348,13 +348,11 @@ def anatomy(pdf, folder, temp):
 
 def class_demo(folder, work):
     """Compile the guide's shared source with AMS and IEEE classes; save page 1.
-    Keep the source in Markdown, alongside the explanation students read.
     Do not adapt commands, packages, content or options between the versions.
     """
-    markdown = (ROOT / "docs/how-it-works.md").read_text(encoding="utf-8")
-    match = re.search(r"<!-- class-demo-source -->\s*```latex\n(.*?)\n```", markdown, re.S)
-    if not match or not match[1].startswith(r"\documentclass{amsart}" + "\n"):
-        raise SystemExit("Previews: docs/how-it-works.md needs the marked class example, starting with \\documentclass{amsart}.")
+    demo = (ROOT / "scripts/class-demo.tex").read_text(encoding="utf-8")
+    if r"\documentclass{amsart}" + "\n" not in demo:
+        raise SystemExit("Previews: scripts/class-demo.tex needs the line \\documentclass{amsart}.")
     if shutil.which("kpsewhich"):
         missing = [cls for cls in ("amsart", "IEEEtran")
                    if subprocess.run(["kpsewhich", cls + ".cls"], capture_output=True).returncode]
@@ -365,8 +363,8 @@ def class_demo(folder, work):
     for name, cls in (("ams", "amsart"), ("ieee", "IEEEtran")):
         directory = work / name
         directory.mkdir(parents=True)
-        source = match[1].replace(r"\documentclass{amsart}", "\\documentclass{" + cls + "}", 1)
-        (directory / "example.tex").write_text(source + "\n", encoding="utf-8")
+        source = demo.replace(r"\documentclass{amsart}", "\\documentclass{" + cls + "}", 1)
+        (directory / "example.tex").write_text(source, encoding="utf-8")
         command = ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", "example.tex"]
         for number in (1, 2):
             run(command, directory, f"{cls} class example, pass {number}")
