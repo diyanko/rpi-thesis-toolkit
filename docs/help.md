@@ -93,7 +93,7 @@ Open a group, and follow the link to the answer.
 - [Send my advisor a Word copy](share-drafts.md#your-advisor-wants-word)
 - [Put my advisor's edits and comments into my chapters](share-drafts.md)
 - [Get help converting Markdown, LaTeX, Word, or image files](going-further.md#ask-for-a-file-conversion)
-- [Show the changes between drafts](share-drafts.md#show-what-changed-between-drafts)
+- [Show the changes between drafts](share-drafts.md#your-advisor-wants-word)
 - [Work with co-authors or lab-mates](share-drafts.md#co-authors-and-lab-mates)
 - [Move between Overleaf and my computer](update-your-thesis.md#use-your-computer-and-overleaf)
 - [Back up my thesis](update-your-thesis.md#back-up-your-work)
@@ -105,7 +105,7 @@ Open a group, and follow the link to the answer.
 - [See the steps to graduation](submission.md#the-path-to-graduation)
 - [Run a final check of my PDF](before-you-submit.md)
 - [Check my PDF's page size, margins, page numbers, and contents](check-your-thesis.md)
-- [Turn OGE's comments into a to-do list](submission.md#if-oge-asks-for-changes)
+- [Turn OGE's comments into a to-do list](share-drafts.md#comments-in-an-email)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
 

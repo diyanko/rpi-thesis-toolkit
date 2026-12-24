@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Keep the hand-drawn SVGs small, and redraw the home page's journey map.
+"""Keep the hand-drawn SVGs small, and redraw the home page's road.
 
     python3 scripts/drawings.py tidy [FILE ...]   # default: docs/diagrams/*.svg and site/art/*.svg
-    python3 scripts/drawings.py journey           # site/art/home-journey*.svg and their label positions
+    python3 scripts/drawings.py stages            # site/art/home-stages.svg
     python3 scripts/drawings.py check             # exit 1 if either would change a file
     python3 scripts/drawings.py card              # site/og-image.png from site/og-card.svg, and
                                                   # site/apple-touch-icon.png from site/logo.svg (needs Chrome)
@@ -12,10 +12,8 @@ shapes, to the same decimals), and drops style rules, color variables and
 arrow markers the drawing does not use. The LaTeX code colors stay whole when
 any code is drawn (build_site.py checks them).
 
-journey draws the road and five stops (a hand-drawn ring around each stop's
-doodle from site/doodles.html, and its number), wide and stacked for phones,
-and writes where each stop sits into the marked block of site/site.css, so
-the stop names (links in site/index.html) sit under their rings.
+stages draws the road over the home page's three cards: a hand-drawn ring for
+each stage, with a doodle from site/doodles.html and its number.
 Python standard library only.
 """
 import math
@@ -168,13 +166,11 @@ def tidy(svg):
     return re.sub(r'(\sd=")([^"]*)"', lambda m: m[1] + path(m[2]) + '"', svg)
 
 
-# ---------- journey ----------
+# ---------- stages ----------
 DOODLES = dict(re.findall(r'<svg data-doodle="([\w-]+)" viewBox="0 0 48 48">(.*?)</svg>',
                           (ROOT / "site" / "doodles.html").read_text(encoding="utf-8"), re.S))
-STOPS = [("get-started", "w-blue"), ("writing", "w-sage"), ("citations", "w-terra"),
-         ("check-your-thesis", "w-butter"), ("submission", "w-plum")]
-WIDE = dict(w=1040, h=156, r=44, icon=50, y=96)     # rings in one row at x = 104 + 208 i, so the names line up
-STACK = dict(w=360, h=560, r=34, icon=40, xs=[56, 76, 56, 76, 56])     # rings at y = 56 + 112 i
+STAGES = [("get-started", "w-blue"), ("writing", "w-sage"), ("check-your-thesis", "w-butter")]
+WIDE = dict(w=1040, h=140, r=44, icon=50, y=80)     # each ring over the middle of its card
 STYLE = """  <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24;
       --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; --plum-w: #f1e0ea; }
@@ -195,7 +191,7 @@ STYLE = """  <style>
       paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
   </style>
 """
-TITLE = "A road with five stops: set up, write, cite, check, submit"
+TITLE = "A road through three stages: set up, write, check and submit"
 
 
 def f(x):
@@ -229,7 +225,7 @@ def wobble(points, seed, jitter=1.2):
     return smooth([(x + rnd.uniform(-jitter, jitter), y + rnd.uniform(-jitter, jitter)) for x, y in points])
 
 
-def stop(i, cx, cy, r, wash, name, icon):
+def ring(i, cx, cy, r, wash, name, icon):
     bx, by, br = cx - 0.75 * r, cy - 0.78 * r, 12 if r < 40 else 13
     return (f'  <path class="{wash}" d="{blob(cx + 6, cy + 7, r, i * 7)}"/>\n'
             f'  <path class="fill" d="{blob(cx, cy, r, i * 7 + 1)}"/>\n'
@@ -246,45 +242,22 @@ def drawing(size, body):
                 + STYLE + body + "</svg>\n")
 
 
-def journey():
-    """The two drawings, and the CSS that places each stop's name under its ring."""
+def stages():
+    """The road over the home page's three cards."""
     w = WIDE
-    rings = [(104 + 208 * i, w["y"]) for i in range(5)]
-    bends = [(208 + 208 * i, w["y"] + (16 if i % 2 == 0 else -12)) for i in range(4)]   # the road waves between rings
-    road = [(6, 118)] + [p for pair in zip(rings, bends + [None]) for p in pair if p] + [(1034, 74)]
+    rings = [(170 + 350 * i, w["y"]) for i in range(3)]
+    bends = [(345, w["y"] + 18), (695, w["y"] - 14)]   # the road waves between rings
+    road = [(6, w["y"] + 24), rings[0], bends[0], rings[1], bends[1], rings[2], (1034, w["y"] - 22)]
     body = (f'  <path class="road-w" d="{wobble(road, 1)}" transform="translate(3 6)"/>\n'
             f'  <path class="road" d="{wobble(road, 2)}"/>\n'
-            '  <text class="hand" x="6" y="22">start here</text>\n'
-            f'  <path class="arrow" d="{wobble([(40, 30), (44, 40), (52, 48)], 5, 0.3)}M45.6 48.2C48 48.6 50.4 49 52.6 49.2C52.8 46.8 52.6 44.4 52.4 42"/>\n')
-    body += "".join(stop(i, x, y, w["r"], wash, name, w["icon"]) for i, ((name, wash), (x, y)) in enumerate(zip(STOPS, rings), 1))
-    wide = drawing(w, body)
-    s = STACK
-    rings = [(x, 56 + 112 * i) for i, x in enumerate(s["xs"])]
-    bends = [((s["xs"][i] + s["xs"][i + 1]) / 2 + 8, 112 + 112 * i) for i in range(4)]
-    road = [(66, 0)] + [p for pair in zip(rings, bends + [None]) for p in pair if p] + [(64, 560)]
-    body = (f'  <path class="road-w" d="{wobble(road, 3)}" transform="translate(4 4)"/>\n'
-            f'  <path class="road" d="{wobble(road, 4)}"/>\n')
-    body += "".join(stop(i, x, y, s["r"], wash, name, s["icon"]) for i, ((name, wash), (x, y)) in enumerate(zip(STOPS, rings), 1))
-    stack = drawing(s, body)
-    pct = lambda a, b: f"{100 * a / b:.1f}".removesuffix(".0") + "%"
-    r, d, col = w["r"], 2 * w["r"] + 10, w["w"] / 5   # a name starts 10 units under its ring
-    css = [f".journey-stops {{ margin-top: -{pct(w['h'] - w['y'] - r - 10, w['w'])}; }}   /* names 10 units under the rings; counts the map's width */",
-           f".journey-stops a {{ margin-top: -{pct(d, col)}; padding-top: {pct(d, col)}; }}   /* the link reaches up over its ring; counts a column */",
-           f".journey-stops a::before {{ width: {pct(2 * r, col)}; }}   /* the ring, lit on hover and focus */"]
-    css += ["@media (max-width: 600px) {   /* the stacked drawing: one row per stop, names right of the rings */",
-            f"  .journey-stops li:nth-child(n) a {{ left: 0; width: 100%; height: 20%; margin: 0; padding: 0 0 0 {pct(max(s['xs']) + s['r'] + 20, s['w'])}; }}"]
-    css += [f"  .journey-stops li:nth-child({i + 1}) a {{ top: {pct(112 * i, s['h'])}; }}" for i in range(5)] + ["}"]
-    return {ART / "home-journey.svg": wide, ART / "home-journey-stack.svg": stack}, "\n".join(css)
-
-
-def with_positions(css_text, block):
-    start, end = "/* journey positions: scripts/drawings.py journey */\n", "/* end of journey positions */"
-    head, rest = css_text.split(start)
-    return head + start + block + "\n" + end + rest.split(end, 1)[1]
+            '  <text class="hand" x="28" y="22">start here</text>\n'
+            f'  <path class="arrow" d="{wobble([(72, 30), (82, 42), (98, 50)], 5, 0.3)}M91 52C93.4 52 96 51.6 98.4 50.6C98 48 97 45.8 96 43.6"/>\n')
+    body += "".join(ring(i, x, y, w["r"], wash, name, w["icon"]) for i, ((name, wash), (x, y)) in enumerate(zip(STAGES, rings), 1))
+    return drawing(w, body)
 
 
 def changes(command, files=None):
-    """{path: new text} for the files tidy or journey would change."""
+    """{path: new text} for the files tidy or stages would change."""
     files = files or sorted((ROOT / "docs" / "diagrams").glob("*.svg")) + sorted(ART.glob("*.svg"))
     out = {}
     if command in ("tidy", "check"):
@@ -292,19 +265,17 @@ def changes(command, files=None):
             text = path.read_text(encoding="utf-8")
             if tidy(text) != text:
                 out[path] = tidy(text)
-    if command in ("journey", "check"):
-        drawings, block = journey()
-        out.update({p: t for p, t in drawings.items() if p.read_text(encoding="utf-8") != t})
-        css = CSS.read_text(encoding="utf-8")
-        if with_positions(css, block) != css:
-            out[CSS] = with_positions(css, block)
+    if command in ("stages", "check"):
+        path = ART / "home-stages.svg"
+        if not path.exists() or path.read_text(encoding="utf-8") != stages():
+            out[path] = stages()
     return out
 
 
 def problems():
     """One line per file that is not as this script makes it (build_site.py reports them)."""
     return [f"{path.relative_to(ROOT)}: not as scripts/drawings.py makes it; run python3 scripts/drawings.py "
-            + ("journey" if path == CSS or path.name.startswith("home-journey") else f"tidy {path.relative_to(ROOT)}")
+            + ("stages" if path.name == "home-stages.svg" else f"tidy {path.relative_to(ROOT)}")
             for path in changes("check")]
 
 
@@ -342,7 +313,7 @@ def main(argv):
         found = problems()
         print("\n".join(found) or "drawings: all tidy")
         return 1 if found else 0
-    if command not in ("tidy", "journey"):
+    if command not in ("tidy", "stages"):
         print(__doc__)
         return 2
     for path, text in changes(command, [Path(a).resolve() for a in argv[1:]]).items():

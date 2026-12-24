@@ -32,13 +32,6 @@ $-- Posters and handouts send people here on a phone; setup and the tools work b
 $-- On a touch phone this replaces the setup line above (site.css).
   <p class="phone-note"><span>On a phone? Setting up and the tools work best on a computer.</span> <a class="button button-secondary button-small" href="$share_url$" data-share="$share_link$" data-icon="link">Send to your computer</a><span class="share-status" role="status"></span></p>
 $endif$
-$-- Four more ways in, one per kind of reader: a row on wide screens, two by two on smaller ones.
-  <ul class="home-more" role="list">
-    <li>New to LaTeX? <a href="docs/get-started.md">Step-by-step setup</a></li>
-    <li>Already use it? <a href="docs/bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class">Just the class</a></li>
-    <li>Staying in Word? <a href="docs/check-your-thesis.md#writing-in-word">Check your PDF</a></li>
-    <li>Advising? <a href="docs/reviewer-checklist.md#if-you-advise-students">For advisors</a></li>
-  </ul>
 </section>
 
 $-- ============ The big picture ============
@@ -61,45 +54,30 @@ $endif$
 $endif$
 
 <div class="wrap">
-$-- ============ Tasks: one card per thing a student comes to do ============
-$-- Each opens the one page or tool that does it; doodles from site/doodles.html.
-$-- Keep each name to one line and each blurb to two at 1280 px, so the cards
-$-- in a row match without stretched space (ui_check.py checks it).
-<section class="tasks" aria-labelledby="tasks-title">
-  <h2 class="section-title" id="tasks-title">What are you working on?</h2>
-  <ul class="task-grid" role="list">
-    <li><a class="task-card" href="docs/get-started.md">$doodle.get_started$<span class="task-name">Start a <span class="nw">thesis</span></span><span class="task-blurb">Get the thesis starter and see your first PDF.</span></a></li>
-    <li><a class="task-card" href="docs/bring-your-draft.md">$doodle.convert_to_latex$<span class="task-name">Bring my <span class="nw">draft</span></span><span class="task-blurb">Move chapters from Word, Google Docs, or Markdown.</span></a></li>
-    <li><a class="task-card" href="docs/check-your-thesis.md#paste">$doodle.explain_my_error$<span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">Paste the message; see what it means and what to try.</span></a></li>
-    <li><a class="task-card" href="docs/citations.md">$doodle.citations$<span class="task-name">Add a <span class="nw">reference</span></span><span class="task-blurb">Cite a source with Zotero, or paste an entry by hand.</span></a></li>
-    <li><a class="task-card" href="docs/share-drafts.md">$doodle.share_drafts$<span class="task-name">Share a <span class="nw">draft</span></span><span class="task-blurb">Send a Word copy or PDF; bring the edits back.</span></a></li>
-    <li><a class="task-card" href="docs/check-your-thesis.md">$doodle.check_your_thesis$<span class="task-name">Check my <span class="nw">thesis</span></span><span class="task-blurb">Drop in your PDF or folder: margins, pages, references.</span></a></li>
-  </ul>
-</section>
-
-$-- ============ The journey: five stops, each a link (NAV in scripts/build_site.py) ============
-$-- The drawing (site/art/home-journey*.svg) is decorative; the
-$-- names over it are the links. Its stops and .journey-stops in site.css line up.
-<section class="journey" aria-labelledby="journey-title">
-  <h2 class="section-title" id="journey-title">Or follow the guide, start to finish</h2>
-  <p class="section-lead">Five short stops. Start at any one.</p>
-  <div class="journey-map">
-    <picture>
-      <source media="(max-width: 600px)" srcset="${root}art/home-journey-stack.svg" width="360" height="560">
-      <img src="${root}art/home-journey.svg" width="1040" height="156" alt="">
-    </picture>
-    <ol class="journey-stops" role="list">
-      <li><a href="docs/get-started.md"><span class="journey-stop-name">Set up</span> <span class="journey-stop-hint">the thesis starter and a first PDF</span></a></li>
-      <li><a href="docs/writing.md"><span class="journey-stop-name">Write</span> <span class="journey-stop-hint">chapters, figures, and feedback</span></a></li>
-      <li><a href="docs/citations.md"><span class="journey-stop-name">Cite</span> <span class="journey-stop-hint">Zotero and a citation style</span></a></li>
-      <li><a href="docs/before-you-submit.md"><span class="journey-stop-name">Check</span> <span class="journey-stop-hint">one list of what to fix</span></a></li>
-      <li><a href="docs/submission.md"><span class="journey-stop-name">Submit</span> <span class="journey-stop-hint">OGE's steps, in order</span></a></li>
-    </ol>
-  </div>
-$-- Around the journey: one line per need; the footer lists every page.
+$-- ============ The map: three stages, each with what a student comes to do ============
+$-- From TASKS in scripts/build_site.py. The drawing over the cards (scripts/drawings.py
+$-- stages) is decorative and shows on wide screens only.
+<section class="stages" aria-labelledby="stages-title">
+  <h2 class="section-title" id="stages-title">What are you working on?</h2>
+  <p class="section-lead">Three stages, start to finish. Start anywhere.</p>
+  <img class="stage-road" src="${root}art/home-stages.svg" width="1040" height="140" alt="">
+  <ol class="stage-map" role="list">
+$for(map)$
+    <li class="card stage-card">
+      <h3><span class="stage-num">$it.number$</span> <a href="$it.href$">$it.label$</a></h3>
+      <p>$it.hint$</p>
+      <ul role="list">
+$for(it.tasks)$
+        <li><a href="$it.href$"><span class="stage-task">$it.label$</span> <span class="stage-hint">$it.hint$</span></a></li>
+$endfor$
+      </ul>
+    </li>
+$endfor$
+  </ol>
+$-- Around the stages: one line per need; the footer lists every page.
   <ul class="home-more" role="list">
-    <li>Stuck? <a href="docs/help.md">Get help</a></li>
-    <li>Curious first? <a href="docs/how-it-works.md">How it works</a></li>
+    <li>An error? <a href="docs/check-your-thesis.md#paste">Paste it, see the fix</a></li>
+    <li>Curious? <a href="docs/how-it-works.md">How it works</a></li>
     <li>Know Word? <a href="docs/from-word.md">Word habits, in LaTeX</a></li>
     <li>Files safe? <a href="docs/update-your-thesis.md">Back up or update</a></li>
   </ul>

@@ -27,14 +27,13 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
 - **Pages:** guide groups and order are `NAV` in `scripts/build_site.py`: the
-  five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help,
-  and Learn more. A tool sits in the stop where it helps; a page with a script in
+  three stages (Set up, Write, Check and submit), then Toolbox, Help, and
+  Learn more. A tool sits in the stage where it helps; a page with a script in
   `PAGE_SCRIPTS` is a tool, listed apart in the sidebar, in the footer, and as a
-  card on the Toolbox page (add that card by hand). The header (`HEADER`), sidebar, journey strip (narrow screens),
+  card on the Toolbox page (add that card by hand). The header (`HEADER`), sidebar, stage strip (narrow screens),
   previous/next links and footer follow it; the guide list in `README.md`
-  follows it by hand. The home page (`site/index.html`) links pages from its
-  task cards, journey map, and the lines around them by hand; its icons
-  come from `site/doodles.html`, its "What's new" line from `CHANGELOG.md`.
+  follows it by hand. The home page (`site/index.html`) shows
+  the same stages with the tasks in `TASKS`, beside `NAV`; its "What's new" line from `CHANGELOG.md`.
 - **Help** arrives through the issue forms in `.github/ISSUE_TEMPLATE/` and
   one no-sign-in form, whose URL lives only in the "Ask for help" section of
   `docs/help.md`. The repository is on the owner's personal GitHub
@@ -90,9 +89,8 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   `site/art/`, run `python3 scripts/drawings.py tidy FILE`: it writes path data
   with relative coordinates where shorter and drops style rules, colors and
   arrow markers the drawing does not use (the same shapes; edges may shift by
-  a fraction of a pixel). `python3 scripts/drawings.py journey` redraws the home
-  page's journey map and writes its label positions into the marked block of
-  `site/site.css`. The build fails on a drawing the script would change.
+  a fraction of a pixel). `python3 scripts/drawings.py stages` redraws the road
+  over the home page's stage cards. The build fails on a drawing the script would change.
 
 ## Pull requests from forks
 
