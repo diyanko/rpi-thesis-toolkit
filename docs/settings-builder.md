@@ -27,11 +27,11 @@ description: Fill in your title page details and download the starter with them 
 </div>
 <div class="tool-status" role="status" aria-live="polite" data-settings-status></div>
 <ul class="settings-errors" data-settings-errors></ul>
-<p class="tool-label" id="settings-output-label">Block for metadata.tex</p>
+<p class="tool-actions"><button class="button" type="button" data-settings-starter data-icon="download" disabled>Download my starter (ZIP)</button></p>
+<p class="tool-hint">For a new thesis: the whole starter, with these details already in it.</p>
+<p class="tool-label" id="settings-output-label">Already writing? The block for your metadata.tex</p>
 <pre class="tool-output settings-output" data-settings-output data-empty="The block appears here when the form is complete." aria-labelledby="settings-output-label" aria-describedby="settings-paste"></pre>
 <p class="tool-hint" id="settings-paste">Replace your existing settings and committee lines with this whole block.</p>
-<p class="tool-actions"><button class="button" type="button" data-settings-starter data-icon="download" disabled>Download my starter (ZIP)</button></p>
-<p class="tool-hint">New thesis? This is the whole starter with your details already in it. Already writing? Update the thesis you have:</p>
 <p class="tool-actions"><button class="button button-secondary" type="button" data-settings-copy data-icon="copy" disabled>Copy settings</button> <button class="button button-secondary" type="button" data-settings-save data-icon="check" hidden disabled>Save in your thesis folder</button> <button class="button button-secondary" type="button" data-settings-download data-icon="download" disabled>Download metadata.tex</button></p>
 <p class="tool-hint" data-settings-folder hidden><span data-settings-folder-name></span> <button class="button button-secondary button-small" type="button" data-settings-folder-other>Use another folder</button> <button class="button button-secondary button-small" type="button" data-settings-folder-forget>Forget this folder</button></p>
 </div>

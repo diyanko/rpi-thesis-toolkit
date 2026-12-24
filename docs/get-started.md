@@ -112,7 +112,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-starter-v0.13.1.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-starter-v0.14.0.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, a setup
 file for your computer, a cheat sheet, and `AGENTS.md`, rules for an AI
@@ -314,9 +314,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.1%2Frpi-thesis-overleaf-v0.13.1.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.14.0%2Frpi-thesis-overleaf-v0.14.0.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-overleaf-v0.13.1.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-overleaf-v0.14.0.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a

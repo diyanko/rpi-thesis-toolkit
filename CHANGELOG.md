@@ -7,20 +7,26 @@ those pages. Before updating, read
 [update your thesis](docs/update-your-thesis.md); your version is on the
 `\ProvidesClass` line of `rpi-thesis.cls`.
 
-## 0.13 (beta)
+## 0.14 (beta)
 
-Setup takes one double-click and minutes, not an hour, on Mac, Windows, and
-Linux, with no administrator password, and it adds missing LaTeX packages
-for you.
+A smaller, simpler starter: one file sets up your computer, repairs it, and
+updates the class, and nothing needs the Terminal.
 
-### 0.13.1, 24 Dec 2026
+### 0.14.0, 24 Dec 2026
 
 **Changes your PDF?** No.
 
+- **One file to set up, repair, and update:** the setup file now also offers
+  the newest `rpi-thesis.cls`. It asks first and keeps your old one.
+- **Your title page, already filled in:** the Settings builder can download
+  the whole starter with your details in it.
+- **A small starter:** the ZIP has about 30 files, not over 300. The guide is
+  on the website, and still works without internet after your first visit.
 - **VS Code opens ready to use:** the setup file skips VS Code's Copilot
   sign-in screen, adds a spell checker, has a new VS Code ask whether you
   trust the folder (LaTeX stays off until you do), and says which icon shows
-  the PDF beside your text.
+  the PDF beside your text. The PDF now updates three seconds after you stop
+  typing, not one.
 - **An older LaTeX no longer gets in the way:** when the LaTeX already on a
   computer doesn't run or lacks a package, the setup file adds its own beside
   it instead of stopping.
@@ -30,6 +36,15 @@ for you.
 - **More packages from the start:** 12 that failed to load after setup, such
   as `tcolorbox`, `algorithm2e`, and `changes`, now work, and about 20 more
   common ones are included.
+- **Removed:** the GitHub Codespaces setup, and the XeLaTeX recipe in VS Code
+  and `scripts/build.py`. For characters pdfLaTeX can't print, use LuaLaTeX.
+  A thesis you already have keeps working as it is.
+
+## 0.13 (beta)
+
+Setup takes one double-click and minutes, not an hour, on Mac, Windows, and
+Linux, with no administrator password, and it adds missing LaTeX packages
+for you.
 
 ### 0.13.0, 23 Dec 2026
 
