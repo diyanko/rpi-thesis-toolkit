@@ -670,7 +670,7 @@ def presubmission_hints(root, output, sources=None, warnings=()):
             "Some characters are missing from your PDF" + detail + ". Search for "
             "'Missing character:' in build/main.log and check those places in the PDF. "
             "A different compile engine or a font with those characters may be needed; see "
-            + guide(root, "troubleshooting") + "."
+            + guide(root, "help") + "."
         )
     for bib in student_files(root, "*.bib"):
         text = bib.read_text(encoding="utf-8", errors="replace")
@@ -781,7 +781,7 @@ def biber_errors(output, since, latexmk_text=""):
 # Known problems: the one table of LaTeX messages, symptoms, and their fixes.
 # Edit it here and nowhere else. build.py prints the matching ones after a
 # build; scripts/build_site.py makes from it the "Common messages" tables in
-# docs/troubleshooting.md (one per section below) and the table and JSON of
+# docs/help.md (one per section below) and the table and JSON of
 # the "Explain my error" page (docs/explain-my-error.md, site/explain/). Each
 # entry:
 #   id        a short name, used by scripts/tests/test_explain.py
@@ -1110,7 +1110,7 @@ KNOWN_PROBLEMS = [
                  " such as \\autocit for \\autocite.",
         "fix": "Look at the end of the l. line: the last command there is the one LaTeX does"
                " not know. Correct its spelling, or load the package it comes from.",
-        "guide": ("troubleshooting", "read-an-error-message", "Read an error message"),
+        "guide": ("help", "read-an-error-message", "Read an error message"),
     },
     {
         "id": "missing-dollar", "section": "layout-and-the-pdf",
@@ -1137,7 +1137,7 @@ KNOWN_PROBLEMS = [
                  " \\begin{...} and its \\end{...} do not match.",
         "fix": "Check that each \\begin{name} has an \\end{name} with the same spelling,"
                " in the right order.",
-        "guide": ("troubleshooting", "read-an-error-message", "Read an error message"),
+        "guide": ("help", "read-an-error-message", "Read an error message"),
     },
     {
         "id": "extra-alignment-tab", "section": "layout-and-the-pdf",
@@ -1439,7 +1439,7 @@ KNOWN_PROBLEMS = [
         "editor": "In VS Code, run LaTeX Workshop: Clean up auxiliary files; with the build"
                   " helper, python3 scripts/build.py --fresh.",
         "overleaf": "Open the Recompile menu and choose Recompile from scratch.",
-        "guide": ("troubleshooting", "clean-recompile", "Clean recompile"),
+        "guide": ("help", "clean-recompile", "Clean recompile"),
     },
     {
         "id": "biber-mac", "section": "rare",
@@ -1474,7 +1474,7 @@ KNOWN_PROBLEMS = [
         "editor": "In VS Code, run LaTeX Workshop: Clean up auxiliary files; with the build"
                   " helper, python3 scripts/build.py --fresh.",
         "overleaf": "Open the Recompile menu and choose Recompile from scratch.",
-        "guide": ("troubleshooting", "clean-recompile", "Clean recompile"),
+        "guide": ("help", "clean-recompile", "Clean recompile"),
     },
     {
         "id": "unicode-char", "section": "layout-and-the-pdf", "pattern": r"Unicode character [^\n]*\s+not set up for use with LaTeX",
@@ -1495,7 +1495,7 @@ KNOWN_PROBLEMS = [
         "fix": "Install or update the full LaTeX distribution. If you named a font yourself,"
                " check its exact name, or remove that line to use the class's font.",
         "overleaf": "Choose the newest TeX Live version in Overleaf's Settings, then recompile.",
-        "guide": ("troubleshooting", "tools-and-installs", COMMON + "Tools and installs"),
+        "guide": ("help", "tools-and-installs", COMMON + "Tools and installs"),
     },
     # Warnings the page lists under the first error (site/explain/core.js, NOTES).
     {
@@ -1503,7 +1503,7 @@ KNOWN_PROBLEMS = [
         "message": "Label(s) may have changed. Rerun to get cross-references right",
         "means": "Numbers, references, or bookmarks changed in this run; the next compile settles them.",
         "fix": "Compile again.",
-        "guide": ("troubleshooting", "citations-and-references", COMMON + "Citations and references"),
+        "guide": ("help", "citations-and-references", COMMON + "Citations and references"),
     },
     {
         "id": "underfull", "section": "layout-and-the-pdf", "pattern": r"Underfull \\[hv]box", "when": "page",
@@ -1511,7 +1511,7 @@ KNOWN_PROBLEMS = [
         "means": "LaTeX stretched the spaces in a line or page, often after \\\\ or \\linebreak.",
         "fix": "Usually harmless. Look at those lines in the PDF; remove a manual line break if"
                " the spacing looks wrong.",
-        "guide": ("troubleshooting", "layout-and-the-pdf", COMMON + "Layout and the PDF"),
+        "guide": ("help", "layout-and-the-pdf", COMMON + "Layout and the PDF"),
     },
 ]
 
@@ -1522,7 +1522,7 @@ def problem_guide(entry):
         return entry["guide"]
     section = entry["section"]
     anchor = "common-messages" if section == "rare" else section
-    return ("troubleshooting", anchor, COMMON + SECTIONS[section])
+    return ("help", anchor, COMMON + SECTIONS[section])
 
 
 def page_problems():
@@ -1607,7 +1607,7 @@ def build(root=ROOT, engine="pdflatex", fresh=False, output=None):
     if result.returncode:
         print("Build failed. The full output is in " + str(log), file=sys.stderr)
         print(
-            "See " + guide(root, "troubleshooting")
+            "See " + guide(root, "help")
             + ". Your source files have not been changed.",
             file=sys.stderr,
         )

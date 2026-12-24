@@ -68,12 +68,12 @@ The first line of the file is what changed:
 - **A first week of getting used to it:** you see the page when you compile,
   not as you type.
 - **Errors look scary,** but the useful part names a file and a line
-  ([read an error message](troubleshooting.md#read-an-error-message)).
+  ([read an error message](help.md#read-an-error-message)).
 - **Advisors who prefer Word:** send a PDF, or a Word copy, and apply their
   edits by hand ([share drafts](share-drafts.md#your-advisor-wants-word)).
 - **Tables take more effort:** paste cells into [Convert to LaTeX](convert-to-latex.md).
 - **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
-  review formatting, not code ([ask for help](troubleshooting.md#ask-for-help)).
+  review formatting, not code ([ask for help](help.md#ask-for-help)).
 
 ## When Word might still make sense
 
@@ -157,7 +157,7 @@ holds the full error messages.
 A key in **bold**, **??** instead of a number, or an empty contents page
 means "not filled in yet": each pass reads the notes from the one before.
 Compile again; if it stays, see
-[fixing problems](troubleshooting.md#citations-and-references).
+[Help](help.md#citations-and-references).
 
 ## Where the PDF ends up
 

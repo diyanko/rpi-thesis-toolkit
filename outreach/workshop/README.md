@@ -202,7 +202,7 @@ quotes are a starting point, not a script.
 
 - **Do** on slide 24: walk through the real error: the file, the line, the
   message, and where LaTeX stopped (the end of the `l.13` line).
-  ([Read an error message](../../docs/troubleshooting.md#read-an-error-message))
+  ([Read an error message](../../docs/help.md#read-an-error-message))
 - **Do** on slide 25: on Overleaf, click **Logs and output files**, copy the
   first error, paste it into Explain my error, and click **Explain the
   error**.
@@ -250,7 +250,7 @@ quotes are a starting point, not a script.
 - **Say:** "Tell me where you got stuck: a confusing step, a missing topic,
   or a tip for the next person."
 - **Say** on slide 33: "Next: Get started, to set up your computer; Writing
-  basics; and Fixing problems, for common messages." Repeat that the toolkit
+  basics; and Help, when something stops." Repeat that the toolkit
   is unofficial and that OGE's current requirements come first.
 
 ## Hands-on exercises
@@ -271,7 +271,7 @@ number in the section exercise depends on the sections already in chapter 1.
 
 ## Common snags and fixes
 
-Most messages are also in [common messages](../../docs/troubleshooting.md#common-messages)
+Most messages are also in [common messages](../../docs/help.md#common-messages)
 and in Explain my error, which give the same advice.
 
 | Snag | What to do |
@@ -282,18 +282,18 @@ and in Explain my error, which give the same advice.
 | A box where the seal should be | Expected: the seal is not included. Download it from RPI ITS's Thesis Preparation page and save it as `assets/rpi-seal.jpg` ([add the seal](../../docs/get-started.md#add-the-rpi-seal-one-minute)). |
 | **Copy settings** stays greyed out | The form is not complete yet; read the list under the form. At least one committee member must be Chair or Co-Chair. |
 | `Committee chair is missing` | Put `[Chair]` (or `[Co-Chair]`) on one `\committeemember` line, spelled exactly so. |
-| `Undefined control sequence` | A typo after a backslash. Look at the end of the `l.` line ([read an error message](../../docs/troubleshooting.md#read-an-error-message)). |
+| `Undefined control sequence` | A typo after a backslash. Look at the end of the `l.` line ([read an error message](../../docs/help.md#read-an-error-message)). |
 | ``File `figures/my-plot' not found`` | Upload the picture into the `figures` folder, then compare its name with the one in `\includegraphics`. |
 | `Misplaced alignment tab character &` | An `&` outside a table, often in a title. Write it as `\&`. |
 | `Missing $ inserted` | An underscore in ordinary text. Write `\_`. |
 | **??** or a citation key in bold | Recompile. If it stays, check that the key or label matches exactly ([bold keys and question marks](../../docs/how-it-works.md#bold-citation-keys-and-question-marks)). |
 | The figure or table moved to the next page | Normal: LaTeX places it where it fits. Refer to it with `Figure~\ref{...}`, not "below". |
 | A new Zotero source does not appear | Export again, upload the new `references.bib` to Overleaf, and check that the key matches ([Zotero](../../docs/citations.md#step-2-collect-and-cite-sources-with-zotero)). |
-| The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/troubleshooting.md#clean-recompile)). |
+| The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/help.md#clean-recompile)). |
 | Overleaf says the compile timed out | Large images are the usual cause: shrink photos, or try **Fast [draft]** from the **Recompile** menu for now. |
 
 Something else? Paste the first error into Explain my error, or use
-[Ask for help](../../docs/troubleshooting.md#ask-for-help) after the
+[Ask for help](../../docs/help.md#ask-for-help) after the
 session. Never ask attendees to share unpublished research or personal
 details to get help.
 

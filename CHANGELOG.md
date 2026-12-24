@@ -20,6 +20,15 @@ updates the class, and nothing needs the Terminal.
   the newest `rpi-thesis.cls`. It asks first and keeps your old one.
 - **Your title page, already filled in:** the Settings builder can download
   the whole starter with your details in it.
+- **Your Word draft, in one go:** choose the whole `.docx` on
+  [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
+  chapter, with its equations, footnotes, tables, and pictures.
+- **One check before you submit:** Check your PDF is now
+  [Check your thesis](docs/check-pdf.md). Drop your whole thesis folder, and
+  one report covers the PDF, the references, the `.tex` files, and the error
+  that stopped the last compile, with the line to paste.
+- **One Help page:** [Help](docs/help.md) now holds the answers by task, the
+  error messages, and how to ask a person. Old links still work.
 - **A small starter:** the ZIP has about 30 files, not over 300. The guide is
   on the website, and still works without internet after your first visit.
 - **VS Code opens ready to use:** the setup file skips VS Code's Copilot
@@ -39,6 +48,8 @@ updates the class, and nothing needs the Terminal.
 - **Removed:** the GitHub Codespaces setup, and the XeLaTeX recipe in VS Code
   and `scripts/build.py`. For characters pdfLaTeX can't print, use LuaLaTeX.
   A thesis you already have keeps working as it is.
+- **Fixed:** `scripts/build.py` no longer overlooks text after a `\%` when it
+  looks for common mistakes.
 
 ## 0.13 (beta)
 

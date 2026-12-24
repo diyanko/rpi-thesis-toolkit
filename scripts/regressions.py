@@ -1455,8 +1455,8 @@ def case_build_missing_figure(proj, work):
     code, out = run([sys.executable, "scripts/build.py"], proj, work)
     check(code != 0, "build.py exited 0 with a missing figure")
     check("Likely cause: A figure file named in \\includegraphics is missing" in out
-          and "troubleshooting" in out,
-          "no figure hint naming the troubleshooting page: " + tail(out))
+          and ("help.md" in out or "help.html" in out),
+          "no figure hint naming the Help page: " + tail(out))
 
 
 def case_build_undefined(proj, work):

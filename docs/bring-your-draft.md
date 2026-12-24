@@ -214,4 +214,4 @@ chapter and section titles your editor's heading styles, so the converter
 finds them. Drafting directly in LaTeX is equally fine.
 
 Something broke? It is almost always the last thing you pasted
-([fixing problems](troubleshooting.md)).
+([when a compile stops](help.md#when-a-compile-stops)).

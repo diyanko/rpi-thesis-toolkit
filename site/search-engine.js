@@ -101,7 +101,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(hyperlinks?|hyperref|link colou?rs?)$/, ["Where customizations belong"]],
     [/^signatures?( page| pages| form| forms)?$/, ["The path to graduation", "Official resources"]],
     [/^(mendeley|endnote|jabref|reference manager)( export)?$/, ["If you can't use Zotero: paste an entry by hand", "Step 2: Collect and cite sources with Zotero"]],
-    [/^(bibliography|references|reference list|bib|refs) (missing|empty)$/, ["The reference list is empty", "Citation `...' undefined, or Reference `...' undefined, or ?? or a bold citation key in the PDF"], "troubleshooting"],
+    [/^(bibliography|references|reference list|bib|refs) (missing|empty)$/, ["The reference list is empty", "Citation `...' undefined, or Reference `...' undefined, or ?? or a bold citation key in the PDF"], "help"],
     [/^(abstract|acknowledg[em]+ents?|front matter)$/, ["What each file does", "Leave out optional parts"]],
     [/^appendi(x|ces)$/, ["What each file does", "Leave out optional parts"]],
     [/^(main tex|file structure|files)$/, ["What each file does"]],
@@ -109,7 +109,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(cls|rpi thesis cls|class file)$/, ["What each file does", "Your words and your formatting are separate"]],
     [/^(refs|bibliography|references)$/, ["Citations and references", "Step 2: Collect and cite sources with Zotero"], "citations"],
     [/^biber$/, ['What "compiling" does', "Bold citation keys and question marks"]],
-    [/^biber error$/, ["Citations and references", "Clean recompile"], "troubleshooting"],
+    [/^biber error$/, ["Citations and references", "Clean recompile"], "help"],
     [/^(tex live|mac|windows|linux)( install| setup)?$/, ["Step 3a: On your computer"]],
     [/^overleaf( install| setup)?$/, ["Step 3b: On Overleaf"]],
     [/^vs code( install| setup)?$/, ["Step 3a: On your computer", "Clean recompile"]],
@@ -119,8 +119,8 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]],
-    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Quick answers"]],
-    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Quick answers"]],
+    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Help"]],
+    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Help"]],
     [/^(compile|compiling|compiled|compilation) (mean|means|meaning)$|^compilation$/, ['What "compiling" does']],
     [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Leave out optional parts", "What each file does"]],
     // What OGE looks at, and why a PDF came back.
@@ -403,9 +403,9 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
         .map(function (entry) { return {entry: entry.source, score: 0}; });
       results.unknownError = true;
     } else if (!results.length) {
-      // Nothing matched: offer the task index and the troubleshooting page.
-      results = ["Quick answers", "Fixing problems"].map(function (page) {
-        return entries.find(function (entry) { return entry.source.title === page && entry.source.page === page; });
+      // Nothing matched: offer the task index, and a person.
+      results = ["Find your task", "Ask for help"].map(function (title) {
+        return entries.find(function (entry) { return entry.source.title === title; });
       }).filter(Boolean).map(function (entry) { return {entry: entry.source, score: 0}; });
       results.none = true;
     }

@@ -336,7 +336,7 @@ class SharedTable(unittest.TestCase):
         advice = build.known_problem(FIXTURES["typo"][0], "failed")
         self.assertEqual(len(advice), 1)
         self.assertTrue(advice[0].startswith("LaTeX does not know a command"))
-        self.assertIn("docs/troubleshooting.md (Read an error message)", advice[0])
+        self.assertIn("docs/help.md (Read an error message)", advice[0])
 
 
 @unittest.skipUnless(find_chrome(), "no Chrome or Chromium")

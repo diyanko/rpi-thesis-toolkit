@@ -901,7 +901,7 @@
   function checkFiles(set) {
     if (!set.log && !set.texs.length) return Promise.resolve([]);
     var bytes = set.texs.concat(set.log || []).reduce(function (sum, c) { return sum + c.file.size; }, 0);
-    var trouble = pageLink("troubleshooting");
+    var trouble = pageLink("help");
     if (bytes > REF_LIMIT) return Promise.resolve([{ id: "files", state: "unknown", title: "Your .tex files and log", pages: [], shows: [], rules: [],
       summary: "They total more than 5 MB, so they were not checked. Choose the folder that holds only your thesis." }]);
     return import(base + "source.js").then(function (checks) {
@@ -1097,7 +1097,7 @@
              checklist, "Before you submit");
       } else {
         fail("This file could not be read as a PDF", name + " may be damaged or only partly saved. Compile again, then choose the new PDF. If it happens again, see",
-             pageLink("troubleshooting") ? pageLink("troubleshooting") + "#clean-recompile" : "", "Clean recompile");
+             pageLink("help") ? pageLink("help") + "#clean-recompile" : "", "Clean recompile");
       }
     }).then(function () {
       if (mine !== run) return;

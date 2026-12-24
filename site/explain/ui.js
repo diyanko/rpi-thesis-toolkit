@@ -213,9 +213,9 @@
     }
     if (notes.length) result.appendChild(more(notes, !error));
     if (!problem) {
-      result.appendChild(para(["See ", link("troubleshooting", "read-an-error-message", "Read an error message"),
-                               ", the ", link("troubleshooting", "common-messages", "common messages"),
-                               ", or ", link("troubleshooting", "ask-for-help", "ask for help"), "."]));
+      result.appendChild(para(["See ", link("help", "read-an-error-message", "Read an error message"),
+                               ", the ", link("help", "common-messages", "common messages"),
+                               ", or ", link("help", "ask-for-help", "ask for help"), "."]));
     }
     head.focus();
   }

@@ -8,7 +8,7 @@ description: Check a thesis or dissertation before you submit it. The PDF, made 
 
 - **You'll:** drop your thesis folder, or just the PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
 - **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents and lists, citation brackets, and fonts, plus signs of unfinished work such as sample text.
-- **With the whole folder,** the report also covers your references, your `.tex` files, and the error that stopped the last compile, with the line to paste where there is one.
+- **Whole folder:** the report also covers your references, your `.tex` files, and the error that stopped the last compile, with the line to paste where there is one.
 - **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist. Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
 
 </div>
@@ -156,5 +156,5 @@ thesis.
   expect more "Look at this" results to check by eye.
   <!-- TODO(verify): tried on 8 Dec 2026 with LibreOffice Writer PDFs (double, 1.5 and 1.15 spacing, A4, chapters without page breaks); paper size, numbering, number position, spacing and contents were read correctly. PDFs saved from Microsoft Word and Google Docs themselves are still untested. -->
 
-If a result looks wrong for your PDF, [ask for help](troubleshooting.md#ask-for-help)
+If a result looks wrong for your PDF, [ask for help](help.md#ask-for-help)
 and say which point and page; never send your thesis file unless you choose to.

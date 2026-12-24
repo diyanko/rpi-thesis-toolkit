@@ -80,7 +80,7 @@ GitHub, open the file, choose **History**, and download the older version.
 Put your old `rpi-thesis.cls` back (the setup file kept it with its version in
 the name; rename it) and compile again: you are where you
 started. Then paste the first error into [Explain my error](explain-my-error.md),
-or [ask for help](troubleshooting.md#ask-for-help) and name both versions.
+or [ask for help](help.md#ask-for-help) and name both versions.
 
 To hear about new versions, use **Watch → Custom → Releases** on the
 toolkit's GitHub page (needs a free account).

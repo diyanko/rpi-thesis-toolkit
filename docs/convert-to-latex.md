@@ -107,7 +107,7 @@ pasted text:
    `\include{chapters/04-methods}` to `main.tex` after the other `\include`
    lines ([add a chapter](writing.md#chapters)).
 3. **Compile.** If an error appears, it is almost always in the part you just
-   pasted ([fixing problems](troubleshooting.md)). Then compare every
+   pasted ([when a compile stops](help.md#when-a-compile-stops)). Then compare every
    heading, table, and number with your original.
 
 ## Without the converter

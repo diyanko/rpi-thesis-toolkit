@@ -16,7 +16,7 @@ description: Paste a LaTeX error or the whole log from Overleaf or your editor, 
 
 <div class="tool explain" data-explain hidden><form><label for="explain-text">Paste the error or the whole log</label><textarea class="explain-input tool-drop" id="explain-text" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="For example:&#10;./chapters/01-introduction.tex:12: Undefined control sequence."></textarea><label class="tool-drop tool-file explain-pick" for="explain-file" data-drop><span class="tool-file-button" data-icon="file">Choose the .log file</span> <span class="tool-file-or">or drop main.log here</span></label><input class="visually-hidden" id="explain-file" type="file" accept=".log,.txt"><p class="tool-file-names" data-file-names></p><p class="tool-actions"><button type="submit" class="button" data-icon="bulb">Explain the error</button> <button type="button" id="example" class="button button-secondary explain-example" data-icon="eye">Show an example</button> <button type="button" class="button button-secondary explain-clear" data-icon="clear">Clear</button></p></form><div class="explain-status tool-status" role="status" aria-live="polite"></div><div class="explain-result tool-results tool-card"></div></div>
 
-<p class="explain-nojs tool-nojs" data-explain-nojs>The explainer needs JavaScript, which is off or not available in this browser. Look for your message under <a href="troubleshooting.md#common-messages">Common messages</a>, or read the error yourself with <a href="troubleshooting.md#read-an-error-message">Read an error message</a>.</p>
+<p class="explain-nojs tool-nojs" data-explain-nojs>The explainer needs JavaScript, which is off or not available in this browser. Look for your message under <a href="help.md#common-messages">Common messages</a>, or read the error yourself with <a href="help.md#read-an-error-message">Read an error message</a>.</p>
 
 ## Where to copy the error from
 
@@ -39,7 +39,7 @@ a word or a setting written in the wrong capitals, it also shows the exact
 line to paste, with a **Copy** button. Check that the line still says what
 you meant before you paste it.
 If the page does not know the message, it shows the steps from
-[Read an error message](troubleshooting.md#read-an-error-message).
+[Read an error message](help.md#read-an-error-message).
 
 Under the first error, a closed list (**Also in the log**) counts the rest:
 other errors, citations and references not found (with their names), lines
@@ -52,9 +52,9 @@ look for typos.
 ## Messages this page knows
 
 Every message it knows is listed, with its fix, under
-[common messages](troubleshooting.md#common-messages). The optional
+[common messages](help.md#common-messages). The optional
 [build helper](going-further.md#build-commands) uses the same table, so all
 three give the same advice.
 
-Still stuck? [Ask for help](troubleshooting.md#ask-for-help) with the first
+Still stuck? [Ask for help](help.md#ask-for-help) with the first
 error, its file, and its line number.

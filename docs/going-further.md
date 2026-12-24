@@ -214,10 +214,10 @@ and compare.
 Optional: an AI chat can make LaTeX and terminal steps much easier. Use a
 tool you already have; nothing here needs a subscription. It is for
 technical parts, never for writing your thesis. Web search, official
-documentation, and [community help](troubleshooting.md#ask-for-help) work
+documentation, and [community help](help.md#ask-for-help) work
 too.
 
-- **Explain an error** ([a prompt](troubleshooting.md#ask-an-ai-chat-to-explain-it)).
+- **Explain an error** ([a prompt](help.md#ask-an-ai-chat-to-explain-it)).
 - **Turn a screenshot or sketch into a table, equation, or figure**
   ([prompts](writing.md#ask-an-ai-assistant)).
 - **Convert a file** ([below](#ask-for-a-file-conversion)).
@@ -242,7 +242,7 @@ them.
 I am using the RPI Thesis Toolkit, an unofficial LaTeX starter for RPI theses. Convert this [Word section / Markdown text / table / equation] into LaTeX for a chapter file of that starter: [paste it or attach the file]. Preserve every word, value, and symbol, and flag anything unclear instead of guessing. Number every displayed equation with the equation environment (a multi-line one with split inside it, never multline or align with \notag) and write web addresses with \url. Use plain LaTeX commands, add no formatting packages, leave rpi-thesis.cls untouched, and do not invent OGE rules.
 ```
 
-For **an error**, see [fixing problems](troubleshooting.md#ask-an-ai-chat-to-explain-it);
+For **an error**, see [Help](help.md#ask-an-ai-chat-to-explain-it);
 for a section or table, try [Convert to LaTeX](convert-to-latex.md) first.
 
 ### Ask for a file conversion

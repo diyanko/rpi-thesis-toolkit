@@ -109,4 +109,4 @@ the website for everything else. Recheck them when any of these change:
   the system card (with its tools, needs, and what it does not do).
 - **The website address** (`site/site.json`) and the QR code `qr-site.svg`.
 - **The feedback form address**, which also lives in the "Ask for help"
-  section of `docs/troubleshooting.md`, and the QR code `qr-feedback.svg`.
+  section of `docs/help.md`, and the QR code `qr-feedback.svg`.

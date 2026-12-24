@@ -254,7 +254,7 @@ Anything else: [Explain my error](explain-my-error.md).
   installation failed" usually means a damaged download; download MacTeX
   again ([install notes](https://tug.org/mactex/mactex-download.html)).
 - **Still stuck?** Give an AI chat your system and the installer's last
-  message, or [ask for help](troubleshooting.md#ask-for-help).
+  message, or [ask for help](help.md#ask-for-help).
 
 </details>
 
@@ -364,7 +364,7 @@ Automated runs on fresh Windows Server 2025, macOS, and Ubuntu machines:
 running the setup file and compiling the starter. No separate
 Windows 11 test is recorded. Overleaf's free plan: opening and compiling it.
 A Mac: VS Code with LaTeX Workshop, and TeXShop. Tried another setup? Share
-how it went through the [help and feedback form](troubleshooting.md#ask-for-help).
+how it went through the [help and feedback form](help.md#ask-for-help).
 
 </details>
 

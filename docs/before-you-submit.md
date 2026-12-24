@@ -17,7 +17,7 @@ PDF, so steps 2 and 3 help you too.
 
 ## Step 1: Compile cleanly
 
-- [ ] Run a [clean recompile](troubleshooting.md#clean-recompile), with any
+- [ ] Run a [clean recompile](help.md#clean-recompile), with any
   `\includeonly` line commented out again. On Overleaf, the compile mode is
   back to **Normal**, not **Fast draft**.
 - [ ] Fix every error, first one first. Paste the log into

@@ -36,8 +36,8 @@ file for your computer, and the cheat sheet (no account needed). Prefer Overleaf
 - **Nearly done?** [Before you submit](docs/before-you-submit.md) walks
   through the checks, and [the tools](docs/tools.md) check your PDF and
   references in your browser (nothing is uploaded).
-- **Stuck?** [Quick answers](docs/help.md) and
-  [Fixing problems](docs/troubleshooting.md).
+- **Stuck?** [Help](docs/help.md): find your task, fix a compile that stops,
+  or ask a person.
 - **Advisor or OGE reviewer?** The [reviewer checklist](docs/reviewer-checklist.md).
 
 Writing an undergraduate thesis, a course paper, or slides? The writing and
@@ -47,7 +47,7 @@ graduate rules.
 ## Feedback and help
 
 Questions, bugs, tips, and ideas are all welcome, whichever way suits you:
-the [help and feedback form](docs/troubleshooting.md#ask-for-help) (no
+the [help and feedback form](docs/help.md#ask-for-help) (no
 account needed), a GitHub issue, or a pull request, including one built with
 an AI assistant. [CONTRIBUTING.md](CONTRIBUTING.md#ways-to-help)
 walks through each.
@@ -99,7 +99,7 @@ GitHub hosts the site and release downloads under its
 GitHub provides aggregate release download counts; these count requests,
 including automated checks and repeat downloads, rather than individual people.
 Following a link to another service uses that service's privacy practices.
-For a privacy question, use [the help and feedback form](docs/troubleshooting.md#ask-for-help).
+For a privacy question, use [the help and feedback form](docs/help.md#ask-for-help).
 
 ## Credit and license
 

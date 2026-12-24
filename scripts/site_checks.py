@@ -337,7 +337,7 @@ def validate(destination, search=()):
         for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', html):
             if link.startswith("https://docs.google.com/forms/") and "usp=pp_url" not in link:
                 errors.append(f"{page.relative_to(root).as_posix()}: the feedback link does not choose the form's first "
-                              "answer; give the full .../viewform address in docs/troubleshooting.md")
+                              "answer; give the full .../viewform address in docs/help.md")
     # Generated search links need the same anchor checks as page links.
     for entry in search:
         address = urlsplit(entry["href"])

@@ -73,7 +73,7 @@ NAV = [
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
                  ("convert-to-latex", "Convert to LaTeX"), ("explain-my-error", "Explain my error"),
                  ("check-references", "Check your references"), ("check-pdf", "Check your thesis")]),
-    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary"),
+    ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
                     ("from-word", "If you know Word")]),
@@ -94,7 +94,7 @@ HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
 # Each becomes a small page that forwards without JavaScript (online site only).
-MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help"}
+MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help", "troubleshooting": "help"}
 # Guide pages with at least this many ## sections get an "On this page" list.
 TOC_MIN = 5
 # Project pages: source -> (name in project/, footer label or None), in footer
@@ -113,7 +113,7 @@ PROJECT = {
     "docs/project/components.md": ("components", None),   # design review: every component on one page
 }
 # Footer "Ask for help or suggest a change" link: the one place the help/feedback form URL lives.
-FEEDBACK = ("docs/troubleshooting.md", "Ask for help")
+FEEDBACK = ("docs/help.md", "Ask for help")
 # The form's first question, "What brings you here?", answered for the visitor:
 # help links pick the first answer, feedback links the second. The answers must
 # match the form word for word (scripts/health.py checks); otherwise nothing is filled.
@@ -1402,9 +1402,9 @@ class Site:
                                    + ", ".join(sections) + " (SECTIONS in scripts/build.py).")
                 return match[0]
             placed.append(key)
-            here = [("troubleshooting", "common-messages")] + [("troubleshooting", name) for name in sections]
+            here = [(HELP, "common-messages")] + [(HELP, name) for name in sections]
             return problem_rows(sections[key], lambda page, anchor: (
-                f"#{anchor}" if page == "troubleshooting" else f"{page}.md#{anchor}"), here)
+                f"#{anchor}" if page == HELP else f"{page}.md#{anchor}"), here)
 
         placed = []
         text = re.sub(r"\{\{common-messages:([\w-]+)\}\}", table, text)
@@ -1465,7 +1465,7 @@ class Site:
             # {{settings-table}} includes the settings table of docs/going-further.md (scripts/settings.py).
             text, problems = settings.include(text, self.settings["table"], source)
             self.errors.extend(problems)
-            if source == "docs/troubleshooting.md":
+            if source == "docs/help.md":
                 text = self.known_problems(text, source)
             text = text.replace("{{manual-checked}}", manual_checked())
             # {{prompt:name}} shows docs/prompts/name.txt, the text an assistant also fetches by address.
@@ -1501,12 +1501,12 @@ class Site:
                     self.errors.append("CHANGELOG.md: versions go under a '## X.Y (beta)' group as "
                                        "'### X.Y.Z, D Mon YYYY', and each group needs its own one-sentence "
                                        "summary (docs/project/maintenance.md, Versions and compatibility).")
-            if source == "docs/troubleshooting.md":
+            if source == "docs/help.md":
                 body = self.search_messages(body, here, title)
             if source in SEARCH_ROWS:   # a table whose rows answer questions one by one
                 body = self.search_messages(body, here, title, "row", SEARCH_ROWS[source])
             if source == f"docs/{HELP}.md":
-                for href, label in re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, flags=re.S):
+                for href, label in re.findall(r'<li><a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a></li>', body, flags=re.S):
                     address = urlsplit(unescape(href))
                     if not address.scheme and not address.netloc:
                         target = posixpath.normpath(posixpath.join(posixpath.dirname(here), address.path))
@@ -2144,7 +2144,7 @@ def moved_page(new):
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0; url={new}.html">\n'
-            f'<link rel="canonical" href="{new}.html">\n<title>This page has moved</title>\n</head>\n'
+            f'<link rel="canonical" href="{new}.html">\n<script>location.replace("{new}.html" + location.hash)</script>\n<title>This page has moved</title>\n</head>\n'
             f'<body>\n<p>This page has moved to <a href="{new}.html">{new}.html</a>.</p>\n</body>\n</html>\n')
 
 

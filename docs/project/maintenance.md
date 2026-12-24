@@ -35,7 +35,7 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   come from `site/doodles.html`, its "What's new" line from `CHANGELOG.md`.
 - **Help** arrives through the issue forms in `.github/ISSUE_TEMPLATE/` and
   one no-sign-in form, whose URL lives only in the "Ask for help" section of
-  `docs/troubleshooting.md`. The repository is on the owner's personal GitHub
+  `docs/help.md`. The repository is on the owner's personal GitHub
   account; do not hard-code an organization name.
 
 ## RPI materials

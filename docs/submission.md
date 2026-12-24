@@ -90,7 +90,7 @@ as a checklist. Nothing is uploaded or kept.
 
 OGE asked for something this guide or its tools did not catch? Tell the
 toolkit, in a [short form on GitHub](https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=oge-comment.yml)
-or the [help and feedback form](troubleshooting.md#ask-for-help), so the fix
+or the [help and feedback form](help.md#ask-for-help), so the fix
 reaches every student after you.
 
 ## Official resources
@@ -106,4 +106,4 @@ RPI seal are on RPI ITS's
 Start from these pages rather than bookmarking documents; links change.
 
 For the writing itself, RPI's Student Success Center runs a Writing Lab. For
-LaTeX problems, use this guide or [ask for help](troubleshooting.md#ask-for-help).
+LaTeX problems, use this guide or [ask for help](help.md#ask-for-help).
