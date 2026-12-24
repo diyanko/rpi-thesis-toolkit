@@ -18,6 +18,7 @@
   var part = root.querySelector("select");
   var openButton = root.querySelector("[data-feedback-folder]");
   var again = root.querySelector("[data-feedback-remembered]");
+  var openZone = root.querySelector("[data-feedback-open]"), openName = root.querySelector("[data-feedback-name]");
   var copyButton = root.querySelector("[data-feedback-copy]");
   var zipInput = root.querySelector("#feedback-zip"), folderInput = root.querySelector("#feedback-folder");
   var theirs = root.querySelector("#feedback-file");
@@ -60,11 +61,15 @@
 
   // ---------- The thesis ----------
   function shared(name) { return import(base + "../" + name); }   // site/folder.js, site/zip.js
-  // found: [{path, file}], as site/folder.js gives them
-  function open(found, name, dir) {
+  function close() {
     result.textContent = "";
     steps.hidden = true;
+    openZone.hidden = false;
     thesis = null;
+  }
+  // found: [{path, file}], as site/folder.js gives them
+  function open(found, name, dir) {
+    close();
     say("Reading " + name + "\u2026", "working");
     return core().then(function () {
       return Promise.all(found.map(function (f) {
@@ -83,8 +88,10 @@
       chapters.filter(function (c) { return !/(^|\/)main\.tex$/.test(c.name); }).forEach(function (c) {
         part.appendChild(el("option", title(c) , { value: c.name }));
       });
+      openName.textContent = name;
       steps.hidden = false;
-      say(name + " is open: " + count(chapters.length, "file with text", "files with text") + ".", "done");
+      openZone.hidden = true;
+      say("Ready: " + count(chapters.length, "file with text", "files with text") + ".", "done");
     }).catch(function () { fail("The thesis could not be read", "Choose the folder again, or drop it here."); });
   }
   function decode(data) {
@@ -298,16 +305,15 @@
     if (item.who) parts.push(item.who);
     return parts.join(" \u00b7 ");
   }
-  function card(item, k, body, tick) {
+  var from = "";   // who sent it, when it is one person: then their name is not on every card
+  function card(item, body, tick) {
     var li = el("li", "", { "class": "search-list-item" });
     var head = li.appendChild(el("div", "", { "class": "search-list-head" }));
-    head.appendChild(el("p", where(item) || "Place not found", { "class": "search-list-where" }));
-    if (tick) {
-      var label = head.appendChild(el("label", "", { "class": "tool-done" }));
-      var box = label.appendChild(el("input", "", { type: "checkbox" }));
-      label.appendChild(document.createTextNode(tick));
-      item.box = box;
-    }
+    head.appendChild(el("p", [item.line ? "Line " + item.line : "", item.page ? "PDF page " + item.page : "", from ? "" : item.who].filter(Boolean).join(" \u00b7 ") || "Place not found",
+                        { "class": "search-list-where" }));
+    var label = head.appendChild(el("label", "", { "class": "tool-done" }));
+    item.box = label.appendChild(el("input", "", { type: "checkbox" }));
+    label.appendChild(document.createTextNode(tick));
     li.appendChild(body);
     return li;
   }
@@ -320,11 +326,29 @@
     p.appendChild(document.createTextNode(shown(item.after)));
     return p;
   }
-  function section(heading, note, items) {
+  function comment(item) {
+    var body = el("div");
+    if (item.quote) body.appendChild(el("p", "\u201c" + item.quote.slice(0, 200) + (item.quote.length > 200 ? "\u2026" : "") + "\u201d", { "class": "feedback-quote" }));
+    body.appendChild(el("p", item.text, { "class": "feedback-said" }));
+    return body;
+  }
+  function order(item) {   // the thesis's own order; what has no place comes last
+    var at = thesis.chapters.map(function (c) { return c.name; }).indexOf(item.file);
+    return at < 0 ? thesis.chapters.length : at;
+  }
+  function section(heading, note, items, make) {
     result.appendChild(el("h3", heading));
     if (note) result.appendChild(el("p", note));
-    var list = result.appendChild(el("ul", "", { "class": "search-list-items", role: "list" }));
-    items.forEach(function (li) { list.appendChild(li); });
+    var last, list;
+    items.sort(function (a, b) { return order(a) - order(b) || (a.line || 0) - (b.line || 0) || (a.page || 0) - (b.page || 0); }).forEach(function (item) {
+      if (!list || item.file !== last) {   // each chapter's name once
+        var chapter = thesis.chapters.filter(function (c) { return c.name === item.file; })[0];
+        result.appendChild(el("h4", chapter ? title(chapter) : item.file || "Elsewhere"));
+        list = result.appendChild(el("ul", "", { "class": "search-list-items", role: "list" }));
+        last = item.file;
+      }
+      list.appendChild(make(item));
+    });
   }
 
   function show(found, name, kind) {
@@ -336,44 +360,44 @@
       else say("No changes or comments in " + name + ".", "done");
       return;
     }
+    var people = found.edits.concat(comments).map(function (e) { return e.who || ""; });
+    from = people.every(function (who) { return who === people[0]; }) && people[0] || "";
+    say("");
     var parts = [];
     if (ready.length) parts.push(count(ready.length, "change", "changes") + " ready");
     if (hand.length) parts.push(count(hand.length, "change", "changes") + " to make by hand");
     if (comments.length) parts.push(count(comments.length, "comment", "comments"));
-    say(name + ": " + (parts.join(", ") || "no changes or comments") + ".", "done");
-    var head = result.appendChild(el("h2", "What they sent back", { tabindex: "-1" }));
 
+    // The answer and its button first; every change and comment under it.
+    var top = result.appendChild(el("div", "", { "class": "tool-card" }));
+    var head = top.appendChild(el("h2", name + (from ? " from " + from : "") + ": " + (parts.join(", ") || "no changes or comments"), { tabindex: "-1" }));
+    if (found.untracked) top.appendChild(el("p", "Track changes was off, so their text was compared with yours. If you have rewritten something since you sent it, untick it below."));
+    var row = top.appendChild(el("p", "", { "class": "tool-actions" }));
+    var todo = hand.concat(comments);
     if (ready.length) {
-      section("Changes", (found.untracked ? "Track changes was off, so their text was compared with yours. If you have rewritten something since you sent it, untick it here. "
-        : "Untick any you do not want. ") + "Nothing is changed until you press the button.", ready.map(function (item, k) {
-        var li = card(item, k, change(item), "Use it");
-        item.box.checked = true;
-        item.box.addEventListener("change", function () { li.classList.toggle("is-done", !item.box.checked); update(); });
-        return li;
-      }));
-      var row = result.appendChild(el("p", "", { "class": "tool-actions" }));
       var button = row.appendChild(el("button", "", { type: "button", "class": "button", "data-icon": "check" }));
       var update = function () {
         var n = ready.filter(function (e) { return e.box.checked; }).length;
         button.textContent = "Put " + count(n, "change", "changes") + " in my chapters";
         button.disabled = !n;
       };
+      button.addEventListener("click", function () { save(ready, button); });
+      section("Changes", "Untick any you do not want. Nothing changes until you press the button.", ready, function (item) {
+        var li = card(item, change(item), "Use it");
+        item.box.checked = true;
+        item.box.addEventListener("change", update);
+        return li;
+      });
       update();
-      button.addEventListener("click", function () { save(ready, hand, comments, button); });
     }
-    if (hand.length) section("To make by hand", "These touch a number, an equation, a citation, or text that has changed since, so they are yours to make.",
-      hand.map(function (item, k) { return card(item, k, change(item), "Done"); }));
-    if (comments.length) section("Comments", "", comments.map(function (item, k) {
-      var body = el("div");
-      if (item.quote) body.appendChild(el("p", "\u201c" + item.quote.slice(0, 200) + (item.quote.length > 200 ? "\u2026" : "") + "\u201d", { "class": "feedback-quote" }));
-      body.appendChild(el("p", item.text, { "class": "feedback-said" }));
-      return card(item, k, body, "Done");
-    }));
-    if (hand.length || comments.length) {
-      var more = result.appendChild(el("p", "", { "class": "tool-actions" }));
-      var list = more.appendChild(el("button", "Download this list", { type: "button", "class": "button button-secondary", "data-icon": "download" }));
-      list.addEventListener("click", function () { download("feedback-" + today() + ".md", checklist(hand, comments, name), "text/markdown"); });
+    if (todo.length) {
+      var list = row.appendChild(el("button", "Download the to-do list", { type: "button", "class": "button button-secondary", "data-icon": "download" }));
+      list.addEventListener("click", function () { download("feedback-" + today() + ".md", checklist(todo, name), "text/markdown"); });
+      section("For you to do", hand.length ? "Comments, and changes that touch a number, an equation, a citation, or text that has changed since." : "", todo, function (item) {
+        return card(item, item.why ? change(item) : comment(item), "Done");
+      });
     }
+    if (!row.childNodes.length) row.remove();
     var left = [];
     if (found.formatting) left.push(count(found.formatting, "formatting change", "formatting changes") + " (LaTeX does the formatting)");
     if (found.joins) left.push(count(found.joins, "place", "places") + " where two paragraphs were joined");
@@ -382,17 +406,17 @@
     if (left.length) result.appendChild(el("p", "Not listed: " + left.join(", and ") + ".", { "class": "feedback-fine" }));
     head.focus();
   }
-  function checklist(hand, comments, name) {   // plain text that any editor opens
-    return "# Feedback from " + name + "\n\n" + comments.map(function (c) {
-      return "- [" + (c.box.checked ? "x" : " ") + "] " + (where(c) || "Place not found") + "\n  " + (c.quote ? "\"" + c.quote + "\": " : "") + c.text.replace(/\n/g, "\n  ") + "\n";
-    }).concat(hand.map(function (e) {
+  function checklist(todo, name) {   // plain text that any editor opens
+    return "# Feedback from " + name + "\n\n" + todo.map(function (e) {
       return "- [" + (e.box.checked ? "x" : " ") + "] " + (where(e) || "Place not found") + "\n  " +
-        (e.removed && e.added ? "Change \"" + e.removed + "\" to \"" + e.added.trim() + "\"" : e.added ? "Add \"" + e.added.trim() + "\" after \"" + e.before + "\"" : "Delete \"" + e.removed + "\"") + "\n";
-    })).join("\n");
+        (!e.why ? (e.quote ? "\"" + e.quote + "\": " : "") + e.text.replace(/\n/g, "\n  ")
+          : e.removed && e.added ? "Change \"" + e.removed + "\" to \"" + e.added.trim() + "\""
+          : e.added ? "Add \"" + e.added.trim() + "\" after \"" + e.before + "\"" : "Delete \"" + e.removed + "\"") + "\n";
+    }).join("\n");
   }
 
   // Into the folder when the browser may write there; otherwise as downloads.
-  function save(ready, hand, comments, button) {
+  function save(ready, button) {
     if (busy()) return;
     var use = ready.filter(function (e) { return e.box.checked; });
     var changed = thesis.chapters.map(function (c) {
@@ -482,7 +506,13 @@
     if (State.dropZone) State.dropZone(node, act);
     else { node.addEventListener("dragover", function (e) { e.preventDefault(); }); node.addEventListener("drop", function (e) { e.preventDefault(); act(e); }); }
   }
-  zone(root.querySelector("[data-feedback-open]"), function (event) {
+  root.querySelector("[data-feedback-close]").addEventListener("click", function () {
+    if (busy()) return;
+    close();
+    say("");
+    openButton.focus();
+  });
+  zone(openZone, function (event) {
     var files = Array.from(event.dataTransfer.files), entries = Array.from(event.dataTransfer.items || [], function (item) { return item.webkitGetAsEntry ? item.webkitGetAsEntry() : null; });
     if (!files.length) return;
     if (/\.zip$/i.test(files[0].name) || entries[0] && entries[0].isDirectory) openFiles(files, entries);
