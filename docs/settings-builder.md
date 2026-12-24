@@ -43,8 +43,8 @@ Keep text inside braces, for example <code>title = {Your thesis title},</code>.<
 ## After you download or copy
 
 **New thesis:** the ZIP is the starter from
-[Get started](get-started.md), so go on with its Step 3 on your computer or on
-Overleaf. Your title page is already filled in; you still add the seal.
+[Get started](get-started.md), so go on with its Step 2: unzip it and open the setup file, or
+[put it on Overleaf](get-started.md#step-2-on-overleaf). Your title page is already filled in; you still add the seal.
 
 **A thesis you already have:**
 

@@ -1,7 +1,7 @@
 @echo off
 rem Set up this Windows PC for the RPI Thesis Toolkit starter: a small LaTeX
 rem (TeX Live), VS Code, and its LaTeX Workshop extension. Then make the PDF and
-rem open it beside main.tex. It asks first, skips what is already there, and needs no
+rem open it beside your text. It asks first, skips what is already there, and needs no
 rem administrator password. Run it again any time: it installs LaTeX packages your
 rem thesis now needs, and offers the newest formatting file. That file,
 rem rpi-thesis.cls, is the only thesis file it ever changes. To undo the setup,
@@ -272,17 +272,21 @@ if defined RPI_SETUP_YES exit /b 0
 echo.
 echo Next, two clicks in VS Code:
 if defined ASKS echo   1. When it asks, choose Yes, I trust the authors.
-if not defined ASKS echo   1. In the Restricted Mode bar at the top, choose Manage, then Trust.
-if not defined ASKS echo      No bar? Then this folder is trusted already.
-echo   2. Click main.tex, then the magnifying glass at the top right. Your PDF opens
-echo      beside your text.
+if not defined ASKS echo   1. In the Restricted Mode bar at the top, choose Manage, then Trust, and go
+if not defined ASKS echo      back to your text. No bar? Then this folder is trusted already.
+echo   2. Click the magnifying glass at the top right. Your PDF opens beside your text.
 echo.
-echo From then on, write and save: the PDF updates by itself.
+echo From then on, just write: VS Code saves, and the PDF follows.
+echo Next time, open VS Code, and your thesis is there.
+echo.
 echo Was VS Code already open? Close it now.
 echo.
 echo Press any key to open VS Code.
 pause >nul
-call "%CODE%" --skip-welcome "%FOLDER%" main.tex
+rem The first chapter, where the writing is; main.tex if that one is gone.
+set "FIRST=chapters\01-introduction.tex"
+if not exist "%FIRST%" set "FIRST=main.tex"
+call "%CODE%" --skip-welcome "%FOLDER%" "%FIRST%"
 :end
 rmdir /s /q "%WORK%" >nul 2>&1
 echo You can close this window now.

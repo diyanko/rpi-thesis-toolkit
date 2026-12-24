@@ -100,17 +100,23 @@ small {{ color: #555; }}
 </head>
 <body>
 <h1>Start here</h1>
+<p>This folder is a complete sample thesis. Set up your computer once, then replace the sample words
+with yours.</p>
 <ol>
-<li><strong>Set up:</strong> open <strong>Set up my Mac</strong>, <strong>Set up my Windows PC</strong>, or
-<strong>Set up my Linux PC</strong> in this folder. It asks first, then installs LaTeX and makes your PDF.
-Open it again whenever LaTeX says a file ending in .sty is missing.</li>
-<li><strong>Fill in</strong> your title page in <code>metadata.tex</code>, and
+<li><strong>Set up</strong> (once, 10 to 20 minutes, mostly waiting): in this folder, double-click
+<strong>Set up my Windows PC</strong> or <strong>Set up my Mac</strong>, or right-click
+<strong>Set up my Linux PC</strong> and choose Run as a Program. It says what it will install and asks
+first. Then it makes your PDF and opens your thesis.
+<a href="{url}#step-2-on-your-computer">A warning, or not sure? See each step</a>.</li>
+<li><strong>Fill in</strong> your name and title in <code>metadata.tex</code>, and
 <a href="{url}#add-the-rpi-seal-one-minute">add the RPI seal</a>.</li>
-<li><strong>Write</strong> in <code>chapters/</code>.</li>
+<li><strong>Write</strong> in the <code>chapters</code> folder. The PDF follows as you write.</li>
 <li><strong>Check</strong> the whole folder before you send or submit it:
 <a href="{check}">Check your thesis</a>.</li>
 </ol>
-<p><a href="{url}"><strong>Open the guide</strong></a>, with pictures for each step.</p>
+<p>The other files work in the background; leave them as they are. Prefer to work in your browser?
+<a href="{url}#step-2-on-overleaf">Use Overleaf</a> instead.</p>
+<p><a href="{url}"><strong>Open the guide</strong></a></p>
 <p><small>An unofficial, community-made starter. Check the current requirements of RPI's Office of
 Graduate Education (OGE) before you submit.</small></p>
 </body>

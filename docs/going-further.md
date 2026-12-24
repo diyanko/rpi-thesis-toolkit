@@ -325,7 +325,7 @@ list print without "Accessed:"; the build says so. If it does, or the compile
 says LaTeX is too old, install
 the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
 and add its `bin` folder to your `PATH` as its guide describes, or use
-[Overleaf](get-started.md#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
+[Overleaf](get-started.md#step-2-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
 not the Flatpak, which
 [can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code).
 

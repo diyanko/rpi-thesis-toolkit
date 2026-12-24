@@ -1,7 +1,7 @@
 #!/bin/bash
 # Set up this Mac or Linux computer for the RPI Thesis Toolkit starter: a small
 # LaTeX (TeX Live), VS Code, and its LaTeX Workshop extension. Then make the
-# PDF and open it beside main.tex. It asks first, skips what is already there,
+# PDF and open it beside your text. It asks first, skips what is already there,
 # and needs no administrator password. Run it again any time: it installs LaTeX
 # packages your thesis now needs, and offers the newest formatting file. That
 # file, rpi-thesis.cls, is the only thesis file it ever changes.
@@ -271,17 +271,20 @@ elif [ -n "$CODE" ]; then
   say "Next, two clicks in VS Code:"
   if [ -n "$asks" ]; then say "  1. When it asks, choose Yes, I trust the authors."
   else
-    say "  1. In the Restricted Mode bar at the top, choose Manage, then Trust."
-    say "     No bar? Then this folder is trusted already."
+    say "  1. In the Restricted Mode bar at the top, choose Manage, then Trust, and go"
+    say "     back to your text. No bar? Then this folder is trusted already."
   fi
-  say "  2. Click main.tex, then the magnifying glass at the top right. Your PDF opens"
-  say "     beside your text."
+  say "  2. Click the magnifying glass at the top right. Your PDF opens beside your text."
   say
-  say "From then on, write and save: the PDF updates by itself."
+  say "From then on, just write: VS Code saves, and the PDF follows."
+  say "Next time, open VS Code, and your thesis is there."
+  say
   say "Was VS Code already open? Quit it now."
   say
   pause "Press Return to open VS Code."
-  "$CODE" --skip-welcome "$FOLDER" main.tex
+  # The first chapter, where the writing is; main.tex if that one is gone.
+  first=chapters/01-introduction.tex; [ -f "$first" ] || first=main.tex
+  "$CODE" --skip-welcome "$FOLDER" "$first"
 else
   say
   say "Last step: install VS Code from https://code.visualstudio.com/Download, then open this file again."

@@ -28,10 +28,10 @@ Open a group, and follow the link to the answer.
 <details><summary>Set up</summary>
 
 - [Decide whether LaTeX suits my thesis](how-it-works.md#why-latex-for-a-thesis)
-- [Choose between my computer and Overleaf](get-started.md#step-1-choose-your-route)
-- [Download the starter files](get-started.md#step-2-get-the-files)
-- [Install LaTeX and an editor on my computer: Windows, Mac, or Linux](get-started.md#step-3a-on-your-computer)
-- [Set up the starter on Overleaf](get-started.md#step-3b-on-overleaf)
+- [Choose between my computer and Overleaf](get-started.md#step-1-choose-where-to-write)
+- [Download the starter files](get-started.md#step-2-on-your-computer)
+- [Install LaTeX and an editor on my computer: Windows, Mac, or Linux](get-started.md#step-2-on-your-computer)
+- [Set up the starter on Overleaf](get-started.md#step-2-on-overleaf)
 - [Use a different editor](get-started.md#other-editors)
 - [Compile with typed commands, or check my setup (optional, in a terminal)](going-further.md#build-commands)
 - [Add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)

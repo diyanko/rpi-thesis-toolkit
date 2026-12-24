@@ -406,8 +406,8 @@
         if (!response.ok) throw new Error(response.status);
         give(replaceInZip(new Uint8Array(await response.arrayBuffer()), "metadata.tex", text), "application/zip", "rpi-thesis-starter.zip");
         document.dispatchEvent(new CustomEvent("rpi:starter"));
-        status.replaceChildren("Downloaded your starter. Next: ", link("set up your computer", "get-started.html#step-3a-on-your-computer"),
-                               ", or ", link("use Overleaf", "get-started.html#step-3b-on-overleaf"), ".");
+        status.replaceChildren("Downloaded your starter. Next: ", link("set up your computer", "get-started.html#step-2-on-your-computer"),
+                               ", or ", link("use Overleaf", "get-started.html#step-2-on-overleaf"), ".");
       } catch {
         status.textContent = "The starter could not be loaded. Check your internet connection and try again.";
       }

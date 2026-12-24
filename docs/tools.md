@@ -25,8 +25,8 @@ optional, and the guide explains how it fits.
 
 | For | Tool | How it fits |
 | --- | --- | --- |
-| Writing and compiling | [VS Code](https://code.visualstudio.com/) with LaTeX Workshop | [Step 3a: On your computer](get-started.md#step-3a-on-your-computer) |
-| Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-3b-on-overleaf) |
+| Writing and compiling | [VS Code](https://code.visualstudio.com/) with LaTeX Workshop | [Step 2: On your computer](get-started.md#step-2-on-your-computer) |
+| Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-2-on-overleaf) |
 | Collecting sources | [Zotero](https://www.zotero.org/) and Better BibTeX | [Collect and cite with Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero) |
 | Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](figures-tables-equations.md#make-a-table-from-a-spreadsheet) |
 | Finding a symbol | [Detexify](https://detexify.kirelabs.org/) | [Find a symbol's command](figures-tables-equations.md#find-a-symbols-command) |

@@ -1910,7 +1910,7 @@ def write_llms(site, destination):
     guide = site.url + "/guide/"
     zip_line = (f"- Get the starter: {site.starter_zip} (unzip; compile main.tex with pdfLaTeX and Biber)."
                 if getattr(site, "starter_zip", "") else
-                f"- Get the starter: {guide}get-started.html#step-2-get-the-files")
+                f"- Get the starter: {guide}get-started.html#step-2-on-your-computer")
     lines += ["## For AI assistants: start here", "", zip_line,
               f"- Set up a computer, from installing LaTeX to a first PDF with the student's own draft:"
               f" follow {site.url}/prompts/set-up.txt step by step.",

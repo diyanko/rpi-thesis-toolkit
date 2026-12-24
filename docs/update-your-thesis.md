@@ -94,7 +94,7 @@ and compare.
    and copy only `scripts/build.py`, `latexmkrc`, and the `.vscode` folder
    into your thesis folder (show hidden files to see `.vscode`).
 3. No LaTeX on your computer yet? Follow
-   [Step 3a: On your computer](get-started.md#step-3a-on-your-computer).
+   [Step 2: On your computer](get-started.md#step-2-on-your-computer).
 4. Compile `main.tex` and compare the PDF with Overleaf's.
 
 </details>
@@ -104,7 +104,7 @@ and compare.
 1. ZIP your project folder, including the seal in `assets/` (leave out
    `build/` and `START-HERE.html`).
 2. Upload it as a new Overleaf project, and set the main document and
-   compiler as in [the Overleaf route](get-started.md#step-3b-on-overleaf).
+   compiler as in [the Overleaf route](get-started.md#step-2-on-overleaf).
 3. Recompile.
 
 </details>

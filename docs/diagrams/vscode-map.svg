@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img" aria-labelledby="t d">
+  <title id="t">Where things are in VS Code</title>
+  <desc id="d">A sketch of the VS Code window with five numbered spots. Across the top, the first time only: a Restricted Mode bar with Manage, where you choose Trust. 1: your files, on the left; chapters holds your words and metadata.tex your title page. 2: your text, in the middle. 3: the icon with a magnifying glass, above the text at the right, which opens the PDF. 4: your PDF, beside the text. 5: the count of problems, at the bottom left.</desc>
+  <style>
+    svg { --bg: #faf5ea; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #181614; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage-w: #273b27; --blue-w: #1d2c43; --butter-w: #3a3118; }
+    }
+    .bg { fill: var(--bg); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .thin { stroke-width: 1.6; }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    .w-butter { fill: var(--butter-w); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 18px; }
+    .s { fill: var(--muted); }
+    .m { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none; font-weight: 700; }
+    .n { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 20px; font-weight: 700; }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-style: italic; font-size: 20px; fill: var(--terra); }
+    .mid { text-anchor: middle; }
+  </style>
+  <rect class="bg" width="720" height="440" rx="18"/>
+  <text class="hand" x="36" y="34" style="font-size:18px">where things are in VS Code</text>
+  <rect class="ln" x="30" y="52" width="660" height="350" rx="12"/>
+  <path class="ln thin" d="M30 88H690M30 120H690M30 372H690"/>
+  <text x="48" y="76" style="font-size:16px">File</text><text x="90" y="76" style="font-size:16px">Edit</text><text x="132" y="76" style="font-size:16px">View</text>
+  <text class="s" x="300" y="76" style="font-size:15px">My thesis</text>
+  <rect class="w-blue" x="31" y="89" width="658" height="30"/>
+  <text x="48" y="110" style="font-size:15px">Restricted Mode</text><text x="176" y="110" style="font-size:15px;font-weight:700;text-decoration:underline">Manage</text>
+  <text class="hand" x="252" y="110" style="font-size:17px">first time only: Manage, then Trust</text>
+  <path class="ln thin" d="M206 120V372M462 120V372"/>
+  <path class="ln thin" d="M47 145l5 5 5-5"/><text class="m" x="64" y="152" style="font-size:13px">chapters</text>
+  <rect class="w-sage" x="44" y="160" width="154" height="24" rx="6"/><text class="m" x="74" y="177" style="font-size:13px">01-introduction</text>
+  <text class="m" x="74" y="202" style="font-size:13px">02-research</text>
+  <path class="ln thin" d="M50 219l4 5-4 5"/><text class="m" x="64" y="228" style="font-size:13px">figures</text>
+  <text class="m" x="64" y="254" style="font-size:13px">main.tex</text>
+  <text class="m" x="64" y="280" style="font-size:13px">metadata.tex</text>
+  <text class="m" x="64" y="306" style="font-size:13px">references.bib</text>
+  <path class="ln thin" d="M206 152H462"/>
+  <text class="m" x="222" y="141" style="font-size:13px">01-introduction.tex</text>
+  <rect class="ln thin" x="428" y="127" width="22" height="19" rx="3"/><circle class="ln thin" cx="437" cy="135" r="4"/><path class="ln thin" d="M440 138l5 5"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M224 206H424"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M224 232H438"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M224 258H374"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M224 284H432"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M224 310H406"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M224 336H344"/>
+  <path class="ln" d="M224 178H344"/>
+  <rect class="ln thin" x="510" y="134" width="134" height="226" rx="4"/>
+  <text class="mid" x="577" y="164" style="font-size:12px;font-weight:700">1. INTRODUCTION</text>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 190h98"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 212h98"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 234h98"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 256h98"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 278h98"/>
+  <path class="ln thin" style="stroke:var(--muted)" d="M528 300h98"/>
+  <circle class="ln thin" cx="54" cy="387" r="7"/><path class="ln thin" d="M51 384l6 6m0-6-6 6"/><text x="66" y="393" style="font-size:15px">0</text>
+  <circle class="w-butter" cx="184" cy="142" r="13"/><circle class="ln thin" cx="184" cy="142" r="13"/><text class="n mid" x="184" y="148" style="font-size:16px">1</text>
+  <circle class="w-butter" cx="440" cy="190" r="13"/><circle class="ln thin" cx="440" cy="190" r="13"/><text class="n mid" x="440" y="196" style="font-size:16px">2</text>
+  <circle class="w-butter" cx="406" cy="136" r="13"/><circle class="ln thin" cx="406" cy="136" r="13"/><text class="n mid" x="406" y="142" style="font-size:16px">3</text>
+  <circle class="w-butter" cx="660" cy="150" r="13"/><circle class="ln thin" cx="660" cy="150" r="13"/><text class="n mid" x="660" y="156" style="font-size:16px">4</text>
+  <circle class="w-butter" cx="98" cy="387" r="13"/><circle class="ln thin" cx="98" cy="387" r="13"/><text class="n mid" x="98" y="393" style="font-size:16px">5</text>
+</svg>

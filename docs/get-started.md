@@ -6,22 +6,27 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** compile the sample thesis, then put your own name on its title page.
-- **Time:** about 15 minutes on Overleaf; about half an hour on your computer, mostly waiting for one download.
-- **You need:** no LaTeX experience. Every route works the same way: edit, save, see the PDF.
+- **You'll:** get the *starter*, a complete sample thesis in a folder, and see its PDF. Then you replace its words with yours.
+- **Time:** about half an hour on your computer, mostly waiting, and only once; about 15 minutes on Overleaf.
+- **You need:** no LaTeX experience, and nothing to buy.
 
 </div>
 
-## Step 1: Choose your route
+## Step 1: Choose where to write
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Free, no time limits, and it works offline. One double-click, then 10 to 20 minutes of waiting.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, and easy to edit together. The free plan limits compile time, history, and collaborators.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Free, no time limits, and it works offline. One double-click, then 10 to 20 minutes of waiting.</p></div><p class="help-action"><a class="button" href="#step-2-on-your-computer">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, and easy to edit together. The free plan limits compile time, history, and collaborators.</p></div><p class="help-action"><a class="button button-secondary" href="#step-2-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
-Not sure? Choose your computer. You can switch later with the same files.
-Already have a LaTeX thesis?
-[Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+Not sure? Choose your computer. Both use the same files, so you can switch
+later. Nothing you already have goes to waste:
+
+- **LaTeX or VS Code:** the setup file finds them and adds only what is missing.
+- **Another editor you like:** keep it; the setup file can leave VS Code out.
+- **A thesis in LaTeX:** [use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+- **A thesis in Word:** [bring it over](bring-your-draft.md), or stay in Word
+  and [check its PDF](check-your-thesis.md).
 
 <details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
 
@@ -68,10 +73,20 @@ sure LaTeX suits you?** Read [why LaTeX](how-it-works.md#why-latex-for-a-thesis)
 
 </details>
 
-## Step 2: Get the files
+<span id="step-3a-on-your-computer"></span>
+
+## Step 2: On your computer
+
+The **setup file** does the technical part. When it is done, you have:
+
+| | What it is | What you do with it |
+| --- | --- | --- |
+| **Your thesis folder** | The starter: your chapters, figures, and sources, each in its own file | Write in it, and back it up |
+| **VS Code** | A free editor: the window you write in, with the PDF beside your text | Open it to write |
+| **LaTeX** | The free program that turns your files into the formatted PDF | Nothing: it runs by itself as you write |
 
 <!-- Maintainer: scripts/bump.py moves the download link in this step and
-the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
+the Overleaf link in the next one to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
@@ -80,20 +95,11 @@ page's computer card opens this step. -->
 No account needed. Want your title page filled in already? Download it from
 the [Settings builder](settings-builder.md) instead.
 
-- **Your computer:** unzip it (on Windows, right-click → **Extract All**) and
-  move the folder somewhere normal, such as `Documents`. In OneDrive, iCloud
-  Drive, or Dropbox, set it to "Always keep on this device"
-  ([why](update-your-thesis.md#back-up-your-work)).
-- **Overleaf:** nothing to download; go to [Step 3b](#step-3b-on-overleaf).
-
-## Step 3a: On your computer
-
-One file sets up LaTeX and VS Code, a free editor that shows the PDF beside
-your text. It needs no administrator password.
-
-1. **Open the setup file** in the starter folder from Step 2. A window lists
-   what it will install; press **Y** to start. Prefer
-   [another editor](#other-editors)? Press **E**, and it leaves VS Code out.
+1. **Unzip it** (on Windows, right-click → **Extract All**) and move the
+   folder somewhere normal, such as `Documents`. In OneDrive, iCloud Drive, or
+   Dropbox, set it to "Always keep on this device"
+   ([why](update-your-thesis.md#back-up-your-work)).
+2. **Open the setup file** in that folder.
 
    <div class="os-list" data-os-list>
    <div class="os-item" data-os="windows">
@@ -121,32 +127,46 @@ your text. It needs no administrator password.
    </div>
    </div>
 
-2. **Wait 10 to 20 minutes** with the window open. A bar shows how far it is,
-   and you can keep using your computer. LaTeX is a download of about 200 MB,
-   plus VS Code.
-3. **Trust the folder.** The window names the next clicks, then opens VS Code
-   with `main.tex`. VS Code keeps LaTeX off until you trust the folder: in the
-   **Restricted Mode** bar at the top, choose **Manage → Trust**. If VS Code
-   asks instead, choose **Yes, I trust the authors**.
-4. **See your PDF:** go back to `main.tex` and click **View LaTeX PDF file**, the icon with a
-   magnifying glass at the top right. The PDF opens beside your text.
-5. **Try it:** change a word in a chapter and save (Ctrl+S, or Cmd+S on
-   macOS). The PDF updates a moment later.
+3. **Press Y to start.** The window first lists what it will install; nothing
+   needs an administrator password. Prefer [another editor](#other-editors)?
+   Press **E** instead.
+4. **Wait 10 to 20 minutes.** Bars show how far it is. Keep the window open;
+   you can use your computer meanwhile.
+5. **Trust the folder.** VS Code opens your thesis, with LaTeX off until you
+   say the folder is safe: in the **Restricted Mode** bar at the top, choose
+   **Manage → Trust**, then go back to your text. If VS Code asks instead,
+   choose **Yes, I trust the authors**.
+6. **See your PDF:** click the magnifying glass at the top right (**View LaTeX
+   PDF file**).
+7. **Try it:** change a word in the introduction and wait a few seconds. VS
+   Code saves it, and the PDF follows.
 
-> [!TIP]
-> **Keep the setup file.** Open it again when LaTeX says a file ending in
-> `.sty` is not found, or to get the newest `rpi-thesis.cls`: it installs what
-> is missing.
+![A sketch of the VS Code window with five numbered spots: your files on the left; your text in the middle; the magnifying glass above the text; the PDF beside it; and the count of problems at the bottom left. Across the top, the first time only, is the Restricted Mode bar with Manage.](diagrams/vscode-map.svg)
 
-Something stopped? The window says why, and opening the file again picks up
-where it left off. The details, for anyone who helps you, are in
-`build/setup-log.txt`. If the compile failed, **View → Problems** in VS Code
-lists the errors; start with the first, or use
-[Check your thesis](check-your-thesis.md).
+*In words:*
 
-**To remove LaTeX again:** on Windows, open **TeX Live** in the Start menu and
-choose **Uninstall TeX Live**; on macOS and Linux, delete the `texlive` folder
-in your home folder. Your thesis stays.
+1. **Your files.** Your words are in `chapters`, your title page in
+   `metadata.tex`. [What each file does](how-it-works.md#what-each-file-does).
+2. **Your text.** Type ordinary sentences. A line that starts with `%` is a
+   note that never prints.
+3. **The magnifying glass** opens the PDF.
+4. **Your PDF.** Ctrl+click (Cmd+click on macOS) in it jumps to that line of
+   your text.
+5. **Problems.** Not 0? Click it for the list, and start with the first. Or
+   let [Check your thesis](check-your-thesis.md) explain it.
+
+### From now on
+
+- **To write,** open VS Code. It brings your thesis back; if not, choose
+  **File → Open Recent**.
+- **Keep the setup file.** It also repairs and updates: open it again when
+  LaTeX says a file ending in `.sty` is not found, or to get the newest
+  formatting.
+- **Setup stopped?** The window says why. Open the file again, and it goes on
+  where it stopped. Asking for help? Send along `build/setup-log.txt`.
+- **To remove LaTeX,** open **TeX Live** in the Windows Start menu and choose
+  **Uninstall TeX Live**; on macOS and Linux, delete the `texlive` folder in
+  your home folder. Your thesis stays.
 
 <details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
@@ -178,7 +198,7 @@ waiting.
    <div class="os-item" data-os="linux">
 
    **Linux:** the install needs a terminal; see [the Linux steps](going-further.md#linux-steps),
-   or use [Overleaf](#step-3b-on-overleaf).
+   or use [Overleaf](#step-2-on-overleaf).
 
    </div>
    </div>
@@ -220,7 +240,7 @@ VS Code completely and reopen it (on Windows, restart the computer).
 
 <details id="other-editors"><summary>If you use another editor: TeXShop, TeXworks, TeXstudio, Vim, Emacs, or Sublime Text</summary>
 
-In [Step 3a](#step-3a-on-your-computer), press **E**: the setup file installs
+When the [setup window](#step-2-on-your-computer) asks, press **E**. It installs
 only LaTeX, makes your PDF, and says where LaTeX is, in case your editor asks.
 
 Any editor that runs LaTeX can compile the starter: open the folder
@@ -267,12 +287,17 @@ Otherwise, paste the whole workflow (the same text):
 {{prompt:set-up}}
 
 Check its work: the PDF should show your title page
-([Step 4](#step-4-check-your-first-pdf)). Keep the starter's `AGENTS.md` in
+([Step 3](#step-3-check-your-first-pdf)). Keep the starter's `AGENTS.md` in
 the folder; it tells assistants which files they may change.
 
 </details>
 
-## Step 3b: On Overleaf
+<span id="step-3b-on-overleaf"></span>
+
+## Step 2: On Overleaf
+
+Overleaf is a website that is editor and LaTeX in one. There is nothing to
+download.
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
 2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.14.0%2Frpi-thesis-overleaf-v0.14.0.zip)**.
@@ -332,7 +357,7 @@ how it went through the [help and feedback form](help.md#ask-for-help).
 
 </details>
 
-## Step 4: Check your first PDF
+## Step 3: Check your first PDF
 
 > [!TIP]
 > **You can't break it.** Compiling never changes your writing. An error
@@ -356,7 +381,7 @@ The seal belongs to RPI, so this unofficial starter doesn't include it.
 3. Compile again. Still a placeholder? Windows may have hidden a second
    extension (`rpi-seal.jpg.jpg`); the build's reminder names the file.
 
-## Step 5: Make it yours
+## Step 4: Make it yours
 
 ### Put your name on it
 
