@@ -80,6 +80,9 @@ may move to the next page; that is normal.
 
 ## D. Bring one section of your draft
 
+A whole Word file works too: click **Choose your Word file** in step 2, and get
+a file for each chapter. In the workshop, start with one section.
+
 1. Open **Convert to LaTeX** (diyanko.github.io/rpi-thesis-toolkit/guide/convert-to-latex.html).
    Keep your original file untouched.
 2. Paste one short section from Word, Google Docs, or Markdown. Choose

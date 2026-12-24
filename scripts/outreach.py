@@ -79,6 +79,17 @@ PRINT_FONTS = [("Fraunces", "normal", "600", "fraunces-600-latin.woff2"),
                ("Fraunces", "italic", "400", "fraunces-400-italic-latin.woff2"),
                ("Atkinson Hyperlegible Next", "normal", "400 700", "atkinson-hyperlegible-next-latin.woff2")]
 PRINT_DRAWINGS = ("site/art/", "docs/diagrams/")
+# The doodle icons' colors, from the tokens in outreach/outreach.css.
+ICON_STYLE = ".dd, .dd * { fill: none; stroke: var(--ink); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } " \
+    ".dd .ln { stroke: var(--muted); stroke-width: 1.2px; } .dd .k { fill: var(--card); stroke: none; } " \
+    + " ".join(f".dd .w-{name} {{ fill: var(--{name}-wash); stroke: none; }}" for name in ("sage", "blue", "butter", "terra", "plum"))
+
+
+def icons():
+    """The website's doodle icons (site/doodles.html), one <symbol> each: <use href="icons.svg#convert-to-latex"/>."""
+    text = (ROOT / "site/doodles.html").read_text(encoding="utf-8")
+    symbols = re.sub(r'<svg data-doodle="([\w-]+)"(.*?)</svg>', r'<symbol id="\1"\2</symbol>', text[text.index("<svg"):], flags=re.S)
+    return f'<svg xmlns="http://www.w3.org/2000/svg"><style>{ICON_STYLE}</style>{symbols}</svg>'
 
 
 def print_svg(text):
@@ -87,7 +98,9 @@ def print_svg(text):
         f'@font-face {{ font-family: "{family}"; font-style: {style}; font-weight: {weight}; '
         f'src: url(data:font/woff2;base64,{base64.b64encode((ROOT / "site/fonts" / file).read_bytes()).decode()}) format("woff2"); }}\n'
         for family, style, weight, file in PRINT_FONTS)
-    text = re.sub(r'font-family:\s*"Iowan Old Style"', 'font-family: "Fraunces", "Iowan Old Style"', text)
+    # Italic notes are the website's handwriting; upright serif text is the thesis page itself.
+    text = re.sub(r'font-family:\s*("Iowan Old Style"[^;}]*;\s*font-style: italic)', r'font-family: "Fraunces", \1', text)
+    text = re.sub(r'font-family:\s*"Iowan Old Style"', 'font-family: "Times New Roman", "Iowan Old Style"', text)
     text = re.sub(r'font-family:\s*system-ui', 'font-family: "Atkinson Hyperlegible Next", system-ui', text)
     return re.sub(r"<style>", lambda m: f"<style>\n{faces}* {{ animation: none !important; }}\n", text, count=1)
 
@@ -169,6 +182,8 @@ def main():
             if source.is_file():
                 return print_svg(source.read_text(encoding="utf-8")).encode("utf-8"), "image/svg+xml"
         name = path.removeprefix("/outreach/")
+        if name == "icons.svg":
+            return icons().encode("utf-8"), "image/svg+xml"
         if name.endswith("-2up.html") and "/" not in name:
             source = OUTREACH / name.replace("-2up.html", ".html")
             if HANDOUT.fullmatch(source.name) and source.exists():

@@ -239,7 +239,7 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
       <li>Write: section, figure, table <span class="tag live">live</span></li>
       <li>Cite a source <span class="tag live">live</span></li>
       <li>When it breaks</li>
-      <li>Before you submit</li>
+      <li>Check and submit</li>
       <li>Bring your draft</li>
       <li>Your turn <span class="tag try">hands-on</span></li>
     </ol>
@@ -259,8 +259,8 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
 <section class="slide">
   <h2>You write. LaTeX lays out the pages.</h2>
   <div class="body">
-    <div class="fig full"><img src="../../site/art/home-equation.svg" alt="Your words, drafted anywhere, plus the starter's LaTeX files compile into a formatted PDF."></div>
-    <p class="bottom" style="margin:0.4em 0 0">Margins, spacing, headings, page numbers, the contents: the class file sets them, following the OGE manual.</p>
+    <div class="fig full"><img src="../../site/art/home-words.svg?print=1" alt="Your words, each part labeled: chapter title, paragraph, source. LaTeX does the layout, and you get a thesis PDF with numbers, spacing, margins, and page numbers."></div>
+    <p class="bottom" style="margin:0.4em 0 0">You label what each part is. The starter already holds the RPI layout, from OGE's manual, so every page matches.</p>
   </div>
 </section>
 
@@ -275,7 +275,7 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
         <li><span class="file">rpi-thesis.cls</span><span class="sub">the formatting: leave it alone</span></li>
       </ul>
     </div>
-    <div class="fig"><img src="../../docs/diagrams/file-to-pdf.svg" alt="Five project files each point to the part of the PDF they change."></div>
+    <div class="fig"><img src="../../docs/diagrams/file-to-pdf.svg?print=1" alt="Five project files each point to the part of the PDF they change."></div>
   </div>
 </section>
 
@@ -286,7 +286,7 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
       <p>Give a figure a name with <code>\label</code>. Point at it with <code>\ref</code>.</p>
       <p>LaTeX fills in "Figure 2.1", and renumbers it when things move.</p>
     </div>
-    <div class="fig"><img src="../../docs/diagrams/label-and-ref.svg" alt="The same name in \label and \ref links a sentence to a figure; after compiling both show Figure 2.1."></div>
+    <div class="fig"><img src="../../docs/diagrams/label-and-ref.svg?print=1" alt="The same name in \label and \ref links a sentence to a figure; after compiling both show Figure 2.1."></div>
   </div>
 </section>
 
@@ -319,24 +319,24 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
 <section class="slide">
   <h2>Three ways in</h2>
   <div class="cards three">
+    <div class="card">
+      <div class="big-num">1</div>
+      <h3>Your computer</h3>
+      <p>Recommended for a whole thesis. One file sets it up. No time limit, and it works offline.</p>
+    </div>
     <div class="card today">
       <span class="tag live">today</span>
-      <div class="big-num">1</div>
-      <h3>Overleaf</h3>
-      <p>In your browser. Nothing to install. Ready in minutes.</p>
-    </div>
-    <div class="card">
       <div class="big-num">2</div>
-      <h3>Your computer</h3>
-      <p>One double-click sets up an editor that compiles when you save. No time limit; the files stay with you.</p>
+      <h3>Overleaf</h3>
+      <p>In your browser. Nothing to install, so we can all start now.</p>
     </div>
     <div class="card">
       <div class="big-num">3</div>
       <h3>Bring a draft</h3>
-      <p>Start from Word, Google Docs, Markdown, or a LaTeX paper. No need to start over.</p>
+      <p>A Word file becomes LaTeX chapters. Have LaTeX already? Keep your files.</p>
     </div>
   </div>
-  <p class="small" style="margin-top:0.55em">All three use the same starter files, and you can switch later.</p>
+  <p class="small" style="margin-top:0.55em">All three give the same layout, and you can switch later.</p>
 </section>
 
 <!-- ============ 4. Live: compile the sample ============ -->
@@ -352,8 +352,8 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
   <div class="head"><h2>Open the sample in Overleaf <span class="tag live">live</span></h2></div>
   <div class="split wide-left">
     <ol class="steps tight" style="font-size:32px">
-      <li>Sign in to Overleaf<span class="sub">The free plan is enough to start.</span></li>
-      <li>On the toolkit's website, choose <span class="ui">Open in Overleaf</span></li>
+      <li>Sign in to Overleaf (free)</li>
+      <li>On the website, choose <span class="ui">Start my thesis</span> and <span class="ui">Use Overleaf</span><span class="sub">There, click <strong>Open the starter in Overleaf</strong>.</span></li>
       <li>Check the file list<span class="sub"><span class="file">main.tex</span> sits at the top level.</span></li>
       <li>Click <span class="ui">Recompile</span></li>
     </ol>
@@ -383,7 +383,7 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
       <li>In <span class="file">metadata.tex</span>, replace the <code>\thesissetup{...}</code> block and all <code>\committeemember</code> lines</li>
       <li>Click <span class="ui">Recompile</span> and check the title page</li>
     </ol>
-    <div class="fig"><img src="../../docs/diagrams/metadata-to-title-page.svg" alt="Each setting in metadata.tex fills one place on the title page."></div>
+    <div class="fig"><img src="../../docs/diagrams/metadata-to-title-page.svg?print=1" alt="Each setting in metadata.tex fills one place on the title page."></div>
   </div>
   <p class="small" style="margin:0.3em 0 0">The seal belongs to RPI: download it from RPI ITS's Thesis Preparation page and save it as <span class="file">assets/rpi-seal.jpg</span>.</p>
 </section>
@@ -408,7 +408,7 @@ pre.code.err { background: var(--page-paper); font-size: 25px; }
         <li>A blank line starts a paragraph</li>
       </ul>
     </div>
-    <div class="fig"><img src="../../docs/diagrams/read-a-tex-file.svg" alt="A few lines of a chapter file with numbered pins explaining commands, braces, environments, comments, paragraphs, and citations."></div>
+    <div class="fig"><img src="../../docs/diagrams/read-a-tex-file.svg?print=1" alt="A few lines of a chapter file with numbered pins explaining commands, braces, environments, comments, paragraphs, and citations."></div>
   </div>
 </section>
 
@@ -481,7 +481,7 @@ This is another paragraph.</pre>
       <p>Each source has a <strong>key</strong>, like <code>lamport1994</code>.</p>
       <p>It sits in <span class="file">references.bib</span> and in <code>\autocite{key}</code> in your chapter.</p>
     </div>
-    <div class="fig"><img src="../../docs/diagrams/citation-flow.svg" alt="A source's key goes into references.bib and into \autocite in the chapter; compiling prints [1] and the full reference."></div>
+    <div class="fig"><img src="../../docs/diagrams/citation-flow.svg?print=1" alt="A source's key goes into references.bib and into \autocite in the chapter; compiling prints [1] and the full reference."></div>
   </div>
 </section>
 
@@ -542,12 +542,12 @@ l.13 example~<span class="hl-red">\autocit</span>
   <div class="head"><h2>Let the website explain it</h2><svg class="doodle icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-plum" d="M8 11C11 11 20 11.1 26 11.1C32 11.1 41 8.7 44 11C47.1 13.3 44 20.3 44 25C44 29.7 47 36.7 44 39C41 41.4 32 38.9 26 38.9C20 38.9 10.9 41.3 7.9 39C5 36.7 8.3 29.7 8.3 25C8.3 20.3 5 13.3 8 11C11 8.7 20 11.1 26 11.1C32 11.1 41 11 44 11Z"/><path class="k" d="M5 8C8 8 17 8.1 23 8.1C29 8.1 38 5.7 41 8C44 10.3 41.1 17.3 41.1 22C41.1 26.7 44 33.6 41 36C38 38.3 29 35.9 23 35.9C17 35.9 8.2 38.3 5.1 36C2.1 33.7 4.7 26.7 4.7 22C4.7 17.3 2 10.3 5 8C8 5.6 17 8.1 23 8.1C29 8.1 38 8 41 8Z"/><path d="M3 7.5C6.3 7.4 16.4 7.3 23.1 7.2C29.9 7.1 39.9 7 43.3 7 M40.3 6.3C40.4 9 40.6 17 40.8 22.4C40.9 27.8 41 35.8 41 38.5 M43.8 36.6C40.3 36.6 29.7 36.8 22.7 36.7C15.7 36.6 5.2 36.1 1.7 36 M4.4 38.4C4.3 35.7 4 27.5 4.1 22C4.1 16.5 4.4 8.2 4.5 5.5"/><path d="M5 15C8 15 17 15 23 15C29 15 38 15 41 15"/><path d="M11 21C11.4 21.3 12.7 22.3 13.6 22.9C14.4 23.6 16 24.3 16 25C16 25.7 14.4 26.4 13.6 27.1C12.7 27.7 11.4 28.6 11 29"/><path d="M19 29.9C19.8 29.9 22 29.7 23.5 29.7C25 29.7 27.2 29.9 28 29.9"/></g></svg></div>
   <div class="split wide-left">
     <ol class="steps">
-      <li>On Overleaf, click <span class="ui">Logs and output files</span></li>
+      <li>On Overleaf, click the logs icon beside <span class="ui">Recompile</span></li>
       <li>Copy the first error, or the whole log</li>
       <li>Paste it into <strong>Check your thesis</strong> and click <span class="ui">Check the text</span></li>
       <li>Fix that one spot. Recompile.</li>
     </ol>
-    <div class="fig"><img src="../../docs/diagrams/error-triage.svg" alt="Find the first error, open the file and line, check the usual culprits, fix, and compile again."></div>
+    <div class="fig"><img src="../../docs/diagrams/error-triage.svg?print=1" alt="Find the first error, open the file and line, check the usual culprits, fix, and compile again."></div>
   </div>
   <p class="small" style="margin:0.3em 0 0">Nothing is uploaded: the page reads the text in your browser.</p>
 </section>
@@ -557,7 +557,7 @@ l.13 example~<span class="hl-red">\autocit</span>
   <div class="body">
     <ol class="steps">
       <li>In <span class="file">chapters/01-introduction.tex</span>, change <code>\autocite</code> to <code>\autocit</code></li>
-      <li>Recompile and open <span class="ui">Logs and output files</span></li>
+      <li>Recompile, and click the logs icon beside <span class="ui">Recompile</span></li>
       <li>Find the file, the line, and the message</li>
       <li>Paste it into <strong>Check your thesis</strong></li>
       <li>Put the <code>e</code> back. Recompile. Fixed.</li>
@@ -570,7 +570,7 @@ l.13 example~<span class="hl-red">\autocit</span>
 
 <section class="slide divider">
   <p class="num">Part 6</p>
-  <h2>Before you submit</h2>
+  <h2>Check and submit</h2>
   <p class="lead">OGE's current requirements come first.</p>
   <svg class="doodle icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-butter" d="M9 8.2C11 8.2 17 8.2 21 8.2C25 8.1 30.9 5.4 33 8C35 10.6 33.4 18.6 33.4 24C33.4 29.4 35.1 37.6 33 40.2C30.9 42.8 25 39.6 21 39.6C17 39.5 11.3 42.6 9.2 40C7.2 37.4 8.6 29.3 8.5 24C8.5 18.7 6.9 10.9 9 8.2C11.1 5.6 17 8.2 21 8.2C25 8.1 31 8 33 8Z"/><path class="k" d="M6 5C8 5 14 5.1 18 5.1C22 5.1 27.8 2.4 29.9 5C31.9 7.6 30.2 15.7 30.3 21C30.3 26.3 32 34.3 30 36.9C28 39.6 22 36.7 18 36.8C14 36.8 8 39.6 6.1 37C4.1 34.4 6.2 26.3 6.2 21C6.2 15.7 4 7.6 6 5C8 2.4 14 5.1 18 5.1C22 5.1 27.9 5 29.9 5Z"/><path d="M3.2 5.3C5.7 5.4 13.2 5.7 18.2 5.8C23.3 5.9 30.8 5.9 33.3 5.9 M30.1 2.7C30.2 5.8 30.4 15.1 30.3 21.2C30.2 27.4 29.8 36.6 29.7 39.7 M33.5 37.8C31 37.7 23.6 37.4 18.7 37.2C13.8 37 6.4 36.8 4 36.7 M6.7 38.7C6.7 35.6 6.6 26.3 6.6 20.1C6.5 13.9 6.4 4.7 6.4 1.6"/><path class="ln" d="M11 13.1C12.1 13 15.3 13 17.5 13C19.7 13 22.9 13 24 13"/><path class="ln" d="M11 19.1C11.9 19.1 14.7 18.9 16.5 18.9C18.3 18.8 21.1 18.9 22 18.9"/><path class="k" d="M38.4 29C38.2 29.6 38 31.5 37.5 32.6C37 33.7 36.4 34.9 35.5 35.7C34.5 36.5 33.1 37.2 31.9 37.5C30.7 37.8 29.3 37.7 28.1 37.4C27 37.1 25.8 36.4 24.8 35.6C23.8 34.8 22.8 33.9 22.2 32.8C21.6 31.7 21.3 30.2 21.3 29C21.3 27.8 21.7 26.5 22.3 25.4C22.9 24.3 23.9 23.2 24.8 22.4C25.8 21.5 26.9 20.8 28.1 20.5C29.2 20.2 30.7 20.1 31.9 20.4C33.1 20.8 34.3 21.7 35.2 22.5C36.2 23.3 37.1 24.3 37.6 25.4C38.2 26.5 38.4 27.8 38.4 29C38.4 30.2 38 31.5 37.5 32.6C37 33.7 35.8 35.2 35.5 35.7Z"/><path d="M31.9 37.2C31.3 37.2 29.3 37.6 28.1 37.4C26.9 37.1 25.7 36.4 24.7 35.7C23.8 34.9 23.1 33.7 22.5 32.6C21.9 31.5 21.3 30.3 21.2 29C21.1 27.8 21.4 26.3 22 25.2C22.6 24.1 23.7 23.1 24.7 22.4C25.7 21.7 27 21.3 28.2 21C29.3 20.8 30.6 20.9 31.8 21.1C33 21.3 34.6 21.4 35.5 22.1C36.4 22.8 36.8 24.3 37.3 25.5C37.9 26.6 38.6 27.8 38.7 29C38.7 30.2 38.3 31.6 37.7 32.7C37.1 33.8 36.2 34.7 35.2 35.5C34.3 36.3 33.1 37.3 32 37.5C30.8 37.7 28.8 37 28.2 36.9"/><path d="M36.6 35.4C37.1 36 38.7 37.7 39.8 38.7C40.8 39.8 42.5 41.4 43.1 41.9"/></g></svg>
 </section>
@@ -591,9 +591,9 @@ l.13 example~<span class="hl-red">\autocit</span>
   <div class="head"><h2>Check your thesis</h2><svg class="doodle icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-butter" d="M9 8.2C11 8.2 17 8.2 21 8.2C25 8.1 30.9 5.4 33 8C35 10.6 33.4 18.6 33.4 24C33.4 29.4 35.1 37.6 33 40.2C30.9 42.8 25 39.6 21 39.6C17 39.5 11.3 42.6 9.2 40C7.2 37.4 8.6 29.3 8.5 24C8.5 18.7 6.9 10.9 9 8.2C11.1 5.6 17 8.2 21 8.2C25 8.1 31 8 33 8Z"/><path class="k" d="M6 5C8 5 14 5.1 18 5.1C22 5.1 27.8 2.4 29.9 5C31.9 7.6 30.2 15.7 30.3 21C30.3 26.3 32 34.3 30 36.9C28 39.6 22 36.7 18 36.8C14 36.8 8 39.6 6.1 37C4.1 34.4 6.2 26.3 6.2 21C6.2 15.7 4 7.6 6 5C8 2.4 14 5.1 18 5.1C22 5.1 27.9 5 29.9 5Z"/><path d="M3.2 5.3C5.7 5.4 13.2 5.7 18.2 5.8C23.3 5.9 30.8 5.9 33.3 5.9 M30.1 2.7C30.2 5.8 30.4 15.1 30.3 21.2C30.2 27.4 29.8 36.6 29.7 39.7 M33.5 37.8C31 37.7 23.6 37.4 18.7 37.2C13.8 37 6.4 36.8 4 36.7 M6.7 38.7C6.7 35.6 6.6 26.3 6.6 20.1C6.5 13.9 6.4 4.7 6.4 1.6"/><path class="ln" d="M11 13.1C12.1 13 15.3 13 17.5 13C19.7 13 22.9 13 24 13"/><path class="ln" d="M11 19.1C11.9 19.1 14.7 18.9 16.5 18.9C18.3 18.8 21.1 18.9 22 18.9"/><path class="k" d="M38.4 29C38.2 29.6 38 31.5 37.5 32.6C37 33.7 36.4 34.9 35.5 35.7C34.5 36.5 33.1 37.2 31.9 37.5C30.7 37.8 29.3 37.7 28.1 37.4C27 37.1 25.8 36.4 24.8 35.6C23.8 34.8 22.8 33.9 22.2 32.8C21.6 31.7 21.3 30.2 21.3 29C21.3 27.8 21.7 26.5 22.3 25.4C22.9 24.3 23.9 23.2 24.8 22.4C25.8 21.5 26.9 20.8 28.1 20.5C29.2 20.2 30.7 20.1 31.9 20.4C33.1 20.8 34.3 21.7 35.2 22.5C36.2 23.3 37.1 24.3 37.6 25.4C38.2 26.5 38.4 27.8 38.4 29C38.4 30.2 38 31.5 37.5 32.6C37 33.7 35.8 35.2 35.5 35.7Z"/><path d="M31.9 37.2C31.3 37.2 29.3 37.6 28.1 37.4C26.9 37.1 25.7 36.4 24.7 35.7C23.8 34.9 23.1 33.7 22.5 32.6C21.9 31.5 21.3 30.3 21.2 29C21.1 27.8 21.4 26.3 22 25.2C22.6 24.1 23.7 23.1 24.7 22.4C25.7 21.7 27 21.3 28.2 21C29.3 20.8 30.6 20.9 31.8 21.1C33 21.3 34.6 21.4 35.5 22.1C36.4 22.8 36.8 24.3 37.3 25.5C37.9 26.6 38.6 27.8 38.7 29C38.7 30.2 38.3 31.6 37.7 32.7C37.1 33.8 36.2 34.7 35.2 35.5C34.3 36.3 33.1 37.3 32 37.5C30.8 37.7 28.8 37 28.2 36.9"/><path d="M36.6 35.4C37.1 36 38.7 37.7 39.8 38.7C40.8 39.8 42.5 41.4 43.1 41.9"/></g></svg></div>
   <div class="split wide-left" style="align-items:start">
     <div>
-      <p>On the website, open <strong>Check your thesis</strong> and click <span class="ui">Choose your PDF</span>.</p>
-      <p style="font-size:30px">It measures paper size, page numbers, headings, side margins, the contents, and fonts against the manual.</p>
-      <p class="small">Nothing is uploaded. It is not an OGE review: work through the guide's <strong>before you submit</strong> checklist too.</p>
+      <p>On the website, open <strong>Check your thesis</strong> and click <span class="ui">Choose a file</span>. A PDF made in Word works too.</p>
+      <p style="font-size:30px">You get one list of what to look at, most important first, with the section of OGE's manual behind each formatting rule.</p>
+      <p class="small">Nothing is uploaded. It is not an OGE review: go through <strong>Submit your thesis</strong> in the guide too.</p>
     </div>
     <div class="box" style="font-size:28px">
       <p style="margin-bottom:0.4em"><strong>Each point gets one result</strong></p>
@@ -613,22 +613,18 @@ l.13 example~<span class="hl-red">\autocit</span>
   <div class="head"><h2>Bring your draft</h2><svg class="doodle icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-blue" d="M21 8.8C23 8.8 29 8.6 33 8.7C37 8.7 43.1 6.1 45.1 9C47 11.9 44.6 20.3 44.6 26C44.6 31.7 46.9 40.5 45 43.2C43.1 46 37 42.5 33 42.5C29 42.5 22.7 45.8 20.8 43C18.9 40.2 21.4 31.7 21.4 26C21.4 20.3 19.1 11.7 21 8.8C22.9 5.9 29 8.6 33 8.7C37 8.7 43 8.9 45.1 9Z"/><path class="k" d="M18 6C20 6 26 6.3 30 6.3C34 6.3 40 3.2 42 6C43.9 8.8 41.7 17.3 41.7 23C41.7 28.7 44 37.2 42 40C40 42.8 34 39.7 30 39.7C26 39.7 20.1 42.8 18 40C16 37.2 17.8 28.7 17.8 23C17.8 17.3 16 8.8 18 6C20 3.2 26 6.3 30 6.3C34 6.3 40 6 42 6Z"/><path d="M15.4 5.2C17.8 5.3 24.8 5.5 29.5 5.7C34.2 5.9 41.3 6.1 43.6 6.2 M41.8 3C41.8 6.3 42 16.1 42 22.7C42 29.2 42 39.1 42 42.3 M45.4 40.4C42.9 40.3 35.3 39.9 30.2 39.6C25.1 39.4 17.5 39.2 15 39.1 M17.7 42C17.8 38.8 18 29.2 18.2 22.8C18.3 16.4 18.5 6.8 18.5 3.6"/><path class="ln" d="M23 14.9C24.1 14.9 27.3 14.8 29.5 14.8C31.7 14.9 34.9 15.1 36 15.1"/><path class="ln" d="M23 21.1C23.9 21.1 26.7 21.3 28.5 21.2C30.3 21.2 33.1 20.9 34 20.9"/><path d="M4 34C5.3 33.3 9 30.8 12 30C15 29.2 20.3 29.2 22 29"/><path d="M17.1 23.9C17.6 24.3 19.1 25.6 20.1 26.4C21.1 27.3 23 28.1 23 29C23 29.9 21.1 30.8 20.1 31.6C19.1 32.5 17.5 33.6 17 34"/></g></svg></div>
   <div class="split">
     <div>
-      <p style="font-size:30px">Keep your original untouched. Move <strong>one small section</strong> first.</p>
-      <ol class="steps tight" style="font-size:29px">
-        <li>Paste it into <strong>Convert to LaTeX</strong></li>
-        <li>Choose <span class="ui">Part of a chapter</span></li>
-        <li>Click <span class="ui">Copy</span>, then paste below the <code>\chapter</code> and <code>\label</code> lines</li>
-        <li>Recompile, and compare with your original</li>
-      </ol>
+      <p style="font-size:29px"><strong>A whole Word file:</strong> in <strong>Convert to LaTeX</strong>, click <span class="ui">Choose your Word file</span>. You get a file for each chapter. From Google Docs, download it as Word first.</p>
+      <p style="font-size:29px"><strong>One section:</strong> paste it, choose <span class="ui">Part of a chapter</span>, click <span class="ui">Copy</span>, and paste it into a chapter file.</p>
+      <p style="font-size:29px">It is a first pass: read it next to your original, which stays as it is.</p>
     </div>
-    <div class="fig"><img src="../../docs/diagrams/draft-to-files.svg" alt="Where each part of a Word or Google Docs draft goes in the starter's files."></div>
+    <div class="fig"><img src="../../docs/diagrams/draft-to-files.svg?print=1" alt="Where each part of a Word or Google Docs draft goes in the starter's files."></div>
   </div>
 </section>
 
 <!-- ============ 11. Hands-on ============ -->
 
 <section class="slide">
-  <div class="head"><h2>Your turn <span class="tag try">hands-on</span></h2><div class="timer"><svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><g class="dd"><circle class="w-terra" cx="26.5" cy="27.5" r="16.5"/><circle class="k" cx="24" cy="25" r="16.5"/><path d="M24 8.4C33.3 8.2 40.7 15.6 40.6 25C40.5 34.3 33.1 41.6 23.8 41.5C14.6 41.4 7.2 34 7.3 24.7C7.4 15.8 14.4 8.7 23.3 8.5"/><path d="M24.1 15.2C24 18 24.1 22 24 25C26.2 26.3 28.4 27.6 30.6 28.8"/><path d="M20.6 3.6C22.4 3.5 25.4 3.5 27.4 3.7M24 3.8C24 5.1 24 6.4 24 8"/></g></svg>15 min</div></div>
+  <div class="head"><h2>Your turn <span class="tag try">hands-on</span></h2><div class="timer"><svg class="doodle" viewBox="0 0 48 48" aria-hidden="true"><g class="dd"><circle class="w-terra" cx="26.5" cy="27.5" r="16.5"/><circle class="k" cx="24" cy="25" r="16.5"/><path d="M24 8.4C33.3 8.2 40.7 15.6 40.6 25C40.5 34.3 33.1 41.6 23.8 41.5C14.6 41.4 7.2 34 7.3 24.7C7.4 15.8 14.4 8.7 23.3 8.5"/><path d="M24.1 15.2C24 18 24.1 22 24 25C26.2 26.3 28.4 27.6 30.6 28.8"/><path d="M20.6 3.6C22.4 3.5 25.4 3.5 27.4 3.7M24 3.8C24 5.1 24 6.4 24 8"/></g></svg>12 min</div></div>
   <p style="font-size:30px;margin-bottom:0.5em">Pick one or more from the exercise sheet. Go at your own pace.</p>
   <div class="cards four">
     <div class="card"><div class="card-row"><svg class="doodle icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-sage" d="M9 11.2C11.3 11.1 18.3 10.8 23 10.7C27.7 10.7 37.9 8.1 40.2 11C42.5 13.9 39.9 22.3 39.9 28C39.8 33.7 42.3 42.1 40 44.9C37.7 47.7 27.6 44.8 23 44.8C18.4 44.9 11.5 47.8 9.2 45C6.9 42.2 9.2 33.6 9.2 28C9.1 22.4 6.7 14 9 11.2Z"/><path class="k" d="M6 8C8.3 8 15.3 7.8 20 7.8C24.7 7.8 34.7 5.1 37 8C39.3 10.9 36.9 19.3 36.9 25C36.9 30.7 39.3 39.2 37 42.1C34.7 44.9 24.7 42.1 20 42.1C15.3 42.1 8.3 44.8 6 42C3.7 39.2 6.1 30.7 6.1 25C6.1 19.3 3.7 10.9 6 8Z"/><path d="M3.3 8.9C6.1 8.7 14.6 8.4 20.3 8.1C26 7.7 37.5 7.1 40.3 6.9 M36.8 5.8C36.9 9 36.9 18.6 37.1 25C37.2 31.4 37.7 41 37.8 44.3 M40.4 41.9C37.6 41.8 26.2 41.5 20.6 41.4C15 41.3 6.6 41.3 3.8 41.3 M6.6 43.9C6.6 40.8 6.6 31.4 6.6 25.2C6.7 18.9 6.9 9.6 6.9 6.5"/><path class="ln" d="M11 16.1C14 16 21 16.2 24 16.1C27 16 30 16.2 32 16.1"/><path class="ln" d="M11 25C14 25.1 19 24.9 22 25C25 25.1 30 24.9 32 25"/><path class="ln" d="M11 34C14 33.9 19 34.1 22 34C25 33.9 30 34.1 32 34"/><path class="k" d="M22.6 16.1A3.4 3.4 0 1 0 15.8 16.1A3.4 3.4 0 1 0 22.6 16.1Z"/><path d="M22.8 15.8C22.9 17.8 21.3 19.6 19.2 19.6C17.1 19.7 15.6 18 15.6 16.1C15.6 14.2 17.2 12.6 19.2 12.6C21.1 12.6 22.6 14.1 22.7 16.4"/><path class="k" d="M31.4 25A3.4 3.4 0 1 0 24.6 25A3.4 3.4 0 1 0 31.4 25Z"/><path d="M31.6 24.7C31.7 26.7 30.1 28.5 28 28.5C25.9 28.6 24.4 26.9 24.4 25C24.4 23.1 26 21.5 28 21.5C29.9 21.5 31.4 23 31.5 25.3"/><path class="k" d="M18.4 34A3.4 3.4 0 1 0 11.6 34A3.4 3.4 0 1 0 18.4 34Z"/><path d="M18.6 33.7C18.7 35.7 17.1 37.5 15 37.5C12.9 37.6 11.4 35.9 11.4 34C11.4 32.1 13 30.5 15 30.5C16.9 30.5 18.4 32 18.5 34.3"/></g></svg><h3>A. Your title page</h3></div></div>
@@ -642,8 +638,8 @@ l.13 example~<span class="hl-red">\autocit</span>
 <!-- ============ 12. Feedback and close ============ -->
 
 <section class="slide">
-  <h2>Tell me where you got stuck</h2>
-  <p>A confusing step, a missing topic, a tip for the next person: all welcome. The form takes two minutes; no account needed.</p>
+  <h2>Help the next student</h2>
+  <p>Where did you get stuck today? A question, a tip, a change OGE asked you to make: all of it helps. Two minutes, no account needed.</p>
   <div class="qrs">
     <div class="qr">
       <div class="code-img"><img src="../qr-feedback.svg" alt="QR code for the help and feedback form"></div>
