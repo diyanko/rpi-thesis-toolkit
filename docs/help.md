@@ -104,6 +104,7 @@ Open a group, and follow the link to the answer.
 - [See the steps to graduation](submission.md#the-path-to-graduation)
 - [Run a final check of my PDF](before-you-submit.md)
 - [Check my PDF's page size, margins, page numbers, and contents](check-your-thesis.md)
+- [Turn OGE's comments into a to-do list](submission.md#if-oge-asks-for-changes)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
 

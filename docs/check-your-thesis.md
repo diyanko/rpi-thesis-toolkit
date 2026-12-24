@@ -47,6 +47,13 @@ Every message the page knows is in the guide, under
 
 </details>
 
+## Writing in Word?
+
+![Writing in Word: draft.docx is saved as a PDF, and Check your thesis measures that PDF against the manual. The example result ticks page numbers, headings, and line spacing, and marks a margin on page 12 to look at.](diagrams/word-to-checked.svg)
+
+*In words:* keep writing in Word, save a copy as a PDF, and drop that PDF
+above. Fix what the page points out in Word, then check again.
+
 ## Check by eye
 
 <div class="pdf-check-eye" data-pdf-check-eye>

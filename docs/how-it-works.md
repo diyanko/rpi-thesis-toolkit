@@ -87,11 +87,12 @@ spacing, page numbers, headings, captions, and the title page.
 Leave that one alone: replace it with a newer version, compile, and the same
 words come out in the updated formatting ([update your thesis](update-your-thesis.md)).
 
-![Two thesis pages. Front matter (ABSTRACT): heading at the top margin, centered, bold; double-spaced text; 1 inch margins on all sides; roman page number (vi) bottom center, 0.75 inch from the edge. Body page: arabic page number top right, 0.75 inch from the edge; bold table caption above the table and bold figure caption below the figure; single-spaced footnotes. Chapter-opening pages put the number at the bottom center. Margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls.](diagrams/page-anatomy.svg)
+![Two thesis pages. Front matter (ABSTRACT): heading at the top margin, centered, bold; double-spaced text; 1 inch margins on all sides; roman page number (vi) bottom center, 0.75 inch from the edge. Body page: arabic page number top right, 0.75 inch from the edge; bold table caption above the table and bold figure caption below the figure; single-spaced footnotes. Chapter-opening pages put the number at the bottom center. Margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls. Each label names the section and page of OGE's manual it comes from.](diagrams/page-anatomy.svg)
 
 *In words:* 1-inch margins, page numbers in the right place (roman, then
 arabic), double spacing, bold captions, and single-spaced footnotes. You
-still type your headings and place each caption.
+still type your headings and place each caption. Under each label is the
+section and page of OGE's manual it comes from ({{cite:page-size,heading-top,page-number-position,double-spacing,captions}}).
 
 ## What each file does
 
