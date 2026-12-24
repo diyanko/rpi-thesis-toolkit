@@ -1219,7 +1219,7 @@ class Site:
             narrow_file = narrow_path.is_file()
             if narrow_file:
                 narrow = src[: -len(".svg")] + "-narrow.svg"
-                tag = (f'<picture><source media="(max-width: 600px)" srcset="{narrow}"'
+                tag = (f'<picture><source media="(max-width: 37.5em)" srcset="{narrow}"'
                        f'{size_attrs(svg_size(narrow_path))}>{tag}</picture>')
             return (
                 f'<figure class="diagram{" has-narrow" if narrow_file else ""}" id="fig-{key}">{tag}'

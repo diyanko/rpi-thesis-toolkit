@@ -11,15 +11,27 @@ import build_site
 
 ROOT = Path(__file__).resolve().parents[2]
 CSS = (ROOT / "site/site.css").read_text(encoding="utf-8")
-# The widths listed in section 2 of site.css; very large monitors scale the type.
-WIDTHS = {480, 600, 860, 1000, 1100, 1180, 1440, 2560, 3400, 3800}
+# The widths listed in section 2 of site.css, in em; very large monitors scale the type.
+WIDTHS = {pixels / 16 for pixels in (480, 600, 860, 1000, 1100, 1180, 1440, 2560, 3400, 3800)}
 
 
 class SiteCss(unittest.TestCase):
     def test_media_queries_use_the_named_widths(self):
-        sources = [CSS] + [(ROOT / name).read_text(encoding="utf-8") for name in ("site/index.html", "site/viewer.js")]
-        used = {int(width) for text in sources for width in re.findall(r"\((?:max|min)-width: (\d+)px\)", text)}
-        self.assertLessEqual(used, WIDTHS, "add a width to the list in site.css section 2 and here, or use a listed one")
+        sources = [(ROOT / name).read_text(encoding="utf-8") for name in
+                   ("site/site.css", "site/index.html", "site/viewer.js", "scripts/build_site.py")]
+        used = [width for text in sources for width in re.findall(r"\((?:max|min)-width: ([\d.]+)(em|rem|px)\)", text)]
+        self.assertGreater(len(used), 30)
+        # In em, so a reader who enlarges the browser's text gets a smaller screen's
+        # layout; in px the guide's text column shrank to nothing beside the sidebar.
+        self.assertNotIn("px", {unit for _, unit in used}, "write a width in em (px / 16)")
+        self.assertLessEqual({float(width) for width, unit in used if unit == "em"}, WIDTHS,
+                             "add a width to the list in site.css section 2 and here, or use a listed one")
+
+    def test_controls_grow_with_the_type(self):
+        sizes = re.findall(r"--(?:control-h(?:-sm|-lg)?|tick): ([^;]+);", CSS[:CSS.index("3. Base --")])
+        self.assertEqual(len(sizes), 4)
+        for size in sizes:
+            self.assertRegex(size, r"^[\d.]+rem$", "a control's size is in rem")
 
     def test_every_copy_of_the_mark_matches_the_logo(self):
         """The braces, the dot, and the line weight are those of site/logo.svg."""

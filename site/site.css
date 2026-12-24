@@ -169,9 +169,10 @@
 
   --radius: 12px;         /* boxes that hold text: folds, tables, code, menus */
   --radius-sm: 6px;       /* small things: inline code, list rows, pictures of pages */
-  --control-h: 44px;      /* every control and row target: buttons, fields, switches, menus */
-  --control-h-sm: 36px;   /* small buttons beside text (Copy, Share, Previous/Next): compact where 44px looks bulky */
-  --control-h-lg: 48px;   /* the home page's two ways to start, nothing else */
+  --control-h: 2.75rem;      /* 44 px at the usual text size: every control and row target: buttons, fields, switches, menus */
+  --control-h-sm: 2.25rem;   /* 36 px: small buttons beside text (Copy, Share, Previous/Next): compact where 44px looks bulky */
+  --control-h-lg: 3rem;      /* 48 px: the home page's two ways to start, nothing else */
+  --tick: 1.375rem;          /* 22 px: every tick box and radio button */
   --wobble: 58% 42% 55% 45% / 48% 56% 44% 52%;   /* hand-drawn circle */
   --sketch: 14px 18px 13px 17px / 17px 13px 18px 14px;  /* hand-drawn box */
   --sketch-callout: 6px 18px 8px 16px / 16px 8px 18px 6px;   /* hand-drawn note: one corner tucked in */
@@ -218,27 +219,32 @@
   --text-2xl: 1.4rem;    /* big card titles, stamps */
 
   /* Widths: CSS cannot read variables in @media, so the site uses only these
-     (site_checks enforces it). Name the reason in the rule's comment.
-       480   small phones
-       600   phones: one column, stacked actions, compact header
-       860   tablets: no sidebar, stacked drawings
-       1000  the header fits on one row
-       1100  tool panes side by side
-       1180  "On this page" rail
-       1440  wide frame (and 2560+ for very large monitors) */
+     (test_site_css.py enforces it). In em, which @media reads as the browser's
+     own text size: a reader who sets larger text gets the layout of a smaller
+     screen instead of squeezed columns. Name the reason in the rule's comment.
+       30em      480 px   small phones
+       37.5em    600 px   phones: one column, stacked actions, compact header
+       53.75em   860 px   tablets: no sidebar, stacked drawings
+       62.5em    1000 px  the header fits on one row
+       68.75em   1100 px  tool panes side by side
+       73.75em   1180 px  "On this page" rail
+       90em      1440 px  wide frame (and 160em, 2560 px, up for very large monitors) */
 }
 /* Large screens: one frame just wide enough for the sidebar, the text and
    "On this page" side by side (82rem); any extra width becomes even margins,
    as on most documentation sites. Header, sidebar and footer sit in the same
    place on the home page, guide pages and tools. The frame is in rem, so it
    grows with the type on very large monitors below. */
-@media (min-width: 1440px) { :root { --page-max: 82rem; --rail: 13rem; } }   /* and "On this page" gets room for its names */
+/* No sidebar: the frame is the reading column (68ch of body text), so the
+   header, every page and the footer share both edges on a tablet. */
+@media (max-width: 53.75em) { :root { --page-max: calc(42.6rem + 2 * var(--gutter)); } }
+@media (min-width: 90em) { :root { --page-max: 82rem; --rail: 13rem; } }   /* and "On this page" gets room for its names */
 /* Very large monitors (2560 and up, 4K at 1x): everything scales a step, type
    and spacing together, so the page is not a narrow island in a wide void.
    Text keeps its measure because it is set in ch. */
-@media (min-width: 2560px) { html { font-size: 112.5%; } }
-@media (min-width: 3400px) { html { font-size: 125%; } }
-@media (min-width: 3800px) { html { font-size: 150%; } }   /* 4K at 1x */
+@media (min-width: 160em) { html { font-size: 112.5%; } }
+@media (min-width: 212.5em) { html { font-size: 125%; } }
+@media (min-width: 237.5em) { html { font-size: 150%; } }   /* 4K at 1x */
 
 /* System follows the device; explicit choices also theme native controls and SVGs. */
 :root[data-theme="light"] { color-scheme: light; }
@@ -477,7 +483,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 /* The mark is inline (a copy of site/logo.svg) so it follows the chosen theme
    with or without JavaScript: braces in the text color, the dot in --logo-dot. */
-.wordmark-logo { width: 28px; height: 28px; flex: none; overflow: visible; }
+.wordmark-logo { width: 1.75rem; height: 1.75rem; flex: none; overflow: visible; }
 .wordmark-logo .brace { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .wordmark-logo .dot { fill: var(--logo-dot); }
 .header-tools { display: flex; align-items: center; gap: var(--space-2); }
@@ -492,19 +498,19 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .diagram-open[hidden] { display: none; }   /* viewer.js hides it when the drawing is already near full size */
 .appearance-toggle {
   display: grid; place-items: center;
-  width: 44px; height: 44px; padding: var(--space-2);
+  width: var(--control-h); height: var(--control-h); padding: var(--space-2);
   color: var(--ink); background: var(--card);
   border: 1.5px solid var(--control-edge);   /* as .paper-button: the page's own buttons come first */
   border-radius: var(--sketch); box-shadow: var(--lift); cursor: pointer;
 }
 .appearance-toggle:hover { color: var(--ink); background: var(--paper-2); }
-.theme-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-icon { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .appearance-toggle .theme-icon { display: none; }
 .appearance[data-mode="system"] .theme-icon-system,
 .appearance[data-mode="light"] .theme-icon-light,
 .appearance[data-mode="dark"] .theme-icon-dark { display: block; }
 .appearance-menu {
-  position: absolute; top: 54px; right: 0; width: 220px;
+  position: absolute; top: calc(100% + var(--space-2)); right: 0; width: 14rem;
   padding: var(--space-2); color: var(--ink); background: var(--card);
   border: 1.5px solid var(--control-edge); border-radius: var(--radius);
   box-shadow: 0 8px 24px var(--scroll-hint);
@@ -518,7 +524,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 }
 .appearance-menu button .choice { display: block; line-height: 1.2; }
 .appearance-menu button .choice span { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
-.appearance-menu .theme-icon { flex: none; width: 20px; height: 20px; color: var(--ink-soft); }
+.appearance-menu .theme-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--ink-soft); }
 .appearance-menu button:hover { background: var(--paper-2); }
 .appearance-menu button[aria-pressed="true"] { background: var(--sage-wash); font-weight: 700; }   /* selected: the one sage, as for the current page */
 .appearance-menu button:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
@@ -533,13 +539,15 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   border-radius: var(--pill);
 }
 .site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: calc(-1 * var(--space-2)); }   /* the first name lines up with the wordmark */
-@media (min-width: 1000px) {   /* the header fits on one row: the name, its tag, the links, search and appearance */
+@media (min-width: 62.5em) {   /* the header fits on one row: the name, its tag, the links, search and appearance */
   .site-header { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "mark tag nav tools"; }
   .site-nav { justify-self: center; margin-left: 0; }
 }
-@media (max-width: 600px) {   /* phones: the name and the buttons, then the links with the tag at their right */
-  .site-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mark tools" "nav tag"; gap: var(--space-2) var(--space-3); }
-  .unofficial-tag { justify-self: end; }
+@media (max-width: 37.5em) {   /* phones: the name and the buttons, then the links with the tag at their right */
+  .site-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+  .wordmark { flex: 1 1 50%; }   /* the links never fit beside it, so they start the second row */
+  .site-nav { order: 1; flex-wrap: nowrap; }
+  .unofficial-tag { order: 2; }   /* under the links where a narrow screen or large text leaves no room beside them */
 }
 /* Link states, the same in the header, the sidebar and the footer:
    hover underlines the text; the current page, or the part of the site it
@@ -577,8 +585,9 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    Paper-card feel: hover lifts the card (shadow grows), pressing pushes it flat.
    Disabled: add aria-disabled="true" (links) or the disabled attribute. */
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; }
+.guide-content > .hero-actions { margin: var(--space-4) 0; }
 .hero-actions .button { min-height: var(--control-h-lg); padding-inline: var(--space-4); font-size: var(--text-lg); }   /* the one place buttons are larger */
-@media (max-width: 600px) {   /* phones: the actions stack, one width, the primary on top */
+@media (max-width: 37.5em) {   /* phones: the actions stack, one width, the primary on top */
   .hero-actions { flex-direction: column; align-items: stretch; max-width: 24rem; margin-inline: auto; }
 }
 .button {
@@ -732,20 +741,22 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    of doing something, what it is on the left and its button on the right;
    stacked on phones (Get started, Toolbox, Help, Contribute). */
 .guide-content > .action-rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: var(--space-block) 0; padding: 0; }
-.guide-content .action-rows .help-card { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) var(--space-4); }
+.guide-content > .action-rows > li { margin: 0; }   /* the grid's gap is the only space between rows */
+.guide-content .action-rows .help-card { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-box); }
 .action-rows .help-text > :is(h2, h3, h4) { margin: 0 0 var(--space-1); font-size: var(--text-xl); }   /* the build sets the level */
 .action-rows .help-text { flex: 1 1 auto; min-width: 0; }
 .action-rows .help-card p { margin: 0; color: var(--ink-soft); font-size: var(--text-md); }
-.action-rows .help-action { flex: none; min-width: 14rem; }   /* one button column on every page (ui_check) */
+.action-rows .help-action { flex: none; min-width: 13.5rem; }   /* one button column on every page (ui_check) */
 .action-rows .help-action .button { width: 100%; }
 .action-rows .help-action .text-link { display: block; margin-top: var(--space-2); text-align: center; font-size: var(--text-md); }
-.action-rows .tool-thumb { display: block; max-width: 100%; height: auto; margin: var(--space-3) 0 var(--space-1); }   /* Toolbox: a before-and-after sketch */
+.action-rows .tool-thumb { display: block; width: 13.5rem; max-width: 100%; height: auto; margin: 0 auto var(--space-3); }   /* Toolbox: a before-and-after sketch over its button, in the same column */
 .action-rows .button { white-space: nowrap; }
 .help-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--ink) 45%, var(--line-strong)); }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .guide-content .action-rows .help-card { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); }
   .action-rows .help-action { min-width: 0; }   /* the button keeps its own width, under the words: a card, not a slab */
   .action-rows .help-action .text-link { text-align: start; }
+  .action-rows .tool-thumb { width: 17.5rem; margin-left: 0; }
   .action-rows .help-action { max-width: 100%; }
   .action-rows .button { white-space: normal; }   /* large text: the label wraps inside its button */
 }
@@ -767,14 +778,14 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-more li { margin: 0; }
 .stages .home-more { margin-top: var(--space-5); }
 .home-more a { display: inline-block; padding: var(--space-2) 0; }
-@media (max-width: 860px) {   /* tablets: two by two rather than three and one */
+@media (max-width: 53.75em) {   /* tablets: two by two rather than three and one */
   .home-more { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; column-gap: var(--space-6); }
 }
 /* "On a phone?" (the home page, Get started, the tools): a visitor from a
    poster's QR code sends the page to the computer they will use. Touch phones
    only; on the home page it takes the place of the setup line. */
 .phone-note { display: none; }
-@media (max-width: 600px) and (pointer: coarse) {
+@media (max-width: 37.5em) and (pointer: coarse) {
   .home-local { display: none; }
   .phone-note {
     display: grid; justify-items: center; gap: var(--space-2);
@@ -829,7 +840,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .stage-road { display: block; width: 100%; height: auto; }
 .stage-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); }
 .stage-map > li { margin: 0; }
-.stage-card { padding: var(--space-4) var(--space-5) var(--space-2); }
+.stage-card { padding: var(--space-4) var(--space-box) var(--space-2); }
 .stage-card h3 { margin: 0; font-size: var(--text-2xl); text-align: center; }
 .stage-card h3 a { color: inherit; text-decoration: none; }
 .stage-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
@@ -841,7 +852,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .stage-card ul a:hover .stage-task { text-decoration-thickness: 2px; }
 .stage-task { display: block; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .stage-hint { display: block; color: var(--ink-soft); font-size: var(--text-md); }
-@media (max-width: 860px) {   /* one card per row, numbered; the road needs three columns */
+@media (max-width: 53.75em) {   /* one card per row, numbered; the road needs three columns */
   .stage-road { display: none; }
   .stage-map { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .stage-card h3 { display: flex; align-items: center; gap: var(--space-2); text-align: left; }
@@ -873,7 +884,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .home-feedback-note { color: var(--muted); font-size: var(--text-md); }
 .home-feedback p.home-feedback-note { margin: 0; }
 .home-feedback-art { grid-area: 1 / 2; display: block; width: 100%; height: auto; }
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   .home-feedback { grid-template-columns: 1fr; padding: var(--space-5); }
   .home-feedback-art { grid-area: 1 / 1; max-width: 420px; justify-self: center; }
   .home-feedback-text { grid-area: 2 / 1; }
@@ -882,7 +893,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .home-news { margin: 0; flex: 1 1 30rem; font-size: var(--text-md); color: var(--ink-soft); }
 .home-news .tag { margin-right: 0.4em; }
 .home-news a { white-space: nowrap; }   /* "All changes" and "How to update" stay whole */
-@media (max-width: 480px) { .home-news a { white-space: normal; } }   /* except where even two words may not fit */
+@media (max-width: 30em) { .home-news a { white-space: normal; } }   /* except where even two words may not fit */
 .home-share { margin: 0; display: flex; align-items: center; gap: var(--space-3); }
 /* Icons for actions, drawn by hand like the callout icons: a button, file
    picker or quiet button opts in with data-icon="copy" (or download, add,
@@ -898,7 +909,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 }
 .tool-file-button[data-icon] { gap: var(--space-2); }
 [data-icon="next"]::before { order: 2; }   /* the arrow points the way: after the words */
-.button-quiet[data-icon]::before { width: 20px; height: 20px; }
+.button-quiet[data-icon]::before { width: 1.25rem; height: 1.25rem; }
 [data-icon="copy"] { --icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M8.6 8.3C11.9 8.1 15.9 8.2 19.2 8.4C19.4 12.2 19.3 16.1 19.1 19.8C15.6 20 12.1 20 8.6 19.8C8.4 16 8.4 12.1 8.6 8.3Z%27/%3E%3Cpath d=%27M15.6 8.1C15.6 6.9 15.5 5.7 15.4 4.6C11.8 4.4 8.2 4.5 4.6 4.7C4.4 8.5 4.5 12.3 4.7 16C5.8 16.1 6.9 16.2 8.3 16.1%27/%3E%3C/svg%3E"); }
 [data-icon="download"] { --icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 4.2C12.1 7.7 12 11.4 12 15M7.6 10.6C9 12.1 10.5 13.6 12 15C13.6 13.6 15 12.1 16.4 10.5M5 19.6C9.6 19.3 14.4 19.4 19 19.5%27/%3E%3C/svg%3E"); }
 [data-icon="add"] { --icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 5.1C12.2 9.7 12.1 14.3 12 18.9M5.1 12.1C9.7 11.9 14.3 12 18.9 11.9%27/%3E%3C/svg%3E"); }
@@ -919,20 +930,20 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 /* A quiet button: a small icon action beside a field (remove a row); no edge
    until you point at it. 44 px square for touch. */
 .button-quiet {
-  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  display: inline-grid; place-items: center; width: var(--control-h); height: var(--control-h); padding: 0;
   color: var(--ink-soft); background: transparent; border: 1.5px solid transparent; border-radius: var(--wobble);
   cursor: pointer;
 }
 .button-quiet:is(:hover, :focus-visible) { color: var(--terra); border-color: currentColor; background: var(--terra-wash); }
 .button-quiet:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .button-small { min-height: var(--control-h-sm); padding: var(--space-1) var(--space-4); font-size: var(--text-md); }
-.button-small svg { width: 18px; height: 18px; }
+.button-small svg { width: 1.125rem; height: 1.125rem; }
 .share-status { display: inline-flex; align-items: center; min-height: var(--control-h-sm); margin-left: var(--space-3); vertical-align: middle; font-weight: 700; font-size: var(--text-md); color: var(--sage); }   /* "Link copied": beside its button, centered on it */
 .share-inline { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: var(--space-2); margin-top: var(--space-2); }
 .share-status:empty { display: none; }
-@media (max-width: 600px) {   /* phones */
+@media (max-width: 37.5em) {   /* phones */
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .home-top br { display: none; }   /* the message wraps naturally on phones */
   .home-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); line-height: 1.35; }
   .home-more li { display: grid; justify-items: center; font-size: var(--text-sm); }   /* the question above its link */
@@ -969,7 +980,7 @@ body > .stage-strip { display: none; }
 .stage-strip ol { list-style: none; display: flex; max-width: 34rem; margin: 0 auto; padding: 0; }
 .stage-strip li { position: relative; flex: 1 1 0; min-width: 0; margin: 0; text-align: center; }
 .stage-strip li + li::before {   /* the road from the previous stage, between the two numbers */
-  content: ""; position: absolute; top: 19px; left: calc(-50% + 22px); right: calc(50% + 22px);
+  content: ""; position: absolute; top: 1.1875rem; left: calc(-50% + 1.375rem); right: calc(50% + 1.375rem);
   border-top: 2px dashed var(--line-strong);
 }
 .stage-strip a {
@@ -980,7 +991,7 @@ body > .stage-strip { display: none; }
 }
 .stage-name { max-width: 100%; overflow-wrap: anywhere; }   /* large text on a phone: a name may break rather than widen the page */
 .stage-num {
-  display: grid; place-items: center; width: 28px; height: 28px;
+  display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
   font-family: var(--font-display); font-size: var(--text-sm); color: var(--ink);
   background: var(--card); border: 1.5px solid var(--ink-soft); border-radius: var(--wobble);
 }
@@ -1068,7 +1079,7 @@ body > .stage-strip { display: none; }
   color: var(--muted); text-decoration: none; opacity: 0;
   transition: opacity .12s ease;
 }
-.heading-link::before { width: 18px; height: 18px; }
+.heading-link::before { width: 1.125rem; height: 1.125rem; }
 :is(h2, h3):hover > .heading-link, .heading-link:focus-visible, .heading-link.is-copied { opacity: 1; }
 .heading-link:hover { color: var(--ink); background: var(--paper-2); }
 @media (hover: none) { .heading-link { opacity: 0.7; } }   /* touch: present and readable, quieter than the heading */
@@ -1098,7 +1109,7 @@ body > .stage-strip { display: none; }
 .guide-content .page-toc li { margin: 0; break-inside: avoid; }
 .page-toc a, .page-toc-wide a { display: inline-block; padding: var(--space-1) 0; line-height: 1.35; }
 .page-toc-wide { display: none; }
-@media (min-width: 1180px) {
+@media (min-width: 73.75em) {
   /* Every guide page keeps the same text column; the right rail stays empty
      on pages without "On this page", so text never jumps between pages. */
   /* The text column grows only a little past the 68ch measure, so
@@ -1125,7 +1136,7 @@ body > .stage-strip { display: none; }
    but no right-hand rail ("On this page" stays as the box in the text), so
    forms, the converter's two panes and results use the whole main column.
    Prose keeps its 68ch measure. */
-@media (min-width: 1180px) {
+@media (min-width: 73.75em) {
   /* Tools use the text and "On this page" columns together. */
   .page-tool .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 1fr); gap: var(--space-7); }
   /* Wide reference pages (the requirements map): the same, with "On this page" kept in the text. */
@@ -1134,7 +1145,7 @@ body > .stage-strip { display: none; }
   .page-wide.page-wide .guide-content .page-toc { display: block; }
 }
 .tool-mark { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.3em; vertical-align: -0.18em; }   /* the tool's doodle from the home page */
-@media (max-width: 600px) { .tool-mark { width: 0.85em; height: 0.85em; margin-right: 0.2em; vertical-align: -0.1em; } }
+@media (max-width: 37.5em) { .tool-mark { width: 0.85em; height: 0.85em; margin-right: 0.2em; vertical-align: -0.1em; } }
 
 /* Previous / next */
 .guide-end {   /* how a page ends: a rule, a row (feedback, back to top), previous and next */
@@ -1241,19 +1252,18 @@ body > .stage-strip { display: none; }
           appearance: none;
   font: inherit;   /* form controls default to 13.33px; size the box to the text instead */
   position: absolute;
-  left: 0; top: 0.225em;   /* centred on the first line: (1.65em line - 1.2em box) / 2 */
-  top: calc(0.5lh - 0.6em);
-  width: 1.2em; height: 1.2em;
+  left: 0; top: 0.2em;   /* centred on the first line */
+  top: calc((1lh - var(--tick)) / 2);
+  width: var(--tick); height: var(--tick);
   margin: 0;
   background: var(--card) no-repeat center / 100%;
-  border: 2px solid var(--muted);
+  border: 2px solid var(--control-edge);
   border-radius: 5px 4px 6px 4px / 4px 6px 4px 5px;
   cursor: pointer;
 }
 .task-list label:hover input { border-color: var(--ink); }
-.task-list input:checked { background-color: var(--sage-wash); border-color: var(--sage); background-image: var(--tick); }
+.task-list input:checked { background-color: var(--sage-wash); border-color: var(--sage); background-image: var(--checkmark); }
 .task-list input:focus-visible { outline-offset: 2px; }
-.task-list { --tick: var(--checkmark); }
 .task-memory { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--muted); }
 .text-button { padding: 0; font: inherit; color: var(--link); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .text-button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
@@ -1348,7 +1358,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .viewer-more { right: auto; left: clamp(12px, 3vw, 28px); }
 :is(.viewer-close, .viewer-more):hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
 :is(.viewer-close, .viewer-more):focus-visible { outline: 2px solid var(--overlay-ink); outline-offset: 3px; }
-@media (max-width: 600px) {   /* phones: each table row becomes a small card, nothing hidden off to the side */
+@media (max-width: 37.5em) {   /* phones: each table row becomes a small card, nothing hidden off to the side */
   .guide-content .table-wrap { overflow: visible; }
   .guide-content .table-wrap :is(table, tbody, tr, td) { display: block; width: auto; }
   .guide-content .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1365,7 +1375,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     color: var(--muted);
   }
 }
-@media (max-width: 600px) {   /* phones: show it larger and let readers pan */
+@media (max-width: 37.5em) {   /* phones: show it larger and let readers pan */
   dialog.viewer[open] { justify-items: start; }
   .viewer-pan { justify-items: start; max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
   .viewer img, .viewer img[src$=".svg"] { width: 760px; max-width: none; max-height: none; }
@@ -1390,7 +1400,6 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 
 /* Pictures of the sample PDF (scripts/previews.py), left-aligned under their text */
 .guide-content figure.shot { margin: var(--space-4) 0 var(--space-block); }
-.guide-content details.looks-like { margin: calc(-1 * var(--space-2)) 0 var(--space-5); }   /* "What it looks like": belongs to the code above */
 .guide-content .looks-like img { height: auto; margin-bottom: var(--space-2); }
 .guide-content figure.shot figcaption { max-width: none; margin: var(--space-2) 0 0; font-size: var(--text-md); text-align: left; }
 .guide-content figure.shot img,
@@ -1406,7 +1415,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .note, .tip, .important, .warning, .caution {
   --c: var(--blue); --w: var(--blue-wash);
   margin: var(--space-block) 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-box);
   background: color-mix(in srgb, var(--w) 45%, var(--card));   /* a tint: the words stand out, not the box */
   border: 1.5px solid color-mix(in srgb, var(--c) 28%, transparent);
   border-radius: var(--sketch-callout);
@@ -1427,7 +1436,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 :is(.note, .tip, .important, .warning, .caution) > .title::before {
   content: "";
-  width: 18px; height: 18px; flex: none;
+  width: 1.125rem; height: 1.125rem; flex: none;
   background: var(--c);
   -webkit-mask: var(--icon) no-repeat center / contain;
           mask: var(--icon) no-repeat center / contain;
@@ -1446,7 +1455,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
    in their own column on wide screens and run into the text on phones. */
 .in-short {
   margin: var(--space-block) 0;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-box);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
@@ -1462,7 +1471,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content .in-short li { display: flow-root; margin: var(--space-1) 0; padding-left: 6.5em; line-height: 1.45; }
 /* A float, so the space after the label never indents the first line. */
 .in-short li > strong:first-child { float: left; width: 6.5em; margin-left: -6.5em; }
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .guide-content .in-short li { padding-left: 0; }
   .in-short li > strong:first-child { float: none; width: auto; margin: 0; }
 }
@@ -1472,7 +1481,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   margin: var(--space-block) 0;
   padding: 0 var(--space-box);
   background: var(--card);
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
 }
 .guide-content summary {
@@ -1498,7 +1507,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 /* A run of details reads as one list: one box, a rule between the rows. */
 .guide-content details:has(+ details) { margin-bottom: 0; border-bottom-style: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .guide-content details + details { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-.guide-content details[open] { padding-bottom: var(--space-2); }
+.guide-content details[open] { padding-bottom: var(--space-box); }
 .guide-content details[open] > summary { margin-bottom: var(--space-4); border-bottom: 1.5px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }   /* a straight rule under the summary */
 .guide-content details[open] > summary::before { transform: rotate(45deg); }
 .guide-content summary:hover { color: var(--link); }
@@ -1528,7 +1537,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   background: var(--paper-2);
   margin: var(--space-block) 0;
   padding: var(--space-4) var(--space-box);
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
   font-size: var(--text-md);
   line-height: 1.65;
@@ -1550,7 +1559,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 /* Optional Copy controls occupy their own row, never the example's text. */
 .code-block {
   margin: var(--space-block) 0;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--paper-2);
 }
@@ -1565,7 +1574,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 }
 .guide-content .code-block > pre {
   margin: 0;
-  padding-top: var(--space-2);
+  padding-block: var(--space-3);
   border: 0;
   border-radius: 0 0 var(--radius) var(--radius);
 }
@@ -1588,17 +1597,17 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .paper-button:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
 .paper-button:active { transform: translate(2px, 2px); box-shadow: none; }
 .paper-button:focus-visible { outline-offset: 2px; }
-.paper-button[data-icon]::before { width: 16px; height: 16px; }
+.paper-button[data-icon]::before { width: 1rem; height: 1rem; }
 .paper-button:empty { width: var(--control-h); padding: 0; }   /* icon only: a square */
 .paper-button-sm { min-height: var(--control-h-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
-.paper-button-sm[data-icon]::before { width: 14px; height: 14px; }
+.paper-button-sm[data-icon]::before { width: 0.875rem; height: 0.875rem; }
 
 /* Tables: the build wraps each one in .table-wrap, which scrolls if needed */
 .table-wrap {
   position: relative;   /* keep off-screen link labels inside the scroll box */
   --fill: var(--card);
   margin: var(--space-block) 0;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
 }
 .guide-content table {
@@ -1629,7 +1638,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content td code.long { overflow-wrap: anywhere; }
 .page-project .guide-content td code { white-space: normal; overflow-wrap: anywhere; }   /* maintainer tables carry long identifiers */
 .guide-content th:empty { padding: 0; }
-@media (max-width: 600px) {   /* narrow screens or large text: a long name wraps rather than widening the page */
+@media (max-width: 37.5em) {   /* narrow screens or large text: a long name wraps rather than widening the page */
   /* A short name moves to the next line whole, and breaks inside only when
      it is wider than the whole line (large text on a phone). */
   .guide-content code.keep, .guide-content td:first-child code.keep {
@@ -1703,8 +1712,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   text-decoration: underline wavy var(--terra);
   text-decoration-thickness: 1.5px; text-underline-offset: 5px;
 }
-@media (max-width: 1100px) { .footer-inner { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) { .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 68.75em) { .footer-inner { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 37.5em) { .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Optional guide search: the same paper and ink in both themes. */
 .search-open {
@@ -1716,7 +1725,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   padding: var(--space-2) var(--space-3); text-align: left;
 }
 .search-open:hover { color: var(--ink); background: var(--paper-2); }
-.search-icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.search-icon { width: 1.1875rem; height: 1.1875rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .search-open[hidden], .guide-search[hidden] { display: none; }
 .search-dialog {
   color: var(--ink); background: var(--paper);
@@ -1740,7 +1749,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-search label[data-icon] {   /* the label is the header button's magnifier, inside the field */
   position: absolute; top: 0; left: 15px; display: flex; align-items: center; height: var(--control-h); margin: 0; color: var(--muted); pointer-events: none;
 }
-.guide-search label[data-icon]::before { width: 20px; height: 20px; }
+.guide-search label[data-icon]::before { width: 1.25rem; height: 1.25rem; }
 .guide-search input::-webkit-search-cancel-button { display: none; }
 .guide-search input::placeholder { color: var(--muted); opacity: 1; }
 .guide-search .search-hint, .guide-search .search-status { color: var(--muted); font-size: var(--text-sm); line-height: 1.35; margin: var(--space-2) 0; }
@@ -1771,13 +1780,13 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   background: var(--card);
 }
 .guide-content tr:target { outline: 2px solid var(--focus); outline-offset: 2px; scroll-margin-top: 24px; }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .search-dialog { padding: var(--space-4); margin-top: var(--space-3); max-height: calc(100dvh - 24px); }
 }
 @media print { .search-open, .guide-search, .search-dialog[open] { display: none; } }
 
 /* ---------- 10. Small screens ------------------------------------------- */
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
 
   .guide-frame { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .guide-sidebar { display: none; }
@@ -1794,12 +1803,13 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics > summary {
     list-style: none;
     cursor: pointer;
-    padding: var(--space-3) var(--space-4);
-    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-3) var(--space-box);
+    display: flex; align-items: center; gap: var(--space-3);
     font-weight: 700;
   }
   .guide-topics > summary::-webkit-details-marker { display: none; }
   .guide-topics-here { font-weight: 400; color: var(--muted); flex: 1; min-width: 0; }
+  .guide-topics-here { margin-left: calc(-1 * var(--space-1)); }
   .guide-topics-here:not(:empty)::before { content: "· "; }
   .guide-topics > summary::before {   /* the same chevron as every other folded part: right when closed, down when open */
     content: "";
@@ -1816,11 +1826,11 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics .guide-nav { margin-left: calc(1.6rem + var(--space-2)); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   body { font-size: 1.0625rem; }   /* 17px */
-  .wordmark { font-size: var(--text-lg); gap: var(--space-2); }
-  .wordmark-logo { width: 24px; height: 24px; }
-  .search-header { width: 44px; padding: var(--space-2); justify-content: center; }
+  .wordmark { font-size: clamp(1rem, 6vw, var(--text-lg)); gap: var(--space-2); }
+  .wordmark-logo { width: 1.5rem; height: 1.5rem; }
+  .search-header { width: var(--control-h); padding: var(--space-2); justify-content: center; }
   .search-header > span { display: none; }
   .site-nav { gap: 0 2px; margin-left: calc(-1 * var(--space-2)); }
   .site-nav a { font-size: var(--text-md); padding: 2px var(--space-2); }
@@ -1952,7 +1962,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .class-demo > label + input + label { border-left-width: 0; border-radius: 0 18px 13px 0 / 0 13px 18px 0; box-shadow: var(--lift); }
 .class-demo > label:first-of-type { border-radius: 14px 0 0 17px / 17px 0 0 14px; }
 .class-demo > label:hover { background: var(--paper-2); }
-@media (max-width: 480px) { .class-demo { padding: var(--space-3); } }
+@media (max-width: 30em) { .class-demo { padding: var(--space-3); } }
 .class-demo > input:focus-visible + label { outline: var(--focus-ring); outline-offset: 2px; position: relative; z-index: 1; }
 .class-demo-panels { grid-column: 1 / -1; min-width: 0; margin-top: var(--space-2); }
 .guide-content .class-demo-line { margin: var(--space-2) 0 var(--space-4); text-align: center; }
@@ -1963,7 +1973,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   width: 100%; max-width: 560px; height: auto; border: 1px solid var(--line-strong); background: var(--page-paper);
 }
 .guide-content .class-demo-panel figcaption { margin: var(--space-2) 0; font-size: var(--text-xs); color: var(--muted); }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .class-demo { padding: 0; border: 0; background: none; }
   .class-demo legend { padding: 0; margin-bottom: var(--space-2); }
   .class-demo-panels { margin-top: 0; }
@@ -2036,7 +2046,8 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     border: 1.5px solid #000 !important;
     background-color: #fff !important;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.4 C 4.4 9.4, 5.5 10.6, 6.6 12 C 8.4 8.6, 10.6 5.6, 13.4 3.4' fill='none' stroke='%23000000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --tick: 1.2em;
+    --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.4 C 4.4 9.4, 5.5 10.6, 6.6 12 C 8.4 8.6, 10.6 5.6, 13.4 3.4' fill='none' stroke='%23000000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   /* Optional sections print open, closed or not */
   details::details-content { content-visibility: visible; display: block; block-size: auto !important; }
@@ -2055,7 +2066,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .guide-content .benefit-card:active { transform: translate(1px, 1px); box-shadow: none; }
 .guide-content .benefit-card:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
 .guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 var(--space-3); padding: 0; border: 0; background: none; }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .benefit-cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .guide-content .benefit-card { padding: var(--space-3) var(--space-4); }   /* one column: the picture keeps its full width */
 }
@@ -2103,7 +2114,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 .loop-pause:checked ~ .loop-bar .loop-play > span + span { display: inline; }
 .loop-pause:focus-visible ~ .loop-bar .loop-play { outline: var(--focus-ring); outline-offset: 2px; }
 .loop figcaption { margin: var(--space-2) 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .loop-stage { grid-template-columns: minmax(0, 1fr); }
   .loop-arrow { justify-self: center; }
   .loop-arrow::after { content: " \2193" / ""; }
@@ -2115,7 +2126,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .benefit-preview .viewer-pan { max-width: 1000px; }
 .benefit-preview picture { display: block; width: 100%; }
 .benefit-preview img, .benefit-preview img[src$=".svg"] { width: 100%; max-width: 100%; max-height: none; padding: 0; }
-@media (max-width: 600px) { dialog.benefit-preview { padding-top: 72px; } }
+@media (max-width: 37.5em) { dialog.benefit-preview { padding-top: 72px; } }
 
 /* ---------- 12. Tools: one pattern ------------------------------------
    Settings builder, Convert to LaTeX, Check your thesis. Every tool page uses the same parts and classes
@@ -2149,7 +2160,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   margin: var(--space-4) 0;
   padding-left: var(--space-6);
   color: var(--ink-soft);
-  background: var(--checkmark) no-repeat 0 0.3em / 18px 18px;
+  background: var(--checkmark) no-repeat 0 0.3em / 1.125rem 1.125rem;
 }
 .guide-content .tool-privacy strong { color: var(--sage); }
 .guide-content .tool-nojs {
@@ -2179,7 +2190,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .tool :where(select) {
   -webkit-appearance: none; appearance: none; cursor: pointer;
   padding-right: var(--space-7);
-  background: var(--card) var(--chevron) no-repeat right 14px center / 16px 16px;
+  background: var(--card) var(--chevron) no-repeat right 0.875rem center / 1rem 1rem;
 }
 .tool :where(textarea) { padding: var(--space-4); font: var(--text-sm)/1.6 var(--font-mono); tab-size: 2; resize: vertical; }
 @media (pointer: coarse) { .tool :where(textarea) { font-size: max(16px, var(--text-sm)); } }   /* under 16px, phones zoom in on tap */
@@ -2195,8 +2206,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .tool input:is([type="checkbox"], [type="radio"]):not(.tool-switch input) {
   -webkit-appearance: none; appearance: none;
   flex: none; font: inherit;
-  width: 1.25em; height: 1.25em;
-  margin: var(--space-1) 0 0; margin-top: calc(0.5lh - 0.625em);
+  width: var(--tick); height: var(--tick);
+  margin: var(--space-1) 0 0; margin-top: calc((1lh - var(--tick)) / 2);
   background: var(--card) no-repeat center / 100%;
   border: 2px solid var(--control-edge);
   border-radius: 5px 4px 6px 4px / 4px 6px 4px 5px;
@@ -2247,13 +2258,13 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 
 /* Fieldsets: card paper with an even edge. */
 .tool fieldset:not(.convert-options) {
-  min-width: 0; margin: 0 0 var(--space-5); padding: var(--space-2) var(--space-5) var(--space-5);
+  min-width: 0; margin: 0 0 var(--space-5); padding: var(--space-2) var(--space-box) var(--space-box);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
 .tool legend { padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2)); font-family: var(--font-display); font-weight: 600; font-size: var(--text-xl); }
-.tool fieldset fieldset:not(.convert-options) { margin: var(--space-4) 0 0; background: var(--paper); border-style: dashed; box-shadow: none; }
+.tool fieldset fieldset:not(.convert-options) { margin: var(--space-4) 0 0; background: var(--paper); border-color: var(--line); }
 .tool fieldset fieldset legend { font-family: var(--font-body); font-weight: 700; font-size: 1rem; }
 
 /* Drop zones: dashed, because something lands here. Blue while a file is over it. */
@@ -2266,12 +2277,13 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 }
 .tool .tool-drop:hover { border-color: var(--ink); }
 .tool > :first-child, .tool > form > :first-child { margin-top: 0; }
+.tool > :not(label, .tool-label) + :is(.tool-drop, .search-list-items, label:has(> input)) { margin-top: var(--space-4); }   /* a part after another part; a field sits close under its own label */
 /* File drop zone: the whole zone is the label of a visually hidden native
    input, so a click, Enter or Space opens the file picker; the button look
    is a span. The chosen names show on their own line under the zone. */
 .tool .tool-file {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4);
-  margin: 0; padding: var(--space-5); font-weight: 400;
+  margin: 0; padding: var(--space-box); font-weight: 400;
   cursor: pointer;
 }
 .tool-file-button {
@@ -2309,7 +2321,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 }
 .guide-content .tool-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; }
 .guide-content > .tool-actions { margin: var(--space-4) 0 var(--space-block); }   /* a button in the text keeps room below it */
-@media (max-width: 480px) {   /* phones: a row of actions becomes full-width buttons of one size */
+@media (max-width: 30em) {   /* phones: a row of actions becomes full-width buttons of one size */
   .guide-content .tool-actions > :is(.button:not(.button-small), .tool-pick) { flex: 1 1 100%; }
   .tool-pick .tool-file-button { flex: 1; justify-content: center; }
 }
@@ -2339,7 +2351,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   background: var(--checkmark) no-repeat center / 100%;
 }
 .tool-error {   /* an even edge all round on a soft wash; the title says it in words */
-  margin: 0; padding: var(--space-2) var(--space-4);
+  margin: 0; padding: var(--space-3) var(--space-4);
   font-weight: 400;
   background: var(--terra-wash);
   border: 1.5px solid color-mix(in srgb, var(--terra) 45%, transparent);
@@ -2352,15 +2364,19 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .tool :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--terra); }
 .tool-results { margin: var(--space-5) 0 0; overflow-wrap: anywhere; }
 .tool-results.tool-card, .tool-card {
-  padding: var(--space-2) var(--space-5) var(--space-4);
+  padding: var(--space-4) var(--space-box);
   background: var(--card);
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
-/* Results start at h2 under the page title; they keep the size of a small heading. */
-.tool-results h2 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-lg); }
+/* Results start at h2 under the page title; sized as
+   any section, and the headings under them step down. */
+.tool-results h2 { margin: var(--space-6) 0 var(--space-2); }
+.tool :is(.tool-card, .convert-results) h2 { font-size: var(--text-xl); }   /* a card's title, as everywhere */
 .tool-results h2:focus:not(:focus-visible) { outline: none; }   /* a keyboard user still sees where results start */
-.tool-results h3 { margin: var(--space-4) 0 var(--space-1); font-size: 1rem; }
+.tool-results h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-xl); }
+.tool-results h4 { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+.tool-results :is(h2 + h3, h3 + h4) { margin-top: var(--space-2); }
 .tool-results li { margin: 0 0 var(--space-2); }
 .guide-content .tool-results pre { margin: var(--space-2) 0; }
 
@@ -2369,7 +2385,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .settings-builder .settings-more { margin: var(--space-4) 0 0; }
 .settings-switches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin-top: var(--space-4); }
 .settings-layout > form { container-type: inline-size; min-width: 0; }
-@container (min-width: 480px) {   /* the form's own width, so the sketch beside it never squeezes the fields */
+@container (min-width: 30rem) {   /* the form's own width, so the sketch beside it never squeezes the fields */
   .settings-builder .settings-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
   .settings-more { grid-column: 1 / -1; }
   .settings-builder .settings-fields > div:has(> :is(#setting-title, #setting-author, #setting-degree, #setting-department, #setting-citation-style, #setting-seal-file)) { grid-column: 1 / -1; }
@@ -2380,7 +2396,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
    the class's gaps (20, 20, 10, 40, 20, 12 pt) and 12 pt text keep their
    proportions at any size. A Times-like face, as in the PDF. */
 .settings-layout { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
-@media (min-width: 1180px) {
+@media (min-width: 73.75em) {
   .settings-layout { grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 340px); align-items: start; }
   .settings-preview { position: sticky; top: var(--sticky-gap); }
 }
@@ -2429,8 +2445,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .settings-member .m-name { grid-area: n; } .settings-member .m-role { grid-area: r; }
 .settings-member .m-other { grid-area: o; } .settings-member .m-remove { grid-area: x; }
 .settings-member [hidden] { display: none; }
-@container (min-width: 480px) {
-  .settings-member-head, .settings-member { grid-template-columns: minmax(0, 1fr) minmax(8rem, 32%) 44px; column-gap: var(--space-3); }
+@container (min-width: 30rem) {
+  .settings-member-head, .settings-member { grid-template-columns: minmax(0, 1fr) minmax(8rem, 32%) var(--control-h); column-gap: var(--space-3); }
   .settings-member-head { display: grid; margin: var(--space-4) 0 calc(-1 * var(--space-1)); font-weight: 700; }
   .settings-member { grid-template-areas: "n r x" ". o ."; }
 }
@@ -2443,7 +2459,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
    stacked on narrow screens. */
 .convert-options[hidden] { display: none; }
 .convert-options { margin: var(--space-4) 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
-.convert-options legend { padding: 0; margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+.convert-options legend { padding: 0; margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: inherit; font-weight: 700; }
 .convert-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); }
 .convert-pane { min-width: 0; display: flex; flex-direction: column; }
 /* Paired panes share their rows (head, box, buttons), so the boxes line up
@@ -2535,10 +2551,9 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .guide-content .convert-preview thead th { border-bottom: 1px solid var(--ink); }
 .guide-content .convert-preview .is-number { text-align: right; }
 .convert-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
-.convert-results section { padding: var(--space-3) var(--space-4); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.convert-results h2 { margin-top: var(--space-1); font-size: var(--text-lg); }
+.convert-results section { padding: var(--space-4) var(--space-box); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
 .convert-results ol, .convert-results ul { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
-@media (max-width: 1100px) {   /* below about 360px a pane is too narrow: stack (tablets in landscape too) */
+@media (max-width: 68.75em) {   /* below about 360px a pane is too narrow: stack (tablets in landscape too) */
   .convert-panes, .convert-results { grid-template-columns: minmax(0, 1fr); }
   .convert-pane + .convert-pane { margin-top: var(--space-4); }
   .tool .convert-input, .guide-content .tool .convert-output, .guide-content .tool .convert-preview { height: 15rem; }
@@ -2550,14 +2565,11 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .feedback-zip:has(+ input:focus-visible) { outline: var(--focus-ring); outline-offset: 3px; }
 .guide-content .feedback-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: 0; }
 .feedback-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); margin: var(--space-3) 0 0; }
-.feedback-step { padding: var(--space-4) var(--space-4); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.guide-content .feedback-step h2 { margin: 0 0 var(--space-1); padding: 0; border: 0; font-size: var(--text-lg); }
+.feedback-step { padding: var(--space-4) var(--space-box); background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
+.guide-content .feedback-step h2 { margin: 0 0 var(--space-1); font-size: var(--text-xl); }
 .guide-content .feedback-step p:not(.tool-actions) { margin: 0 0 var(--space-2); }
-.guide-content .feedback-results h2 { margin: 0; padding: 0; border: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.feedback-results :is(h2, h4) { overflow-wrap: anywhere; }
 .feedback-results h2:focus { outline: none; }   /* moved to by the script, not a control */
-.guide-content .feedback-results h3 { margin: var(--space-5) 0 var(--space-1); font-size: var(--text-lg); }
-.guide-content .feedback-results h4 { margin: var(--space-4) 0 0; font-size: var(--text-md); overflow-wrap: anywhere; }
-.guide-content .feedback-results .search-list-items { margin-top: var(--space-2); }
 .feedback-text del { color: var(--terra); text-decoration-thickness: 2px; }
 .feedback-text ins { margin: 0 0.1em; padding: 0 0.15em; color: var(--sage); background: var(--sage-wash); text-decoration-thickness: 2px; font-weight: 600; white-space: pre-line; }
 .feedback-said { font-weight: 600; white-space: pre-line; }
@@ -2573,7 +2585,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
    measurements drawn over it. Each mark has a --card halo, so it shows on
    the white page in light and dark, and its own line style, so the legend
    does not rely on color. */
-.pdf-check-results .tool-card { margin: var(--space-2) 0; padding: var(--space-3) var(--space-4); }
+.pdf-check-results .tool-card { margin: var(--space-2) 0; }
 .pdf-check-results .pdf-check-verdict { margin: 0; font-size: var(--text-xl); font-weight: 700; }
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
 .pdf-check-results .pdf-check-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
@@ -2581,6 +2593,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 /* One to-do card for Check your thesis's points, Share drafts' changes, and pasted comments (search.js):
    an even edge, a Done tick at the right, and a done card that fades to dashes. */
 .guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+.tool-results > :is(h2, h3, h4) + ul { margin-top: 0; }
 :is(.guide-content .pdf-check-list > li, .search-list-item) { margin: 0 0 var(--space-4); }
 :is(.pdf-check-item, .search-list-item) {
   padding: var(--space-3) var(--space-4);
@@ -2595,7 +2608,9 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .pdf-check-item.is-differs { --c: var(--blue); --w: var(--blue-wash); }
 .pdf-check-item p { margin: 0 0 var(--space-2); }
 .pdf-check-results .pdf-check-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-2); }
-.tool-done { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
+.tool-done { flex: none; display: inline-flex; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
+.tool .tool-done.tool-done { align-items: baseline; }
+.tool .tool-done.tool-done input[type="checkbox"] { align-self: center; margin: 0; }   /* so the words sit on the title's baseline */
 .pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: var(--space-2); }
 .pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
 .pdf-check-body[hidden] { display: none; }
@@ -2660,3 +2675,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   .pdf-check-viewer-body .pdf-check-legend { grid-area: legend; }
   .pdf-check-page { grid-area: page; }
 }
+
+/* Every box: its padding is the only space between its edge and what it holds. */
+.guide-content :is(details, .tool-card, .convert-results section, .feedback-step, .pdf-check-item, .search-list-item) > :last-child,
+.guide-content :is(.pdf-check-list, .search-list-items) > :last-child { margin-bottom: 0; }
+.guide-content :is(.tool-card, .convert-results section, .feedback-step) > :first-child { margin-top: 0; }

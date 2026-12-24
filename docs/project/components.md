@@ -17,11 +17,12 @@ Fix a visual bug by fixing the rule it breaks, here and in `site/site.css`,
 not the one spot where it showed up.
 
 - **One control height.** Buttons, fields, switches and menu rows use
-  `--control-h` (44 px); small buttons that sit beside text (Copy,
+  `--control-h` (44 px at the usual text size); small buttons that sit beside text (Copy,
   Share, Previous and Next) use `--control-h-sm` (36 px), since a 44 px
   box there looks bulky. Only the home page's two ways to start are larger
   (`--control-h-lg`, 48 px). Borders and padding fit inside that height
-  (`box-sizing: border-box`, one line of text at `line-height: 1.4`).
+  (`box-sizing: border-box`, one line of text at `line-height: 1.4`). Tick
+  boxes and radio buttons are all `--tick` (22 px).
 - **Button weight says what matters.** Red with a dark shadow is the one main
   action; paper with an ink edge and a soft shadow is another action;
   `.paper-button`, small and grey-edged, is a helper (Copy, Clear, Back to
@@ -34,6 +35,18 @@ not the one spot where it showed up.
   shrink on phones by themselves, so a page needs no phone-only margins. A
   box takes the same margin above and below, so any two boxes in a row sit
   one gap apart. `test_site_css.py` fails any other number.
+- **Two kinds of box.** A box that holds text (In short, a callout, a card, a
+  drop zone, a group of fields) has `--space-4` above and below and
+  `--space-box` at the sides, so text in neighboring boxes starts on one
+  line. A compact row in a list (a point to check, a change, an error) has
+  `--space-3` and `--space-4`.
+- **One edge.** Every box, fold, table and code block has the same
+  `--line-strong` edge; `--line` is only for lines inside one. What a box holds
+  adds no margin at its top or bottom: the box's padding is the only space.
+- **Everything grows with the text.** Type, spacing, controls and icons are in
+  rem, and the named widths are in em: a reader who sets larger text in the
+  browser gets the layout of a smaller screen, never squeezed columns. Only
+  hairlines, corners and shadows are in px.
 - **Space separates, lines divide.** Sections are set apart by space alone.
   A thin solid line divides rows of one list; a dashed box is a place to drop
   or paste something, a finished to-do, or a note such as "Unofficial".
@@ -44,7 +57,7 @@ not the one spot where it showed up.
 - **One type scale.** Text that is not a heading uses `--text-xs` to
   `--text-2xl`; `test_site_css.py` fails any other size.
 - **Named widths.** Media queries use only the widths listed in section 2
-  of `site/site.css` (480, 600, 860, 1000, 1100, 1180, 1440);
+  of `site/site.css` (480, 600, 860, 1000, 1100, 1180, 1440 px, written in em);
   `test_site_css.py` fails any other.
 - **Actions stack on phones.** A `.hero-actions` row stacks into buttons of
   one width, the primary on top, below 600 px; an action row's button keeps
@@ -70,7 +83,8 @@ not the one spot where it showed up.
   edge leaves room for its shadow.
 - **A calm type scale.** `h1` to `h4` step down evenly from the base rules;
   headings carry no decoration, and a component never sets its own heading
-  size except a card title. Use `##` for sections and `###` for parts of one;
+  size except a card title. In results, `h2` is a section, `h3` has
+  the size of a card title, and `h4` is bold body text. Use `##` for sections and `###` for parts of one;
   a bold line labels a list or prompt, never a section.
 - **Cards in a row match.** The home page's stage cards list the same
   number of tasks. `ui_check.py` fails a row whose cards
@@ -81,6 +95,8 @@ not the one spot where it showed up.
   (In short, the tool, tables, folds) uses the whole column and sentences keep
   `--measure`, so edges line up and lines stay about 70 characters. `ui_check.py` fails a block that ends anywhere
   else.
+- **One frame on tablets.** Without the sidebar, the header, the page and the
+  footer are all as wide as the reading column, so they share both edges.
 - **One button column.** Action-row buttons share a minimum width, so their
   left edges line up down the page; `ui_check.py` fails a ragged column.
 - **One outline per drawing.** Hover and focus over a drawing light a wash

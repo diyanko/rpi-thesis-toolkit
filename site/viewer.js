@@ -51,7 +51,7 @@
   // drawing with a narrow version always keeps it: the dialog shows the wide
   // drawing, which can be panned.
   function tidy() {
-    var phone = window.matchMedia("(max-width: 600px)").matches;
+    var phone = window.matchMedia("(max-width: 37.5em)").matches;
     document.querySelectorAll("figure.diagram").forEach(function (figure) {
       var img = figure.querySelector(":scope > img, :scope > picture > img");
       var link = figure.querySelector(":scope > .diagram-open");
