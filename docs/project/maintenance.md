@@ -245,8 +245,8 @@ writes the ZIPs to `dist/`.
   example after a colon) or a message's first line (`answer_fields` in
   `site_checks.py`); `NO_ANSWER` in `build_site.py` lists sections whose
   opening only introduces them, and `ANSWERS` in `ui_check.py` checks it. The same engine
-  turns pasted OGE comments into a to-do list (`[data-search-list]` on the
-  Submitting page); `ui_check.py` runs its example.
+  turns comments pasted from an email into a to-do list (`[data-search-list]` on
+  Share drafts); `ui_check.py` runs its example.
 - **Check your thesis** (`site/pdf-check/`) reads a PDF in the browser with
   pdf.js, vendored unchanged in `site/pdf-check/pdfjs/` with its license (to
   update it, follow the comment at the top of `core.js`). Its checks name
@@ -260,6 +260,11 @@ writes the ZIPs to `dist/`.
   62 MB unpacked, so `pandoc_wasm()` in `build_site.py` fetches the pinned npm
   package once into `build/cache/`; without a network a local build warns and
   leaves it out.
+- **Share drafts** (`site/feedback/`): `core.js` finds a Word file's, PDF's, or
+  `.tex` file's changes in the chapters;
+  `copy.js` makes the Word copy with the same Pandoc. An edit is placed only
+  when the words around it match; anything else is listed for the student. Keep
+  it that way: a change in the wrong place is worse than one to make by hand.
 - **Colors:** light and dark tokens live in section 2 of `site/site.css`.
 - **Allowed files:** HTML, CSS, SVG, the named scripts, WOFF2 fonts, PNG or
   WebP under `previews/`, and the cheat sheet PDF.
@@ -312,7 +317,8 @@ CI pins its tools so a build does not change by itself.
 - **Pandoc in the browser:** `PANDOC_NPM` and `PANDOC_SHA256` in
   `scripts/build_site.py` (the `pandoc-wasm` package on
   [npm](https://www.npmjs.com/package/pandoc-wasm)), and the version in
-  `site/feedback/pandoc/LICENSE`. Run `test_convert.py`.
+  `site/feedback/pandoc/LICENSE`. Run `test_convert.py` and
+  `test_feedback.py`.
 - **pypdf:** `PYPDF_VERSION` and `PYPDF_SHA256` (the `py3-none-any` wheel on
   [PyPI](https://pypi.org/project/pypdf/#files)).
 - **Actions:** the latest major version of each `actions/...` step.

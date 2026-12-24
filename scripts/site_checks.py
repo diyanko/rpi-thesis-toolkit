@@ -46,10 +46,13 @@ PANDOC = ["feedback/pandoc.js", "feedback/worker.js"] + [
     f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
                                            "strace.js", "wasi.js", "wasi_defs.js")]
 PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"
+# The Share drafts page (docs/share-drafts.md): ui.js (the page), core.js
+# (finding their changes in the chapters), and copy.js (the Word copy).
+SHARE_DRAFTS = ["feedback/ui.js", "feedback/core.js", "feedback/copy.js"]
 BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js"]
 EXPLAIN = ["explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "zip.js", "settings/data.js", "folder.js", *PANDOC, PANDOC_WASM}
+                *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "zip.js", "settings/data.js", "folder.js", *SHARE_DRAFTS, *PANDOC, PANDOC_WASM}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. package.py
 # puts a copy in the starter ZIP.

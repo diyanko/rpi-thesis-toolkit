@@ -64,8 +64,9 @@ means adapting thesis-only commands.
   not as you type.
 - **Errors look scary,** but the useful part names a file and a line
   ([read an error message](help.md#read-an-error-message)).
-- **Advisors who prefer Word:** send a PDF, or a Word copy, and apply their
-  edits by hand ([share drafts](share-drafts.md#your-advisor-wants-word)).
+- **Advisors who prefer Word:** send a Word copy and bring their tracked
+  changes back ([share drafts](share-drafts.md)). Edits to equations and
+  citations are still yours to make.
 - **Tables take more effort:** paste cells into [Convert to LaTeX](convert-to-latex.md).
 - **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
   review formatting, not code ([ask for help](help.md#ask-for-help)).

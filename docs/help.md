@@ -91,6 +91,7 @@ Open a group, and follow the link to the answer.
 
 - [Send my advisor a PDF to comment on](share-drafts.md#your-advisor-reads-a-pdf)
 - [Send my advisor a Word copy](share-drafts.md#your-advisor-wants-word)
+- [Put my advisor's edits and comments into my chapters](share-drafts.md)
 - [Get help converting Markdown, LaTeX, Word, or image files](going-further.md#ask-for-a-file-conversion)
 - [Show the changes between drafts](share-drafts.md#show-what-changed-between-drafts)
 - [Work with co-authors or lab-mates](share-drafts.md#co-authors-and-lab-mates)
