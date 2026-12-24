@@ -225,7 +225,7 @@ function details(win, doc, add) {
   for (const col of doc.querySelectorAll(".guide-content")) {
     const cr = col.getBoundingClientRect(), cs = win.getComputedStyle(col);
     const left = cr.left + parseFloat(cs.paddingLeft), right = cr.right - parseFloat(cs.paddingRight);
-    const measure = col.closest(".page-tool") ? parseFloat(cs.getPropertyValue("--measure")) || 0 : 0;
+    const measure = col.closest(".page-wide") ? parseFloat(cs.getPropertyValue("--measure")) || 0 : 0;
     for (const el of col.children) {
       if (el.matches(COLUMN_SHORT)) continue;
       const ecs = win.getComputedStyle(el), r = el.getBoundingClientRect();

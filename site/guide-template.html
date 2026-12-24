@@ -65,7 +65,7 @@ $if(measurement)$
 <script src="${root}measurement.js" defer data-site="$measurement_site$" data-repository="$measurement_repo$" data-token="$analytics_token$" data-counter="$counter_url$" data-release="$release_version$"></script>
 $endif$
 </head>
-<body class="page-$kind$$if(tool)$ page-tool$endif$$if(wide)$ page-wide$endif$" id="top">
+<body class="page-$kind$$if(wide)$ page-wide$endif$" id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="brand">
@@ -228,13 +228,17 @@ $endif$
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-about">
+      <div>
       <p class="footer-name"><strong>RPI Thesis Toolkit</strong> <span class="unofficial-tag">Unofficial</span></p>
       <p class="footer-note">Community-made by students, for students at Rensselaer Polytechnic Institute. It grows with your feedback.</p>
+      </div>
+      <div>
       <p class="edition">$edition$</p>
 $if(updated)$
       <p class="updated">This page last updated $updated$</p>
 $endif$
       <p class="footer-fine"><a href="$license_url$">License</a><span class="sep" aria-hidden="true">·</span><a href="$privacy_url$">Privacy</a>$if(repo_url)$<span class="sep" aria-hidden="true">·</span><a href="$repo_url$">Source files</a>$endif$</p>
+      </div>
     </div>
 $-- Four short columns of at most seven links, as the site is grouped (NAV in
 $-- scripts/build_site.py): the stages' pages, the tools and the cheat sheet, Help and

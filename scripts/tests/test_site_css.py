@@ -12,7 +12,7 @@ import build_site
 ROOT = Path(__file__).resolve().parents[2]
 CSS = (ROOT / "site/site.css").read_text(encoding="utf-8")
 # The widths listed in section 2 of site.css, in em; very large monitors scale the type.
-WIDTHS = {pixels / 16 for pixels in (480, 600, 860, 1000, 1100, 1180, 1440, 2560, 3400, 3800)}
+WIDTHS = {pixels / 16 for pixels in (480, 600, 720, 860, 1100, 1180, 1440, 2560, 3400, 3800)}
 
 
 class SiteCss(unittest.TestCase):

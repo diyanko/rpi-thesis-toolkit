@@ -57,7 +57,7 @@ not the one spot where it showed up.
 - **One type scale.** Text that is not a heading uses `--text-xs` to
   `--text-2xl`; `test_site_css.py` fails any other size.
 - **Named widths.** Media queries use only the widths listed in section 2
-  of `site/site.css` (480, 600, 860, 1000, 1100, 1180, 1440 px, written in em);
+  of `site/site.css` (480, 600, 720, 860, 1100, 1180, 1440 px, written in em);
   `test_site_css.py` fails any other.
 - **Actions stack on phones.** A `.hero-actions` row stacks into buttons of
   one width, the primary on top, below 600 px; an action row's button keeps

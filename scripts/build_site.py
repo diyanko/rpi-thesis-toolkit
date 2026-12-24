@@ -1679,7 +1679,7 @@ class Site:
                 values["page_script"] = PAGE_SCRIPTS[Path(source).stem]
         if kind == "project" and toc:   # long reference pages: the same "On this page" list
             values["toc"] = toc
-        if source == rules.SOURCE:   # four-column tables: the whole main column (site.css, page-wide)
+        if values.get("tool") or source in (rules.SOURCE, "docs/tools.md"):   # the whole main column (site.css, .page-wide)
             values["wide"] = True
         if kind == "notfound":
             values["notfound"] = True
