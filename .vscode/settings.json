@@ -17,19 +17,6 @@
       ]
     },
     {
-      "name": "rpi-latexmk-xelatex",
-      "command": "latexmk",
-      "args": [
-        "-xelatex",
-        "-no-shell-escape",
-        "-synctex=1",
-        "-interaction=nonstopmode",
-        "-file-line-error",
-        "-outdir=%OUTDIR%",
-        "%DOC%"
-      ]
-    },
-    {
       "name": "rpi-latexmk-lualatex",
       "command": "latexmk",
       "args": [
@@ -48,12 +35,6 @@
       "name": "RPI Thesis Toolkit: pdfLaTeX + Biber",
       "tools": [
         "rpi-latexmk"
-      ]
-    },
-    {
-      "name": "RPI Thesis Toolkit: XeLaTeX + Biber (Unicode)",
-      "tools": [
-        "rpi-latexmk-xelatex"
       ]
     },
     {

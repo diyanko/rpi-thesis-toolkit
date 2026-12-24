@@ -443,16 +443,15 @@ describes.
 
 ### Choose a compile engine
 
-pdfLaTeX uses New TX fonts; LuaLaTeX and XeLaTeX use TeX Gyre Termes. Switch
-only for characters pdfLaTeX can't handle, then check glyphs and page
-breaks. Other writing systems are untested.
+The starter uses pdfLaTeX. Switch to LuaLaTeX only for characters pdfLaTeX
+can't handle, then check them and the page breaks: its font, TeX Gyre Termes,
+differs slightly from pdfLaTeX's New TX. Other writing systems are untested.
 
-- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX or XeLaTeX.
+- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX.
 - **VS Code:** Command Palette (Ctrl+Shift+P, or Cmd+Shift+P) → **LaTeX
   Workshop: Build with recipe** → **RPI Thesis Toolkit: LuaLaTeX + Biber
-  (Unicode)** or **XeLaTeX + Biber (Unicode)**. Pick it again after you
-  reopen VS Code.
-- **Build helper:** `python3 scripts/build.py --engine lualatex` (or `xelatex`).
+  (Unicode)**. Pick it again after you reopen VS Code.
+- **Build helper:** `python3 scripts/build.py --engine lualatex`.
 
 ### Change how VS Code shows your text
 
@@ -472,7 +471,7 @@ and compile the whole thesis before sharing or submitting.
 
 ## Recipes for common extras
 
-Each recipe was compiled with pdfLaTeX, LuaLaTeX, and XeLaTeX in a copy of
+Each recipe was compiled with pdfLaTeX and LuaLaTeX in a copy of
 the sample. Uncomment its lines under "Optional extras" in `preamble.tex`,
 add the snippet, compile, and check the pages it changes. OGE has not
 reviewed these; where the manual says nothing, the point is listed under

@@ -61,7 +61,7 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   (the default, and what CI runs), and `release` (full plus a strict publish
   build, the browser layout sweep, and reproducible ZIPs; optional, locally).
 - **Full** compiles the thesis and runs `check.py` (isolated MS, PhD with
-  copyright and a large committee, minimal DEng, LuaLaTeX, and XeLaTeX
+  copyright and a large committee, minimal DEng, and LuaLaTeX
   variants) and `regressions.py` in parallel, then `scripts/tests/test_*.py`,
   the release guard, the website, and the ZIPs.
 - **Release guard:** when the tag `v<class version>` exists, every file in

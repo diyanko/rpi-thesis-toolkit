@@ -23,7 +23,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINES = {"pdflatex": "-pdf", "xelatex": "-xelatex", "lualatex": "-lualatex"}
+ENGINES = {"pdflatex": "-pdf", "lualatex": "-lualatex"}
 # rpi-thesis.cls asks for LaTeX 2022-06-01 (\NeedsTeXFormat), first in TeX Live 2022.
 MIN_TEXLIVE = 2022
 

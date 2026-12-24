@@ -85,10 +85,10 @@ changes your writing.
 
 <details><summary>Optional: switch the engine for characters pdfLaTeX cannot handle</summary>
 
-- **Overleaf:** **Settings** (the gear icon) → **Compiler** → XeLaTeX or
-  LuaLaTeX ([Overleaf: selecting a compiler](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)).
+- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX
+  ([Overleaf: selecting a compiler](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)).
 - **VS Code:** Command Palette → **LaTeX Workshop: Build with recipe** →
-  **RPI Thesis Toolkit: XeLaTeX + Biber (Unicode)** or **LuaLaTeX + Biber (Unicode)**.
+  **RPI Thesis Toolkit: LuaLaTeX + Biber (Unicode)**.
   Saving keeps that choice until you close VS Code; pick it again after you
   reopen it.
   <!-- TODO(verify): read from LaTeX Workshop 10.19 source (the last recipe is remembered in memory only); not hand-tested in VS Code. -->

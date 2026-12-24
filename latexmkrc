@@ -12,7 +12,6 @@ use File::Path qw(make_path);
 use File::Glob qw(bsd_glob);
 
 $pdflatex = 'internal rpi_mirror_dirs pdflatex -interaction=nonstopmode %O %S';
-$xelatex  = 'internal rpi_mirror_dirs xelatex -interaction=nonstopmode %O %S';
 $lualatex = 'internal rpi_mirror_dirs lualatex -interaction=nonstopmode %O %S';
 
 sub rpi_mirror_dirs {

@@ -57,7 +57,7 @@ ENV = dict(os.environ, SOURCE_DATE_EPOCH="1767225600", TZ="UTC", LC_ALL="C.UTF-8
 EDITOR = ["latexmk", "-pdf", "-no-shell-escape", "-synctex=1", "-interaction=nonstopmode",
           "-halt-on-error", "-file-line-error", "-outdir=build", "main.tex"]
 MISSING_INPUT = re.compile(r"No file .+\.(tex|bib)|File .[^ ]+. not found|Package biblatex Warning: File")
-TEX = ("latexmk", "pdflatex", "lualatex", "xelatex", "biber")
+TEX = ("latexmk", "pdflatex", "lualatex", "biber")
 # Release mode and CI fail on a missing tool instead of skipping (main sets it).
 STRICT = {"on": False}
 
