@@ -28,7 +28,8 @@ for Overleaf, you download the changed chapters and replace the old ones.
 <details id="send-a-word-copy"><summary>Send a Word copy</summary>
 
 - **Ask for comments on the words.** The copy has your text, tables, figures,
-  equations, and references, but margins and page numbers stay the PDF's job.
+  equations, and references. Margins, page numbers, and your citation style
+  stay the PDF's job: the copy shows citations as author and year.
 - **Keep writing meanwhile.** A change to text you have since rewritten is
   listed for you to make by hand.
 - **Track changes was off?** Bring the file back anyway. Its text is compared
