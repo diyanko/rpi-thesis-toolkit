@@ -170,6 +170,7 @@ jobs:
           findstr /c:"VS Code is left out" "%RUNNER_TEMP%\other.log" || exit /b 1
           findstr /c:"is not recognized" "%RUNNER_TEMP%\other.log" && exit /b 1
           if not exist "C:\texlive\rpi-thesis\bin\windows\latexmk.exe" exit /b 1
+          exit /b 0
 
       - name: VS Code, opened later, finds the LaTeX that runs (Windows)
         if: runner.os == 'Windows'
