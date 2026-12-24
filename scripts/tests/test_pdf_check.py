@@ -881,6 +881,11 @@ class ThesisFolder(unittest.TestCase):
         self.browser.evaluate("settle(() => heading() || /Nothing to check|Save it as/.test(statusText()), 'results')")
         return self.browser.evaluate("document.querySelector('.pdf-check-results').textContent")
 
+    def test_the_cheat_sheet_is_not_the_thesis(self):
+        text = self.choose([["main.tex", "tex", "x"], ["rpi-thesis-cheatsheet.pdf", "pdf", 1], ["references.bib", "bib", self.BIB]])
+        self.assertNotIn("cheatsheet", self.browser.evaluate("heading()"))
+        self.assertIn("The PDF", text)   # says there is none
+
     def test_the_pdf_and_the_references_in_one_result(self):
         text = self.choose([["fig.pdf", "pdf", 1], ["main.pdf", "pdf", 0], ["references.bib", "bib", self.BIB],
                             ["metadata.tex", "tex", "citation-style = ieee,\n"], ["chapter.tex", "tex", r"\autocite{web}"]])
