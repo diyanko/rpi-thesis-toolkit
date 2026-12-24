@@ -8,7 +8,7 @@ rem rpi-thesis.cls, is the only thesis file it ever changes. To undo the setup,
 rem delete the folder named in TL below. Unofficial and community-made.
 rem
 rem For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
-rem RPI_SETUP_CTAN picks the CTAN mirror, RPI_SETUP_CLASS the newest rpi-thesis.cls.
+rem RPI_SETUP_CTAN is the CTAN mirror to try first, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 setlocal
 cd /d "%~dp0"
 set "FOLDER=%CD%"
@@ -78,9 +78,11 @@ set "TEXLIVE_INSTALL_ENV_NOCHECK=1"
 if defined HAVE_LATEX goto :code
 echo.
 echo 1 of 3: LaTeX. This takes several minutes; keep this window open.
-if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=https://mirror.ctan.org"
+set "ANY=https://mirror.ctan.org"
+if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=%ANY%"
 set "MIRROR="
-for /l %%N in (1,1,5) do if not defined MIRROR call :mirror
+call :mirror "%RPI_SETUP_CTAN%"
+for /l %%N in (1,1,4) do if not defined MIRROR call :mirror "%ANY%"
 set "WHY=the LaTeX download did not answer. Check your internet connection."
 if not defined MIRROR goto :fail
 if exist "%TL%\bin\windows\tlmgr.bat" goto :packages
@@ -217,11 +219,11 @@ set "HAVE_LATEX="
 call latexmk -v >nul 2>&1 < nul && call biber --version >nul 2>&1 < nul && call pdflatex --version >nul 2>&1 < nul && set "HAVE_LATEX=1"
 exit /b 0
 
-rem MIRROR: one that answers, with the installer downloaded from it
+rem MIRROR: the CTAN address given, if it answers, with the installer downloaded from it
 :mirror
 set "URL="
 echo Downloading the LaTeX installer...
-for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%RPI_SETUP_CTAN%/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
+for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%~1/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
 if not defined URL exit /b 1
 curl.exe -fsL --speed-limit 20000 --speed-time 20 -o "%WORK%\install-tl.zip" "%URL%"
 if errorlevel 1 exit /b 1

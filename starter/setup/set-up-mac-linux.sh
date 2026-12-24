@@ -8,7 +8,7 @@
 # To undo it, delete the folder named in TL below. Unofficial, community-made.
 #
 # For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
-# RPI_SETUP_CTAN picks the CTAN mirror, RPI_SETUP_CLASS the newest rpi-thesis.cls.
+# RPI_SETUP_CTAN is the CTAN mirror to try first, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 set -u
 YES="${RPI_SETUP_YES:-}"
 TL="$HOME/texlive/rpi-thesis"
@@ -79,9 +79,9 @@ offer_class
 install_latex() {
   say "1 of 3: LaTeX. This takes several minutes; keep this window open."
   export TEXLIVE_INSTALL_ENV_NOCHECK=1
-  mirror=""
-  for try in 1 2 3 4 5; do
-    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "${RPI_SETUP_CTAN:-https://mirror.ctan.org}/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
+  mirror="" any="https://mirror.ctan.org"
+  for ctan in "${RPI_SETUP_CTAN:-$any}" "$any" "$any" "$any" "$any"; do
+    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "$ctan/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
     repo="${url%/install-tl-unx.tar.gz}"
     curl -fsL --speed-limit 20000 --speed-time 20 -o "$WORK/install-tl-unx.tar.gz" "$url" || continue  # not a slow one
     expected="$(curl -fsL "$url.sha512" | awk '{print $1}')"
