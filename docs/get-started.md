@@ -115,7 +115,7 @@ page's computer card opens this step. -->
 <p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-starter-v0.14.0.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, a setup
-file for your computer, a cheat sheet, and `AGENTS.md`, rules for an AI
+file for your computer, and `AGENTS.md`, rules for an AI
 assistant if you use one. No account needed. To get it with your title page
 already filled in, download it from the
 [Settings builder](settings-builder.md) instead.

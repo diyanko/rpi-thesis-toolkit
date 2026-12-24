@@ -22,7 +22,7 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   `scripts/outreach.py` into `build/outreach/`), `services/` (the download
   counter), `.vscode/` student editor settings (shipped in the ZIP), and
   `starter/` (student files whose names the repository already uses:
-  `AGENTS.md`, `CLAUDE.md`; copied to the ZIP's root by
+  `AGENTS.md` and the setup files; copied into the ZIP by
   `STARTER_FILES` in `scripts/package.py`).
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
@@ -269,12 +269,13 @@ writes the ZIPs to `dist/`.
 
 The student ZIP (`rpi-thesis-starter-v<version>.zip`) holds the thesis files,
 `assets/README.md`, `scripts/build.py`, the `.vscode` settings, a student
-`.gitignore`, `README.md`, `LICENSE.md`, `START-HERE.html` (a link to the guide),
-the cheat sheet PDF, `latexmkrc`, and the student copies of
-`AGENTS.md` and `CLAUDE.md` from `starter/`. Maintainer pages, the
+`.gitignore`, `START-HERE.html` (the four steps and the guide's address),
+`latexmkrc`, the setup files, and the student copy of `AGENTS.md` from
+`starter/` (Claude Code reads it too, so there is no `CLAUDE.md`). The folder shows only what a student uses, so the license is
+in `scripts/`, and the cheat sheet is on the website. Maintainer pages, the
 repository's own `AGENTS.md` and `CLAUDE.md`, site tooling, and every RPI file
 stay out; `package.py` refuses any seal file and
-any other PDF, and requires `site_url` and `repository_url` in
+any PDF, and requires `site_url` and `repository_url` in
 `site/site.json`. A relative link in a shipped Markdown file to a file the ZIP
 leaves out becomes a link to that file at the release tag; only those link
 destinations are rewritten, and a broken or unfindable link stops the build.

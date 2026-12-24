@@ -54,8 +54,7 @@ EXPLAIN = ["explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
                 *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "zip.js", "settings/data.js", "folder.js", *SHARE_DRAFTS, *PANDOC, PANDOC_WASM}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
-# from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. package.py
-# puts a copy in the starter ZIP.
+# from cheatsheet/cheatsheet.tex with --previews or --cheatsheet.
 CHEATSHEET_PDF = "downloads/rpi-thesis-cheatsheet.pdf"
 # The newest class file, at a permanent address: students update by replacing
 # their copy with this one (docs/going-further.md). Only the website carries it;

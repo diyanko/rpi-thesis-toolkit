@@ -208,13 +208,8 @@ def current_zips(root=ROOT):
 
 
 def package_blocked():
-    """Why the ZIPs cannot be made here (they hold the rendered guide, the
-    compiled cheat sheet, and the sample pictures), or None."""
-    reason = unavailable("pandoc", "pdflatex", "biber")
-    if reason or STRICT["on"]:
-        return reason
-    gaps = missing_preview_tools()
-    return ", ".join(gaps) + " not installed" if gaps else None
+    """Why the ZIPs cannot be made here, or None: Pandoc reads their links."""
+    return unavailable("pandoc")
 
 
 def package():

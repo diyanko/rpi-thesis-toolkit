@@ -127,8 +127,11 @@ class Check(unittest.TestCase):
 class StartHere(unittest.TestCase):
     def test_opens_the_guide_on_the_website(self):
         url = package.guide_url() + "guide/get-started.html"
-        page = package.START_HERE.format(url=url)
-        self.assertEqual(page.count(url), 2)   # opens by itself, and a link if that is blocked
+        page = package.START_HERE.format(url=url, check="https://check")
+        self.assertIn(f'<a href="{url}">', page)
+        for name in package.STARTER_FILES:   # the names the steps give are the files' own
+            if name.startswith("Set up my"):
+                self.assertIn(f"<strong>{name.rsplit('.', 1)[0]}</strong>", page)
         self.assertTrue(url.startswith("https://"))
 
 

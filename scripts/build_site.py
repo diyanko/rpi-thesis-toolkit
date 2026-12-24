@@ -1768,7 +1768,7 @@ def make_previews(destination):
 
 def reuse_previews(destination):
     """Builds without --previews (quick website builds) reuse the pictures of the last build_site.py --previews run (dist/site/previews),
-    as package.py reuses its cheat sheet; {} if none.
+    as reuse_cheatsheet reuses the PDF; {} if none.
     Each picture records a hash of the thesis files and of previews.py it was
     made from (previews.fingerprint); pictures made from anything else are
     stale and left out."""
@@ -2246,7 +2246,7 @@ def build_into(destination, previews, cheatsheet, publish):
         site.cheatsheet = CHEATSHEET_PDF
     (destination / CLASS_DOWNLOAD).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "rpi-thesis.cls", destination / CLASS_DOWNLOAD)
-    package.write_starter(destination / STARTER_DOWNLOAD, destination / CHEATSHEET_PDF if site.cheatsheet else None)
+    package.write_starter(destination / STARTER_DOWNLOAD)
     if publish:   # missing content stops the build instead of warning
         missing = [name for name in REQUIRED_PREVIEWS if name not in site.previews]
         if missing:

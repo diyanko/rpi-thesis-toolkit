@@ -848,7 +848,7 @@
   // are several, such as main.pdf and build/main.pdf). Several PDFs and no
   // main.pdf: no guess (figures are PDFs too); the page asks (askWhich). With
   // main.tex, a PDF in another folder, such as figures/, is never the thesis, nor is
-  // the starter's cheat sheet.
+  // the cheat sheet that starters before 0.14 had.
   function sortOut(chosen, picked) {
     var pdfs = chosen.filter(function (c) { return /\.pdf$/i.test(c.file.name) || c.file.type === "application/pdf"; });
     var main = chosen.filter(function (c) { return /(^|\/)main\.tex$/i.test(c.path); }).sort(function (a, b) { return a.path.length - b.path.length; })[0];

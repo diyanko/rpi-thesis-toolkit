@@ -37,8 +37,9 @@ updates the class, and nothing needs the Terminal.
   Old links still work.
 - **One Help page:** [Help](docs/help.md) now holds the answers by task, the
   error messages, and how to ask a person. Old links still work.
-- **A small starter:** the ZIP has about 30 files, not over 300. The guide is
-  on the website, and still works without internet after your first visit.
+- **A small starter:** the ZIP has 25 files, not over 300, and
+  `START-HERE.html` has the four steps. The guide and the cheat sheet are on
+  the website, which still works without internet after your first visit.
 - **VS Code opens ready to use:** the setup file skips VS Code's Copilot
   sign-in screen, adds a spell checker, has a new VS Code ask whether you
   trust the folder (LaTeX stays off until you do), and says which icon shows

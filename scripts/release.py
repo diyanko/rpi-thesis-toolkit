@@ -253,7 +253,7 @@ def notes_text(cfg, version=RELEASE_VERSION, root=ROOT):
         "A beta version of the RPI Thesis Toolkit, an unofficial, community-made LaTeX "
         "starter and guide for RPI master's theses and doctoral dissertations.\n\n"
         f"**Guide:** {cfg.site}\n\n"
-        f"**Downloads:** `{starter}` (thesis files, setup files, cheat sheet), `{overleaf}` "
+        f"**Downloads:** `{starter}` (thesis files, setup files), `{overleaf}` "
         "(thesis files only, for Overleaf), and `rpi-thesis.cls` (the class alone, to update "
         f"an existing thesis). `{LATEST_STARTER}` is the same starter under a name that stays "
         f"the same, so {cfg.repo}/releases/latest/download/{LATEST_STARTER} is always the newest. "
