@@ -79,15 +79,18 @@ offer_class
 
 # 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
 # mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
-# and keep the one that answers for everything that follows.
+# and keep the one that answers for everything that follows: first a quick one,
+# then any that works (the number is bytes a second).
 install_latex() {
   say "1 of 3: LaTeX. This takes several minutes; keep this window open."
   export TEXLIVE_INSTALL_ENV_NOCHECK=1
-  mirror="" any="https://mirror.ctan.org"
-  for ctan in "${RPI_SETUP_CTAN:-$any}" "$any" "$any" "$any" "$any"; do
-    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "$ctan/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
+  mirror="" ctan="${RPI_SETUP_CTAN:-https://mirror.ctan.org}"
+  for slowest in 200000 200000 200000 20000 20000; do
+    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "$ctan/systems/texlive/tlnet/install-tl-unx.tar.gz")" || url=""
+    ctan="https://mirror.ctan.org"
+    [ -n "$url" ] || continue
     repo="${url%/install-tl-unx.tar.gz}"
-    curl -fsL --speed-limit 20000 --speed-time 20 -o "$WORK/install-tl-unx.tar.gz" "$url" || continue  # not a slow one
+    curl -fsL --speed-limit "$slowest" --speed-time 15 -o "$WORK/install-tl-unx.tar.gz" "$url" || continue
     expected="$(curl -fsL "$url.sha512" | awk '{print $1}')"
     if [ -n "$MAC" ]; then actual="$(shasum -a 512 "$WORK/install-tl-unx.tar.gz")"; else actual="$(sha512sum "$WORK/install-tl-unx.tar.gz")"; fi
     [ -n "$expected" ] && [ "$expected" = "${actual%% *}" ] && { mirror="$repo"; break; }

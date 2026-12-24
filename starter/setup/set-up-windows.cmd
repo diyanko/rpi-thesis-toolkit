@@ -79,7 +79,8 @@ set "OLDCLASS=rpi-thesis-v%HAVE%.cls"
 :latex
 rem 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
 rem mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
-rem and keep the one that answers for everything that follows.
+rem and keep the one that answers for everything that follows: first a quick one,
+rem then any that works (the number is bytes a second).
 set "TEXLIVE_INSTALL_ENV_NOCHECK=1"
 if defined HAVE_LATEX goto :code
 echo.
@@ -87,8 +88,8 @@ echo 1 of 3: LaTeX. This takes several minutes; keep this window open.
 set "ANY=https://mirror.ctan.org"
 if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=%ANY%"
 set "MIRROR="
-call :mirror "%RPI_SETUP_CTAN%"
-for /l %%N in (1,1,4) do if not defined MIRROR call :mirror "%ANY%"
+call :mirror "%RPI_SETUP_CTAN%" 200000
+for %%N in (200000 200000 20000 20000) do if not defined MIRROR call :mirror "%ANY%" %%N
 set "WHY=the LaTeX download did not answer. Check your internet connection."
 if not defined MIRROR goto :fail
 if exist "%TL%\bin\windows\tlmgr.bat" goto :packages
@@ -251,13 +252,13 @@ set "HAVE_LATEX="
 call latexmk -v >nul 2>&1 < nul && call biber --version >nul 2>&1 < nul && call pdflatex --version >nul 2>&1 < nul && set "HAVE_LATEX=1"
 exit /b 0
 
-rem MIRROR: the CTAN address given, if it answers, with the installer downloaded from it
+rem MIRROR: the CTAN address given, if it answers at the speed given, with the installer downloaded from it
 :mirror
 set "URL="
 echo Downloading the LaTeX installer...
 for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%~1/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
 if not defined URL exit /b 1
-curl.exe -fsL --speed-limit 20000 --speed-time 20 -o "%WORK%\install-tl.zip" "%URL%"
+curl.exe -fsL --speed-limit %~2 --speed-time 15 -o "%WORK%\install-tl.zip" "%URL%"
 if errorlevel 1 exit /b 1
 echo Unpacking the installer...
 tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
