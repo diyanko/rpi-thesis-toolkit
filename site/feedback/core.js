@@ -254,7 +254,7 @@
   }
   // Words, single marks, and spaces, with their places.
   function tokens(text) {
-    var out = [], pattern = /[\p{L}\p{N}]+|\s+|[^\p{L}\p{N}\s]/gu, m;
+    var out = [], pattern = /\p{N}+(?:\.\p{N}+)+|[\p{L}\p{N}]+|\s+|[^\p{L}\p{N}\s]/gu, m;
     while ((m = pattern.exec(text))) out.push({ t: /^\s/.test(m[0]) ? " " : m[0], at: m.index, end: m.index + m[0].length });
     return out;
   }
@@ -673,7 +673,7 @@
         var item = { file: last.file, line: lineOf(last.chapter, end), before: snippet(last.text, last.text.length, last.text.length)[0],
                      removed: "", added: added, after: "", who: "" };
         if (para.note) { item.file = item.before = ""; item.added = text.trim(); item.why = "place"; }
-        else if (text.indexOf(OBJECT) >= 0 || (text.match(/\p{L}{2,}/gu) || []).length < 5 || boxed(last.chapter.source, end)) item.why = "markup";
+        else if (/\ufffc|\[Picture: /.test(text) || (text.match(/\p{L}{2,}/gu) || []).length < 5 || boxed(last.chapter.source, end)) item.why = "markup";
         else { item.from = item.to = end; item.put = latex(added); }
         edits.push(item);
       }
@@ -683,14 +683,22 @@
       var mine = pair.mine, text = pair.text, own = tokens(plain(mine.text)), skip = (NUMBERED.exec(text) || [""])[0].length;
       if (own[0] && plain(text.slice(0, skip)).indexOf(own[0].t) >= 0) skip = 0;
       gaps(own, tokens(plain(text.slice(skip)))).forEach(function (gap) {
-        var removed = mine.text.slice(gap[0], gap[1]), added = text.slice(skip + gap[2], skip + gap[3]), words = /[\p{L}\p{N}]/u;
+        var removed = mine.text.slice(gap[0], gap[1]), added = text.slice(skip + gap[2], skip + gap[3]), words = /[\p{L}\p{N}]/u, printed = null;
         if (!words.test(removed) && (removed + added).indexOf(OBJECT) >= 0) {
           var at = mine.text.indexOf(OBJECT, gap[0]), made = at >= 0 && at < gap[1] ? mine.chapter.source.slice(mine.from[at], mine.to[at]) : "";
           if (generated(made, added)) return;
+          // Typed right after one: "Table 2.1" that now reads "Table 2.1. A new sentence".
+          var rest = removed.slice(1);   // the full stop and space after it, perhaps
+          printed = removed.charAt(0) === OBJECT && rest.indexOf(OBJECT) < 0 && made && /^(?:[^()]{0,80}\([^()]*\)|\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)(?=[\s.,;:])/.exec(added);
+          if (printed && generated(made, printed[0]) && added.slice(printed[0].length, printed[0].length + rest.length) === rest) {
+            removed = "";
+            added = added.slice(printed[0].length + rest.length);
+            gap = [gap[1], gap[1]];
+          }
         }
         if (plain(removed).trim() === plain(added).trim()) return;
         var around = snippet(mine.text, gap[0], gap[1]);
-        var from = gap[0] < mine.from.length ? mine.from[gap[0]] : mine.to[mine.to.length - 1], to = from;
+        var from = printed && !removed ? mine.to[gap[0] - 1] : gap[0] < mine.from.length ? mine.from[gap[0]] : mine.to[mine.to.length - 1], to = from;
         if (gap[1] > gap[0]) {
           var piece = styled(mine.chapter.source, from, mine.to[gap[1] - 1], !added);
           from = piece[0];

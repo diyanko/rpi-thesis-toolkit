@@ -141,6 +141,7 @@ def dynamic(path, query):
 
 @unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
 class Feedback(unittest.TestCase):
+    maxDiff = None
     @classmethod
     def setUpClass(cls):
         cls.server = LocalServer(ROOT / "site", dynamic)
@@ -276,6 +277,10 @@ class Feedback(unittest.TestCase):
         self.assertEqual(made, {"chapters/one.tex": ONE.replace("Site B was closed in the winter months.", "Snow kept us away until March.")})
         found, made = self.compared(notes=("Site B was closed in the winter months.", "A second note that they added."))
         self.assertEqual((made, [e["why"] for e in found["edits"]]), ({}, ["place"]))
+
+    def test_words_typed_after_a_number_latex_makes(self):
+        _, made = self.compared((FIRST, FIRST.replace("2020). ", "2020). Few asked. ") + " Prices fell."))
+        self.assertEqual(made, {"chapters/one.tex": ONE.replace("{lee2020}. ", "{lee2020}. Few asked. ").replace("{tab:yield}.", "{tab:yield}. Prices fell.")})
 
     def test_nothing_is_lost_without_a_word(self):
         found, made = self.compared(("Yield by site", ["Too short."]), ("(Lee 2020)", "(see also Lee 2020)"))
