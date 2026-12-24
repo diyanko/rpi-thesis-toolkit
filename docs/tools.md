@@ -15,13 +15,13 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 ## Setting up
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Settings builder</h3><p>Fill in a form; save your title page settings as <code>metadata.tex</code>, or copy them in.</p><img class="tool-thumb" src="diagrams/tool-settings-builder.svg" width="280" height="96" alt="Example: a short form fills in your title page." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="settings-builder.md">Open the builder</a> <a class="text-link" href="settings-builder.md#example">or see an example</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Settings builder</h3><p>Fill in a form; download the starter with your title page done, or update the one you have.</p><img class="tool-thumb" src="diagrams/tool-settings-builder.svg" width="280" height="96" alt="Example: a short form fills in your title page." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="settings-builder.md">Open the builder</a> <a class="text-link" href="settings-builder.md#example">or see an example</a></p></li>
 </ul>
 
 ## While you write
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Convert to LaTeX</h3><p>Choose your Word file, or paste text or a table; get LaTeX chapters.</p><img class="tool-thumb" src="diagrams/tool-convert-to-latex.svg" width="280" height="96" alt="Example: **three sites** becomes \textbf{three sites}." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="convert-to-latex.md">Convert text</a> <a class="text-link" href="convert-to-latex.md#example">or see an example</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Convert to LaTeX</h3><p>Choose your Word file, or paste text or a table; get LaTeX chapters.</p><img class="tool-thumb" src="diagrams/tool-convert-to-latex.svg" width="280" height="96" alt="Example: **three sites** becomes \textbf{three sites}." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="convert-to-latex.md">Convert my draft</a> <a class="text-link" href="convert-to-latex.md#example">or see an example</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Explain my error</h3><p>Paste an error or the whole log; see what it means and what to try.</p><img class="tool-thumb" src="diagrams/tool-explain-my-error.svg" width="280" height="96" alt="Example: Undefined control sequence becomes “a typo in a command name, on line 28”." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="explain-my-error.md">Explain an error</a> <a class="text-link" href="explain-my-error.md#example">or see an example</a></p></li>
 </ul>
 
