@@ -2376,7 +2376,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .tool-results h2:focus:not(:focus-visible) { outline: none; }   /* a keyboard user still sees where results start */
 .tool-results h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-xl); }
 .tool-results h4 { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
-.tool-results :is(h2 + h3, h3 + h4) { margin-top: var(--space-2); }
+.tool-results h2 + h3 { margin-top: var(--space-4); }   /* the same step as on the pages; an h4 already has it */
 .tool-results li { margin: 0 0 var(--space-2); }
 .guide-content .tool-results pre { margin: var(--space-2) 0; }
 
