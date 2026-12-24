@@ -115,10 +115,9 @@ page's computer card opens this step. -->
 
 <p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-starter-v0.13.1.zip">Download the starter (ZIP)</a></p>
 
-The ZIP (one compressed file holding a folder) has the thesis files, this
-guide for offline reading (`START-HERE.html`), a cheat sheet, and
-`AGENTS.md`, rules for an AI assistant if you use one. No account needed.
-Reading this in `START-HERE.html`? You already have the files.
+The ZIP (one compressed file holding a folder) has the thesis files, a setup
+file for your computer, a cheat sheet, and `AGENTS.md`, rules for an AI
+assistant if you use one. No account needed.
 
 - **Your computer:** unzip it and move the folder with `main.tex` somewhere
   normal, such as `Documents`. On Windows, right-click → **Extract All**

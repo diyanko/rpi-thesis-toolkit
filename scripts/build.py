@@ -37,12 +37,9 @@ def student_files(root, pattern):
 
 
 def guide(root, page):
-    """Point to the guide that exists here: docs/ in the repository, or the
-    offline HTML guide (opened from START-HERE.html) in the downloaded ZIP."""
+    """Point to the guide: docs/ in the repository, or the website."""
     if (root / "docs" / (page + ".md")).exists():
         return "docs/" + page + ".md"
-    if (root / "guide" / (page + ".html")).exists():
-        return "guide/" + page + ".html (open START-HERE.html)"
     return "https://diyanko.github.io/rpi-thesis-toolkit/guide/" + page + ".html"
 
 

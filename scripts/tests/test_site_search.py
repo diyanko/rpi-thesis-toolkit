@@ -289,16 +289,16 @@ class ServedFiles(unittest.TestCase):
 
 
 class ShareSite(unittest.TestCase):
-    def test_copy_button_online_plain_address_offline(self):
+    def test_copy_button_or_the_plain_address_without_a_site(self):
         button = share_button("https://example.org/toolkit/")
         self.assertIn('data-share="https://example.org/toolkit/"', button)
         self.assertIn('href="mailto:', button)   # without JavaScript, an e-mail link
         self.assertIn('class="share-status" role="status"', button)
         site = Site.__new__(Site)
-        site.site_url, site.offline = "https://example.org/toolkit", False
+        site.site_url = "https://example.org/toolkit"
         self.assertIn("data-share=", site.share_button())
-        site.offline = True
-        self.assertEqual(site.share_button(), "<https://example.org/toolkit/>")
+        site.site_url = ""
+        self.assertTrue(site.share_button().startswith("<https://"))
         page = (Path(__file__).resolve().parents[2] / "docs/reviewer-checklist.md").read_text(encoding="utf-8")
         self.assertIn("{{share-site}}", page)
 

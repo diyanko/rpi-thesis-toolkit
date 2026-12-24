@@ -14,7 +14,6 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page reads your files in your browser and saves nothing.</p>
 
-<!-- bibcheck-interactive-start -->
 
 <div class="tool bibcheck" data-bibcheck hidden>
 <fieldset class="convert-options bibcheck-mode"><legend>What do you have?</legend><label><input type="radio" name="bibcheck-mode" value="bib" checked> <span>A <code>.bib</code> file</span></label><label><input type="radio" name="bibcheck-mode" value="list"> <span>A reference list from a PDF or Word document</span></label></fieldset>
@@ -46,7 +45,6 @@ description: Check references.bib, or a reference list pasted from a PDF or Word
 
 <p class="tool-nojs" data-bibcheck-nojs>The check needs JavaScript, which is off or not available in this browser. Use <a href="#checklist-without-javascript">the checklist below</a>, the same checks by hand, with your .bib file or reference list and your PDF.</p>
 
-<!-- bibcheck-interactive-end -->
 
 ## Paste a reference list
 

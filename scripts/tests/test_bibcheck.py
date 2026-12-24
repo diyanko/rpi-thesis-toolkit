@@ -1236,20 +1236,5 @@ class PageControls(unittest.TestCase):
             self.browser.call('Emulation.setScriptExecutionDisabled', value=False)
 
 
-class OfflineGuide(unittest.TestCase):
-    @unittest.skipUnless(build_site.pandoc_ready(), 'no Pandoc 3.11 or newer')
-    def test_offline_render_replaces_controls_with_online_route_and_checklist(self):
-        site = build_site.Site(offline=True)
-        html = site.render('docs/check-references.md')
-        self.assertEqual(site.errors, [])
-        self.assertIn(site.site_url + '/guide/check-references.html', html)
-        self.assertNotIn('data-bibcheck hidden', html)
-        self.assertNotIn('bibcheck/ui.js', html)
-        self.assertNotIn('bibcheck-interactive-start', html)
-        self.assertIn('checklist below', html)
-        self.assertIn('the same checks by hand', html)
-        self.assertIn('<details id="checklist-without-javascript" open>', html)
-
-
 if __name__ == '__main__':
     unittest.main()

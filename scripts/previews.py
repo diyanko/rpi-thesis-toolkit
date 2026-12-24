@@ -27,8 +27,8 @@ It saves:
 
 Every picture is a greyscale PNG (16 shades for the anatomy pictures, which
 keeps them small) and carries its details (page number, alt text, where the
-close-up sits on the page) in a text chunk, so read() can find them again: the
-offline guide reuses the pictures of an earlier website build that way.
+close-up sits on the page) in a text chunk, so read() can find them again:
+a quick build reuses the pictures of an earlier website build that way.
 
 It never pictures the title page, which carries the RPI seal. Needs pdflatex
 and biber, plus either poppler (pdftoppm and pdftotext) or Ghostscript (gs).

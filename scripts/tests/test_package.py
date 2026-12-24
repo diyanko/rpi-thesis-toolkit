@@ -124,6 +124,14 @@ class Check(unittest.TestCase):
 
 
 
+class StartHere(unittest.TestCase):
+    def test_opens_the_guide_on_the_website(self):
+        url = package.guide_url() + "guide/get-started.html"
+        page = package.START_HERE.format(url=url)
+        self.assertEqual(page.count(url), 2)   # opens by itself, and a link if that is blocked
+        self.assertTrue(url.startswith("https://"))
+
+
 class EditorSettings(unittest.TestCase):
     """The starter's VS Code files, which ship in the ZIP."""
     root = Path(__file__).resolve().parents[2]

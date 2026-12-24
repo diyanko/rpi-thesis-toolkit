@@ -17,10 +17,7 @@ $-- the ZIP stays one click away in the line under them.
   <h1 id="hero-title">Write where you like. <br>Let LaTeX handle the <span class="squiggle">formatting</span>.</h1>
   <p class="lead">A free <strong>thesis starter</strong>, built rule by rule from OGE's thesis manual and checklists, plus tools that check your work and a plain-language guide. No LaTeX experience needed.</p>
   <div class="hero-actions home-actions">
-$if(offline)$
-    <a class="button" href="docs/get-started.md#step-3a-on-your-computer">Set up these files</a>
-    <a class="button button-secondary" href="docs/get-started.md#step-3b-on-overleaf">Use Overleaf instead</a>
-$elseif(starter_zip)$
+$if(starter_zip)$
     <a class="button" href="docs/get-started.md#step-2-get-the-files">Start on your computer</a>
     <a class="button button-secondary" href="$overleaf_url$">Start on Overleaf</a>
 $else$

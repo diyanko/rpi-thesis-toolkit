@@ -43,7 +43,7 @@ approval or endorsement.
 | --- | --- | --- |
 | LaTeX and installed packages | The LaTeX Project and the respective package authors; [CTAN](https://ctan.org/) | Loaded by their public interfaces; no package source bundled or relicensed |
 | Biber and latexmk | Their authors, distributed with TeX Live and MiKTeX | Run by the build helper; not bundled |
-| Pandoc | John MacFarlane and contributors; [pandoc.org](https://pandoc.org/) | Builds the website and offline guide; not bundled |
+| Pandoc | John MacFarlane and contributors; [pandoc.org](https://pandoc.org/) | Builds the website; not bundled |
 | pdf.js | Mozilla and contributors; [project page](https://github.com/mozilla/pdf.js) (Apache License 2.0) | Bundled, unchanged, for the optional "Check your PDF" page: the legacy build of the `pdfjs-dist` npm package at the version pinned in `site/pdf-check/core.js`, in `site/pdf-check/pdfjs/` with its license text (`LICENSE`); shipped with the website only (the offline guide leaves the checker out); not covered by our license |
 | Zotero and Better BibTeX | The Zotero project and the Better BibTeX authors | Recommended in the guide; not bundled |
 | Fraunces typeface (website headings) | Phaedra Charles and Flavia Zimbardi (Undercase Type); [github.com/undercasetype/Fraunces](https://github.com/undercasetype/Fraunces) | Latin-subset WOFF2 files from Google Fonts in `site/fonts/`; SIL Open Font License 1.1, text in `site/fonts/OFL-Fraunces.txt`; not covered by our license |

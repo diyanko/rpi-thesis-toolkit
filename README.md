@@ -22,8 +22,8 @@ guide and the browser tools (or read the guide [in this repository](docs/get-sta
 
 ## Download
 
-**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-starter-v0.13.1.zip)**: the thesis files, the guide for
-offline reading, and the cheat sheet (no account needed). Prefer Overleaf?
+**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-starter-v0.13.1.zip)**: the thesis files, a setup
+file for your computer, and the cheat sheet (no account needed). Prefer Overleaf?
 **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.1%2Frpi-thesis-overleaf-v0.13.1.zip)**. The
 [get-started guide](docs/get-started.md) covers both your computer and Overleaf.
 
@@ -91,8 +91,7 @@ JavaScript disabled, neither measurement script runs. Downloads always work
 without measurement.
 
 Guide search and the browser tools process your text and files on your device;
-they do not send that content to analytics or upload it. The offline guide in
-the ZIP includes no analytics. Your appearance preference is saved in your
+they do not send that content to analytics or upload it. Your appearance preference is saved in your
 browser so it works on your next visit.
 
 GitHub hosts the site and release downloads under its

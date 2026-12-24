@@ -56,7 +56,7 @@ The toolkit uses or recommends these free tools; none is bundled in the starter.
   [Biber](https://ctan.org/pkg/biber) and
   [latexmk](https://ctan.org/pkg/latexmk), as distributed in
   [TeX Live](https://tug.org/texlive/)
-- [Pandoc](https://pandoc.org/), which builds this website and the offline guide
+- [Pandoc](https://pandoc.org/), which builds this website
 - [pdf.js](https://github.com/mozilla/pdf.js), by Mozilla and contributors
   (Apache License 2.0), which the website's optional "Check your PDF" page
   includes unchanged to read a PDF in your browser

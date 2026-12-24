@@ -2202,7 +2202,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
    soon as it runs, so a slow load does not flash "JavaScript is off". Browsers
    that cannot animate display show the note at once, as before. */
 @media (scripting: enabled) {
-  .tool-nojs:not([hidden], .tool-offline) { animation: tool-nojs-wait 2.5s step-end; }
+  .tool-nojs:not([hidden]) { animation: tool-nojs-wait 2.5s step-end; }
 }
 @keyframes tool-nojs-wait { from, to { display: none; } }
 .guide-content > .tool { margin: 1.8rem 0; }

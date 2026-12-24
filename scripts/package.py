@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Make the student starter ZIP in dist/: thesis files plus the offline guide.
+"""Make the student starter ZIP in dist/: thesis files, setup files, and a cheat sheet.
 
     python3 scripts/package.py
 
-Needs Pandoc (the guide is rendered by build_site.py). Nothing is uploaded.
-A release needs a current cheat sheet and current sample-thesis pictures: run
-build_site.py --previews (needs TeX) first. The guide must be complete (every page
-and picture); for a quick local test that tolerates gaps, add --dev.
+Needs Pandoc (to read the links in shipped Markdown). Nothing is uploaded.
+A release needs a current cheat sheet: run build_site.py --cheatsheet (needs
+TeX) first, or add --dev for a local test without it. The guide is not in the
+ZIP: START-HERE.html opens it on the website, which works offline after a visit.
 """
 import argparse
 from pathlib import Path
@@ -15,12 +15,10 @@ import posixpath
 import re
 import stat
 import subprocess
-import tempfile
 from urllib.parse import quote, unquote, urlsplit
 import zipfile
 
 from build import active_sources
-from build_site import OFFLINE_CHEATSHEET, build_site
 from common import ROOT, class_version, site_config
 
 # Everything a student needs, and nothing for maintainers (not the repository's
@@ -70,7 +68,7 @@ NOT_FOR_STUDENTS = (
 # compiled it.
 # It is the only PDF allowed in the ZIP.
 CHEATSHEET = "dist/site/downloads/rpi-thesis-cheatsheet.pdf"
-CHEATSHEET_NAME = OFFLINE_CHEATSHEET  # beside guide/; the offline guide links to it
+CHEATSHEET_NAME = "rpi-thesis-cheatsheet.pdf"
 STUDENT_GITIGNORE = """\
 # Files LaTeX makes while compiling. They are rebuilt every time.
 /build/
@@ -100,7 +98,7 @@ __pycache__/
 STUDENT_README = """\
 # RPI Thesis Toolkit: starter files
 
-1. Open START-HERE.html in a web browser. The guide works offline.
+1. Open START-HERE.html in a web browser: it opens the guide.
 2. Open the setup file for your computer (Set up my Mac, Windows PC, or
    Linux PC). It installs LaTeX and VS Code, asking first, and makes the
    sample PDF, with a seal placeholder. Open it again any time LaTeX says a
@@ -127,11 +125,12 @@ START_HERE = """\
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=guide/index.html">
+<meta http-equiv="refresh" content="0; url={url}">
 <title>Start here · RPI Thesis Toolkit</title>
 </head>
 <body>
-<p><a href="guide/index.html">Open the RPI Thesis Toolkit guide</a> (it works offline).</p>
+<p>The guide is on the website: <a href="{url}">Get started with the RPI Thesis Toolkit</a>.
+It keeps working without internet after your first visit.</p>
 </body>
 </html>
 """
@@ -274,7 +273,7 @@ def shipped_markdown(name, text, shipped, version):
 def check_links(label, archive):
     """Every relative link and image Pandoc reads in the ZIP's Markdown files,
     and every href or url= in its top-level HTML files, must name a file inside
-    the ZIP (the guide checks its own links as it builds). Raw HTML inside
+    the ZIP (the website checks its own links as it builds). Raw HTML inside
     Markdown is not checked."""
     names = set(archive.namelist())
     folders = {posixpath.dirname(n) for n in names}
@@ -371,9 +370,9 @@ def package_overleaf(version):
 
 def package(dev=False):
     verify_files()
-    guide_url()  # fail before replacing either archive if Overleaf's guide link is unset
+    start = guide_url() + "guide/get-started.html"  # fails before replacing either archive if unset
     repository_url()  # shipped Markdown links files the ZIP leaves out to the repository
-    verify_archive("starter ZIP", set(FILES))  # before the slow guide build
+    verify_archive("starter ZIP", set(FILES))
     version, _ = class_version()
     destination = ROOT / f"dist/rpi-thesis-starter-v{version}.zip"
     destination.parent.mkdir(exist_ok=True)
@@ -387,27 +386,21 @@ def package(dev=False):
             " or add --dev to package without it for a local test."
         )
     with_cheatsheet = state == "fresh"
-    with tempfile.TemporaryDirectory() as folder:
-        guide = build_site(Path(folder) / "guide", offline=True, cheatsheet=with_cheatsheet,
-                           complete=not dev)
-        # The archive replaces the old one only after everything is in place.
-        with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
-            shipped = set(FILES) | set(STARTER_FILES) | {"README.md", "START-HERE.html", CHEATSHEET_NAME}
-            for name in FILES:
-                add_file(archive, ROOT / name, name, shipped, version)
-            for name, source in STARTER_FILES.items():
-                add_file(archive, ROOT / source, name, shipped, version)
-            add_text(archive, ".gitignore", STUDENT_GITIGNORE)
-            readme = STUDENT_README
-            if with_cheatsheet:
-                add_file(archive, cheatsheet, CHEATSHEET_NAME)
-                readme += CHEATSHEET_NOTE
-            add_text(archive, "README.md", readme)
-            add_text(archive, "START-HERE.html", START_HERE)
-            for path in sorted(guide.rglob("*")):
-                if path.is_file():
-                    add_file(archive, path, "guide/" + path.relative_to(guide).as_posix())
-            names = archive.namelist()
+    # The archive replaces the old one only after everything is in place.
+    with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
+        shipped = set(FILES) | set(STARTER_FILES) | {"README.md", "START-HERE.html", CHEATSHEET_NAME}
+        for name in FILES:
+            add_file(archive, ROOT / name, name, shipped, version)
+        for name, source in STARTER_FILES.items():
+            add_file(archive, ROOT / source, name, shipped, version)
+        add_text(archive, ".gitignore", STUDENT_GITIGNORE)
+        readme = STUDENT_README
+        if with_cheatsheet:
+            add_file(archive, cheatsheet, CHEATSHEET_NAME)
+            readme += CHEATSHEET_NOTE
+        add_text(archive, "README.md", readme)
+        add_text(archive, "START-HERE.html", START_HERE.format(url=start))
+        names = archive.namelist()
     leaked = [
         n for n in names
         if n.startswith(NOT_FOR_STUDENTS) or (n.endswith(".pdf") and n != CHEATSHEET_NAME)
@@ -436,7 +429,7 @@ def package(dev=False):
 
 
 # The public template repository (diyanko/rpi-thesis-starter): the same thesis
-# files as the ZIP, without the offline guide or the cheat sheet PDF, so a
+# files as the ZIP, without the cheat sheet PDF, so a
 # student can open it in GitHub Codespaces in one click. The release job
 # refreshes it from here (build.yml).
 TEMPLATE_README = """\

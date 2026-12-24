@@ -149,10 +149,5 @@ thesis.
   expect more "Look at this" results to check by eye.
   <!-- TODO(verify): tried on 8 Dec 2026 with LibreOffice Writer PDFs (double, 1.5 and 1.15 spacing, A4, chapters without page breaks); paper size, numbering, number position, spacing and contents were read correctly. PDFs saved from Microsoft Word and Google Docs themselves are still untested. -->
 
-The offline guide in the starter ZIP does not include the checker, because
-some browsers, such as Chrome, do not let a page opened from a file start the
-PDF reader. Open this page on the toolkit's website instead; your PDF still
-stays on your computer.
-
 If a result looks wrong for your PDF, [ask for help](troubleshooting.md#ask-for-help)
 and say which point and page; never send your thesis file unless you choose to.

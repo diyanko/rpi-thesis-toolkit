@@ -21,7 +21,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.png|webp, og-image.png,
                                               # sitemap.xml, robots.txt, llms.txt, build.txt and the named scripts below
-# Online only: "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every online
+# "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every
 # page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
 # The "Check your PDF" page (docs/check-pdf.md) reads a student's PDF in the
@@ -30,25 +30,22 @@ BUILD_FILE = "build.txt"
 # uses in RULE_IDS and MEASURE_IDS (checker_ids); each must be a row of
 # docs/project/requirements.md, whose rules and measurements the page carries
 # as JSON (rules.embed()). core.js says how to update pdf.js; its PDFJS_VERSION
-# must match the vendored files. The offline guide leaves all of these out
-# (browsers such as Chrome refuse to start the reader from a file: page) and
-# its check-pdf page links the website's checker instead.
+# must match the vendored files.
 PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/pdfjs/LICENSE",
              "pdf-check/pdfjs/pdf.min.mjs", "pdf-check/pdfjs/pdf.worker.min.mjs"]
 # The "Convert to LaTeX" page (docs/convert-to-latex.md) converts pasted
 # text to LaTeX in the browser: ui.js (the page) and core.js (the readers and
-# the LaTeX writer). Both run in the offline guide too.
+# the LaTeX writer).
 CONVERT = ["convert/ui.js", "convert/core.js"]
 BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
-# (finding the first error). They run in the offline guide too.
+# (finding the first error).
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
                 *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js", "folder.js"}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
-# from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. The offline
-# guide never holds it; package.py puts it at the ZIP root, beside guide/, as
-# OFFLINE_CHEATSHEET, and the offline guide links there.
+# from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. package.py
+# puts a copy in the starter ZIP.
 CHEATSHEET_PDF = "downloads/rpi-thesis-cheatsheet.pdf"
 # The newest class file, at a permanent address: students update by replacing
 # their copy with this one (docs/going-further.md). Only the website carries it;
@@ -303,11 +300,9 @@ def page_weight(page):
     return total
 
 
-def validate(destination, beside=(), search=()):
+def validate(destination, search=()):
     """Check links and anchors offline, and that nothing private or binary is staged.
-    `beside` names files the caller puts next to the website folder (the offline
-    cheat sheet); links to them are allowed. Returns (errors, warnings, page count); missing
-    diagrams/ files are only warnings."""
+    Returns (errors, warnings, page count); missing diagrams/ files are only warnings."""
     errors, warnings, parsed = [], [], {}
     root = destination.resolve()
 
@@ -367,8 +362,6 @@ def validate(destination, beside=(), search=()):
                 continue
             folder = root if address.path.startswith("/") else page.parent
             target = (folder / unquote(address.path).lstrip("/")).resolve() if address.path else page
-            if target.parent == root.parent and target.name in beside:
-                continue
             if not target.is_relative_to(root):
                 errors.append(f"{name}: link leaves the website: {link}")
                 continue

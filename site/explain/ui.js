@@ -6,7 +6,6 @@
 // the known problems come from the page's <script type="application/json"
 // id="explain-problems"> block, which scripts/build_site.py makes from
 // KNOWN_PROBLEMS in scripts/build.py.
-// Classic scripts only, so the page also works in the offline guide.
 (function () {
   "use strict";
   var root = document.querySelector("[data-explain]");

@@ -7,8 +7,7 @@
 // the box. The LaTeX is shown as text (colored by tools-highlight.js), one
 // span per line, so a note can mark the lines it is about. The preview is
 // built from core.preview(), the LaTeX read back, with elements and text
-// nodes only. Nothing is stored. Works from the website and from the offline
-// guide (file: pages).
+// nodes only. Nothing is stored.
 (function () {
   "use strict";
   var root = document.querySelector("[data-convert]");
@@ -25,7 +24,7 @@
   var copy = root.querySelector(".convert-copy");
   var download = root.querySelector(".convert-download");
   var LIMIT = 2000000;
-  // Links from the page text, so they work on the website and offline.
+  // Links from the page text, so they always match the site.
   function pageLink(part) {
     var link = document.querySelector('.guide-content a[href*="' + part + '.html"]');
     return link ? link.getAttribute("href").split("#")[0] : "";

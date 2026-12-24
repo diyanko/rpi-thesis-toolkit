@@ -8,7 +8,6 @@
 // is chosen. The rules and measurements come from the page's
 // <script type="application/json" id="oge-rules"> block (scripts/rules.py):
 // this file passes them to core.js and shows each rule's citation from them.
-// The offline guide has no checker: build_site.py leaves these files out.
 //
 // Results open with a count per state, then the points to look at. A point
 // that names pages has a "Show PDF page" button: one page view, drawn by
@@ -40,7 +39,7 @@
   // "Show an example": the sample thesis the website build compiled (previews.py), if any.
   var sample = root.getAttribute("data-sample") || "";
   var example = root.querySelector(".pdf-check-example");
-  // Links from the page text, so they work on the website and offline.
+  // Links from the page text, so they always match the site.
   function pageLink(part) {
     var link = document.querySelector('.guide-content a[href*="' + part + '"]');
     return link ? link.getAttribute("href").split("#")[0] : "";

@@ -156,8 +156,7 @@ writes the ZIPs to `dist/`.
   `<meta name="rpi-thesis-build" content="SHA">`, and the site root has
   `build.txt` (`commit=<SHA>` and `release=v<RELEASE_VERSION>`), so a live
   check can tell which build is served. The SHA is `GITHUB_SHA` in CI, else
-  `git rev-parse HEAD`; `--publish` fails without one. The offline guide
-  carries neither.
+  `git rev-parse HEAD`; `--publish` fails without one.
 - **Search discovery:** online builds generate canonical URLs, page titles and
   descriptions, `sitemap.xml`, and an unrestricted project `robots.txt`.
   The build checks canonical/sitemap agreement and accidental indexing blocks.
@@ -186,7 +185,7 @@ writes the ZIPs to `dist/`.
   `?measurement=off` sets it before the beacon loads, and removes the query
   from the address. Configure this separately in each maintainer browser.
   Global Privacy Control, Do Not Track, browser automation, local previews,
-  and offline builds send no measurements; downloaded thesis files carry no
+  and builds without a site address send no measurements; downloaded thesis files carry no
   telemetry. Clearing browser data clears the
   opt-out. The Google ownership tag runs no code and appears only on the
   online homepage. Update the privacy notice with any measurement change.
@@ -252,14 +251,14 @@ writes the ZIPs to `dist/`.
   rules and measurements by id from the requirements map, listed in
   `RULE_IDS` and `MEASURE_IDS` in `core.js`; `build_site.py` stops on an
   unknown id. `check.py` reads the same Measurements table, so change a number
-  only there. The offline guide leaves the checker out.
+  only there.
 - **Colors:** light and dark tokens live in section 2 of `site/site.css`.
 - **Allowed files:** HTML, CSS, SVG, the named scripts, WOFF2 fonts, PNG or
   WebP under `previews/`, and the cheat sheet PDF.
 
 The student ZIP (`rpi-thesis-starter-v<version>.zip`) holds the thesis files,
 `assets/README.md`, `scripts/build.py`, the `.vscode` settings, a student
-`.gitignore`, `README.md`, `LICENSE.md`, the offline guide (`START-HERE.html`),
+`.gitignore`, `README.md`, `LICENSE.md`, `START-HERE.html` (a link to the guide),
 the cheat sheet PDF, `latexmkrc`, `.devcontainer/`, and the student copies of
 `AGENTS.md` and `CLAUDE.md` from `starter/`. Maintainer pages, the
 repository's own `AGENTS.md` and `CLAUDE.md`, site tooling, and every RPI file

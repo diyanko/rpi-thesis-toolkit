@@ -89,8 +89,7 @@ after slide 22.
    [Settings builder](../../docs/settings-builder.md),
    [Explain my error](../../docs/explain-my-error.md),
    [Convert to LaTeX](../../docs/convert-to-latex.md), and
-   [Check your PDF](../../docs/check-pdf.md). Use the website, not the
-   offline guide: Check your PDF does not run from the offline guide.
+   [Check your PDF](../../docs/check-pdf.md).
 5. Print `exercises.md` (one per attendee, double-sided is fine) and the
    slides PDF if you want notes in hand.
 
@@ -292,7 +291,6 @@ and in Explain my error, which give the same advice.
 | A new Zotero source does not appear | Export again, upload the new `references.bib` to Overleaf, and check that the key matches ([Zotero](../../docs/citations.md#step-2-collect-and-cite-sources-with-zotero)). |
 | The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/troubleshooting.md#clean-recompile)). |
 | Overleaf says the compile timed out | Large images are the usual cause: shrink photos, or try **Fast [draft]** from the **Recompile** menu for now. |
-| Check your PDF does not start | Open it on the website, not from the offline guide in the starter ZIP. |
 
 Something else? Paste the first error into Explain my error, or use
 [Ask for help](../../docs/troubleshooting.md#ask-for-help) after the

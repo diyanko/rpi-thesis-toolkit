@@ -103,16 +103,13 @@ class Schema(unittest.TestCase):
             self.assertNotIn("| `title` |", (ROOT / f"docs/{page}.md").read_text(encoding="utf-8"), page)
 
     @unittest.skipUnless(build_site.pandoc_ready(), "no Pandoc 3.11 or newer")
-    def test_reference_table_online_and_offline(self):
-        for offline in (False, True):
-            with self.subTest(offline=offline):
-                site = build_site.Site(offline=offline)
-                html = site.render("docs/settings-builder.md")
-                self.assertNotIn("{{settings-table}}", html)
-                self.assertIn("engineering-doctorate", html)
-                self.assertIn("data-settings-nojs", html)
-                self.assertIn('data-settings-builder hidden', html)
-                self.assertEqual("settings/ui.js" in html, not offline)
+    def test_reference_table(self):
+        html = build_site.Site().render("docs/settings-builder.md")
+        self.assertNotIn("{{settings-table}}", html)
+        self.assertIn("engineering-doctorate", html)
+        self.assertIn("data-settings-nojs", html)
+        self.assertIn('data-settings-builder hidden', html)
+        self.assertIn("settings/ui.js", html)
 
 
 @unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
@@ -129,7 +126,7 @@ class Browser(unittest.TestCase):
         shutil.copyfile(ROOT / "site/folder.js", cls.folder / "folder.js")
         (cls.folder / "settings/data.js").write_text(settings.javascript(settings.load()), encoding="utf-8")
         if build_site.pandoc_ready():
-            html = build_site.Site(offline=False).render("docs/settings-builder.md")
+            html = build_site.Site().render("docs/settings-builder.md")
         else:
             doc = (ROOT / "docs/settings-builder.md").read_text(encoding="utf-8")
             form = doc[doc.index('<div class="tool settings-builder"'):doc.index("## Settings reference")]

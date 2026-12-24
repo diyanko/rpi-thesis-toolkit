@@ -37,7 +37,7 @@ committee, or co-authors? See [Share drafts](share-drafts.md).
 <details id="your-computer-to-overleaf"><summary>Your computer to Overleaf</summary>
 
 1. ZIP your project folder, including the seal in `assets/` (leave out
-   `build/`, `guide/`, `START-HERE.html`, and the cheat sheet PDF).
+   `build/`, `START-HERE.html`, and the cheat sheet PDF).
 2. Upload it as a new Overleaf project, and set the main document and
    compiler as in [the Overleaf route](get-started.md#step-3b-on-overleaf).
 3. Recompile.
