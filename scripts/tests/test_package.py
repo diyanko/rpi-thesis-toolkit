@@ -158,7 +158,7 @@ class EditorSettings(unittest.TestCase):
 class SetupScripts(unittest.TestCase):
     """The double-click setup files: shipped at the top of the starter ZIP, the
     Mac and Linux one executable, both asking first and reading one package list.
-    .github/workflows/setup-scripts.yml runs them on fresh machines."""
+    .github/workflows/fresh-machines.yml runs them on fresh machines."""
     root = Path(__file__).resolve().parents[2]
     unix = root / "starter/setup/set-up-mac-linux.sh"
     win = root / "starter/setup/set-up-windows.cmd"

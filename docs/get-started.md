@@ -359,7 +359,7 @@ are the usual cause of timeouts later. -->
 <details><summary>What has been tested</summary>
 
 Automated runs on fresh Windows Server 2025, macOS, and Ubuntu machines:
-installing TeX as described here and compiling the starter. No separate
+running the setup file and compiling the starter. No separate
 Windows 11 test is recorded. Overleaf's free plan: opening and compiling it.
 A Mac: VS Code with LaTeX Workshop, and TeXShop. Tried another setup? Share
 how it went through the [help and feedback form](troubleshooting.md#ask-for-help).

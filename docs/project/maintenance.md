@@ -277,11 +277,12 @@ destinations are rewritten, and a broken or unfindable link stops the build.
   (`outreach/` printed, replacing the last copies), then `deploy` publishes the
   website and waits until the live `build.txt` names this commit. Run
   workflow on `main` redeploys.
-- **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu
-  machines the way the guide says and compiles the starter: on pull requests
-  that change what a fresh install needs (the class, preamble, build files,
-  figures, the citation style in `metadata.tex`), monthly, and on demand. It
-  is not a required check.
+- **`fresh-machines.yml`** runs the setup files on new Windows, macOS, and
+  Ubuntu machines (first setup, repair, a broken LaTeX, a new TeX Live year)
+  and compiles the starter with an older Ubuntu's TeX Live: on pull requests
+  that change what a fresh install needs, monthly, and on demand. It is not a
+  required check. MacTeX and the full TeX Live for Windows, the by-hand route,
+  are not installed in CI.
 - **`health.yml`** runs monthly: external links (a failed one is tried once
   more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on
