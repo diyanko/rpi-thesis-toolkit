@@ -84,14 +84,14 @@ NAV = [
 TASKS = {
     "Set up": ("Once, in 10 to 20 minutes", [
         ("Start a thesis", "get-started", "The starter and your first PDF"),
-        ("Bring my draft", "bring-your-draft", "From Word, Google Docs, or Markdown"),
+        ("Bring my draft", "bring-your-draft", "From Word or Google Docs"),
         ("Fill in my title page", "settings-builder", "A form, with a preview"),
         ("Use my own LaTeX files", "bring-your-draft#already-have-a-latex-thesis-use-just-the-class", "Add only the class file")]),
     "Write": ("The months in between", [
         ("Write a chapter", "writing", "Ten commands do most of it"),
         ("Add a figure or table", "figures-tables-equations", "Paste an example and change it"),
         ("Add a reference", "citations", "With Zotero, or by hand"),
-        ("Share a draft", "share-drafts", "Send Word or a PDF; bring edits back")]),
+        ("Share a draft", "share-drafts", "Send it; bring the edits back")]),
     "Check and submit": ("Before OGE sees it", [
         ("Check my thesis", "check-your-thesis", "One list of what to fix"),
         ("Check a PDF from Word", "check-your-thesis#writing-in-word", "No LaTeX needed"),
