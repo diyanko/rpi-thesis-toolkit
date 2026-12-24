@@ -11,6 +11,9 @@
 use File::Path qw(make_path);
 use File::Glob qw(bsd_glob);
 
+# A PDF, also when an editor or a terminal runs latexmk without saying so.
+$pdf_mode = 1;
+
 $pdflatex = 'internal rpi_mirror_dirs pdflatex -interaction=nonstopmode %O %S';
 $lualatex = 'internal rpi_mirror_dirs lualatex -interaction=nonstopmode %O %S';
 

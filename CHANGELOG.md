@@ -22,7 +22,8 @@ updates the class, and nothing needs the Terminal.
   the whole starter with your details in it.
 - **Your Word draft, in one go:** choose the whole `.docx` on
   [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
-  chapter, with its equations, footnotes, tables, and pictures.
+  chapter, with its equations, footnotes, tables, and pictures. "See
+  Figure 1" becomes a link to that figure, with the number it has now.
 - **One page for every check:** [Check your thesis](docs/check-your-thesis.md)
   takes over from Check your PDF, Check your references, and Explain my
   error. Drop your whole thesis folder, an Overleaf ZIP, a PDF, or
@@ -38,6 +39,9 @@ updates the class, and nothing needs the Terminal.
   trust the folder (LaTeX stays off until you do), and says which icon shows
   the PDF beside your text. The PDF now updates three seconds after you stop
   typing, not one.
+- **Any editor:** answer **e** and the setup file leaves VS Code out: it
+  installs LaTeX, makes your PDF, and says where LaTeX is. On a Mac it now
+  downloads only the VS Code for that Mac, about 230 MB less.
 - **An older LaTeX no longer gets in the way:** when the LaTeX already on a
   computer doesn't run or lacks a package, the setup file adds its own beside
   it instead of stopping.

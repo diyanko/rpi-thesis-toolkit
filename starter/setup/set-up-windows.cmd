@@ -7,7 +7,8 @@ rem thesis now needs, and offers the newest formatting file. That file,
 rem rpi-thesis.cls, is the only thesis file it ever changes. To undo the setup,
 rem delete the folder named in TL below. Unofficial and community-made.
 rem
-rem For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
+rem To run it without questions: RPI_SETUP_YES=1 answers yes, RPI_SETUP_YES=e also
+rem leaves VS Code out, and both skip pauses. For the toolkit's own tests:
 rem RPI_SETUP_CTAN is the CTAN mirror to try first, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 setlocal
 cd /d "%~dp0"
@@ -44,9 +45,14 @@ echo   In VS Code: LaTeX Workshop and Code Spell Checker, free extensions
 echo.
 echo Then it makes your PDF and opens it.
 echo.
+set "OTHER="
+if /i "%RPI_SETUP_YES%"=="e" set "OTHER=1"
 if defined RPI_SETUP_YES goto :class
-choice /c YN /m "Continue"
-if errorlevel 2 set "WHY=nothing was installed."& goto :fail
+echo Prefer another editor, such as TeXstudio, TeXworks, or Vim? Type E to leave VS Code out.
+echo.
+choice /c YEN /m "Continue"
+if errorlevel 3 set "WHY=nothing was installed."& goto :fail
+if errorlevel 2 set "OTHER=1"
 
 :class
 rem A newer formatting file? Only with a yes, and the old one is kept.
@@ -122,8 +128,10 @@ if not defined HAVE_LATEX goto :fail
 if exist "%TL%.old" rmdir /s /q "%TL%.old"
 
 :code
-rem 2. VS Code and LaTeX Workshop
+rem 2. VS Code and LaTeX Workshop, unless the answer was E
 echo.
+if defined OTHER echo 2 of 3: VS Code is left out.
+if defined OTHER goto :pdf
 echo 2 of 3: VS Code.
 if exist "%CODE%" goto :workshop
 set "WHY=VS Code did not install."
@@ -136,13 +144,13 @@ rem Both that .vscode/extensions.json recommends, or VS Code covers the thesis w
 call :extension James-Yu.latex-workshop "LaTeX Workshop"
 call :extension streetsidesoftware.code-spell-checker "Code Spell Checker"
 
-:pdf
 rem VS Code keeps LaTeX off in a folder until you trust it, and no longer asks. On a
 rem VS Code without settings yet, have it ask once per folder; you still decide.
 if not exist "%APPDATA%\Code\User\settings.json" (
   mkdir "%APPDATA%\Code\User" >nul 2>&1
   > "%APPDATA%\Code\User\settings.json" echo { "security.workspace.trust.startupPrompt": "once" }
 )
+:pdf
 rem 3. The PDF. When LaTeX cannot find a file, install the package that has it and
 rem try again. Another LaTeX on this PC is never changed: if it lacks a file, this
 rem file's own LaTeX goes in beside it and is used instead.
@@ -194,13 +202,23 @@ echo Done. Your PDF is build\main.pdf.
 goto :open
 :notclean
 echo.
-echo Setup is done, but this thesis did not compile cleanly. In VS Code, View, Problems
-echo shows the first error; the guide's Check your thesis page says what to do.
+echo Setup is done, but this thesis did not compile cleanly. The guide's
+echo Check your thesis page finds the first error and says what to do: drop this folder there.
 if defined OLDCLASS echo Did it compile before this update? To go back, delete rpi-thesis.cls and
 if defined OLDCLASS echo rename %OLDCLASS% to rpi-thesis.cls.
 if defined RPI_SETUP_YES type "%WORK%\build.log"
 if defined RPI_SETUP_YES exit /b 1
 :open
+if not defined OTHER goto :opencode
+echo.
+echo Open main.tex in your own editor. If it asks where LaTeX is:
+for /f "delims=" %%P in ('where pdflatex') do echo   %%~dpP& goto :shown
+:shown
+echo Or open this file again, any time, to make the PDF.
+if defined RPI_SETUP_YES exit /b 0
+if exist build\main.pdf start "" build\main.pdf
+goto :end
+:opencode
 if defined RPI_SETUP_YES exit /b 0
 echo Opening VS Code. Two clicks there:
 echo   1. Choose Yes, I trust the authors, when VS Code asks. No question, but a
@@ -209,6 +227,7 @@ echo   2. View LaTeX PDF file, the icon at the top right with a magnifying glass
 echo      the PDF beside your text.
 echo If VS Code was already open, close it and open this folder again.
 call "%CODE%" --skip-welcome "%FOLDER%" main.tex
+:end
 rmdir /s /q "%WORK%" >nul 2>&1
 pause
 exit /b 0
