@@ -142,17 +142,18 @@ jobs:
           grep "ProvidesClass.* v99.0.0 " rpi-thesis.cls
           ls rpi-thesis-v*.cls
 
-      - name: Set up beside a LaTeX that does not run (Mac, Linux)
+      - name: Set up beside a LaTeX that does not run, for another editor (Mac, Linux)
         if: runner.os != 'Windows'
         shell: bash
         run: |  # as MiKTeX without Perl does: the programs are found, then fail
           mkdir -p "$RUNNER_TEMP/broken" "$RUNNER_TEMP/new-home"
           for name in latexmk biber pdflatex; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/broken/$name"; chmod +x "$RUNNER_TEMP/broken/$name"; done
           rm -rf "$RUNNER_TEMP/My Thesis/build"
-          HOME="$RUNNER_TEMP/new-home" PATH="$RUNNER_TEMP/broken:/usr/bin:/bin" "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null
+          HOME="$RUNNER_TEMP/new-home" PATH="$RUNNER_TEMP/broken:/usr/bin:/bin" RPI_SETUP_YES=e "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/other.log"
+          grep "VS Code is left out" "$RUNNER_TEMP/other.log"
           test -d "$RUNNER_TEMP/new-home/texlive/rpi-thesis"
 
-      - name: Set up beside a LaTeX that does not run (Windows)
+      - name: Set up beside a LaTeX that does not run, for another editor (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         run: |
@@ -161,8 +162,11 @@ jobs:
           move "C:\texlive\rpi-thesis" "C:\texlive\first" >nul
           rmdir /s /q "%RUNNER_TEMP%\My Thesis\build"
           set "PATH=%RUNNER_TEMP%\broken;%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\WindowsPowerShell\v1.0"
-          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
-          if errorlevel 1 exit /b 1
+          set "RPI_SETUP_YES=e"
+          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\other.log"
+          if errorlevel 1 (type "%RUNNER_TEMP%\other.log" & exit /b 1)
+          type "%RUNNER_TEMP%\other.log"
+          findstr /c:"VS Code is left out" "%RUNNER_TEMP%\other.log" || exit /b 1
           if not exist "C:\texlive\rpi-thesis\bin\windows\latexmk.exe" exit /b 1
 
       - name: A new TeX Live year replaces the old one (Mac, Linux)

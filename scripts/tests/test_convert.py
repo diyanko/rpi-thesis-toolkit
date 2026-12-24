@@ -639,6 +639,41 @@ class Convert(unittest.TestCase):
         self.assertEqual([b["file"] for b in shown if b.get("file")], ["figures/image1.png", "figures/image3.jpg"])
         self.assertEqual([b["number"] for b in shown if b["type"] == "heading" and b["level"] == 0], ["", "N.", "N.", "N.", "N."])
 
+    def test_mentions_of_figures_and_tables_follow_their_captions(self):
+        figure = '<figure><img src="media/%s.png" /><figcaption>%s</figcaption></figure>'
+        html = ("<h1>ONE</h1><p>%s</p>" + figure % ("a", "Figure 1 Map of <em>sites</em>") + figure % ("b", "Figure 2. Flow") +
+                "<p><img src='media/c.png' /></p><p>Figure 3 Yields by year</p><p>Figure 3 shows more.</p>"
+                "<h1>TWO</h1><table><caption>Table 1 Visits</caption><tr><td>x</td><td>y</td></tr></table>"
+                + (figure % ("d", "Figure 4: One")) + (figure % ("e", "Figure 4: Other")))
+        html = html.replace('src=\'media/c.png\'', 'src="media/c.png"')
+        one, two, three, tab = (r"\ref{fig:map-of-sites}", r"\ref{fig:flow}", r"\ref{fig:yields-by-year}", r"\ref{tab:visits}")
+        for typed, wanted, note in (
+            ("See Figure 1.", f"See Figure~{one}.", "refs"),
+            ("See Fig. 2a, and fig.\u00a03(b).", f"See Fig.~{two}a, and fig.~{three}(b).", "refs"),
+            ("(Figures 1, 2, and 3)", f"(Figures~{one}, {two}, and {three})", "refs"),
+            ("Figures 1\u20133 differ", f"Figures~{one}--{three} differ", "refs"),
+            ("<strong>Table 1</strong> lists", "\\textbf{Table~" + tab + "} lists", "refs"),
+            ("Figure 1 in Chapter 1", f"Figure~{one} in Chapter 1", "refs"),
+            ("Figure 1 and 2 people", f"Figure~{one} and 2 people", "refs"),
+            ("Figure 4 and Figure 9", "Figure 4 and Figure 9", "typed-refs"),   # two captions; none
+            ("Figure 1.1 and Table 10", "Figure 1.1 and Table 10", "typed-refs"),
+            ("Figure 1 of [5]", "Figure 1 of [5]", None),   # another work's
+            ("Figure 1 in Smith (2020)", "Figure 1 in Smith (2020)", None),
+            ("(Smith, 2020, Figure 1)", "(Smith, 2020, Figure 1)", None),
+            ("https://a.org/figure1.png", r"\url{https://a.org/figure1.png}", None),
+        ):
+            with self.subTest(typed):
+                result = self.word(html % typed)
+                self.assertIn("\n" + wanted + "\n", result["latex"])
+                self.assertIn(f"Figure~{three} shows more.", result["latex"])
+                own = {key: note for key, note in self.notes(result).items() if key.endswith("refs")}
+                self.assertEqual("typed-refs" in own, note == "typed-refs", own)
+                self.assertTrue(own["refs"].startswith("1 " if note != "refs" else ("2 ", "3 ")), own)
+        self.assertIn(r"\caption{Map of sites}", result["latex"])   # the typed number goes from every caption
+        self.assertNotRegex(result["latex"], r"\\caption\{(Figure|Table)")
+        shown = json.dumps(self.preview(self.word(html % "See Figure 2.")["latex"]))
+        self.assertIn("See Figure\\u00a0N.2.", shown)
+
     def test_word_file_without_heading_styles_or_as_part_of_a_chapter(self):
         result = self.word("<p><strong>CHAPTER 1</strong></p><p>Text.</p>")
         self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex"])

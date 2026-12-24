@@ -142,6 +142,12 @@
                "writing", "equations"],
     figcaption: ["1 figure needs a caption: replace \"Your full caption, ending with a period.\"",
                  "{n} figures need a caption: replace \"Your full caption, ending with a period.\"", "writing", "add-a-figure"],
+    refs: ["1 mention of a figure or table, such as \"Figure 1\", now takes its number from the caption (\\ref), because LaTeX numbers them itself. Check that it is about your own figure.",
+           "{n} mentions of figures and tables, such as \"Figure 1\", now take their numbers from the captions (\\ref), because LaTeX numbers them itself. Check that each is about your own figure or table.",
+           "writing", "cross-references"],
+    "typed-refs": ["1 mention of a figure or table keeps its typed number: no caption here has that number, or several do. LaTeX numbers figures itself, so write \\ref{...} with the label.",
+                   "{n} mentions of figures or tables keep their typed numbers: no caption here has that number, or several do. LaTeX numbers figures itself, so write \\ref{...} with the label.",
+                   "writing", "cross-references"],
     "display-math": ["1 display equation went into a numbered equation environment. Check it and its label.",
                      "{n} display equations went into numbered equation environments. Check each one and its label.",
                      "writing", "equations"],
@@ -226,6 +232,11 @@
   // parentheses, "(Smith, 2020)", "(Smith and Lee 2019a)", "(Smith et al., 2020)",
   // or numbers in brackets, "[12]", "[12, 13]", "[3-5]".
   var CITE_TEXT = /\((?:see\s+)?[A-Z][A-Za-z'\u2019\-]+(?:\s+et\s+al\.?|\s+(?:and|\\&)\s+[A-Z][A-Za-z'\u2019\-]+)?,?\s+(?:19|20)[0-9]{2}[a-z]?[);,]|(?:^|[^{])\[[0-9]{1,3}(?:\s*(?:,|--?|\u2013)\s*[0-9]{1,3})*\]/;
+  // "Figure 1", "Fig. 2.1", "Tables 1 and 2" in a line of the LaTeX: the word, its
+  // plural s, the space, and the number or, after a plural, numbers.
+  var MENTION = /\b((?:fig(?:ure)?|table)(s?)\.?)([\s~]*)((?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*(?:(?:,\s*(?:and\s+)?|\s*(?:and|to|\\&|--|\u2013)\s*)(?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*(?![0-9]))*)(?=[a-h]?(?![A-Za-z0-9]))/gi;
+  // After it: the figure is another work's, "in Smith (2020)", "of [5]".
+  var ELSEWHERE = /^[a-h]?(?:\([a-h]\))?,?\s+(?:of|in|from|by)\s+(?:\[|\(|\\|ref\b|their\b|the (?:original|supp)|(?!(?:Chapter|Section|Appendix)\b)[A-Z])/;
   // A heading number typed in the title: "2.1 ", "3. ", "A.2 ", "Chapter 2: ",
   // "Appendix B. ". A plain year ("2020 in review") is not one.
   var HEADING_NUMBER = /^\s*(?:(?:chapter|appendix|section|part)\s+(?:[0-9]{1,2}(?:\.[0-9]{1,3})*|[A-Z]|[IVXL]{1,5})\b\s*[:.\-\u2013\u2014]?|[0-9]{1,2}(?:\.[0-9]{1,3})*\.?|[A-Z]\.[0-9]{1,3}(?:\.[0-9]{1,3})*\.?)(?:\s+(?=\S)|\s*$)/i;
@@ -472,7 +483,7 @@
       var block = tableBlock(rows.filter(Boolean));
       block.merged = merged;
       var title = table.querySelector("caption");
-      if (title && title.closest("table") === table) block.caption = title.textContent.replace(/\s+/g, " ").replace(CAPTION, "").trim();
+      if (title && title.closest("table") === table) named(block, title.textContent.replace(/\s+/g, " "), "table", true);
       return block;
     }
     function captionOf(el) {
@@ -566,10 +577,22 @@
     return out;
   }
   // A caption paragraph ("Table 2: Sites", "Table: Sites", or Word's Caption
-  // style) right before or after a table becomes its caption. The colon,
-  // period, or dash is needed, so "Table 3 shows ..." stays a paragraph.
-  var CAPTION = /^\s*table(?:\s+[0-9A-Z]+(?:[.\-][0-9A-Z]+)*)?\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
-  var FIGURE = /^\s*fig(?:ure|\.)?\s*[0-9A-Z]+(?:[.\-][0-9A-Z]+)*\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
+  // style) right before or after a table becomes its caption. A colon, period,
+  // dash, or capital letter must follow the number, so "Table 3 shows ..."
+  // stays a paragraph.
+  var CAPTION = /^\s*table(?:\s+([0-9A-Z]+(?:[.\-][0-9A-Z]+)*))?\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
+  var FIGURE = /^\s*fig(?:ure|\.)?\s*([0-9A-Z]+(?:[.\-][0-9A-Z]+)*)\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
+  var NUMBERED = /^\s*(?:fig(?:ure|\.)?|table)\s*((?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*)(?:\s+|$)/i;
+  // Gives a figure or table its caption, and the number the draft had there.
+  // sure: the text is known to be a caption. Returns whether it is one.
+  function named(onto, text, kind, sure) {
+    var m = (kind === "figure" ? FIGURE : CAPTION).exec(text) || NUMBERED.exec(text);
+    if (m && !sure && !/[:.\-\u2013\u2014]\s*$/.test(m[0]) && !/^[A-Z]/.test(text.slice(m[0].length))) m = null;
+    if (!m && !sure) return false;
+    onto.caption = text.slice(m ? m[0].length : 0).trim();
+    onto.number = m && m[1] ? m[1].toUpperCase() : "";
+    return true;
+  }
   // The picture of a paragraph that holds nothing else, when its file is known.
   function lonePicture(b) {
     var rest = b.children.filter(function (n) { return n.type !== "text" || /\S/.test(n.text); });
@@ -577,16 +600,14 @@
   }
   function attachCaptions(blocks) {
     for (var i = 0; i < blocks.length; i++) {
-      var figure = blocks[i].type === "para" && lonePicture(blocks[i]), named = figure ? FIGURE : CAPTION, onto = figure || blocks[i];
+      var figure = blocks[i].type === "para" && lonePicture(blocks[i]), onto = figure || blocks[i];
       if (!figure && blocks[i].type !== "table" || onto.caption) continue;
       (figure ? [i + 1, i - 1] : [i - 1, i + 1]).some(function (j) {
         var b = blocks[j];
         if (!b || b.type !== "para" || b.used || lonePicture(b)) return false;
         var text = plain(b.children);
-        if (!(b.caption || named.test(text)) || text.length > (figure ? 2000 : 300)) return false;
-        onto.caption = text.replace(named, "").trim();
-        b.used = true;
-        return true;
+        if (text.length > (figure ? 2000 : 300)) return false;
+        return (b.used = named(onto, text, figure ? "figure" : "table", b.caption));
       });
     }
     return blocks.filter(function (b) { return !b.used; });
@@ -808,6 +829,7 @@
     var out = [];
     var labels = {};
     var counts = { tab: 0, eq: 0, fig: 0 };
+    var numbers = {};   // "figure 1": the labels of the captions that had this number in the draft
     var files = [];   // of a Word file: {path, at}, where each chapter starts in out
     // Where each note applies: note id -> [[first, last] entry of out].
     var where = {};
@@ -828,6 +850,31 @@
       if (labels[name]) { var n = 2; while (labels[name + "-" + n]) n++; name += "-" + n; }
       labels[name] = true;
       return name;
+    }
+    function captionLabel(prefix, kind, onto, text) {
+      var name = label(prefix, text);
+      if (onto.number) (numbers[kind + " " + onto.number] = numbers[kind + " " + onto.number] || []).push(name);
+      return name;
+    }
+    // "Figure 1" in the text follows the caption that had this number, once all
+    // captions are known. One about another work, "Figure 2 of [5]", is not touched.
+    function mentions(entry, k) {
+      if (/^\s*(?:%|\\(?:chapter|frontchapter|(?:sub)*section|label|includegraphics)\b)/.test(entry) || /^\\begin\{verbatim\}/.test(out[k - 1] || "")) return;
+      out[k] = entry.replace(MENTION, function (all, word, plural, space, list, offset) {
+        var rest = entry.slice(offset + all.length), before = entry.slice(0, offset);
+        if (ELSEWHERE.test(rest) || /\\(?:url|href|texttt)\{[^{}]*$/.test(before) || /(?:\][,;]?|(?:19|20)[0-9]{2}[a-z]?,|et al\.,?|\[[0-9]{1,3},)\s*$/.test(before)) return all;
+        var kind = /^f/i.test(word) ? "figure" : "table", missing = false;
+        if (!plural) list = /^(?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*/i.exec(list)[0];
+        var linked = list.replace(/(?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*/gi, function (number) {
+          var found = numbers[kind + " " + number.toUpperCase()] || [];
+          if (found.length !== 1) missing = true;
+          return "\\ref{" + found[0] + "}";
+        });
+        var id = missing ? "typed-refs" : "refs";
+        notes.add(id);
+        at(id, k);
+        return missing ? all : word + "~" + linked + all.slice((word + space + list).length);
+      });
     }
     function inlines(nodes, ctx) {
       return nodes.map(function (n) { return piece(n, ctx); }).join("");
@@ -908,7 +955,7 @@
       if (!caption) { notes.add("figcaption"); at("figcaption", out.length + 3); }
       counts.fig++;
       out.push("\\begin{figure}[htbp]", "  \\centering", "  \\includegraphics[width=0.8\\linewidth]{figures/" + picture.file + "}",
-               "  \\caption{" + (caption || NO_CAPTION) + "}", "  \\label{" + label("fig", picture.caption || here() + "-" + counts.fig) + "}", "\\end{figure}", "");
+               "  \\caption{" + (caption || NO_CAPTION) + "}", "  \\label{" + captionLabel("fig", "figure", picture, picture.caption || here() + "-" + counts.fig) + "}", "\\end{figure}", "");
     }
     // The name that labels without a caption start with: the file they are in.
     function here() { return files.length ? files[files.length - 1].path.replace(/.*\//, "") : base; }
@@ -981,7 +1028,7 @@
       if (!caption) at("caption", start + 2);
       out.push("\\begin{table}[htbp]", "  \\centering",
                "  \\caption{" + (caption || NO_CAPTION) + "}",
-               "  \\label{" + label("tab", b.caption || rows[0].map(plain).join(" ") || here() + "-" + counts.tab) + "}",
+               "  \\label{" + captionLabel("tab", "table", b, b.caption || rows[0].map(plain).join(" ") || here() + "-" + counts.tab) + "}",
                "  \\begin{tabular}{" + spec + "}", "    \\toprule");
       rows.forEach(function (row, r) {
         var ctx = { pictures: pictures };
@@ -1041,6 +1088,7 @@
       if (chapters > 1 && !options.word) notes.add("chapters", chapters);
     }
     blocks.forEach(function (b) { block(b, ""); });
+    out.forEach(mentions);
     while (out.length && out[out.length - 1] === "") out.pop();
     // The lines of the result, at most one blank line in a row; first[k] and
     // last[k] are the lines of out[k].
@@ -1204,6 +1252,7 @@
   var WORDS = { textbackslash: "\\", textasciitilde: "~", textasciicircum: "^", dots: "…" };
   var WRAPS = { textbf: "strong", emph: "em", textsuperscript: "sup", textsubscript: "sub" };
 
+  var captions = {};   // label -> number, "N.1", in the text preview() shows
   function readTex(s) {
     var out = [], i = 0, buf = "";
     function push(node) { if (buf) { out.push({ t: "text", text: buf }); buf = ""; } if (node) out.push(node); }
@@ -1240,7 +1289,8 @@
           else if (name === "href" && arg) {
             var href = group().replace(/\\([%#])/g, "$1");
             push({ t: "link", href: href, children: s.charAt(i) === "{" ? readTex(group()) : [] });
-          } else buf += "\\" + name;
+          } else if (name === "ref" && arg) buf += captions[group()] || "N.n";
+          else buf += "\\" + name;
         } else {
           var next = s.charAt(i + 1);
           buf += UNESCAPE[next] !== undefined ? UNESCAPE[next] : next;
@@ -1285,7 +1335,12 @@
   function preview(latex) {
     var lines = String(latex || "").split("\n"), i = 0;
     if (lines[lines.length - 1] === "") lines.pop();
-    var counts = [0, 0, 0, 0], tables = 0, equations = 0;
+    var counts = [0, 0, 0, 0], tables = 0, equations = 0, count = {};
+    captions = {};
+    lines.forEach(function (l) {
+      var m = /^  \\label\{((fig|tab):[^}]*)\}$/.exec(l);
+      if (m) captions[m[1]] = "N." + (count[m[2]] = (count[m[2]] || 0) + 1);
+    });
     var LEVELS = { chapter: 0, frontchapter: 0, section: 1, subsection: 2, subsubsection: 3 };
 
     function list(env) {

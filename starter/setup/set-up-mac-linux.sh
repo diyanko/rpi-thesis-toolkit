@@ -7,7 +7,8 @@
 # file, rpi-thesis.cls, is the only thesis file it ever changes.
 # To undo it, delete the folder named in TL below. Unofficial, community-made.
 #
-# For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
+# To run it without questions: RPI_SETUP_YES=1 answers yes, RPI_SETUP_YES=e also
+# leaves VS Code out, and both skip pauses. For the toolkit's own tests:
 # RPI_SETUP_CTAN is the CTAN mirror to try first, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 set -u
 YES="${RPI_SETUP_YES:-}"
@@ -49,10 +50,13 @@ elif [ -n "$MAC" ]; then say "  VS Code: will be installed"
 else say "  VS Code: not found; this file will open its download page"; fi
 say "  In VS Code: LaTeX Workshop and Code Spell Checker, free extensions"
 say "Then it makes your PDF and opens it."
+answer="$YES"
 if [ -z "$YES" ]; then
-  read -r -p "Continue? [y/n] " answer
-  case "$answer" in y|Y|yes|Yes) ;; *) stop "nothing was installed." ;; esac
+  say "Prefer another editor, such as TeXShop, TeXstudio, or Vim? Type e to leave VS Code out."
+  read -r -p "Continue? [y/e/n] " answer
 fi
+OTHER=""
+case "$answer" in y|Y|yes|Yes|1) ;; e|E) OTHER=1 ;; *) stop "nothing was installed." ;; esac
 
 # A newer formatting file? Only with a yes, and the old one is kept.
 class_version() { sed -n 's/^\\ProvidesClass{rpi-thesis}\[[^ ]* v\([0-9.]*\) .*/\1/p' "$1" 2>/dev/null; }
@@ -126,11 +130,13 @@ remember_path() {
 }
 remember_path
 
-# 2. VS Code and LaTeX Workshop
-say "2 of 3: VS Code."
-if ! find_code && [ -n "$MAC" ]; then
+# 2. VS Code and LaTeX Workshop, unless the answer was e
+CODE=""
+if [ -n "$OTHER" ]; then say "2 of 3: VS Code is left out."; else say "2 of 3: VS Code."; find_code; fi
+if [ -z "$OTHER$CODE" ] && [ -n "$MAC" ]; then
+  chip=darwin; [ "$(uname -m)" = arm64 ] && chip=darwin-arm64
   apps=/Applications; [ -w "$apps" ] || { apps="$HOME/Applications"; mkdir -p "$apps"; }
-  curl -fL --progress-bar -o "$WORK/VSCode.zip" "https://update.code.visualstudio.com/latest/darwin-universal/stable" || stop "the VS Code download failed."
+  curl -fL --progress-bar -o "$WORK/VSCode.zip" "https://update.code.visualstudio.com/latest/$chip/stable" || stop "the VS Code download failed."
   ditto -x -k "$WORK/VSCode.zip" "$apps" || stop "VS Code could not be copied to $apps."
   find_code || stop "VS Code did not install."
 fi
@@ -182,12 +188,19 @@ done
 if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
   say "Done. Your PDF is build/main.pdf."
 else
-  say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Check your thesis page says what to do."
+  say "Setup is done, but this thesis did not compile cleanly. The guide's Check your thesis page finds the first error and says what to do: drop this folder there."
   [ -n "$old_class" ] && say "Did it compile before this update? To go back, delete rpi-thesis.cls and rename $old_class to rpi-thesis.cls."
   [ -n "$YES" ] && { tail -20 "$WORK/build.log"; exit 1; }
 fi
+if [ -n "$OTHER" ]; then
+  say "Open main.tex in your own editor. If it asks where LaTeX is:"
+  say "  $(dirname "$(command -v pdflatex)")"
+  say "Or open this file again, any time, to make the PDF."
+fi
 if [ -n "$YES" ]; then exit 0; fi
-if [ -n "$CODE" ]; then
+if [ -n "$OTHER" ]; then
+  if [ ! -s build/main.pdf ]; then :; elif [ -n "$MAC" ]; then open build/main.pdf; else xdg-open build/main.pdf >/dev/null 2>&1; fi
+elif [ -n "$CODE" ]; then
   say "Opening VS Code. Two clicks there:"
   say "  1. Choose Yes, I trust the authors, when VS Code asks. No question, but a Restricted Mode bar at the top? Choose Manage, then Trust."
   say "  2. View LaTeX PDF file, the icon at the top right with a magnifying glass, shows the PDF beside your text."

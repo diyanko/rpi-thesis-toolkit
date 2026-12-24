@@ -88,8 +88,9 @@ in the LaTeX, or in the preview; press it again for the next place.
   Add each source to `references.bib`, check it with
   [Check your thesis](check-your-thesis.md), and change each citation to
   `\autocite{key}` with its key ([cite a source](writing.md#cite-a-source)).
-- **Cross-references:** "see Figure 3" stays as typed; change it to
-  `Figure~\ref{fig:...}` ([cross-references](writing.md#cross-references)).
+- **Cross-references:** "see Figure 3" takes its number from the caption that
+  has it, with [`\ref`](writing.md#cross-references). With no such caption it
+  stays as typed, and the notes say so. Equations and sections stay as typed.
 - **Table captions:** a line such as "Table 2: Visits by site" right above
   or below a table becomes its caption; otherwise the caption says to write one.
 - **Merged table cells** are split into separate cells; check them.
