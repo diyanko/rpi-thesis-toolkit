@@ -366,24 +366,16 @@ def package_overleaf(version):
     return destination
 
 
-def package(dev=False):
+def write_starter(path, cheatsheet=None):
+    """Write the starter ZIP, checked, to `path`: for the release (package) and
+    for the Settings builder's filled-in starter (build_site.py). `cheatsheet`
+    is its PDF, if there is one. Returns the names in the ZIP."""
     verify_files()
     start = guide_url() + "guide/get-started.html"  # fails before replacing either archive if unset
     repository_url()  # shipped Markdown links files the ZIP leaves out to the repository
     verify_archive("starter ZIP", set(FILES))
     version, _ = class_version()
-    destination = ROOT / f"dist/rpi-thesis-starter-v{version}.zip"
-    destination.parent.mkdir(exist_ok=True)
-    temp = destination.with_suffix(".tmp")
-    cheatsheet = ROOT / CHEATSHEET
-    state = cheatsheet_state(cheatsheet)
-    if state != "fresh" and not dev:
-        raise SystemExit(
-            f"The cheat sheet PDF is {state} ({CHEATSHEET}). Run"
-            " python3 scripts/build_site.py --cheatsheet (needs TeX) to rebuild it,"
-            " or add --dev to package without it for a local test."
-        )
-    with_cheatsheet = state == "fresh"
+    temp = path.with_suffix(".tmp")
     # The archive replaces the old one only after everything is in place.
     with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
         shipped = set(FILES) | set(STARTER_FILES) | {"README.md", "START-HERE.html", CHEATSHEET_NAME}
@@ -393,7 +385,7 @@ def package(dev=False):
             add_file(archive, ROOT / source, name, shipped, version)
         add_text(archive, ".gitignore", STUDENT_GITIGNORE)
         readme = STUDENT_README
-        if with_cheatsheet:
+        if cheatsheet:
             add_file(archive, cheatsheet, CHEATSHEET_NAME)
             readme += CHEATSHEET_NOTE
         add_text(archive, "README.md", readme)
@@ -416,7 +408,23 @@ def package(dev=False):
     except SystemExit:
         temp.unlink()
         raise
-    temp.replace(destination)
+    temp.replace(path)
+    return names
+
+
+def package(dev=False):
+    version, _ = class_version()
+    destination = ROOT / f"dist/rpi-thesis-starter-v{version}.zip"
+    destination.parent.mkdir(exist_ok=True)
+    cheatsheet = ROOT / CHEATSHEET
+    state = cheatsheet_state(cheatsheet)
+    if state != "fresh" and not dev:
+        raise SystemExit(
+            f"The cheat sheet PDF is {state} ({CHEATSHEET}). Run"
+            " python3 scripts/build_site.py --cheatsheet (needs TeX) to rebuild it,"
+            " or add --dev to package without it for a local test."
+        )
+    names = write_starter(destination, cheatsheet if state == "fresh" else None)
     print(f"Local test archive ({len(names)} files): {destination}")
     overleaf = package_overleaf(version)
     print(f"Overleaf archive (thesis files only): {overleaf}")

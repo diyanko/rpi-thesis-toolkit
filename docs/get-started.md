@@ -116,7 +116,9 @@ page's computer card opens this step. -->
 
 The ZIP (one compressed file holding a folder) has the thesis files, a setup
 file for your computer, a cheat sheet, and `AGENTS.md`, rules for an AI
-assistant if you use one. No account needed.
+assistant if you use one. No account needed. To get it with your title page
+already filled in, download it from the
+[Settings builder](settings-builder.md) instead.
 
 - **Your computer:** unzip it and move the folder with `main.tex` somewhere
   normal, such as `Documents`. On Windows, right-click → **Extract All**

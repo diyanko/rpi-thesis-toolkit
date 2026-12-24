@@ -292,7 +292,7 @@
       if (window.ToolsHighlight) window.ToolsHighlight.render(output, block);  // colored; Copy uses the plain text
       else output.textContent = block;
       copy.disabled = Boolean(result.errors.length);
-      for (const each of root.querySelectorAll("[data-settings-download], [data-settings-save]")) each.disabled = copy.disabled;
+      for (const each of root.querySelectorAll("[data-settings-starter], [data-settings-download], [data-settings-save]")) each.disabled = copy.disabled;
       // A year that is typed but not four digits is marked on its field, in words in the list too.
       const year = controls.get("graduation-year");
       if (year.value && !/^[0-9]{4}$/.test(year.value)) year.setAttribute("aria-invalid", "true");
@@ -300,7 +300,7 @@
       status.setAttribute("data-state", result.errors.length ? "" : "done");
       status.textContent = result.errors.length
         ? "Still to fill in or fix:"
-        : "Looks fine: your block is ready to copy.";
+        : "Looks fine: ready to download or copy.";
     }
     root.querySelector("[data-settings-add]").addEventListener("click", () => addMember().focus());
     // The sketch can be hidden; the form then uses the whole width.
@@ -373,17 +373,38 @@
       const zone = root.querySelector(".settings-load");
       if (window.ToolState && window.ToolState.dropZone) window.ToolState.dropZone(zone, event => readFile(event.dataTransfer.files));
     }
+    const give = (parts, type, name) => {
+      const url = URL.createObjectURL(new Blob(parts, {type}));
+      const link = element("a", "", document.body);
+      link.href = url;
+      link.download = name;
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    // A new thesis: the starter ZIP, with this metadata.tex in it.
+    const starter = root.querySelector("[data-settings-starter]");
+    if (starter) starter.addEventListener("click", async () => {
+      if (!block) return;
+      const text = metadataFile(block);
+      status.textContent = "Getting the starter…";
+      try {
+        const [{replaceInZip}, response] = await Promise.all([
+          import(new URL("starter.js", base).href), fetch(new URL("../downloads/rpi-thesis-starter.zip", base))]);
+        if (!response.ok) throw new Error(response.status);
+        give(replaceInZip(new Uint8Array(await response.arrayBuffer()), "metadata.tex", text), "application/zip", "rpi-thesis-starter.zip");
+        document.dispatchEvent(new CustomEvent("rpi:starter"));
+        status.replaceChildren("Downloaded your starter. Next: ", link("set up your computer", "get-started.html#step-3a-on-your-computer"),
+                               ", or ", link("use Overleaf", "get-started.html#step-3b-on-overleaf"), ".");
+      } catch {
+        status.textContent = "The starter could not be loaded. Check your internet connection and try again.";
+      }
+    });
     // Download a whole metadata.tex with the current block.
     const download = root.querySelector("[data-settings-download]");
     if (download) download.addEventListener("click", () => {
       if (!block) return;
-      const url = URL.createObjectURL(new Blob([metadataFile(block)], {type: "text/plain"}));
-      const link = element("a", "", document.body);
-      link.href = url;
-      link.download = "metadata.tex";
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      give([metadataFile(block)], "text/plain", "metadata.tex");
       status.textContent = "Downloaded metadata.tex. Put it in your thesis folder in place of the old one.";
     });
     // Chrome and Edge on a computer: save straight into the thesis folder

@@ -42,7 +42,7 @@ BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # (finding the first error).
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js", "folder.js"}
+                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/starter.js", "settings/data.js", "folder.js"}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. package.py
 # puts a copy in the starter ZIP.
@@ -51,6 +51,9 @@ CHEATSHEET_PDF = "downloads/rpi-thesis-cheatsheet.pdf"
 # their copy with this one (docs/going-further.md). Only the website carries it;
 # --publish keeps it equal to the released class.
 CLASS_DOWNLOAD = "downloads/rpi-thesis.cls"
+# The one archive: the starter ZIP, which the Settings builder fills in. A page
+# can't read the release's copy, on another site.
+STARTER_DOWNLOAD = "downloads/rpi-thesis-starter.zip"
 FORBIDDEN_FOLDERS = {".git", "_local", "reference", "assets", "build"}
 
 
@@ -421,7 +424,7 @@ def validate(destination, search=()):
             errors.append(f"Private or source folder in the website: {relative}")
         elif path.is_dir() or suffix in ALLOWED or (top == "guide" and suffix == ".md"):   # plain copies for AI assistants
             pass
-        elif relative.as_posix() in {"og-image.png", "apple-touch-icon.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
+        elif relative.as_posix() in {"og-image.png", "apple-touch-icon.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, STARTER_DOWNLOAD, "previews/sample-thesis.pdf",
                                      "sitemap.xml", "robots.txt", "llms.txt",
                                      BUILD_FILE} | SITE_SCRIPTS:
             pass

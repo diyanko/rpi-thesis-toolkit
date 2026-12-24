@@ -41,7 +41,8 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 from common import ROOT, class_version, site_config
 import drawings
-from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections,
+import package  # scripts/package.py: the starter ZIP, also filled in by the Settings builder
+from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections, STARTER_DOWNLOAD,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
 
@@ -995,7 +996,7 @@ class Site:
         self.assets["site/measurement.js"] = "measurement.js"
         self.assets.update({f"site/{name}": name for name in PDF_CHECK})  # optional: "Check your PDF" page
         self.assets.update({f"site/{name}": name for name in BIB_CHECK})
-        self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
+        self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "starter", "ui")})
         self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
         self.assets.update({f"site/{name}": name for name in CONVERT})  # "Convert to LaTeX"
         self.starter_zip = self.overleaf = ""
@@ -2219,6 +2220,7 @@ def build_into(destination, previews, cheatsheet, publish):
         site.cheatsheet = CHEATSHEET_PDF
     (destination / CLASS_DOWNLOAD).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "rpi-thesis.cls", destination / CLASS_DOWNLOAD)
+    package.write_starter(destination / STARTER_DOWNLOAD, destination / CHEATSHEET_PDF if site.cheatsheet else None)
     if publish:   # missing content stops the build instead of warning
         missing = [name for name in REQUIRED_PREVIEWS if name not in site.previews]
         if missing:
