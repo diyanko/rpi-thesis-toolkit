@@ -1,20 +1,20 @@
 ---
-description: Paste a section from Word, Google Docs, a spreadsheet, or Markdown, and get LaTeX for the starter, converted in your browser.
+description: Choose a whole Word file, or paste a section from Word, Google Docs, a spreadsheet, or Markdown, and get LaTeX for the starter, converted in your browser.
 ---
 
 # Convert to LaTeX
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** paste a section from Word, Google Docs, a spreadsheet, or a Markdown or text file, and copy the LaTeX.
+- **You'll:** choose your Word file and get one LaTeX file for each chapter, or paste a section from Word, Google Docs, a spreadsheet, or Markdown and copy the LaTeX.
 - **It is:** a first pass; read it next to your original.
-- **Tip:** move one section at a time.
+- **Tip:** give chapter titles the style **Heading 1** in Word before you choose the file.
 
 </div>
 
 <p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page converts your text in your browser; nothing you paste is loaded or run, and nothing is saved.</p>
 
-<div class="tool convert" data-convert hidden><fieldset class="convert-options"><legend>Start the LaTeX with</legend><label><input type="radio" name="convert-start" value="body" checked> <span>Part of a chapter: headings become <code>\section</code></span></label><label><input type="radio" name="convert-start" value="chapter"> <span>A new chapter: the first heading becomes <code>\chapter</code></span></label></fieldset><div class="convert-panes"><div class="convert-pane"><div class="convert-head"><label class="convert-label" for="convert-input">Your text</label></div><textarea class="convert-input tool-drop" id="convert-input" spellcheck="false" autocomplete="off" aria-describedby="convert-hint" placeholder="From Word, Google Docs, Excel, or Google Sheets; or drop a Markdown or text file."></textarea><p class="visually-hidden" id="convert-hint">From Word, Google Docs, Excel, Google Sheets, or a Markdown or text file.</p><p class="convert-actions tool-actions"><button type="button" id="example" class="button button-secondary convert-example" data-icon="eye">Show an example</button> <button type="button" class="button button-secondary convert-clear" data-icon="clear">Clear</button></p></div><div class="convert-pane"><div class="convert-head"><p class="convert-label tool-label" id="convert-output-label">Result <span class="convert-source"></span></p><fieldset class="convert-view"><legend class="visually-hidden">Show the result as</legend><input type="radio" name="convert-view" value="latex" id="convert-view-latex" checked><label for="convert-view-latex" id="convert-view-latex-label">LaTeX</label><input type="radio" name="convert-view" value="preview" id="convert-view-preview"><label for="convert-view-preview" id="convert-view-preview-label">Preview</label></fieldset></div><pre class="convert-output tool-output" tabindex="0" data-empty="The LaTeX appears here." aria-labelledby="convert-view-latex-label"></pre><div class="convert-preview" tabindex="0" role="region" aria-labelledby="convert-view-preview-label" data-empty="The preview appears here." hidden></div><p class="convert-actions tool-actions"><button type="button" class="button convert-copy" disabled data-icon="copy">Copy</button> <button type="button" class="button button-secondary convert-download" disabled data-icon="download">Download .tex</button></p></div></div><div class="convert-status tool-status" role="status" aria-live="polite"></div><div class="convert-results tool-results"></div></div>
+<div class="tool convert" data-convert hidden><fieldset class="convert-options"><legend>Start the LaTeX with</legend><label><input type="radio" name="convert-start" value="body" checked> <span>Part of a chapter: headings become <code>\section</code></span></label><label><input type="radio" name="convert-start" value="chapter"> <span>A new chapter: the first heading becomes <code>\chapter</code></span></label></fieldset><div class="convert-panes"><div class="convert-pane"><div class="convert-head"><label class="convert-label" for="convert-input">Your text</label></div><textarea class="convert-input tool-drop" id="convert-input" spellcheck="false" autocomplete="off" aria-describedby="convert-hint" placeholder="From Word, Google Docs, Excel, or Google Sheets; or drop a Word, Markdown, or text file."></textarea><p class="visually-hidden" id="convert-hint">From Word, Google Docs, Excel, Google Sheets, or a Word, Markdown, or text file.</p><p class="convert-actions tool-actions"><button type="button" class="button button-secondary convert-choose" data-icon="file">Choose a file</button><input class="convert-file" type="file" hidden accept=".docx,.md,.markdown,.txt,.tsv,.tab"> <button type="button" id="example" class="button button-secondary convert-example" data-icon="eye">Show an example</button> <button type="button" class="button button-secondary convert-clear" data-icon="clear">Clear</button></p></div><div class="convert-pane"><div class="convert-head"><p class="convert-label tool-label" id="convert-output-label">Result <span class="convert-source"></span></p><fieldset class="convert-view"><legend class="visually-hidden">Show the result as</legend><input type="radio" name="convert-view" value="latex" id="convert-view-latex" checked><label for="convert-view-latex" id="convert-view-latex-label">LaTeX</label><input type="radio" name="convert-view" value="preview" id="convert-view-preview"><label for="convert-view-preview" id="convert-view-preview-label">Preview</label></fieldset></div><pre class="convert-output tool-output" tabindex="0" data-empty="The LaTeX appears here." aria-labelledby="convert-view-latex-label"></pre><div class="convert-preview" tabindex="0" role="region" aria-labelledby="convert-view-preview-label" data-empty="The preview appears here." hidden></div><p class="convert-actions tool-actions"><button type="button" class="button convert-copy" disabled data-icon="copy">Copy</button> <button type="button" class="button button-secondary convert-download" disabled data-icon="download">Download .tex</button></p></div></div><div class="convert-status tool-status" role="status" aria-live="polite"></div><div class="convert-results tool-results"></div></div>
 
 <p class="convert-nojs tool-nojs" data-convert-nojs>The converter needs JavaScript, which is off or not available in this browser. The same steps by hand are under <a href="#without-the-converter">without the converter</a>.</p>
 
@@ -41,8 +41,30 @@ chapter file, and **A new chapter** for a whole chapter in a file of its own.
 **Preview**, beside **LaTeX**, shows the result roughly as a page would:
 numbered headings, lists, and tables with the caption above. It is drawn by
 this page, not your PDF, so fonts and spacing differ, math shows as its
-LaTeX, and N stands for the chapter's number. **Copy** and **Download .tex**
+LaTeX, and N stands for the chapter's number. **Copy** and **Download**
 always give the LaTeX.
+
+### A whole Word file
+
+**Choose a file**, or drop your `.docx` on the box, and the page reads the
+whole draft: the text, footnotes, and tables as above, and also
+
+- **Chapters:** each **Heading 1** starts a file of its own in `chapters/`.
+  Your abstract and acknowledgments go to `frontmatter/`, and appendices to
+  `appendices/`.
+- **Equations** become LaTeX math.
+- **Pictures** (PNG and JPEG) go to `figures/`, each in a figure, with the
+  line below it, such as "Figure 2.1: The site", as its caption. A `%` line
+  marks a picture in another format; save it from Word as PNG.
+- **Left out:** the title page, contents, and lists, which the starter makes,
+  and your reference list, which goes in `references.bib`: paste it into
+  [Check your thesis](check-your-thesis.md). All of it is in
+  `left-out.tex`, so you can check that nothing is missing.
+
+**Download ZIP** gives you all of it, and the page shows the lines for
+`main.tex`. The first time, the page loads its Word reader, about 17 MB; it
+then stays in your browser. From Google Docs, use **File → Download →
+Microsoft Word**.
 
 ## What it leaves for you
 
@@ -50,7 +72,7 @@ Under the LaTeX, the page lists what it did not convert, with a link to the
 guide section that shows how. **Show where** marks the lines a point is about
 in the LaTeX, or in the preview; press it again for the next place.
 
-- **Pictures:** a `%` line marks where each one was. Save the picture in
+- **Pasted pictures:** a `%` line marks where each one was. Save the picture in
   `figures/` and [add a figure](writing.md#add-a-figure).
 - **Footnotes** whose text was not copied with the marker, and endnotes: the
   marker stays as text, such as `[1]`. Move the text into `\footnote{...}` at
@@ -58,25 +80,26 @@ in the LaTeX, or in the preview; press it again for the next place.
 - **Heading numbers** typed in a title, such as "2.1 Data collection" or
   "Chapter 2: Methods", are removed, because LaTeX numbers headings itself:
   `\section{Data collection}`. Check each heading's level.
-- **Equations from Word:** each is marked `[equation]`. Write it again in
+- **Equations pasted from Word:** each is marked `[equation]`. Write it again in
   LaTeX ([equations](writing.md#equations)).
 - **Comments** from Word or Google Docs are left out.
 - **Citations:** typed citations, such as (Smith, 2020) or [12, 13], and
   citation-manager fields stay as text, and the page points to each line.
   Add each source to `references.bib`, check it with
-  [Check your references](check-references.md), and change each citation to
+  [Check your thesis](check-your-thesis.md), and change each citation to
   `\autocite{key}` with its key ([cite a source](writing.md#cite-a-source)).
 - **Cross-references:** "see Figure 3" stays as typed; change it to
   `Figure~\ref{fig:...}` ([cross-references](writing.md#cross-references)).
 - **Table captions:** a line such as "Table 2: Visits by site" right above
   or below a table becomes its caption; otherwise the caption says to write one.
 - **Merged table cells** are split into separate cells; check them.
-- **Files:** Word, Excel, and PowerPoint files are not read yet. Open the
-  file, select the text, copy it, and paste it here. A long `.docx` can go
-  through [Pandoc](bring-your-draft.md#convert-a-draft-with-pandoc-optional)
-  instead.
+- **Other files:** open an Excel or PowerPoint file, select the text, copy
+  it, and paste it here. Save an old `.doc` as `.docx` first.
 
 ## Put it in your thesis
+
+A whole Word file: follow the steps the page shows under the result. For
+pasted text:
 
 1. **Part of a chapter:** open the chapter file in `chapters/` where the text
    belongs, and paste it below the `\chapter{...}` and `\label{...}` lines.
@@ -85,7 +108,7 @@ in the LaTeX, or in the preview; press it again for the next place.
    `\include{chapters/04-methods}` to `main.tex` after the other `\include`
    lines ([add a chapter](writing.md#chapters)).
 3. **Compile.** If an error appears, it is almost always in the part you just
-   pasted ([fixing problems](troubleshooting.md)). Then compare every
+   pasted ([when a compile stops](help.md#when-a-compile-stops)). Then compare every
    heading, table, and number with your original.
 
 ## Without the converter
@@ -102,4 +125,4 @@ The same steps by hand, which also work without JavaScript:
 5. Compile, and fix the first error before moving the next section.
 
 [Bring your draft](bring-your-draft.md) has the full route for Word, Google
-Docs, Markdown, and LaTeX papers, including Pandoc for long documents.
+Docs, Markdown, and LaTeX papers.

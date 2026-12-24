@@ -543,7 +543,6 @@ def main():
         ),
         ("minimal", "pdflatex", "engineering-doctorate", "DOCTOR OF ENGINEERING", False, True),
         ("unicode-lua", "lualatex", "doctoral", "DOCTOR OF PHILOSOPHY", False, False),
-        ("unicode-xe", "xelatex", "masters", "MASTER OF SCIENCE", False, False),
     ]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

@@ -23,10 +23,10 @@ next step in one or two clicks:
 | Visitor | First click | Then |
 | --- | --- | --- |
 | First-time student | Guide | Overleaf or your computer, first compile |
-| Draft written elsewhere | Toolbox: Convert to LaTeX | Paste, convert, place into the starter |
+| Draft written elsewhere | Toolbox: Convert to LaTeX | Choose the file or paste, convert, place into the starter |
 | Already uses LaTeX | Home: just the class | Swap the class, compile |
-| Stuck on an error | Help | Explain my error, or Fixing problems |
-| Advisor or OGE reviewer | Toolbox: Check your PDF | Reviewer checklist |
+| Stuck on an error | Help | Check your thesis, or the first error by hand |
+| Advisor or OGE reviewer | Toolbox: Check your thesis | Reviewer checklist |
 | Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
 
 For anything people will see, show the maintainer two or three concrete
@@ -104,7 +104,7 @@ of the guide as a toolkit: many small things that each help with one task.
 - Neutral voice for the project: no "we", "us", "our", or "I" in
   recommendations or calls to action. Write "this guide recommends",
   "Recommended:", or "the recommended workflow" (not "suggested"), and "Share how it went through the
-  [help and feedback form](../troubleshooting.md#ask-for-help)" rather than
+  [help and feedback form](../help.md#ask-for-help)" rather than
   "tell us" or "let us know". Neutral is not cold: keep speaking warmly to
   the reader as "you". Recommendations are not rules: give the
   benefit and when another option may suit the reader better. No invented personal
@@ -239,7 +239,7 @@ optional:
   "AI assistant that accepts images" for one that reads screenshots or
   photos. Never "agentic" or other jargon.
 - **One option among several:** list it next to web search, official
-  documentation, and [asking for help](../troubleshooting.md#ask-for-help).
+  documentation, and [asking for help](../help.md#ask-for-help).
   Every core workflow must work without AI.
 - **Inclusive:** never require a subscription, paid feature, or AI account;
   say "a tool you already have access to". No pricing, quotas, model

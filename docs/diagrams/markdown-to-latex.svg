@@ -34,7 +34,7 @@
   </defs>
   <rect class="bg" width="720" height="350" rx="18"/>
   <text class="hand" x="20" y="30" style="font-size:17px">Markdown</text>
-  <text class="hand" x="234" y="30" style="font-size:17px">the LaTeX Pandoc writes</text>
+  <text class="hand" x="234" y="30" style="font-size:17px">the LaTeX it becomes</text>
   <text class="hand" x="522" y="30" style="font-size:17px">in the PDF</text>
   <!-- Markdown panel -->
   <rect class="w-sage" x="21" y="49" width="190" height="256" rx="12"/>

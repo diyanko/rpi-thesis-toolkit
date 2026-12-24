@@ -103,10 +103,10 @@ The pages name no versions, dates, deadlines, or staff, and send readers to
 the website for everything else. Recheck them when any of these change:
 
 - **The steps on the back of the handout** and the names of the browser
-  tools they mention (Convert to LaTeX, Explain my error, Check your
-  references, Check your PDF).
+  tools they mention (Settings builder, Convert to LaTeX, Share drafts,
+  Check your thesis).
 - **What the starter sets up**, as listed on the back of the handout and on
   the system card (with its tools, needs, and what it does not do).
 - **The website address** (`site/site.json`) and the QR code `qr-site.svg`.
 - **The feedback form address**, which also lives in the "Ask for help"
-  section of `docs/troubleshooting.md`, and the QR code `qr-feedback.svg`.
+  section of `docs/help.md`, and the QR code `qr-feedback.svg`.

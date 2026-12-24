@@ -7,7 +7,7 @@ Each case copies the starter thesis into its own temporary folder, applies a
 small mutation, runs a real command (latexmk, pdflatex, or scripts/build.py),
 and checks the exit code, the log, or the PDF text. Nothing in the repository
 is changed, and dist/ and build/ are never touched. Needs TeX Live (latexmk,
-pdflatex, lualatex, xelatex, biber). PDF text checks need pypdf (or pdftotext);
+pdflatex, lualatex, biber). PDF text checks need pypdf (or pdftotext);
 without either, those checks are skipped rather than failed.
 
 Exit status: 0 all passed (or skipped), 1 a case failed, 2 a tool is missing.
@@ -449,7 +449,7 @@ def case_missing_math_font(proj, work):
     (proj / "main.tex").write_text(
         shim + "\\documentclass{rpi-thesis}\n\\begin{document}\n"
         "\\tracinglostchars=2 Missing symbol: $\\bigstar$.\\end{document}\n", encoding="utf-8")
-    code, out = run([sys.executable, "scripts/build.py", "--engine", "xelatex"], proj, work)
+    code, out = run([sys.executable, "scripts/build.py", "--engine", "lualatex"], proj, work)
     check(code == 0, "an incomplete font installation stopped unrelated compilation: " + tail(out))
     log = read(proj / "build/main.log")
     check("STIX Two Math font not found" in log, "the class did not warn about the missing font")
@@ -496,8 +496,7 @@ vartriangleleft vartriangleright veebar yen
 """.split()
 # Math fonts each engine must use for these symbols (the class font choice;
 # STIX Two Math supplies the AMS symbols TeX Gyre Termes Math lacks).
-AMS_FONTS = {"pdflatex": ("NewTXMI", "txsy"), "xelatex": ("TeXGyreTermesMath", "STIXTwoMath"),
-             "lualatex": ("TeXGyreTermesMath", "STIXTwoMath")}
+AMS_FONTS = {"pdflatex": ("NewTXMI", "txsy"), "lualatex": ("TeXGyreTermesMath", "STIXTwoMath")}
 AMS_DOC = r"""\documentclass{rpi-thesis}
 %s
 \thesissetup{title={T}, author={A}, degree=doctoral, department={Department of X},
@@ -542,7 +541,7 @@ def _missing_chars(log):
 def make_ams(engine):
     def case(proj, work):
         """Audit: AMS commands such as \\square and \\nleqslant were undefined on
-        LuaLaTeX and XeLaTeX (amssymb was marked loaded but never read)."""
+        LuaLaTeX (amssymb was marked loaded but never read)."""
         guard = "\\ifcsname %s\\endcsname $\\csname %s\\endcsname$\\else\\typeout{AMSUNDEF:%s}\\fi"
         body = "\n".join(guard % (name, name, name) for name in AMS_NAMES)
         # As students write it (pasting the packages) and without the packages.
@@ -1199,7 +1198,7 @@ for _style in ("ieee", "numeric", "apa", "mla", "chicago", "acs", "mla-own"):  #
     register("fullcite-styles:" + _style, make_fullcite(_style), needs_pdf_text=True)
 register("portrait-figure", case_portrait_figure, tools=("pdflatex",))
 register("emergency-stretch", case_emergency_stretch, tools=("pdflatex",))
-for _engine in ("pdflatex", "xelatex", "lualatex"):
+for _engine in ("pdflatex", "lualatex"):
     register("ams-symbols:" + _engine, make_ams(_engine), tools=(_engine,), needs_pdf_text=True)
 register("verbatim-input", case_verbatim_input)
 register("missing-chapter", case_missing_chapter)
@@ -1207,7 +1206,7 @@ register("missing-unicode-chapter", case_missing_unicode_chapter)
 register("urldate-hint", case_urldate_hint)
 register("package-completeness", case_package_completeness, tools=())
 register("local-package-sources", case_local_package_sources, tools=("pdflatex",), needs_pdf_text=True)
-register("missing-math-font", case_missing_math_font, tools=("latexmk", "xelatex", "biber"))
+register("missing-math-font", case_missing_math_font, tools=("latexmk", "lualatex", "biber"))
 register("class-alone", case_class_alone)
 for _style in ("ieee", "numeric", "apa", "mla", "chicago", "acs"):
     register("bib-output:" + _style, make_bib_output(_style), needs_pdf_text=True)
@@ -1456,8 +1455,8 @@ def case_build_missing_figure(proj, work):
     code, out = run([sys.executable, "scripts/build.py"], proj, work)
     check(code != 0, "build.py exited 0 with a missing figure")
     check("Likely cause: A figure file named in \\includegraphics is missing" in out
-          and "troubleshooting" in out,
-          "no figure hint naming the troubleshooting page: " + tail(out))
+          and ("help.md" in out or "help.html" in out),
+          "no figure hint naming the Help page: " + tail(out))
 
 
 def case_build_undefined(proj, work):

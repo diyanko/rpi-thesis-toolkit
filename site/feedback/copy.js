@@ -8,7 +8,7 @@
 //       files: [{path, text}] for .tex and .bib, [{path}] for the rest; only:
 //       the path of one chapter, or "" for all. images: [{path, name}], the
 //       pictures the text uses and the names it uses for them.
-//   finish(docx bytes) -> the same file with track changes on and plain,
+//   finish(files) -> the unzipped .docx with track changes on and plain,
 //       double-spaced type.
 //
 // It is a copy for reading and commenting. The thesis stays in the .tex files.
@@ -208,67 +208,26 @@
   }
 
   // ---------- The .docx, after Pandoc ----------------------------------------
-  function crc(bytes) {
-    var c, n, table = crc.table || (crc.table = Array.from({ length: 256 }, function (_, k) {
-      for (c = k, n = 0; n < 8; n++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      return c >>> 0;
-    }));
-    for (c = 0xffffffff, n = 0; n < bytes.length; n++) c = table[(c ^ bytes[n]) & 255] ^ (c >>> 8);
-    return (c ^ 0xffffffff) >>> 0;
-  }
-  function zip(files) {   // [{name, data}] -> bytes, packed when the browser can
-    var parts = [], list = [], at = 0;
-    return Promise.all(files.map(function (f) {
-      return new Response(new Blob([f.data]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer();
-    })).then(function (packed) {
-      files.forEach(function (f, k) {
-        var name = new TextEncoder().encode(f.name), data = new Uint8Array(packed[k]), sum = crc(f.data);
-        function header(size, signature) {
-          var view = new DataView(new ArrayBuffer(size)), o = size === 46 ? 2 : 0;
-          view.setUint32(0, signature, true);
-          if (o) view.setUint16(4, 20, true);
-          [20, 0x0800, 8, 0, 0x21].forEach(function (v, n) { view.setUint16(4 + o + 2 * n, v, true); });
-          [sum, data.length, f.data.length].forEach(function (v, n) { view.setUint32(14 + o + 4 * n, v, true); });
-          view.setUint16(26 + o, name.length, true);
-          if (o) view.setUint32(42, at, true);
-          return new Uint8Array(view.buffer);
+  function finish(files) {   // {name: bytes}, as site/zip.js opens and writes them
+    ["word/settings.xml", "word/styles.xml"].forEach(function (name) {
+      if (!files[name]) return;
+      var text = new TextDecoder().decode(files[name]);
+      if (name === "word/settings.xml") {
+        if (!/<w:trackRevisions/.test(text)) {   // its place in the schema: right after these, before the rest
+          text = text.replace(/(<w:settings[^>]*>(?:\s*<w:(?:writeProtection|view|zoom|removePersonalInformation|removeDateAndTime|doNotDisplayPageBoundaries|displayBackgroundShape|printPostScriptOverText|printFractionalCharacterWidth|printFormsData|embedTrueTypeFonts|embedSystemFonts|saveSubsetFonts|saveFormsData|mirrorMargins|alignBordersAndEdges|bordersDoNotSurroundHeader|bordersDoNotSurroundFooter|gutterAtTop|hideSpellingErrors|hideGrammaticalErrors|activeWritingStyle|proofState|formsDesign|attachedTemplate|linkStyles|stylePaneFormatFilter|stylePaneSortMethod|documentType|mailMerge|revisionView)\b[^>]*\/>)*)/, "$1<w:trackRevisions/>");
         }
-        list.push(header(46, 0x02014b50), name);
-        var local = header(30, 0x04034b50);
-        parts.push(local, name, data);
-        at += local.length + name.length + data.length;
-      });
-      var size = list.reduce(function (n, p) { return n + p.length; }, 0), tail = new DataView(new ArrayBuffer(22));
-      tail.setUint32(0, 0x06054b50, true);
-      tail.setUint16(8, files.length, true);
-      tail.setUint16(10, files.length, true);
-      tail.setUint32(12, size, true);
-      tail.setUint32(16, at, true);
-      return new Blob(parts.concat(list, [new Uint8Array(tail.buffer)])).arrayBuffer();
-    }).then(function (buffer) { return new Uint8Array(buffer); });
-  }
-  function finish(bytes) {
-    var files = root.FeedbackCore.unzip(bytes), names = Object.keys(files);
-    return Promise.all(names.map(function (name) { return files[name](); })).then(function (data) {
-      return zip(names.map(function (name, k) {
-        var text;
-        if (name === "word/settings.xml") {
-          text = new TextDecoder().decode(data[k]);
-          if (!/<w:trackRevisions/.test(text)) {   // its place in the schema: right after these, before the rest
-            text = text.replace(/(<w:settings[^>]*>(?:\s*<w:(?:writeProtection|view|zoom|removePersonalInformation|removeDateAndTime|doNotDisplayPageBoundaries|displayBackgroundShape|printPostScriptOverText|printFractionalCharacterWidth|printFormsData|embedTrueTypeFonts|embedSystemFonts|saveSubsetFonts|saveFormsData|mirrorMargins|alignBordersAndEdges|bordersDoNotSurroundHeader|bordersDoNotSurroundFooter|gutterAtTop|hideSpellingErrors|hideGrammaticalErrors|activeWritingStyle|proofState|formsDesign|attachedTemplate|linkStyles|stylePaneFormatFilter|stylePaneSortMethod|documentType|mailMerge|revisionView)\b[^>]*\/>)*)/, "$1<w:trackRevisions/>");
-          }
-        } else if (name === "word/styles.xml") {
-          text = new TextDecoder().decode(data[k])
-            .replace(/<w:rFonts [^>]*\/>/g, "<w:rFonts w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:eastAsia=\"Times New Roman\" w:cs=\"Times New Roman\"/>")
-            .replace(/<w:color w:val="[0-9A-Fa-f]{6}"[^>]*\/>/g, "<w:color w:val=\"000000\"/>")
-            .replace(/(<w:style [^>]*w:styleId="BodyText"[\s\S]*?<w:pPr>)([\s\S]*?)(<\/w:pPr>)/, function (_, open, inside, close) {
-              return open + inside.replace(/<w:spacing[^>]*\/>/, "") + "<w:spacing w:before=\"0\" w:after=\"160\" w:line=\"400\" w:lineRule=\"auto\"/>" + close;
-            });
-        }
-        return { name: name, data: text === undefined ? data[k] : new TextEncoder().encode(text) };
-      }));
+      } else {
+        text = text
+          .replace(/<w:rFonts [^>]*\/>/g, "<w:rFonts w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:eastAsia=\"Times New Roman\" w:cs=\"Times New Roman\"/>")
+          .replace(/<w:color w:val="[0-9A-Fa-f]{6}"[^>]*\/>/g, "<w:color w:val=\"000000\"/>")
+          .replace(/(<w:style [^>]*w:styleId="BodyText"[\s\S]*?<w:pPr>)([\s\S]*?)(<\/w:pPr>)/, function (_, open, inside, close) {
+            return open + inside.replace(/<w:spacing[^>]*\/>/, "") + "<w:spacing w:before=\"0\" w:after=\"160\" w:line=\"400\" w:lineRule=\"auto\"/>" + close;
+          });
+      }
+      files[name] = text;
     });
+    return files;
   }
 
-  root.FeedbackCopy = { prepare: prepare, finish: finish, zip: zip };
+  root.FeedbackCopy = { prepare: prepare, finish: finish };
 })(typeof window !== "undefined" ? window : this);

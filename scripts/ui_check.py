@@ -35,7 +35,7 @@ What it does:
     is not affected). Images are compared by inflated PNG data, so a changed
     compression level does not count as a change.
   * --pdf-result runs no sweep: it drops a PDF (default build/main.pdf) on
-    the built "Check your PDF" page (guide/check-pdf.html) and saves the
+    the built "Check your thesis" page (guide/check-your-thesis.html) and saves the
     result at 390 and 1280 px in light and dark, the end of the result, and
     the printout as a PDF, to _local/shots/pdf-check-<timestamp>/.
 
@@ -574,9 +574,9 @@ def search_quality(chrome: str, url: str) -> list[str]:
     with Chrome(chrome) as browser:
         browser.open(f"{url}/index.html")
         found = browser.evaluate(SEARCH_RUN % json.dumps(cases))
-        # "If OGE asks for changes": its example becomes five comments, each
+        # "Comments in an email" on Share drafts: its example becomes five comments, each
         # with a link, and the greeting and sign-off are left out.
-        browser.open(f"{url}/guide/submission.html")
+        browser.open(f"{url}/guide/share-drafts.html")
         todo = browser.evaluate("""(async () => {
           document.querySelector("[data-search-list-example]").click();
           for (let i = 0; i < 100 && !document.querySelector(".search-list-item"); i++) await new Promise(r => setTimeout(r, 100));
@@ -667,9 +667,9 @@ DROP = """(async function () {
 
 
 def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
-    """Screenshots of the Check your PDF page with a result, and its printout."""
-    if not (site / "guide" / "check-pdf.html").is_file():
-        raise SystemExit("ui_check.py --pdf-result: guide/check-pdf.html not found; run build_site.py first.")
+    """Screenshots of the Check your thesis page with a result, and its printout."""
+    if not (site / "guide" / "check-your-thesis.html").is_file():
+        raise SystemExit("ui_check.py --pdf-result: guide/check-your-thesis.html not found; run build_site.py first.")
     dest = SHOTS / ("pdf-check-" + time.strftime("%Y%m%d-%H%M%S"))
     dest.mkdir(parents=True, exist_ok=True)
     with LocalServer(site, routes(site, {}, pdf)) as server, Chrome(chrome) as browser:
@@ -677,7 +677,7 @@ def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
             for dark in (False, True):
                 browser.viewport(width, 1000, mobile=width < 600)
                 browser.scheme(dark)
-                browser.open(server.url + "/guide/check-pdf.html")
+                browser.open(server.url + "/guide/check-your-thesis.html")
                 browser.evaluate(DROP % json.dumps(pdf.name))
                 time.sleep(0.3)
                 name = f"check-pdf-result-{width}-{'dark' if dark else 'light'}"
@@ -750,7 +750,7 @@ def main() -> int:
                     help="only pages whose path matches (glob or substring)")
     ap.add_argument("--quick", action="store_true", help="only widths 390 and 1280")
     ap.add_argument("--pdf-result", nargs="?", const="build/main.pdf", metavar="PDF",
-                    help="only screenshots of the Check your PDF page with this PDF's result "
+                    help="only screenshots of the Check your thesis page with this PDF's result "
                          "(default build/main.pdf)")
     args = ap.parse_args()
     if args.baseline:

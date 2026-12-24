@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the "Check your PDF" checks (site/pdf-check/core.js).
+"""Tests for the "Check your thesis" checks (site/pdf-check/core.js).
 
     python3 scripts/tests/test_pdf_check.py
 
@@ -746,7 +746,7 @@ class Upload(unittest.TestCase):
                     "document.querySelector('.pdf-check-copy-button').click(); true")
         text = self.run_js("document.querySelector('.pdf-check-summary-text').value")
         lines = text.split("\n")
-        self.assertTrue(lines[0].startswith("PDF check: far.pdf, checked "), lines[0])
+        self.assertTrue(lines[0].startswith("Thesis check: far.pdf, checked "), lines[0])
         self.assertIn("unofficial, community-made", lines[0])
         self.assertTrue(lines[3].startswith("1. Look at this: "), lines[3])
         self.assertIn("(Manual §", text)
@@ -805,7 +805,7 @@ class Upload(unittest.TestCase):
           URL.createObjectURL = blob => { blob.text().then(resolve); return 'blob:test'; };
           HTMLAnchorElement.prototype.click = function () {};
           document.querySelector('.pdf-check-download-button').click(); })""")
-        self.assertTrue(text.startswith("# PDF check: far.pdf\n"), text[:80])
+        self.assertTrue(text.startswith("# Thesis check: far.pdf\n"), text[:80])
         boxes = re.findall(r"(?m)^- \[([ x])\] \*\*", text.split("## Looks right")[0])
         self.assertEqual(boxes, ["x"] + [" "] * (total - 1))
         self.assertIn("## Looks right (", text)
@@ -878,7 +878,7 @@ class ThesisFolder(unittest.TestCase):
 
     def choose(self, files):
         self.browser.evaluate(self.CHOOSE % json.dumps(files))
-        self.browser.evaluate("settle(() => heading() || /No PDF/.test(statusText()), 'results')")
+        self.browser.evaluate("settle(() => heading() || /Nothing to check|Save it as/.test(statusText()), 'results')")
         return self.browser.evaluate("document.querySelector('.pdf-check-results').textContent")
 
     def test_the_pdf_and_the_references_in_one_result(self):
@@ -915,7 +915,7 @@ class ThesisFolder(unittest.TestCase):
     def test_without_a_pdf_the_references_are_checked_alone(self):
         text = self.choose([["references.bib", "bib", self.BIB], ["metadata.tex", "tex", "citation-style = ieee,\n"]])
         self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
-        self.assertIn("only the references were checked", text)
+        self.assertNotIn("Check by eye", text)   # about a .bib file, not a thesis
         self.assertIn("Web sources need an access date (web)", text)
 
     def test_the_thesis_folder_from_the_folder_picker(self):
@@ -930,16 +930,107 @@ class ThesisFolder(unittest.TestCase):
                                                            'chapters': {'one.tex': '\\\\autocite{web}'}});
               document.querySelector('.pdf-check-folder').click(); return true; })()""" % json.dumps(self.BIB))
             self.browser.evaluate("settle(() => heading(), 'results')")
-            self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
+            self.assertEqual(self.browser.evaluate("heading()"), "Results for your thesis files")
             self.assertIn("Web sources need an access date (web)", self.browser.evaluate("document.querySelector('.pdf-check-results').textContent"))
             again = self.browser.evaluate("document.querySelector('.pdf-check-remembered').textContent")
             self.assertEqual(again, "Check \u201cmy-thesis\u201d again")
         finally:
             folder_fixture.remove(self.browser, script)
 
+    def test_the_log_and_the_tex_files_name_the_line_to_paste(self):
+        log = ("(./main.tex (./chapters/one.tex\n./chapters/one.tex:3: Misplaced alignment tab character &.\n"
+               "l.3 A &\n        B\n! Emergency stop.\n")
+        text = self.choose([["main.log", "log", log], ["main.tex", "tex", "\\include{one}"],
+                            ["one.tex", "tex", 'He said "yes".\nAbout 40% of them.\nA & B\n']])
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for your thesis files")
+        self.assertIn("LaTeX stopped at an error", self.browser.evaluate("document.querySelector('.pdf-check-item').textContent"))
+        self.assertIn("chapters/one.tex, line 3: Misplaced alignment tab character &.", text)
+        pasted = self.browser.evaluate("[...document.querySelectorAll('.pdf-check-item pre')].map(p => p.previousElementSibling.textContent + p.textContent)")
+        self.assertIn("In one.tex, replace line 2 with:About 40\\% of them.", pasted)
+        self.assertIn("In one.tex, replace line 1 with:He said ``yes\'\'.", pasted)
+
     def test_nothing_to_check_says_so(self):
         self.choose([["notes.txt", "txt", "hello"]])
-        self.assertIn("No PDF here", self.browser.evaluate("statusText()"))
+        self.assertIn("Nothing to check here", self.browser.evaluate("statusText()"))
+        self.choose([["draft.docx", "docx", "x"]])
+        self.assertIn("Save it as a PDF first", self.browser.evaluate("statusText()"))
+
+    def test_an_overleaf_zip_is_opened(self):
+        # The source download has no PDF of the thesis: a figure is not taken for it.
+        files = {"main.tex": "\\include{chapters/one}", "chapters/one.tex": "About 40% of them.\n", "references.bib": self.BIB,
+                 "metadata.tex": "citation-style = ieee,", "figures/plot.pdf": "%PDF", "__MACOSX/._main.tex": "junk"}
+        self.browser.evaluate("""(async files => {
+          const {zip} = await import("/zip.js"), transfer = new DataTransfer();
+          transfer.items.add(new File(zip(files), "My thesis.zip"));
+          const input = document.querySelector("#pdf-check-file");
+          input.files = transfer.files;
+          input.dispatchEvent(new Event("change", { bubbles: true })); })(%s)""" % json.dumps(files))
+        self.browser.evaluate("settle(() => heading() || /ZIP/.test(statusText()), 'results')")
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for your thesis files")
+        text = self.browser.evaluate("document.querySelector('.pdf-check-results').textContent")
+        self.assertIn("No PDF was chosen", text)
+        self.assertIn("In chapters/one.tex, replace line 1 with:", text)
+        self.assertIn("Web sources need an access date (web)", text)
+
+    # ---------- The box for pasted text ----------
+    def paste(self, text):
+        self.browser.evaluate("document.querySelector('textarea').value = %s; document.querySelector('.pdf-check-paste').click();"
+                              " settle(() => heading() || /Paste an|Nothing to/.test(statusText()), 'results')" % json.dumps(text))
+        return self.browser.evaluate("document.querySelector('.pdf-check-results').textContent")
+
+    def cards(self):
+        return self.browser.evaluate("[...document.querySelectorAll('.pdf-check-item')].map(i => i.querySelector('strong').textContent)")
+
+    def test_a_pasted_error_is_explained(self):
+        text = self.paste("./chapters/02-research.tex:28: Undefined control sequence.\nl.28 The table shows \\textbff\n                             {results}.\n\n"
+                          "LaTeX Warning: Citation `smith' on page 2 undefined on input line 32.\n")
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for your error message")
+        self.assertEqual(self.cards(), ["LaTeX stopped at an error"])
+        for part in ("chapters/02-research.tex, line 28: Undefined control sequence.", "Here that is probably \\textbff.", "The table shows",
+                     "Also worth knowing (1)", "1 citation not found."):
+            self.assertIn(part, text)
+        self.assertRegex(self.browser.evaluate("document.querySelector('.pdf-check-source a').getAttribute('href')"), r"^[a-z-]+\.html#[a-z-]+$")
+        self.assertNotIn("Check by eye", text)
+
+    def test_a_log_without_an_error_shows_its_warnings(self):
+        self.paste("This is pdfTeX, Version 3.14\nLaTeX Warning: Reference `fig:a' on page 2 undefined on input line 3.\n")
+        self.assertIn("1 reference not found", self.cards())
+        self.assertIn("No LaTeX error found", self.paste("This is pdfTeX, Version 3.14\nOutput written on main.pdf (12 pages)."))
+
+    def test_pasted_entries_give_a_corrected_file(self):
+        bib = self.BIB.replace("A page", "R & D")
+        text = self.paste(bib)
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for your references")
+        self.assertEqual(self.cards(), ["1 reference fix is ready to use", "Web sources need an access date (web)"])
+        self.assertIn("web: title = {R & D} becomes title = {R \\& D}", text)
+        saved = self.browser.evaluate("""new Promise(resolve => {
+          URL.createObjectURL = blob => { blob.text().then(text => resolve([window.savedName, text])); return 'blob:test'; };
+          HTMLAnchorElement.prototype.click = function () { window.savedName = this.download; };
+          [...document.querySelectorAll('.pdf-check-item button')].find(b => /^Download/.test(b.textContent)).click(); })""")
+        self.assertEqual(saved, ["references.bib", bib.replace("R & D", "R \\& D")])
+
+    def test_a_pasted_list_asks_for_the_style(self):
+        text = self.paste("REFERENCES\n[1] A. Kumar, \u201cDeep learning for sensing,\u201d IEEE Transactions on Geoscience and Remote\nSensing, vol. 58, no. 4, pp. 1\u20139, Apr. 2020.\n"
+                          "[2] NASA. \u201cEarth data.\u201d [Online]. Available: https://example.org/data. 2021.\n")
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for your reference list")
+        self.assertIn("Abbreviate the journal name ([1])", self.cards())
+        self.assertIn("becomes IEEE Trans. Geosci. Remote Sens.", text)
+        self.browser.evaluate("document.querySelectorAll('input[name=check-style]')[1].click(); settle(() => document.querySelectorAll('input[name=check-style]')[1]?.checked, 'the other style')")
+        self.assertEqual(self.cards(), ["Add the date you accessed this URL ([2])"])
+
+    def test_other_text_and_an_empty_box_say_what_to_do(self):
+        self.paste("Dear diary, my thesis is late.")
+        self.assertIn("Nothing to check in this text", self.browser.evaluate("statusText()"))
+        self.paste("")
+        self.assertIn("Paste an error message", self.browser.evaluate("statusText()"))
+
+    def test_search_hands_over_pasted_text(self):
+        self.browser.evaluate("location.hash = '#text=main.tex%3A3%3A%20Undefined%20control%20sequence.'; location.reload(); true")
+        self.browser.evaluate("new Promise(r => setTimeout(r, 500))")
+        self.browser.evaluate(UI_HELPERS)
+        self.browser.evaluate("settle(() => heading(), 'results')")
+        self.assertEqual(self.cards(), ["LaTeX stopped at an error"])
+        self.assertEqual(self.browser.evaluate("location.hash"), "")
 
 
 class ChangingVersions(unittest.TestCase):

@@ -68,14 +68,14 @@ class SiteCss(unittest.TestCase):
         site = SimpleNamespace(url="https://example.org/t", repo="https://github.com/e/t", pages={
             "docs/help.md": "guide/help.html", "CHANGELOG.md": "project/changelog.html"},
             assets={"docs/diagrams/a.svg": "diagrams/a.svg"})
-        text = ("# Check your PDF\n\n<!-- maintainer note -->\n"
+        text = ("# Check your thesis\n\n<!-- maintainer note -->\n"
                 '<div class="tool pdf-check" hidden>widget</div>\n'
                 "See [Help](help.md#ask), the [changes](../CHANGELOG.md), "
                 "[OGE](https://graduate.rpi.edu/), and [notes](missing.md).\n"
                 "![A diagram](diagrams/a.svg) and [the class](../rpi-thesis.cls).\n"
                 '<p class="pdf-check-nojs tool-nojs">Needs JavaScript.</p>\n')
-        copy = build_site.Site.markdown_copy(site, text, "docs/check-pdf.md", "guide/check-pdf.html")
-        self.assertTrue(copy.startswith("<!-- https://example.org/t/guide/check-pdf.html as Markdown."))
+        copy = build_site.Site.markdown_copy(site, text, "docs/check-your-thesis.md", "guide/check-your-thesis.html")
+        self.assertTrue(copy.startswith("<!-- https://example.org/t/guide/check-your-thesis.html as Markdown."))
         self.assertNotIn("maintainer note", copy)
         self.assertNotIn("widget", copy)
         self.assertIn("[Help](help.md#ask)", copy)
@@ -87,9 +87,9 @@ class SiteCss(unittest.TestCase):
         self.assertNotIn("Needs JavaScript", copy)
 
     def test_phone_note_goes_under_the_title(self):
-        body = build_site.phone_note("<h1>Check your PDF</h1>\n<p>Intro</p>", "This tool works best on a computer.",
-                                     "https://example.org/guide/check-pdf.html")
-        self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-pdf.html"')
+        body = build_site.phone_note("<h1>Check your thesis</h1>\n<p>Intro</p>", "This tool works best on a computer.",
+                                     "https://example.org/guide/check-your-thesis.html")
+        self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-your-thesis.html"')
         self.assertIn("mailto:?subject=", body)
         self.assertLess(body.index("phone-note"), body.index("Intro"))
 

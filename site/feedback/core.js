@@ -5,7 +5,7 @@
 //
 //   readTex(name, source) -> {name, source, paras}   what a reader sees of a
 //       chapter, each character with its place in the source.
-//   unzip(bytes) -> {name: () => Promise<Uint8Array>}
+//   wordParts(files) -> the parts readWord needs, from an unzipped .docx
 //   readWord(parts) -> {paras, comments, formatting}   tracked changes and
 //       comments of a .docx (its unzipped parts).
 //   fromWord(word, chapters) -> {edits, comments, formatting, joins}
@@ -332,38 +332,11 @@
   }
 
   // ---------- Word files --------------------------------------------------------
-  function inflate(bytes) {
-    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    return new Response(stream).arrayBuffer().then(function (buffer) { return new Uint8Array(buffer); });
-  }
-  function unzip(bytes) {
-    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), at = bytes.length - 22, files = {};
-    while (at >= 0 && view.getUint32(at, true) !== 0x06054b50) at--;
-    if (at < 0) throw new Error("not a ZIP file");
-    var count = view.getUint16(at + 10, true), decoder = new TextDecoder();
-    at = view.getUint32(at + 16, true);
-    for (var k = 0; k < count && view.getUint32(at, true) === 0x02014b50; k++) {
-      var nameLength = view.getUint16(at + 28, true);
-      entry(decoder.decode(bytes.subarray(at + 46, at + 46 + nameLength)), view.getUint16(at + 10, true),
-            view.getUint32(at + 20, true), view.getUint32(at + 42, true));
-      at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
-    }
-    function entry(name, method, size, local) {
-      if (/\/$/.test(name)) return;
-      files[name] = function () {
-        var start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-        var data = bytes.subarray(start, start + size);
-        return method === 0 ? Promise.resolve(data) : inflate(data);
-      };
-    }
-    return files;
-  }
   var WORD_PARTS = ["word/document.xml", "word/footnotes.xml", "word/endnotes.xml", "word/comments.xml"];
-  function wordParts(files) {
+  function wordParts(files) {   // from site/zip.js's unzip: {name: bytes}
     var parts = {};
-    return Promise.all(WORD_PARTS.map(function (name) {
-      return files[name] ? files[name]().then(function (data) { parts[name] = new TextDecoder().decode(data); }) : null;
-    })).then(function () { return parts; });
+    WORD_PARTS.forEach(function (name) { if (files[name]) parts[name] = new TextDecoder().decode(files[name]); });
+    return parts;
   }
 
   function readWord(parts) {
@@ -849,6 +822,6 @@
       .filter(function (chapter) { return chapter.paras.length; });
   }
 
-  root.FeedbackCore = { readTex: readTex, chapters: chapters, unzip: unzip, wordParts: wordParts, readWord: readWord,
+  root.FeedbackCore = { readTex: readTex, chapters: chapters, wordParts: wordParts, readWord: readWord,
                         fromWord: fromWord, fromTex: fromTex, fromPdf: fromPdf, apply: apply, latex: latex, OBJECT: OBJECT };
 })(typeof window !== "undefined" ? window : this);

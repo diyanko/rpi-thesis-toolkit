@@ -155,7 +155,7 @@ class Feedback(unittest.TestCase):
 
     def evaluate(self, body, **values):
         names = "".join(f"const {name} = {json.dumps(value)};" for name, value in values.items())
-        return self.browser.evaluate("(async () => { const C = FeedbackCore, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));"
+        return self.browser.evaluate("(async () => { const C = FeedbackCore, zip = await import('/zip.js'), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));"
                                      + names + body + "})()")
 
     def read(self, how, thesis=None, **values):
@@ -168,7 +168,7 @@ class Feedback(unittest.TestCase):
         return found, found["made"]
 
     def docx(self, *paragraphs, thesis=None, **parts):
-        return self.read("C.fromWord(C.readWord(await C.wordParts(C.unzip(bytes(data)))), chapters)", thesis,
+        return self.read("C.fromWord(C.readWord(C.wordParts(await zip.unzip(bytes(data)))), chapters)", thesis,
                          data=base64_of(word(*paragraphs, **parts)))
 
     # ---------- Tracked changes ----------
@@ -340,7 +340,8 @@ class Feedback(unittest.TestCase):
             subprocess.run(["pandoc", "in.tex", "-o", "out.docx", "--standalone", "--citeproc", "--bibliography=refs.bib"],
                            cwd=folder, check=True, capture_output=True, timeout=60)
             data = (Path(folder) / "out.docx").read_bytes()
-        made = base64.b64decode(self.evaluate("""const out = await FeedbackCopy.finish(bytes(data));
+        made = base64.b64decode(self.evaluate("""const parts = zip.zip(FeedbackCopy.finish(await zip.unzip(bytes(data))));
+            const out = new Uint8Array(await new Blob(parts).arrayBuffer());
             let s = ""; out.forEach(c => s += String.fromCharCode(c)); return btoa(s);""", data=base64_of(data)))
         with zipfile.ZipFile(io.BytesIO(made)) as copy:
             self.assertIsNone(copy.testzip())
@@ -349,7 +350,7 @@ class Feedback(unittest.TestCase):
                 self.assertIn(shown, words)
             self.assertNotRegex(copy.read("word/document.xml").decode(), r"</w:tblGrid></w:tbl>")   # Word may refuse a table with no rows
             self.assertIn("<w:trackRevisions/>", copy.read("word/settings.xml").decode())
-        found, changed = self.read("C.fromWord(C.readWord(await C.wordParts(C.unzip(bytes(data)))), chapters)", data=base64_of(made))
+        found, changed = self.read("C.fromWord(C.readWord(C.wordParts(await zip.unzip(bytes(data)))), chapters)", data=base64_of(made))
         self.assertEqual((found["edits"], found["comments"], changed), ([], [], {}))
 
 
@@ -379,7 +380,7 @@ class Page(unittest.TestCase):
               files.items.add(new File([Uint8Array.from(atob("%s"), c => c.charCodeAt(0))], "draft.docx"));
               $("#feedback-file").files = files.files;
               $("#feedback-file").dispatchEvent(new Event("change"));
-              const boxes = await wait(() => { const b = document.querySelectorAll(".feedback-item input"); return b.length === 3 && b; });
+              const boxes = await wait(() => { const b = document.querySelectorAll(".search-list-item input"); return b.length === 3 && b; });
               boxes[0].click();   // not this one
               const button = $(".feedback-results .button"), label = button.textContent;
               button.click();

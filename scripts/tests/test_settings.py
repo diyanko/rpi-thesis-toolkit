@@ -7,6 +7,7 @@ Uses the existing stdlib Chrome driver. TeX and browser cases skip if their
 runtimes are absent; generation and reference-table checks still run.
 """
 import base64
+import io
 import itertools
 import json
 from pathlib import Path
@@ -17,12 +18,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_site
 from chrome import Chrome, LocalServer
 from common import ROOT, find_chrome
+import package
 import settings
 import regressions
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -103,16 +106,13 @@ class Schema(unittest.TestCase):
             self.assertNotIn("| `title` |", (ROOT / f"docs/{page}.md").read_text(encoding="utf-8"), page)
 
     @unittest.skipUnless(build_site.pandoc_ready(), "no Pandoc 3.11 or newer")
-    def test_reference_table_online_and_offline(self):
-        for offline in (False, True):
-            with self.subTest(offline=offline):
-                site = build_site.Site(offline=offline)
-                html = site.render("docs/settings-builder.md")
-                self.assertNotIn("{{settings-table}}", html)
-                self.assertIn("engineering-doctorate", html)
-                self.assertIn("data-settings-nojs", html)
-                self.assertIn('data-settings-builder hidden', html)
-                self.assertEqual("settings/ui.js" in html, not offline)
+    def test_reference_table(self):
+        html = build_site.Site().render("docs/settings-builder.md")
+        self.assertNotIn("{{settings-table}}", html)
+        self.assertIn("engineering-doctorate", html)
+        self.assertIn("data-settings-nojs", html)
+        self.assertIn('data-settings-builder hidden', html)
+        self.assertIn("settings/ui.js", html)
 
 
 @unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
@@ -124,16 +124,20 @@ class Browser(unittest.TestCase):
         cls.folder = Path(cls.tmp.name)
         (cls.folder / "settings").mkdir()
         (cls.folder / "guide").mkdir()
+        shutil.copyfile(ROOT / "site/zip.js", cls.folder / "zip.js")
         for name in ("core", "ui"):
             shutil.copyfile(ROOT / f"site/settings/{name}.js", cls.folder / f"settings/{name}.js")
         shutil.copyfile(ROOT / "site/folder.js", cls.folder / "folder.js")
         (cls.folder / "settings/data.js").write_text(settings.javascript(settings.load()), encoding="utf-8")
         if build_site.pandoc_ready():
-            html = build_site.Site(offline=False).render("docs/settings-builder.md")
+            html = build_site.Site().render("docs/settings-builder.md")
         else:
             doc = (ROOT / "docs/settings-builder.md").read_text(encoding="utf-8")
             form = doc[doc.index('<div class="tool settings-builder"'):doc.index("## Settings reference")]
             html = '<!doctype html><meta charset="utf-8">' + form + '<script src="../settings/ui.js" defer></script>'
+        if build_site.pandoc_ready():
+            (cls.folder / "downloads").mkdir()
+            package.write_starter(cls.folder / "downloads/rpi-thesis-starter.zip")
         (cls.folder / "guide/settings-builder.html").write_text(html, encoding="utf-8")
         cls.server = LocalServer(cls.folder)
         cls.addClassCleanup(cls.server.close)
@@ -356,7 +360,7 @@ class Browser(unittest.TestCase):
             self.browser.evaluate("document.querySelector('[data-settings-folder-other]').click(); true")
             self.browser.evaluate(f"{settle}(() => /already has/.test({status}))")
             self.assertEqual(self.browser.evaluate("nextFolder.files['metadata.tex.bak']"), "old")
-            # The folder's files as Check your PDF reads them: hidden folders skipped, paths kept.
+            # The folder's files as Check your thesis reads them: hidden folders skipped, paths kept.
             found = self.browser.evaluate("""(async () => (await (await import('../folder.js')).files(
               fakeFolder('t', {'main.pdf': 'p', '.git': {'HEAD': 'x'}, 'chapters': {'one.tex': 'c'}})))
               .map(f => f.path))()""")
@@ -530,6 +534,35 @@ class Browser(unittest.TestCase):
         self.assertTrue(result["shown"])
         self.assertIn("\\committeemember[Chair]{Your committee chair}", result["file"])
         self.assertTrue(result["file"].startswith("% !TEX root = main.tex"))
+
+    @unittest.skipUnless(build_site.pandoc_ready(), "no Pandoc")
+    def test_the_starter_comes_with_the_details_filled_in(self):
+        self.browser.open(self.server.url + "/guide/settings-builder.html#example")
+        self.wait_for_form()
+        result = self.browser.evaluate("""(async () => {
+          let saved = null, counted = 0;
+          document.addEventListener('rpi:starter', () => counted++);
+          URL.createObjectURL = blob => { saved = blob; return 'blob:test'; };
+          HTMLAnchorElement.prototype.click = function () {};
+          const status = document.querySelector('[data-settings-status]');
+          document.querySelector('[data-settings-starter]').click();
+          for (let i = 0; i < 200 && !/^(Downloaded|The starter)/.test(status.textContent); i++)
+            await new Promise(r => setTimeout(r, 20));
+          let binary = '';
+          if (saved) for (const byte of new Uint8Array(await saved.arrayBuffer())) binary += String.fromCharCode(byte);
+          return {status: status.textContent, zip: btoa(binary), counted};
+        })()""")
+        self.assertIn("Downloaded your starter", result["status"])
+        self.assertEqual(result["counted"], 1)
+        with zipfile.ZipFile(self.folder / "downloads/rpi-thesis-starter.zip") as before, \
+                zipfile.ZipFile(io.BytesIO(base64.b64decode(result["zip"]))) as after:
+            self.assertIsNone(after.testzip())
+            self.assertEqual(after.namelist(), before.namelist())
+            self.assertIn("author = {Alex Example}", after.read("metadata.tex").decode())
+            for old, new in zip(before.infolist(), after.infolist()):
+                self.assertEqual(old.external_attr, new.external_attr)   # the setup files stay executable
+                if old.filename != "metadata.tex":
+                    self.assertEqual(before.read(old), after.read(new))
 
     @unittest.skipUnless(shutil.which("pdflatex"), "no TeX Live (pdflatex)")
     def test_messages_match_class_errors(self):

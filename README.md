@@ -22,9 +22,9 @@ guide and the browser tools (or read the guide [in this repository](docs/get-sta
 
 ## Download
 
-**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-starter-v0.13.0.zip)**: the thesis files, the guide for
-offline reading, and the cheat sheet (no account needed). Prefer Overleaf?
-**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.0%2Frpi-thesis-overleaf-v0.13.0.zip)**. The
+**[Download the starter (ZIP)](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-starter-v0.14.0.zip)**: the thesis files, a setup
+file for your computer, and the cheat sheet (no account needed). Prefer Overleaf?
+**[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.14.0%2Frpi-thesis-overleaf-v0.14.0.zip)**. The
 [get-started guide](docs/get-started.md) covers both your computer and Overleaf.
 
 ## Where to start
@@ -36,8 +36,8 @@ offline reading, and the cheat sheet (no account needed). Prefer Overleaf?
 - **Nearly done?** [Before you submit](docs/before-you-submit.md) walks
   through the checks, and [the tools](docs/tools.md) check your PDF and
   references in your browser (nothing is uploaded).
-- **Stuck?** [Quick answers](docs/help.md) and
-  [Fixing problems](docs/troubleshooting.md).
+- **Stuck?** [Help](docs/help.md): find your task, fix a compile that stops,
+  or ask a person.
 - **Advisor or OGE reviewer?** The [reviewer checklist](docs/reviewer-checklist.md).
 
 Writing an undergraduate thesis, a course paper, or slides? The writing and
@@ -47,7 +47,7 @@ graduate rules.
 ## Feedback and help
 
 Questions, bugs, tips, and ideas are all welcome, whichever way suits you:
-the [help and feedback form](docs/troubleshooting.md#ask-for-help) (no
+the [help and feedback form](docs/help.md#ask-for-help) (no
 account needed), a GitHub issue, or a pull request, including one built with
 an AI assistant. [CONTRIBUTING.md](CONTRIBUTING.md#ways-to-help)
 walks through each.
@@ -91,8 +91,7 @@ JavaScript disabled, neither measurement script runs. Downloads always work
 without measurement.
 
 Guide search and the browser tools process your text and files on your device;
-they do not send that content to analytics or upload it. The offline guide in
-the ZIP includes no analytics. Your appearance preference is saved in your
+they do not send that content to analytics or upload it. Your appearance preference is saved in your
 browser so it works on your next visit.
 
 GitHub hosts the site and release downloads under its
@@ -100,7 +99,7 @@ GitHub hosts the site and release downloads under its
 GitHub provides aggregate release download counts; these count requests,
 including automated checks and repeat downloads, rather than individual people.
 Following a link to another service uses that service's privacy practices.
-For a privacy question, use [the help and feedback form](docs/troubleshooting.md#ask-for-help).
+For a privacy question, use [the help and feedback form](docs/help.md#ask-for-help).
 
 ## Credit and license
 

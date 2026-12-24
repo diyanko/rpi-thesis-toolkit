@@ -7,8 +7,8 @@
 // the box. The LaTeX is shown as text (colored by tools-highlight.js), one
 // span per line, so a note can mark the lines it is about. The preview is
 // built from core.preview(), the LaTeX read back, with elements and text
-// nodes only. Nothing is stored. Works from the website and from the offline
-// guide (file: pages).
+// nodes only. Nothing is stored. A whole Word file goes through word.js, which
+// is loaded, with Pandoc, only when one is chosen.
 (function () {
   "use strict";
   var root = document.querySelector("[data-convert]");
@@ -24,8 +24,9 @@
   var results = root.querySelector(".convert-results");
   var copy = root.querySelector(".convert-copy");
   var download = root.querySelector(".convert-download");
-  var LIMIT = 2000000;
-  // Links from the page text, so they work on the website and offline.
+  var picker = root.querySelector(".convert-file");
+  var LIMIT = 2000000, WORD_LIMIT = 200e6;   // characters of text; bytes of a Word file
+  // Links from the page text, so they always match the site.
   function pageLink(part) {
     var link = document.querySelector('.guide-content a[href*="' + part + '.html"]');
     return link ? link.getAttribute("href").split("#")[0] : "";
@@ -144,7 +145,7 @@
         node.appendChild(element("code", "convert-math", b.text));
         node.appendChild(element("span", "convert-number", b.number));
       } else if (b.type === "picture") {
-        node = element("p", "convert-picture", "Picture not copied" + (b.alt ? ": " + b.alt : "") + ". Add it from figures/.");
+        node = element("p", "convert-picture", b.file ? "Picture: " + b.file + (b.alt ? ". " + b.alt : "") : "Picture not copied" + (b.alt ? ": " + b.alt : "") + ". Add it from figures/.");
       }
       if (node) parent.appendChild(lines(node, b.from, b.to));
     });
@@ -268,16 +269,24 @@
     if (previewing()) drawSketch();
     source.textContent = "(read as " + result.sourceName + ")";
     copy.disabled = download.disabled = false;
+    download.textContent = whole() ? "Download ZIP" : "Download .tex";
+    copy.classList.toggle("button-secondary", whole());   // the main button is the one to press next
+    download.classList.toggle("button-secondary", !whole());
     var next = element("section", "convert-next");
     next.appendChild(element("h2", "", "Next steps"));
     var steps = element("ol");
-    result.steps.forEach(function (text) { steps.appendChild(element("li", "", text)); });
+    result.steps.forEach(function (step) {
+      var item = steps.appendChild(element("li", "", step.text || step));
+      if (!step.code) return;
+      var code = item.appendChild(element("pre", "tex")).appendChild(element("code", "", step.code));
+      if (window.CopyCode) window.CopyCode(code);
+    });
     next.appendChild(steps);
     results.appendChild(next);
     var left = element("section", "convert-left");
     left.appendChild(element("h2", "", result.notes.length ? "Not converted, or worth a look" : "Nothing left over"));
     if (!result.notes.length) {
-      left.appendChild(element("p", "", "Everything pasted was converted. Still read the result next to your original."));
+      left.appendChild(element("p", "", "Everything was converted. Still read the result next to your original."));
     } else {
       var list = element("ul", "convert-notes");
       result.notes.forEach(function (note) {
@@ -305,6 +314,8 @@
     results.appendChild(left);
   }
 
+  // A Word file read as a whole draft, not as part of a chapter.
+  function whole() { return !!(pasted && pasted.word && chapter()); }
   function run() {
     clearTimeout(timer);
     if (!core) return;
@@ -322,7 +333,7 @@
       return;
     }
     try {
-      result = core.convert(pasted || { html: "", text: text }, { chapter: chapter() });
+      result = core.convert(pasted || { html: "", text: text }, { chapter: chapter(), word: !!(pasted && pasted.word) });
     } catch (error) {
       result = null;
       show();
@@ -381,33 +392,64 @@
     later();
   });
 
-  // Dropping text works like pasting it; a dropped file is read only if it is
-  // plain text (Markdown, text, or tab-separated cells). A read that finishes
-  // after newer input (another drop, a paste, typing, Clear) is ignored.
+  // A whole Word file: Pandoc reads it here, and the rest is as for a paste.
+  function readWord(file, asked) {
+    function late() { return asked !== revision; }
+    root.querySelector("input[name=convert-start][value=chapter]").checked = true;
+    var reading = "Reading " + file.name + ". A long draft can take a minute.";
+    say(reading, "working");
+    Promise.all([file.arrayBuffer(), import(base + "word.js")]).then(function (got) {
+      return got[1].readWord(new Uint8Array(got[0]), function (part) {
+        if (!late()) say(part < 1 ? "Getting the Word reader, about 17 MB, the first time only: " + Math.floor(part * 10) * 10 + "%" : reading, "working");
+      }).then(function (draft) {
+        if (late()) return;
+        var text = new DOMParser().parseFromString(draft.html, "text/html").body.textContent.trim();
+        input.value = text.slice(0, LIMIT);
+        pasted = { html: draft.html, text: text, shown: input.value, word: draft.pictures, zip: got[1].thesisZip };
+        run();
+      });
+    }).catch(function () {
+      if (!late()) fail(file.name + " could not be read", "Check your internet connection and try again, or open the file, select the text, copy it, and paste it here.", CONVERTS, "What it converts");
+    });
+  }
+
+  // Dropping text works like pasting it; a file is read if it is a Word file
+  // or plain text (Markdown, text, or tab-separated cells). A read that
+  // finishes after newer input (another drop, a paste, typing, Clear) is ignored.
+  function readFile(file) {
+    var asked = ++revision;
+    if (/\.docx$/i.test(file.name) && file.size <= WORD_LIMIT && window.DecompressionStream && window.Worker) return readWord(file, asked);
+    if (!/\.(md|markdown|txt|text|tsv|tab)$/i.test(file.name) || file.size > LIMIT || typeof file.text !== "function") {
+      fail(file.name + " cannot be read here", /\.doc$/i.test(file.name) ? "Open it in Word, save it as .docx, and choose that file." :
+           "Only Word (.docx), Markdown, text, and tab-separated files are read. Open it, select the text, copy it, and paste it here.", CONVERTS, "What it converts");
+      return;
+    }
+    file.text().then(function (text) {
+      if (asked !== revision) return;
+      pasted = null;
+      input.value = text;
+      run();
+    }, function () {
+      if (asked === revision) fail(file.name + " could not be read", "Open it, select the text, copy it, and paste it here.", CONVERTS, "What it converts");
+    });
+  }
   function dropped(event) {
     var data = event.dataTransfer;
     if (!data) return;
     var file = data.files && data.files[0];
     if (file) {
-      var asked = ++revision;
-      if (!/\.(md|markdown|txt|text|tsv|tab)$/i.test(file.name) || file.size > LIMIT || typeof file.text !== "function") {
-        fail(file.name + " cannot be read here", "Only Markdown, text, and tab-separated files are read. Open it, select the text, copy it, and paste it here.", CONVERTS, "What it converts");
-        return;
-      }
-      file.text().then(function (text) {
-        if (asked !== revision) return;
-        pasted = null;
-        input.value = text;
-        run();
-      }, function () {
-        if (asked === revision) fail(file.name + " could not be read", "Open it, select the text, copy it, and paste it here.", CONVERTS, "What it converts");
-      });
+      readFile(file);
       return;
     }
     if (!take(data)) fail("Only text can be converted", "Pictures go in figures/ and are added with a line of LaTeX.", "writing.html#add-a-figure", "Add a figure");
   }
   if (State.dropZone) State.dropZone(input, dropped);
   else input.addEventListener("drop", function (event) { event.preventDefault(); dropped(event); });
+  root.querySelector(".convert-choose").addEventListener("click", function () { picker.click(); });
+  picker.addEventListener("change", function () {
+    if (picker.files[0]) readFile(picker.files[0]);
+    picker.value = "";   // the same file can be chosen again
+  });
 
   Array.prototype.forEach.call(root.querySelectorAll("input[name=convert-start]"), function (radio) {
     radio.addEventListener("change", run);
@@ -450,15 +492,17 @@
       fail("This browser cannot save the file", "Use Copy instead, and paste into a new .tex file in chapters/.");
       return;
     }
-    var url = URL.createObjectURL(new Blob([result.latex], { type: "application/x-tex" }));
+    var name = whole() ? "converted-chapters.zip" : result.filename;
+    var url = URL.createObjectURL(whole() ? new Blob(pasted.zip(result, pasted.word), { type: "application/zip" })
+                                          : new Blob([result.latex], { type: "application/x-tex" }));
     var link = element("a");
     link.href = url;
-    link.download = result.filename;
+    link.download = name;
     link.hidden = true;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-    say("Saved as " + result.filename + " in your downloads folder.");
+    say("Saved as " + name + " in your downloads folder.");
   });
 })();

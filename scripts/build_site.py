@@ -16,8 +16,7 @@
 
 The site is built in a sibling folder (dist/site.tmp-PID) and replaces dist/site only
 after every check passes, so a failed build keeps the previous good site.
-Needs Pandoc (CI uses 3.11). Nothing is published or uploaded. package.py calls
-build_site(offline=True) to put the same guide into the starter ZIP.
+Needs Pandoc (CI uses 3.11). Nothing is published or uploaded.
 """
 import argparse
 import contextlib
@@ -46,9 +45,10 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 from common import ROOT, class_version, site_config
 import drawings
-from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, SHARE_DRAFTS, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SearchSections,
+import package  # scripts/package.py: the starter ZIP, also filled in by the Settings builder
+from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PANDOC, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SHARE_DRAFTS, SearchSections, STARTER_DOWNLOAD,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
-import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
+import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Check your thesis"
 
 SITE = ROOT / "site"
 NAME = "RPI Thesis Toolkit"
@@ -65,15 +65,15 @@ HOME_DESCRIPTION = (
 # footer all come from here.
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft")]),
-    ("Write", [("writing", "Writing basics"), ("share-drafts", "Share drafts")]),
+    ("Write", [("writing", "Writing basics")]),
     ("Cite", [("citations", "Citations")]),
     ("Check", [("before-you-submit", "Before you submit")]),
     ("Submit", [("submission", "Submitting")]),
     # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
-                 ("convert-to-latex", "Convert to LaTeX"), ("explain-my-error", "Explain my error"),
-                 ("check-references", "Check your references"), ("check-pdf", "Check your PDF")]),
-    ("Help", [("help", "Quick answers"), ("troubleshooting", "Fixing problems"), ("glossary", "Glossary"),
+                 ("convert-to-latex", "Convert to LaTeX"), ("share-drafts", "Share drafts"),
+                 ("check-your-thesis", "Check your thesis")]),
+    ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
                     ("from-word", "If you know Word")]),
@@ -86,15 +86,15 @@ GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one l
 GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 # Tool -> the stop it helps with: its page shows that stop in the journey strip,
 # and the stop's sidebar lists it under Tools.
-TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
-             "check-pdf": "Check"}
+TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "share-drafts": "Write", "check-your-thesis": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
 HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
 # Each becomes a small page that forwards without JavaScript (online site only).
-MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help"}
+MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help", "troubleshooting": "help",
+         "check-pdf": "check-your-thesis", "check-references": "check-your-thesis", "explain-my-error": "check-your-thesis"}
 # Guide pages with at least this many ## sections get an "On this page" list.
 TOC_MIN = 5
 # Project pages: source -> (name in project/, footer label or None), in footer
@@ -113,7 +113,7 @@ PROJECT = {
     "docs/project/components.md": ("components", None),   # design review: every component on one page
 }
 # Footer "Ask for help or suggest a change" link: the one place the help/feedback form URL lives.
-FEEDBACK = ("docs/troubleshooting.md", "Ask for help")
+FEEDBACK = ("docs/help.md", "Ask for help")
 # The form's first question, "What brings you here?", answered for the visitor:
 # help links pick the first answer, feedback links the second. The answers must
 # match the form word for word (scripts/health.py checks); otherwise nothing is filled.
@@ -123,30 +123,26 @@ FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't wor
 # link fills in the page's title, so a note says where it came from.
 FORM_PAGE = "entry.335479543"
 # Scripts that only one guide page loads: page -> script.
-PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
-                 "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
-                 "explain-my-error": "explain/ui.js", "share-drafts": "feedback/ui.js"}
+PAGE_SCRIPTS = {"check-your-thesis": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
+                 "settings-builder": "settings/ui.js", "share-drafts": "feedback/ui.js"}
 # Pages a phone visitor (a poster's QR code) would rather open on a computer:
 # on a touch phone they show "On a phone?" and a button that shares or copies
 # the page's address (site/share.js; site.css .phone-note). Page -> what to say.
 PHONE_NOTE = {"get-started": "Setting up happens on a computer.",
               **{name: "This tool works best on a computer." for name in PAGE_SCRIPTS}}
-# Page scripts that also run in the offline guide (file: pages).
-OFFLINE_SCRIPTS = {"convert-to-latex", "explain-my-error"}
 # The release the website links: its version, tag (always "v" + version; beta status is
 # the GitHub release title, never part of the tag), and ZIP names
 # (rpi-thesis-starter-v<version>.zip). The home page's "Get the starter" button downloads
 # from it; README.md and docs/get-started.md link the same files by hand, and the build
 # stops if they differ. --publish also requires the class version to match, so the site
 # never describes files the download does not contain (docs/project/maintenance.md).
-RELEASE_VERSION = "0.13.0"
+RELEASE_VERSION = "0.14.0"
 RELEASE_TAG = "v" + RELEASE_VERSION
 # Pictures the guide pages ask for; --publish fails without them.
 # The home page's "What you get" pages: previews.py picture name -> label.
 SAMPLE_PAGES = [("contents", "Contents"), ("chapter", "Chapter 1"), ("figure-table", "Tables and figures"),
                 ("references", "References")]
 REQUIRED_PREVIEWS = ["compile-pass-1-chapter", "compile-pass-2-chapter", "class-demo-ams", "class-demo-ieee"]
-OFFLINE_CHEATSHEET = "rpi-thesis-cheatsheet.pdf"
 CHEATSHEET_SOURCES = {"cheatsheet", "cheatsheet/cheatsheet.tex", "cheatsheet/README.md"}
 OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter for RPI theses and "
           "dissertations: write where you like, and let LaTeX handle the formatting.")
@@ -327,7 +323,7 @@ def whats_new(text=None):
 
 def pdf_changing_versions():
     """The versions whose **Changes your PDF?** answer in CHANGELOG.md is not
-    "No" (or "Not applicable"), newest first, for Check your PDF."""
+    "No" (or "Not applicable"), newest first, for Check your thesis."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     found = []
     for number, body in re.findall(r"(?ms)^### (\d+\.\d+\.\d+),[^\n]*\n(.*?)(?=^##|\Z)", text):
@@ -763,12 +759,12 @@ def highlight_code(body):
 # screens the link itself is the way in. A term written as code is listed only.
 GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
-# section): what Check your PDF measures, and what OGE commonly flags.
-NO_ANSWER = {"What OGE commonly flags", "Final PDF checklist", "If OGE asks for changes", "What it looks at",
-             "What it leaves for you", "Messages this page knows", "Settings reference", "Helpers for common tasks",
+# section): what Check your thesis measures, and what OGE commonly flags.
+NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "What it looks at",
+             "What it leaves for you", "Settings reference", "Helpers for common tasks",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
-SEARCH_ROWS = {"docs/check-pdf.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
+SEARCH_ROWS = {"docs/check-your-thesis.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
@@ -950,27 +946,23 @@ def search_disclosures(body):
 
 
 class Site:
-    def __init__(self, offline):
+    def __init__(self):
         source_path("site/site.json")  # refuses a linked settings file
         config = site_config()
         self.repo = config.get("repository_url", "").rstrip("/")
-        self.url = "" if offline else config.get("site_url", "").rstrip("/")
-        self.site_url = config.get("site_url", "").rstrip("/")  # the offline check-pdf page links it
-        # Cookie-less page counts on the website only; empty turns them off,
-        # and the offline guide never counts anything.
-        self.analytics = "" if offline else config.get("cloudflare_analytics_token", "")
-        self.counter = "" if offline else config.get("download_counter_url", "")
-        self.google_verification = "" if offline else config.get("google_site_verification", "")
-        self.offline = offline
-        # The exact commit this website was built from, on every online page and
+        self.url = self.site_url = config.get("site_url", "").rstrip("/")
+        # Cookie-less page counts; empty turns them off.
+        self.analytics = config.get("cloudflare_analytics_token", "")
+        self.counter = config.get("download_counter_url", "")
+        self.google_verification = config.get("google_site_verification", "")
+        # The exact commit this website was built from, on every page and
         # in build.txt, so a live check can tell which build is being served.
-        # The offline guide carries none: it is frozen with its release.
-        self.build_id = "" if offline else build_id()
+        self.build_id = build_id()
         self.settings = settings.load()
         self.errors, self.warnings = [], []
         self.previews = {}       # name -> {width, height, page}, from previews.make()
         self.sample_pdf = ""     # previews/sample-thesis.pdf when this build has it
-        self.markdown = {}       # guide/NAME.md -> a plain copy of the page, for AI assistants (online only)
+        self.markdown = {}       # guide/NAME.md -> a plain copy of the page, for AI assistants
         self.cheatsheet = ""     # where the cheat sheet PDF is, relative to the site root
         self.edition = edition()
         self.meta = {}           # output page -> (title, description), checked after the build
@@ -978,14 +970,13 @@ class Site:
         self.search_tasks = []   # task-link labels also describe their destinations
         # The glossary's terms (read_glossary) and the ones some guide page marked.
         self.glossary, self.glossary_used = [], set()
-        guide = "" if offline else "guide/"
         self.pages = {"site/index.html": "index.html"}
         # A guide page in NAV whose Markdown file is not written yet is left
         # out with a warning, and links to it keep only their text.
         self.planned = set()
         for name, _ in GUIDE:
             if (ROOT / f"docs/{name}.md").is_file():
-                self.pages[f"docs/{name}.md"] = f"{guide}{name}.html"
+                self.pages[f"docs/{name}.md"] = f"guide/{name}.html"
             else:
                 self.planned.add(f"docs/{name}.md")
                 self.warnings.append(f"docs/{name}.md is in NAV but not written yet; left out of the guide.")
@@ -993,30 +984,27 @@ class Site:
             self.glossary, problems = read_glossary(source_path(GLOSSARY).read_text(encoding="utf-8"))
             self.errors.extend(problems)
         for source, (name, _) in PROJECT.items():
-            if not (offline and source.startswith("docs/project/")):
-                self.pages[source] = f"project/{name}.html"
+            self.pages[source] = f"project/{name}.html"
         self.assets = {"site/site.css": "site.css", "site/logo.svg": "logo.svg",
                        "site/copy.js": "copy.js",       # optional "Copy" buttons on code blocks
                        "site/viewer.js": "viewer.js",   # optional: full-size pictures open as a dialog
                        "site/theme.js": "theme.js",     # optional: saved System/Light/Dark appearance
-                       "site/search.js": "search.js",   # optional: offline section search
+                       "site/search.js": "search.js",   # optional: section search
                        "site/share.js": "share.js",     # optional: the home page's "Share this guide" button
                        "site/tools-highlight.js": "tools-highlight.js",   # optional: colored LaTeX in tool output
                        "site/dates.js": "dates.js",     # optional: footer dates as "3 weeks ago"
                        "site/progress.js": "progress.js",   # optional: checklists remember their ticks, in the browser
                        "site/os-first.js": "os-first.js"}   # optional: the visitor's system first in setup steps
-        self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: "Explain my error" page
-        if not offline:
-            self.assets["site/measurement.js"] = "measurement.js"
-        if not offline:  # optional: "Check your PDF" page; online only (see PDF_CHECK)
-            self.assets.update({f"site/{name}": name for name in PDF_CHECK})
-            self.assets.update({f"site/{name}": name for name in BIB_CHECK})
-            self.assets.update({f"site/{name}": name for name in SHARE_DRAFTS})
-            self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
-            self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
-        self.assets.update({f"site/{name}": name for name in CONVERT})  # "Convert to LaTeX", online and offline
+        self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: errors on "Check your thesis"
+        self.assets["site/measurement.js"] = "measurement.js"
+        self.assets.update({f"site/{name}": name for name in PDF_CHECK})  # optional: "Check your thesis" page
+        self.assets.update({f"site/{name}": name for name in BIB_CHECK})
+        self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
+        self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
+        self.assets.update({f"site/{name}": name for name in CONVERT + SHARE_DRAFTS + PANDOC})
+        self.assets["site/zip.js"] = "zip.js"   # ZIP files: the filled-in starter, a Word file's chapters
         self.starter_zip = self.overleaf = ""
-        if not offline and self.repo:
+        if self.repo:
             version = RELEASE_VERSION
             base = f"{self.repo}/releases/download/{RELEASE_TAG}"
             self.starter_zip = f"{base}/rpi-thesis-starter-v{version}.zip"
@@ -1028,10 +1016,9 @@ class Site:
                     if link not in text:
                         self.errors.append(f"{source}: link the release files of {RELEASE_TAG} "
                                            f"(RELEASE_TAG and RELEASE_VERSION in scripts/build_site.py): {link}")
-        if not offline:  # GitHub Pages serves /404.html; the link-preview picture is online only
-            self.pages["site/404.html"] = "404.html"
-            self.assets["site/og-image.png"] = "og-image.png"
-            self.assets["site/apple-touch-icon.png"] = "apple-touch-icon.png"
+        self.pages["site/404.html"] = "404.html"   # GitHub Pages serves it
+        self.assets["site/og-image.png"] = "og-image.png"
+        self.assets["site/apple-touch-icon.png"] = "apple-touch-icon.png"
         for folder, output, suffixes in (
             ("site/fonts", "fonts", {".woff2", ".txt"}),
             ("site/art", "art", {".svg"}),  # landing-page drawings
@@ -1063,10 +1050,9 @@ class Site:
             )
 
     def share_button(self):
-        """{{share-site}}: the copy button online; the plain address offline, where
-        a copied file: address would be no use to anyone else."""
+        """{{share-site}}: the copy button, or the plain address when site_url is unset."""
         url = (self.site_url or "https://diyanko.github.io/rpi-thesis-toolkit") + "/"
-        return f"<{url}>" if self.offline or not self.site_url else share_button(url)
+        return f"<{url}>" if not self.site_url else share_button(url)
 
     @staticmethod
     def relative(here, target):
@@ -1146,10 +1132,7 @@ class Site:
             return None
         if self.repo:  # a file outside the website, e.g. main.tex: link to GitHub
             kind = "tree" if (ROOT / target).is_dir() else "blob"
-            # The offline guide is frozen with its release: link that release's files,
-            # not the moving main branch. The website follows main.
-            ref = "v" + class_version()[0] if self.offline else "main"
-            return f"{self.repo}/{kind}/{ref}/{quote(target)}{fragment}"
+            return f"{self.repo}/{kind}/main/{quote(target)}{fragment}"
         return None
 
     def rewrite(self, html, source, here, base, markdown_only=False):
@@ -1392,7 +1375,7 @@ class Site:
             answer = answer_fields(text, SearchText(re.split(r"<br\s*/?>", cells[1])[0]).text) if kind == "message" else {}
             self.search.append({"page": title, "title": label, "context": context,
                                 "href": here + "#" + anchor, "kind": kind, **answer,
-                                # The pattern Explain my error uses, so a pasted log finds its row.
+                                # The pattern Check your thesis uses, so a pasted log finds its row.
                                 **({"pattern": pattern} if pattern else {}),
                                 "signatures": [SearchText(code).text for code in re.findall(
                                     r"<code>(.*?)</code>", cells[0], flags=re.S)
@@ -1407,7 +1390,7 @@ class Site:
         """Put the known problems (KNOWN_PROBLEMS in scripts/build.py) into the
         Markdown before Pandoc reads it, so their links are checked like any
         other: one table per section on the troubleshooting page, where
-        {{common-messages:SECTION}} is. Explain my error links there."""
+        {{common-messages:SECTION}} is. Check your thesis links there."""
         sections = {key: [entry for entry in build_helper.KNOWN_PROBLEMS if entry["section"] == key]
                     for key in build_helper.SECTIONS}
 
@@ -1418,9 +1401,9 @@ class Site:
                                    + ", ".join(sections) + " (SECTIONS in scripts/build.py).")
                 return match[0]
             placed.append(key)
-            here = [("troubleshooting", "common-messages")] + [("troubleshooting", name) for name in sections]
+            here = [(HELP, "common-messages")] + [(HELP, name) for name in sections]
             return problem_rows(sections[key], lambda page, anchor: (
-                f"#{anchor}" if page == "troubleshooting" else f"{page}.md#{anchor}"), here)
+                f"#{anchor}" if page == HELP else f"{page}.md#{anchor}"), here)
 
         placed = []
         text = re.sub(r"\{\{common-messages:([\w-]+)\}\}", table, text)
@@ -1429,67 +1412,6 @@ class Site:
                 self.errors.append(f"{source}: put {{{{common-messages:{key}}}}} on its own line exactly once; "
                                    "the known problems of that section (scripts/build.py) go there.")
         return text
-
-    def explain_page(self, body):
-        """Give site/explain/ui.js the known problems as JSON."""
-        payload = json.dumps(build_helper.page_problems(), ensure_ascii=True, separators=(",", ":"))
-        return (body + '\n<script type="application/json" id="explain-problems">'
-                + payload.replace("<", "\\u003c") + "</script>\n")
-
-    def offline_checker(self, body, source):
-        """The offline guide has no PDF checker (see PDF_CHECK): drop its form and
-        say where it runs, keeping the paragraph that points to the checklist."""
-        widget = re.compile(r'<div class="[^"]*\bpdf-check\b[^"]*" data-pdf-check\b.*?<div class="pdf-check-results[^"]*"></div></div>\s*', re.S)
-        intro = re.compile(r'<p class="pdf-check-nojs[^"]*" data-pdf-check-nojs>The checker needs JavaScript[^.]*\.')
-        if not self.site_url or not widget.search(body) or not intro.search(body):
-            self.errors.append(f"{source}: the offline guide replaces the checker form and the paragraph starting "
-                               "\"The checker needs JavaScript\" with a link to the website (site_url in "
-                               "site/site.json); keep both, or update offline_checker in scripts/build_site.py.")
-            return body
-        link = escape(self.site_url + "/guide/check-pdf.html", quote=True)
-        note = ('<p class="pdf-check-nojs tool-nojs tool-offline">The checker runs on the toolkit\'s website, not in this offline copy '
-                f'of the guide: open <a href="{link}">Check your PDF</a> there. Your PDF still stays on your '
-                'computer.')
-        return intro.sub(lambda _: note, widget.sub("", body, count=1), count=1)
-
-    def offline_bibcheck(self, body, source):
-        """Replace online-only reference controls with the website route."""
-        interactive = re.compile(r"<!-- bibcheck-interactive-start -->.*?<!-- bibcheck-interactive-end -->", re.S)
-        if not self.site_url or not interactive.search(body):
-            self.errors.append(f"{source}: keep the bibcheck-interactive markers and site_url in site/site.json "
-                               "so the offline guide can link the online checker.")
-            return body
-        link = escape(self.site_url + "/guide/check-references.html", quote=True)
-        note = ('<p>This offline copy includes the checklist below. For the interactive check, '
-                f'open <a href="{link}">Check your references on the toolkit website</a>. '
-                'Your files stay in your browser; nothing is uploaded.</p>')
-        # Offline, the checks by hand are the check: shown open.
-        body = body.replace('<details id="checklist-without-javascript">', '<details id="checklist-without-javascript" open>', 1)
-        return interactive.sub(lambda _: note, body, count=1)
-
-    def offline_settings(self, body, source):
-        """The offline guide has no settings form: say where it runs, not that JavaScript is off."""
-        intro = re.compile(r'<p class="tool-nojs" data-settings-nojs>The form needs JavaScript[^.]*\.')
-        if not self.site_url or not intro.search(body):
-            self.errors.append(f"{source}: the offline guide replaces the sentence starting \"The form needs "
-                               "JavaScript\" with a link to the website (site_url in site/site.json); keep it, "
-                               "or update offline_settings in scripts/build_site.py.")
-            return body
-        link = escape(self.site_url + "/guide/settings-builder.html", quote=True)
-        note = ('<p class="tool-nojs tool-offline" data-settings-nojs>The form runs on the toolkit\'s website, not in this offline '
-                f'copy of the guide: open <a href="{link}">Settings builder</a> there.')
-        return intro.sub(lambda _: note, body, count=1)
-
-    def offline_feedback(self, body, source):
-        """The offline guide has no Share drafts tool: say where it runs."""
-        intro = '<p class="tool-nojs" data-feedback-nojs>This tool needs JavaScript, which is off or not available in this browser.'
-        if not self.site_url or intro not in body:
-            self.errors.append(f"{source}: the offline guide replaces the sentence starting \"This tool needs JavaScript\" with "
-                               "a link to the website; keep it, or update offline_feedback in scripts/build_site.py.")
-            return body
-        link = escape(self.site_url + "/guide/share-drafts.html", quote=True)
-        return body.replace(intro, '<p class="tool-nojs tool-offline" data-feedback-nojs>The tool runs on the toolkit\'s website, '
-                            f'not in this offline copy of the guide: open <a href="{link}">Share drafts</a> there.', 1)
 
     def changelog_page(self, body):
         return changelog_page(body, self.repo)
@@ -1536,7 +1458,7 @@ class Site:
             # {{settings-table}} includes the settings table of docs/going-further.md (scripts/settings.py).
             text, problems = settings.include(text, self.settings["table"], source)
             self.errors.extend(problems)
-            if source == "docs/troubleshooting.md":
+            if source == "docs/help.md":
                 text = self.known_problems(text, source)
             text = text.replace("{{manual-checked}}", manual_checked())
             # {{prompt:name}} shows docs/prompts/name.txt, the text an assistant also fetches by address.
@@ -1564,20 +1486,18 @@ class Site:
             if source == GLOSSARY:
                 body, problems = glossary_page(body, self.glossary)
                 self.errors.extend(problems)
-            if source == "docs/explain-my-error.md":
-                body = self.explain_page(body)
             if source == "CHANGELOG.md":
                 body = self.changelog_page(body)
                 if re.search(r'<h2 id="[^"]*">\d+\.\d+\.\d+', body) or "TODO: one sentence" in body:
                     self.errors.append("CHANGELOG.md: versions go under a '## X.Y (beta)' group as "
                                        "'### X.Y.Z, D Mon YYYY', and each group needs its own one-sentence "
                                        "summary (docs/project/maintenance.md, Versions and compatibility).")
-            if source == "docs/troubleshooting.md":
+            if source == "docs/help.md":
                 body = self.search_messages(body, here, title)
             if source in SEARCH_ROWS:   # a table whose rows answer questions one by one
                 body = self.search_messages(body, here, title, "row", SEARCH_ROWS[source])
             if source == f"docs/{HELP}.md":
-                for href, label in re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, flags=re.S):
+                for href, label in re.findall(r'<li><a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a></li>', body, flags=re.S):
                     address = urlsplit(unescape(href))
                     if not address.scheme and not address.netloc:
                         target = posixpath.normpath(posixpath.join(posixpath.dirname(here), address.path))
@@ -1591,19 +1511,8 @@ class Site:
             body = highlight_code(body)
             if Path(source).stem in PAGE_SCRIPTS:
                 body = tool_mark(body, Path(source).stem)
-            if Path(source).stem == "check-pdf" and not self.offline:  # the page script reads rules and measurements
+            if Path(source).stem == "check-your-thesis":  # the page script reads rules and measurements
                 body += rules.embed()
-            if Path(source).stem == "check-pdf" and self.offline:
-                body = self.offline_checker(body, source)
-            if Path(source).stem == "check-references" and self.offline:
-                body = self.offline_bibcheck(body, source)
-            if Path(source).stem == "settings-builder" and self.offline:
-                body = self.offline_settings(body, source)
-            if Path(source).stem == "share-drafts" and self.offline:
-                body = self.offline_feedback(body, source)
-            if self.offline and self.site_url:  # these tools run only on the website: so do their examples
-                body = re.sub(r'href="((?:settings-builder|check-references|check-pdf)\.html#example)"',
-                              lambda m: f'href="{escape(self.site_url, quote=True)}/guide/{m[1]}"', body)
             # Update your thesis names the newest release, from CHANGELOG.md.
             news = whats_new() if 'data-newest-version' in body else None
             if news:
@@ -1618,10 +1527,9 @@ class Site:
                 body = body.replace("<p data-sample-pdf>", "<p>")
             else:
                 body = re.sub(r"<p data-sample-pdf>.*?</p>\s*", "", body, flags=re.S)
-            # Check your PDF and Explain my error compare a class version with the release the website links.
+            # Check your thesis compares a class version with the release the website links.
             body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}" data-pdf-changes="{" ".join(pdf_changing_versions())}"'
                                 + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
-            body = body.replace('data-explain hidden', f'data-explain data-version="{RELEASE_VERSION}" hidden', 1)
             # Keyboard users must also be able to pan long code lines without
             # JavaScript, including Safari's non-focusable scroll containers.
             body = re.sub(r"<pre\b(?![^>]*\btabindex=)", '<pre tabindex="0"', body)
@@ -1733,7 +1641,7 @@ class Site:
                                      for entry in stops]
         if kind == "guide" and "data-share=" in body:
             values["share_url"] = True   # loads share.js
-        if kind == "guide" and stem in PHONE_NOTE and self.site_url and not self.offline:
+        if kind == "guide" and stem in PHONE_NOTE and self.site_url:
             # Visitors from a poster's QR code: send this page to the computer they will use.
             values["share_url"] = True   # loads share.js
             body = phone_note(body, PHONE_NOTE[stem], self.site_url + "/" + here)
@@ -1746,7 +1654,7 @@ class Site:
                 values["tool"] = True
             elif toc:
                 values["toc"] = toc
-            if Path(source).stem in PAGE_SCRIPTS and (not self.offline or Path(source).stem in OFFLINE_SCRIPTS):
+            if Path(source).stem in PAGE_SCRIPTS:
                 values["page_script"] = PAGE_SCRIPTS[Path(source).stem]
         if kind == "project" and toc:   # long reference pages: the same "On this page" list
             values["toc"] = toc
@@ -1770,11 +1678,9 @@ class Site:
                 values["page_issue"] = escape(issue_link(self.repo, "suggestion.yml", f"Suggestion: {title}",
                                                          page=(self.url + "/" + here) if self.url else here), quote=True)
                 values["page_edit"] = escape(f"{self.repo}/edit/main/{source}", quote=True)
-        if self.offline:
-            values["offline"] = True
         if self.build_id:
             values["build_id"] = self.build_id
-        if not self.offline and (self.analytics or self.counter):
+        if self.analytics or self.counter:
             values["measurement"] = True
             values["measurement_site"] = escape(self.url + "/", quote=True)
             values["measurement_repo"] = escape(self.repo, quote=True)
@@ -1860,9 +1766,8 @@ def make_previews(destination):
     return make(destination / "previews")
 
 
-def reuse_previews(destination, final, sample=True):
-    """Builds without --previews (quick website builds and the offline guide) reuse
-    the pictures of the last build_site.py --previews run (dist/site/previews),
+def reuse_previews(destination):
+    """Builds without --previews (quick website builds) reuse the pictures of the last build_site.py --previews run (dist/site/previews),
     as package.py reuses its cheat sheet; {} if none.
     Each picture records a hash of the thesis files and of previews.py it was
     made from (previews.fingerprint); pictures made from anything else are
@@ -1877,14 +1782,14 @@ def reuse_previews(destination, final, sample=True):
     made = read(source)
     if pictures and any(made.get(path.stem, {}).get("fingerprint") != current for path in pictures):
         print("WARNING: the sample-thesis pictures in dist/site/previews were made from other thesis "
-              "files (or an older previews.py), so the offline guide leaves them out. Run "
+              "files (or an older previews.py), so this build leaves them out. Run "
               "build_site.py --previews first.")
         return {}
     (destination / "previews").mkdir()
     for path in pictures:
         shutil.copyfile(path, destination / "previews" / path.name)
     pdf = source / "sample-thesis.pdf"   # made with the pictures (previews.sample_pdf)
-    if sample and pictures and pdf.is_file() and not pdf.is_symlink():   # never in the offline guide
+    if pictures and pdf.is_file() and not pdf.is_symlink():
         shutil.copyfile(pdf, destination / "previews" / pdf.name)
     return read(destination / "previews")
 
@@ -2055,17 +1960,10 @@ def build_lock(destination):
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
-def build_site(destination=None, offline=False, previews=False, cheatsheet=False, publish=False,
-               complete=False):
-    """Build the website, or with offline=True the guide for the starter ZIP.
-    Offline, cheatsheet=True means the caller puts OFFLINE_CHEATSHEET beside
-    the destination folder, so the guide links to it. The build happens in a
-    sibling folder, which replaces `destination` only after every check passes.
-    publish=True is the strict mode for deployment (see the module docstring).
-    complete=True is the content gate the starter ZIP uses: every guide page in
-    NAV, every referenced diagram and every sample-thesis picture must exist
-    and the build must produce no warnings. It does not check the release
-    version (that is publish's job)."""
+def build_site(destination=None, previews=False, cheatsheet=False, publish=False):
+    """Build the website in a sibling folder, which replaces `destination` only
+    after every check passes. publish=True is the strict mode for deployment
+    (see the module docstring)."""
     check_pandoc()
     destination = Path(destination or ROOT / "dist/site").absolute()
     with build_lock(destination):
@@ -2076,7 +1974,7 @@ def build_site(destination=None, offline=False, previews=False, cheatsheet=False
         try:
             shutil.rmtree(stage, ignore_errors=True)
             stage.mkdir()
-            build_into(stage, destination, offline, previews, cheatsheet, publish, complete)
+            build_into(stage, previews, cheatsheet, publish)
             old = destination.parent / f"{destination.name}.old-{os.getpid()}"
             moved = destination.exists()
             if moved:
@@ -2236,7 +2134,7 @@ def moved_page(new):
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0; url={new}.html">\n'
-            f'<link rel="canonical" href="{new}.html">\n<title>This page has moved</title>\n</head>\n'
+            f'<link rel="canonical" href="{new}.html">\n<script>location.replace("{new}.html" + location.hash)</script>\n<title>This page has moved</title>\n</head>\n'
             f'<body>\n<p>This page has moved to <a href="{new}.html">{new}.html</a>.</p>\n</body>\n</html>\n')
 
 
@@ -2266,7 +2164,7 @@ def write_service_worker(destination):
 
 # Pandoc for the browser: the pandoc-wasm package, published by the Pandoc
 # organization, from the npm registry. To update: change both lines (the hash is
-# of the .tgz) and run scripts/tests/test_feedback.py.
+# of the .tgz) and run scripts/tests/test_convert.py and test_feedback.py.
 PANDOC_NPM = "https://registry.npmjs.org/pandoc-wasm/-/pandoc-wasm-1.2.0.tgz"
 PANDOC_SHA256 = "854727ed0cf00ea47fd611019faa340a9fe730eb3cc786e0faa20b3a22c754c8"
 
@@ -2288,10 +2186,9 @@ def pandoc_wasm():
     return kept
 
 
-def build_into(destination, final, offline, previews, cheatsheet, publish, complete=False):
-    """Write and check the site in `destination` (the staging folder); `final` is
-    where it will end up."""
-    site = Site(offline)
+def build_into(destination, previews, cheatsheet, publish):
+    """Write and check the site in `destination` (the staging folder)."""
+    site = Site()
     site.errors.extend(checker_ids())
     site.errors.extend(drawing_colors())
     site.errors.extend(drawing_code_colors())
@@ -2299,7 +2196,7 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
     site.errors.extend(stylesheet_colors())
     checks = (SITE / "pdf-check/core.js").read_text(encoding="utf-8")
     pinned = re.search(r'PDFJS_VERSION = "([^"]+)"', checks)
-    for name in PDF_CHECK[3:]:
+    for name in (name for name in PDF_CHECK if name.endswith(".mjs")):
         if not pinned or f'"{pinned.group(1)}"' not in (SITE / name).read_text(encoding="utf-8"):
             site.errors.append(f"site/{name} is not the pdf.js version in PDFJS_VERSION (site/pdf-check/core.js); "
                                "set it to the version you vendored, as the comment there says.")
@@ -2329,38 +2226,33 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
                 target = destination / "themes" / theme / output
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(svg_appearance(text, theme), encoding="utf-8")
-    if not offline:
-        (destination / "settings/data.js").write_text(settings.javascript(site.settings), encoding="utf-8")
-        try:
-            shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
-        except OSError as error:   # no internet: everything else still builds
-            (site.errors if publish else site.warnings).append(f"Share drafts cannot make Word copies in this build: {error}")
+    (destination / "settings/data.js").write_text(settings.javascript(site.settings), encoding="utf-8")
+    try:
+        shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
+    except OSError as error:   # no internet: everything else still builds
+        (site.errors if publish else site.warnings).append(f"Convert to LaTeX and Share drafts cannot use Word files in this build: {error}")
+    # The known error messages, for "Check your thesis".
+    (destination / "explain/problems.js").write_text(
+        "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")
     if previews:
         site.previews = make_previews(destination)
-        if offline:   # the starter ZIP carries the student's own PDF, not ours
-            (destination / "previews/sample-thesis.pdf").unlink(missing_ok=True)
     else:  # reuse the last --previews pictures if they still match their sources
-        site.previews = reuse_previews(destination, final, sample=not offline)
-    if not offline and (destination / "previews/sample-thesis.pdf").is_file():
+        site.previews = reuse_previews(destination)
+    if (destination / "previews/sample-thesis.pdf").is_file():
         site.sample_pdf = "previews/sample-thesis.pdf"
-    if cheatsheet and offline:  # package.py adds the PDF beside guide/
-        site.cheatsheet = "../" + OFFLINE_CHEATSHEET
-    elif cheatsheet and build_cheatsheet(destination):
+    if cheatsheet and build_cheatsheet(destination):
         site.cheatsheet = CHEATSHEET_PDF
-    elif not offline and reuse_cheatsheet(destination):  # quick builds keep a current PDF
+    elif reuse_cheatsheet(destination):  # quick builds keep a current PDF
         site.cheatsheet = CHEATSHEET_PDF
-    if not offline:  # the starter ZIP already contains the class
-        (destination / CLASS_DOWNLOAD).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / "rpi-thesis.cls", destination / CLASS_DOWNLOAD)
-    strict = publish or complete  # missing content stops the build instead of warning
-    if strict:
+    (destination / CLASS_DOWNLOAD).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "rpi-thesis.cls", destination / CLASS_DOWNLOAD)
+    package.write_starter(destination / STARTER_DOWNLOAD, destination / CHEATSHEET_PDF if site.cheatsheet else None)
+    if publish:   # missing content stops the build instead of warning
         missing = [name for name in REQUIRED_PREVIEWS if name not in site.previews]
         if missing:
-            site.errors.append(("--publish" if publish else "The complete guide")
-                               + " needs every sample-thesis picture (run build_site.py --previews with "
+            site.errors.append("--publish needs every sample-thesis picture (run build_site.py --previews with "
                                "LaTeX, after your last change to the thesis files); missing: "
                                + ", ".join(missing))
-    if publish and not offline:
         if not site.cheatsheet:
             site.errors.append("--publish needs the cheat sheet PDF (run with --previews or --cheatsheet and LaTeX).")
     for source, output in site.pages.items():
@@ -2369,9 +2261,8 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
         (destination / output).write_text(site.render(source), encoding="utf-8")
     for output, text in site.markdown.items():
         (destination / output).write_text(text, encoding="utf-8")
-    if not offline:
-        for old, new in MOVED.items():
-            (destination / f"guide/{old}.html").write_text(moved_page(new), encoding="utf-8")
+    for old, new in MOVED.items():
+        (destination / f"guide/{old}.html").write_text(moved_page(new), encoding="utf-8")
     for entry in site.glossary:
         if entry["mark"] and entry["term"] not in site.glossary_used:
             site.warnings.append(f"{GLOSSARY}: no guide page uses {entry['term']!r} in its prose (outside code, "
@@ -2406,24 +2297,21 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
                 problem = f"{page} and {seen[meta[position]]} share the {label} {meta[position]!r}"
                 (site.errors if label == "title" else site.warnings).append(problem)
             seen.setdefault(meta[position], page)
-    if site.url:  # search engines only; the offline guide has no address
+    if site.url:  # search engines only
         write_sitemap(site, destination)
         write_llms(site, destination)
         site.errors.extend(validate_search(destination, site.url, site.meta))
-    if not offline:  # the offline guide opens from disk, where service workers never run
-        write_service_worker(destination)
+    write_service_worker(destination)
     if site.build_id:  # read by the live check in .github/workflows/build.yml
         (destination / BUILD_FILE).write_text(f"commit={site.build_id}\nrelease={RELEASE_TAG}\n", encoding="utf-8")
     elif publish:
         site.errors.append("--publish needs the commit SHA for build.txt: build inside a Git "
                            "checkout or set GITHUB_SHA.")
-    beside = {OFFLINE_CHEATSHEET} if site.cheatsheet.startswith("../") else set()
-    errors, warnings, count = validate(destination, beside, site.search)
+    errors, warnings, count = validate(destination, site.search)
     problems = site.warnings + warnings
     for warning in problems:
-        print(("ERROR (" + ("--publish" if publish else "complete guide") + "): " if strict
-               else "WARNING: ") + warning)
-    if strict:  # a missing page, diagram or picture must stop a deployment or a release ZIP
+        print(("ERROR (--publish): " if publish else "WARNING: ") + warning)
+    if publish:  # a missing page, diagram or picture must stop a deployment
         errors = errors + problems
     if site.errors or errors:
         raise SystemExit("Website check failed (the previous site, if any, is untouched):\n- "

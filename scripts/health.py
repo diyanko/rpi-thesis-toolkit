@@ -7,7 +7,7 @@
 
 1. Every external link in the guide, README, CONTRIBUTING, and home page must
    answer. A link that fails is tried once more after a short wait. Sites that
-   block robots (403, 429) are listed, not failed.
+   block robots (403, 429) or are only slow are listed, not failed.
 2. RPI's thesis pages are compared with scripts/oge-watch.json: the links in
    the page's <main> content (relative links resolved against the page) and a
    fingerprint of its text. A change means: read the page and the manual
@@ -33,6 +33,7 @@ from html.parser import HTMLParser
 import json
 import os
 import re
+import socket
 import sys
 import tempfile
 import time
@@ -49,6 +50,7 @@ WATCHED = ["https://graduate.rpi.edu/academic-progress/submit-your-thesis-disser
 SOURCES = ["docs/*.md", "README.md", "CONTRIBUTING.md", "site/index.html"]
 AGENT = "Mozilla/5.0 (compatible; rpi-thesis-toolkit health check)"
 TIMEOUT = 30
+NO_SITE = -1     # the address names no server any more
 RETRY_WAIT = 30  # seconds before a failed link is tried again
 ACT = ("To act on an RPI page change: read the page and the manual again, update "
        "docs/project/requirements.md if a rule moved, then run "
@@ -66,8 +68,10 @@ def skipped(url, prefixes):
     return any(url.rstrip("/") == prefix or url.startswith(prefix + "/") for prefix in prefixes)
 
 
-def get(url):
-    """Return (status, body text); status 0 means no answer.
+def get(url, read=True):
+    """Return (status, body text); status 0 means no answer, NO_SITE no such
+    server. read=False stops at the status, so a link to a large download
+    (MacTeX is several GB) is not fetched.
 
     TIMEOUT bounds the whole request, not only each wait: a server that sends
     a byte now and then would otherwise hold the check for hours."""
@@ -75,6 +79,8 @@ def get(url):
     deadline = time.monotonic() + TIMEOUT
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            if not read:
+                return response.status, ""
             body = bytearray()
             while chunk := response.read1(65536):
                 body += chunk
@@ -83,17 +89,17 @@ def get(url):
             return response.status, body.decode("utf-8", "replace")
     except urllib.error.HTTPError as error:
         return error.code, ""
-    except Exception:  # DNS, TLS, timeout
-        return 0, ""
+    except Exception as error:  # DNS, TLS, timeout
+        return NO_SITE if isinstance(getattr(error, "reason", None), socket.gaierror) else 0, ""
 
 
 def link_status(url, wait=RETRY_WAIT, sleep=time.sleep):
     """HTTP status of an external link; a failure is tried once more after wait."""
-    status = get(url)[0]
+    status = get(url, read=False)[0]
     if status in (200, 401, 403, 429):
         return status
     sleep(wait)
-    return get(url)[0]
+    return get(url, read=False)[0]
 
 
 def links():
@@ -194,7 +200,7 @@ def watch(update):
     for url in WATCHED:
         status, html = get(url)
         if status != 200:
-            report.append(f"- RPI page did not answer ({status or 'no answer'}): {url}")
+            report.append(f"- RPI page did not answer ({status if status > 0 else 'no answer'}): {url}")
             problems += 1
             continue
         try:
@@ -263,8 +269,9 @@ def main(argv=None):
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(lambda u: (u, link_status(u)), urls))
     blocked = [u for u, s in results if s in (401, 403, 429)]
-    broken = [(u, s) for u, s in results if s not in (200, 401, 403, 429)]
-    report += [f"- Broken link ({s or 'no answer'}): {u}" for u, s in broken]
+    slow = [u for u, s in results if s == 0 or s >= 500]   # the site's trouble today, not a wrong link
+    broken = [(u, s) for u, s in results if s not in (200, 401, 403, 429) and u not in slow]
+    report += [f"- Broken link ({'no such site' if s == NO_SITE else s}): {u}" for u, s in broken]
     problems += len(broken)
     changed = form_answers()
     report += changed
@@ -273,6 +280,8 @@ def main(argv=None):
     print("\n".join(report) or "- Nothing needs attention.")
     print(f"\nChecked {len(urls)} external links ({len(blocked)} block robots and were not checked: "
           + ", ".join(blocked) + ")." if blocked else f"\nChecked {len(urls)} external links.")
+    if slow:
+        print("\nDid not answer today; open one by hand if it is listed again next month: " + ", ".join(slow))
     print("\nNot covered: a manual or checklist replaced at the same Box address; the "
           "yearly requirement review re-reads them.")
     print("\n" + ACT)

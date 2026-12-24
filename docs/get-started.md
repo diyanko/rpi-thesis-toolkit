@@ -99,9 +99,8 @@ It is your choice, not an OGE requirement, and you can
   stays the same.
 
 
-**Other ways in:** let [an AI assistant](#let-an-ai-assistant-set-it-up)
-set up your computer, or use [GitHub Codespaces](#use-github-codespaces),
-VS Code in your browser. Not sure LaTeX suits you? Read
+**A Chromebook, or a computer you can't install on?** Use Overleaf. **An AI
+assistant** can also [set up your computer](#let-an-ai-assistant-set-it-up). Not sure LaTeX suits you? Read
 [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
 
 </details>
@@ -113,12 +112,13 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-starter-v0.13.0.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-starter-v0.14.0.zip">Download the starter (ZIP)</a></p>
 
-The ZIP (one compressed file holding a folder) has the thesis files, this
-guide for offline reading (`START-HERE.html`), a cheat sheet, and
-`AGENTS.md`, rules for an AI assistant if you use one. No account needed.
-Reading this in `START-HERE.html`? You already have the files.
+The ZIP (one compressed file holding a folder) has the thesis files, a setup
+file for your computer, a cheat sheet, and `AGENTS.md`, rules for an AI
+assistant if you use one. No account needed. To get it with your title page
+already filled in, download it from the
+[Settings builder](settings-builder.md) instead.
 
 - **Your computer:** unzip it and move the folder with `main.tex` somewhere
   normal, such as `Documents`. On Windows, right-click → **Extract All**
@@ -165,25 +165,31 @@ you type. Both are free, and it needs no administrator password.
 
 2. **Wait 10 to 20 minutes**, depending on your connection. The download is about 200 MB for LaTeX, plus
    VS Code. Keep the window open.
-3. **See your PDF.** VS Code opens with `main.tex` and the finished PDF. If
-   it asks whether you trust the authors of the folder, choose **Yes**.
-4. **Try it:** change a word in `main.tex` or a chapter and save (Ctrl+S, or
+3. **Trust the folder.** VS Code opens with `main.tex` and asks whether you
+   trust the authors of the files: choose **Yes, I trust the authors**. No
+   question, but a **Restricted Mode** bar at the top? Choose
+   **Manage → Trust**. Until then, VS Code keeps LaTeX off.
+4. **See your PDF:** click **View LaTeX PDF file**, the icon with a
+   magnifying glass at the top right. The PDF opens beside your text.
+5. **Try it:** change a word in `main.tex` or a chapter and save (Ctrl+S, or
    Cmd+S on macOS). The PDF updates a moment later. Ctrl+click (Cmd+click)
    in the PDF jumps to that line.
 
 > [!TIP]
 > **Keep that file.** Open it again whenever LaTeX says a file ending in
-> `.sty` is not found: it finds the package that has it and installs it.
+> `.sty` is not found: it finds the package that has it and installs it. It
+> also moves you to the new TeX Live, which comes out each spring, when you
+> need a package from it, and offers the newest `rpi-thesis.cls`.
 
 Something stopped? The window says what, and opening the file again picks up
 where it left off. If the compile failed, **View → Problems** in VS Code
 lists the errors; start with the first, or use
-[Explain my error](explain-my-error.md).
+[Check your thesis](check-your-thesis.md).
 
-<details id="set-up-by-hand"><summary>Optional: set it up by hand, with all of LaTeX (several GB)</summary>
+<details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
-Use this if the setup file can't run on your computer, or you want every
-LaTeX package from the start. Allow an hour or more, mostly waiting.
+This installs all of LaTeX (several GB). Allow an hour or more, mostly
+waiting.
 
 1. **Install LaTeX.**
 
@@ -209,8 +215,8 @@ LaTeX package from the start. Allow an hour or more, mostly waiting.
    </div>
    <div class="os-item" data-os="linux">
 
-   **Linux:** the install needs a terminal; see [the Linux steps](#linux-steps)
-   below, or use [Overleaf](#step-3b-on-overleaf).
+   **Linux:** the install needs a terminal; see [the Linux steps](going-further.md#linux-steps),
+   or use [Overleaf](#step-3b-on-overleaf).
 
    </div>
    </div>
@@ -224,56 +230,22 @@ LaTeX package from the start. Allow an hour or more, mostly waiting.
    the folder, VS Code also suggests Code Spell Checker; install it to
    underline misspelled words.
 4. **Open the folder:** **File → Open Folder**, and pick the folder that
-   contains `main.tex`. If VS Code asks whether you trust the authors, choose
-   **Yes**.
+   contains `main.tex`. Asked whether you trust the authors? Choose **Yes**.
+   A **Restricted Mode** bar at the top? Choose **Manage → Trust**; until
+   then, VS Code keeps LaTeX off.
 5. **Compile:** open `main.tex` and type anything, or save (Ctrl+S, or
    Cmd+S on macOS). The first compile can take a minute.
 6. **See the PDF:** click **View LaTeX PDF file** (top right of the editor).
-   It refreshes a moment after you stop typing; Ctrl+click (Cmd+click) in the PDF jumps
+   It refreshes a few seconds after you stop typing; Ctrl+click (Cmd+click) in the PDF jumps
    to that line. Text too small? Ctrl+= (Cmd+= on macOS) makes everything
    larger; Ctrl+- (Cmd+-) makes it smaller.
 
 Compile failed? **View → Problems** lists the errors; start with the first.
 "latexmk not found" or `spawn latexmk ENOENT` right after installing: quit
 VS Code completely and reopen it (on Windows, restart the computer).
-Anything else: [Explain my error](explain-my-error.md).
+Anything else: [Check your thesis](check-your-thesis.md).
 
-</details>
-
-<details id="linux-steps"><summary>If you use Linux: install LaTeX by hand</summary>
-
-Install your distribution's full LaTeX package (several gigabytes; it
-includes `latexmk` and `biber`). Ubuntu or Debian:
-
-```sh
-sudo apt update
-```
-
-```sh
-sudo apt install texlive-full
-```
-
-Fedora:
-
-<!-- TODO(verify): Fedora package names not tested on a Fedora machine; CI tests Ubuntu 24.04. -->
-
-```sh
-sudo dnf install texlive-scheme-full latexmk biber
-```
-
-Check with `latexmk -v` and `biber -v`. Distributions often ship an older
-TeX Live (Ubuntu 24.04 has 2023), and then web pages in an IEEE reference
-list print without "Accessed:"; the build says so. If it does, or the compile
-says LaTeX is too old, install
-the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
-and add its `bin` folder to your `PATH` as its guide describes, or use
-[Overleaf](#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
-not the Flatpak, which
-[can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code).
-
-</details>
-
-<details><summary>If the LaTeX installation fails: fixes for Windows and macOS</summary>
+**The LaTeX installer fails?**
 
 - **Windows:** virus scanners can stop the installer; pause scanning or run
   it again. Avoid install folders with non-English letters in the path
@@ -282,7 +254,7 @@ not the Flatpak, which
   installation failed" usually means a damaged download; download MacTeX
   again ([install notes](https://tug.org/mactex/mactex-download.html)).
 - **Still stuck?** Give an AI chat your system and the installer's last
-  message, or [ask for help](troubleshooting.md#ask-for-help).
+  message, or [ask for help](help.md#ask-for-help).
 
 </details>
 
@@ -342,9 +314,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.0%2Frpi-thesis-overleaf-v0.13.0.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.14.0%2Frpi-thesis-overleaf-v0.14.0.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-overleaf-v0.13.0.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-overleaf-v0.14.0.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a
@@ -357,7 +329,7 @@ the folder; it tells assistants which files they may change.
 4. Click **Recompile**. The sample PDF appears beside the editor.
 
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
-the first into [Explain my error](explain-my-error.md). Timed out? The free
+the first into [Check your thesis](check-your-thesis.md). Timed out? The free
 plan has a short compile time limit, and large photos are the usual cause.
 For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
@@ -389,30 +361,10 @@ are the usual cause of timeouts later. -->
 <details><summary>What has been tested</summary>
 
 Automated runs on fresh Windows Server 2025, macOS, and Ubuntu machines:
-installing TeX as described here and compiling the starter. No separate
+running the setup file and compiling the starter. No separate
 Windows 11 test is recorded. Overleaf's free plan: opening and compiling it.
 A Mac: VS Code with LaTeX Workshop, and TeXShop. Tried another setup? Share
-how it went through the [help and feedback form](troubleshooting.md#ask-for-help).
-
-</details>
-
-<details id="use-github-codespaces"><summary>Optional: GitHub Codespaces, VS Code with LaTeX already installed, in your browser</summary>
-
-No installing: it suits a Chromebook or a shared computer. You need a free
-GitHub account. GitHub's free plan includes monthly Codespaces hours
-([Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)),
-and students get more with the free
-[GitHub Student Developer Pack](https://education.github.com/pack).
-
-1. [Open the thesis starter in Codespaces](https://github.com/codespaces/new?template_repository=diyanko/rpi-thesis-starter)
-   and choose **Create new codespace**. The first start takes several minutes.
-2. Open `main.tex` and save it, as in [Step 3a](#step-3a-on-your-computer).
-   To add the seal later, drag it into the `assets` folder.
-3. **Keep your work** before you stop: **Source Control** → **Publish
-   Branch** → a **private** repository. After that, send each change with
-   **Commit** → **Sync Changes**. GitHub deletes a codespace left unused for
-   some weeks, with anything not sent
-   ([automatic deletion](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces)).
+how it went through the [help and feedback form](help.md#ask-for-help).
 
 </details>
 
@@ -483,7 +435,7 @@ The copyright page is optional ({{cite:copyright-page}}).
    GitHub repository; on Overleaf, download the source ZIP now and then
    ([backups](going-further.md#back-up-your-work)).
 
-Stuck? [Explain my error](explain-my-error.md), or an AI chat for technical
+Stuck? [Check your thesis](check-your-thesis.md), or an AI chat for technical
 help only ([how to ask well](going-further.md#use-ai-for-technical-help)).
 
 **Next:** have a draft? [Bring one small section in](bring-your-draft.md).

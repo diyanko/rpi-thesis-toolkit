@@ -56,139 +56,25 @@ It does not use the thesis starter; a real
 [chapter-to-paper move](going-further.md#turn-a-chapter-into-a-paper) also
 means adapting thesis-only commands.
 
-<details><summary>Optional: try the one-word change yourself</summary>
+The first line of the file is what changed:
 
-In a separate, empty LaTeX project, paste this example and compile. Replace
-`amsart` with `IEEEtran` on the first line and compile again. The counts in
-the example are invented for teaching.
-
-<!-- class-demo-source -->
 ```latex
-\documentclass{amsart}
-\usepackage[T1]{fontenc}
-\usepackage{amsmath}
-\title{Grouping a Small Reading List}
-\author{A teaching example}
-\date{}
-\begin{document}
-\maketitle
-\section{Start with a question}
-A reading list can grow faster than the notes that explain it. A useful first
-step is to give every note a purpose: background, method, or discussion.
-These labels describe what a note contributes to the current question. They
-do not rank the quality of a source or replace a careful reading of it.
-
-This short document uses invented counts to demonstrate headings, a table,
-an equation, a figure, and references to numbered items. It reports no
-research findings. The same source can be compiled with two document classes
-so that the effect of the formatting rules is visible.
-
-Suppose a reader begins with a folder of notes collected during an early
-literature search. Some notes define terms, others explain procedures, and
-others record disagreements or open questions. The folder becomes easier to
-navigate when those roles are explicit. A note may still link to more than
-one topic; the group is only a starting point for finding it again.
-\section{Describe the collection}
-Table~\ref{tab:notes} gives a small example. The counts describe notes rather
-than publications: one publication might produce several notes, and a
-single note might connect ideas from several publications. Keeping that
-unit clear avoids confusing the size of the collection with its coverage.
-
-\begin{table}[htbp]
-\caption{Invented counts for three groups of notes.}
-\label{tab:notes}
-\centering
-\begin{tabular}{lr}
-\hline
-Group & Notes \\
-\hline
-Background & 12 \\
-Methods & 18 \\
-Discussion & 15 \\
-\hline
-\end{tabular}
-\end{table}
-
-The arithmetic mean provides one description of the group sizes:
-\begin{equation}
-\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i.
-\label{eq:mean}
-\end{equation}
-For the three counts in Table~\ref{tab:notes}, Equation~\ref{eq:mean} gives a
-mean of fifteen notes per group. That number says nothing about whether the
-reading list is complete. A small group might contain the most useful
-source, while a large group might repeat the same point many times.
-\section{Review the organization}
-The sequence in Figure~\ref{fig:review} is a reminder to revisit the groups.
-Read a source, record its contribution, then review where the note belongs.
-A label chosen early in a project may become less useful when the question
-changes. Moving a note is part of organizing the collection, rather than a
-sign that the first arrangement was wrong.
-
-\begin{figure}[htbp]
-\centering
-\setlength{\unitlength}{1pt}
-\begin{picture}(210,34)
-\put(0,7){\framebox(54,22){Read}}
-\put(54,18){\vector(1,0){24}}
-\put(78,7){\framebox(54,22){Group}}
-\put(132,18){\vector(1,0){24}}
-\put(156,7){\framebox(54,22){Review}}
-\end{picture}
-\caption{A short sequence for revisiting a reading list.}
-\label{fig:review}
-\end{figure}
-
-A useful review asks whether each group still answers a distinct question.
-If two groups always contain the same notes, they may be easier to use as
-one group. If a group contains several unrelated topics, a more specific
-label may help. The purpose is to make the next writing session easier,
-without spending more time organizing than reading and thinking.
-\section{Keep enough context}
-A brief note should say why the source mattered when it was read. A copied
-sentence without context can be hard to interpret later. Recording the
-question, the relevant page, and the source's role gives the reader a route
-back to the original material. The original source remains the place to
-check an interpretation before using it in a draft.
-
-It can also help to distinguish a summary from a question or a proposed
-connection. Those are different kinds of notes, even when they sit beside
-each other. A clear label preserves that distinction when the collection is
-revisited after a long break. No particular note-taking application is
-needed for this exercise.
-\section{Read the page as well as the source}
-The document class decides how the title, headings, captions, and columns
-appear. The source identifies their roles rather than fixing each item at
-a position on a page. Paragraphs wrap to the available width, and figures
-or tables may move to make room for surrounding text.
-
-In both versions, the equation, table, figure, and cross-references contain
-the same information. The single-column and two-column pages arrange that
-information differently. Look at the heading styles and caption numbering
-as well as the column widths: several formatting choices follow from the
-same class-name change.
-
-This example uses commands shared by both classes. A real journal paper
-also needs the venue's author instructions, suitable references, and a
-check of every page. Reusing content can save repeated formatting work;
-it does not remove the need to revise the argument for its audience.
-\end{document}
+\documentclass{amsart}    % the first page
+\documentclass{IEEEtran}  % the second page
 ```
-
-</details>
 
 ## The honest costs
 
 - **A first week of getting used to it:** you see the page when you compile,
   not as you type.
 - **Errors look scary,** but the useful part names a file and a line
-  ([read an error message](troubleshooting.md#read-an-error-message)).
+  ([read an error message](help.md#read-an-error-message)).
 - **Advisors who prefer Word:** send a Word copy and bring their tracked
   changes back ([share drafts](share-drafts.md)). Edits to equations and
   citations are still yours to make.
 - **Tables take more effort:** paste cells into [Convert to LaTeX](convert-to-latex.md).
 - **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
-  review formatting, not code ([ask for help](troubleshooting.md#ask-for-help)).
+  review formatting, not code ([ask for help](help.md#ask-for-help)).
 
 ## When Word might still make sense
 
@@ -272,7 +158,7 @@ holds the full error messages.
 A key in **bold**, **??** instead of a number, or an empty contents page
 means "not filled in yet": each pass reads the notes from the one before.
 Compile again; if it stays, see
-[fixing problems](troubleshooting.md#citations-and-references).
+[Help](help.md#citations-and-references).
 
 ## Where the PDF ends up
 
@@ -321,7 +207,7 @@ Everything else, from drafting apps and Zotero to
 4. **Move stable material in one section at a time,** starting early with one
    that has a figure and a few citations.
 5. **Look through the whole PDF every so often,** and use the
-   [final PDF checklist](submission.md#final-pdf-checklist) before you submit.
+   [checklist](before-you-submit.md) before you submit.
 
 ### Draft where you and your advisor can work comfortably
 

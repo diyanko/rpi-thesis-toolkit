@@ -8,7 +8,7 @@ description: For advisors, committee members, and OGE reviewers. What this unoff
 
 - **For:** advisors, committee members, and Office of Graduate Education (OGE) reviewers.
 - **You'll:** see what this unofficial, community-made toolkit sets in a thesis or dissertation, and what still needs your eye.
-- **Start with:** [if you advise students](#if-you-advise-students). For a quick first pass on any thesis PDF, use [Check your PDF](check-pdf.md); nothing is uploaded.
+- **Start with:** [if you advise students](#if-you-advise-students). For a quick first pass on any thesis PDF, use [Check your thesis](check-your-thesis.md); nothing is uploaded.
 
 </div>
 

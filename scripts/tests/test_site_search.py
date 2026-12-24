@@ -201,9 +201,9 @@ class ExampleLinks(unittest.TestCase):
         # page needs the button with that id and the script that clicks it.
         root = Path(__file__).resolve().parents[2]
         tools = re.findall(r'href="([a-z-]+)\.md#example"', (root / "docs/tools.md").read_text(encoding="utf-8"))
-        self.assertEqual(len(tools), 6)
-        scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-references": "bibcheck",
-                   "explain-my-error": "explain", "check-pdf": "pdf-check", "share-drafts": "feedback"}
+        self.assertEqual(len(tools), 4)
+        scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-your-thesis": "pdf-check",
+                   "share-drafts": "feedback"}
         for tool in tools:
             with self.subTest(tool=tool):
                 self.assertRegex((root / f"docs/{tool}.md").read_text(encoding="utf-8"), r'<button[^>]*id="example"')
@@ -270,7 +270,7 @@ class ServedFiles(unittest.TestCase):
         self.assertEqual(prefilled(form, "help"), form + "?usp=pp_url&" + entry + "=I%20need%20help%20or%20something%20isn%27t%20working")
         self.assertTrue(prefilled(form, "feedback").endswith("=I%20have%20feedback%20or%20an%20idea"))
         self.assertEqual(prefilled("https://forms.gle/abc", "help"), "https://forms.gle/abc")   # would drop it anyway
-        self.assertTrue(prefilled(form, "feedback", "Check your PDF").endswith("&entry.335479543=Check%20your%20PDF"))
+        self.assertTrue(prefilled(form, "feedback", "Check your thesis").endswith("&entry.335479543=Check%20your%20thesis"))
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "a.html"
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + form + '">Send a note</a></p>')
@@ -289,16 +289,16 @@ class ServedFiles(unittest.TestCase):
 
 
 class ShareSite(unittest.TestCase):
-    def test_copy_button_online_plain_address_offline(self):
+    def test_copy_button_or_the_plain_address_without_a_site(self):
         button = share_button("https://example.org/toolkit/")
         self.assertIn('data-share="https://example.org/toolkit/"', button)
         self.assertIn('href="mailto:', button)   # without JavaScript, an e-mail link
         self.assertIn('class="share-status" role="status"', button)
         site = Site.__new__(Site)
-        site.site_url, site.offline = "https://example.org/toolkit", False
+        site.site_url = "https://example.org/toolkit"
         self.assertIn("data-share=", site.share_button())
-        site.offline = True
-        self.assertEqual(site.share_button(), "<https://example.org/toolkit/>")
+        site.site_url = ""
+        self.assertTrue(site.share_button().startswith("<https://"))
         page = (Path(__file__).resolve().parents[2] / "docs/reviewer-checklist.md").read_text(encoding="utf-8")
         self.assertIn("{{share-site}}", page)
 

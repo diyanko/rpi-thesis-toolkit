@@ -232,10 +232,9 @@ class NamedHints(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.assertTrue(build.guide(root, "writing").startswith("https://"))
-            (root / "guide").mkdir()
-            (root / "guide" / "writing.html").write_text("x")
-            self.assertEqual(build.guide(root, "writing"),
-                             "guide/writing.html (open START-HERE.html)")
+            (root / "docs").mkdir()
+            (root / "docs" / "writing.md").write_text("x")
+            self.assertEqual(build.guide(root, "writing"), "docs/writing.md")
 
 
 if __name__ == "__main__":

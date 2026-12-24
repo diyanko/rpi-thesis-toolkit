@@ -49,7 +49,6 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # importing the other scripts must not leave __pycache__
 from common import ROOT, class_version, find_chrome, missing
 from previews import missing_tools as missing_preview_tools
-from site_checks import validate
 LOGS = ROOT / "build" / "verify"
 PY = sys.executable
 ENV = dict(os.environ, SOURCE_DATE_EPOCH="1767225600", TZ="UTC", LC_ALL="C.UTF-8",
@@ -58,7 +57,7 @@ ENV = dict(os.environ, SOURCE_DATE_EPOCH="1767225600", TZ="UTC", LC_ALL="C.UTF-8
 EDITOR = ["latexmk", "-pdf", "-no-shell-escape", "-synctex=1", "-interaction=nonstopmode",
           "-halt-on-error", "-file-line-error", "-outdir=build", "main.tex"]
 MISSING_INPUT = re.compile(r"No file .+\.(tex|bib)|File .[^ ]+. not found|Package biblatex Warning: File")
-TEX = ("latexmk", "pdflatex", "lualatex", "xelatex", "biber")
+TEX = ("latexmk", "pdflatex", "lualatex", "biber")
 # Release mode and CI fail on a missing tool instead of skipping (main sets it).
 STRICT = {"on": False}
 
@@ -267,15 +266,8 @@ def archives():
             if missing:
                 (LOGS / "archives.log").write_text("\n".join(log), encoding="utf-8")
                 return False, f"{kind} ZIP builds without a file main.tex asks for"
-        errors, warnings, pages = validate(Path(work) / "starter" / "guide",
-                                           beside=("rpi-thesis-cheatsheet.pdf",))
-        if errors or warnings:
-            log += errors + warnings
-            (LOGS / "archives.log").write_text("\n".join(log), encoding="utf-8")
-            return False, f"offline guide: {(errors + warnings)[0]}"
     (LOGS / "archives.log").write_text("\n".join(log), encoding="utf-8")
-    return True, (f"{zips['starter'].name} and {zips['overleaf'].name} compile fresh;"
-                  f" offline guide {pages} pages clean")
+    return True, (f"{zips['starter'].name} and {zips['overleaf'].name} compile fresh")
 
 
 def reproducible():

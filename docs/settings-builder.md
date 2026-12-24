@@ -1,12 +1,13 @@
 ---
-description: Fill in your title page details and copy the settings block for metadata.tex, with a sketch of the title page. Nothing is uploaded.
+description: Fill in your title page details and download the starter with them in it, or a new metadata.tex, with a sketch of the title page. Nothing is uploaded.
 ---
 
 # Settings builder
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** fill in your title page details, or start from your `metadata.tex`, and copy the settings block.
+- **You'll:** fill in your title page details and download the starter with
+  them in it, or update the `metadata.tex` you have.
 - **Type:** plain text; `&` and `%` are handled for you.
 
 </div>
@@ -26,10 +27,12 @@ description: Fill in your title page details and copy the settings block for met
 </div>
 <div class="tool-status" role="status" aria-live="polite" data-settings-status></div>
 <ul class="settings-errors" data-settings-errors></ul>
-<p class="tool-label" id="settings-output-label">Block for metadata.tex</p>
+<p class="tool-actions"><button class="button" type="button" data-settings-starter data-icon="download" disabled>Download my starter (ZIP)</button></p>
+<p class="tool-hint">For a new thesis: the whole starter, with these details already in it.</p>
+<p class="tool-label" id="settings-output-label">Already writing? The block for your metadata.tex</p>
 <pre class="tool-output settings-output" data-settings-output data-empty="The block appears here when the form is complete." aria-labelledby="settings-output-label" aria-describedby="settings-paste"></pre>
 <p class="tool-hint" id="settings-paste">Replace your existing settings and committee lines with this whole block.</p>
-<p class="tool-actions"><button class="button" type="button" data-settings-copy data-icon="copy" disabled>Copy settings</button> <button class="button button-secondary" type="button" data-settings-save data-icon="check" hidden disabled>Save in your thesis folder</button> <button class="button button-secondary" type="button" data-settings-download data-icon="download" disabled>Download metadata.tex</button></p>
+<p class="tool-actions"><button class="button button-secondary" type="button" data-settings-copy data-icon="copy" disabled>Copy settings</button> <button class="button button-secondary" type="button" data-settings-save data-icon="check" hidden disabled>Save in your thesis folder</button> <button class="button button-secondary" type="button" data-settings-download data-icon="download" disabled>Download metadata.tex</button></p>
 <p class="tool-hint" data-settings-folder hidden><span data-settings-folder-name></span> <button class="button button-secondary button-small" type="button" data-settings-folder-other>Use another folder</button> <button class="button button-secondary button-small" type="button" data-settings-folder-forget>Forget this folder</button></p>
 </div>
 
@@ -37,18 +40,24 @@ description: Fill in your title page details and copy the settings block for met
 You can still edit <code>metadata.tex</code> using the settings table below.
 Keep text inside braces, for example <code>title = {Your thesis title},</code>.</p>
 
-## After you copy
+## After you download or copy
+
+**New thesis:** the ZIP is the starter from
+[Get started](get-started.md), so go on with its Step 3 on your computer or on
+Overleaf. Your title page is already filled in; you still add the seal.
+
+**A thesis you already have:**
 
 1. In `metadata.tex`, replace the `\thesissetup{...}` block and all
    `\committeemember` lines with the copied block, or put the downloaded
    `metadata.tex` in place of the old one. In Chrome or Edge on a computer,
    **Save in your thesis folder** does this for you: choose the folder with
    `main.tex` and allow the browser to change it. The old file is kept as
-   `metadata.tex.bak`, and [Check your PDF](check-pdf.md) can check the
+   `metadata.tex.bak`, and [Check your thesis](check-your-thesis.md) can check the
    same folder.
 2. Compile and check your title page. The form checks the settings, not
    whether the names are right; use the
-   [final PDF checklist](submission.md#final-pdf-checklist).
+   [before you submit](before-you-submit.md) checklist.
 
 ## Settings reference
 

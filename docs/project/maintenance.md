@@ -22,7 +22,7 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   `scripts/outreach.py` into `build/outreach/`), `services/` (the download
   counter), `.vscode/` student editor settings (shipped in the ZIP), and
   `starter/` (student files whose names the repository already uses:
-  `AGENTS.md`, `CLAUDE.md`, `.devcontainer/`; copied to the ZIP's root by
+  `AGENTS.md`, `CLAUDE.md`; copied to the ZIP's root by
   `STARTER_FILES` in `scripts/package.py`).
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
@@ -35,7 +35,7 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   come from `site/doodles.html`, its "What's new" line from `CHANGELOG.md`.
 - **Help** arrives through the issue forms in `.github/ISSUE_TEMPLATE/` and
   one no-sign-in form, whose URL lives only in the "Ask for help" section of
-  `docs/troubleshooting.md`. The repository is on the owner's personal GitHub
+  `docs/help.md`. The repository is on the owner's personal GitHub
   account; do not hard-code an organization name.
 
 ## RPI materials
@@ -61,7 +61,7 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   (the default, and what CI runs), and `release` (full plus a strict publish
   build, the browser layout sweep, and reproducible ZIPs; optional, locally).
 - **Full** compiles the thesis and runs `check.py` (isolated MS, PhD with
-  copyright and a large committee, minimal DEng, LuaLaTeX, and XeLaTeX
+  copyright and a large committee, minimal DEng, and LuaLaTeX
   variants) and `regressions.py` in parallel, then `scripts/tests/test_*.py`,
   the release guard, the website, and the ZIPs.
 - **Release guard:** when the tag `v<class version>` exists, every file in
@@ -76,12 +76,12 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   need a browser skip there (labelled "no browser, allowed in CI"); the
   `browser` job in `build.yml` runs them in Chrome without TeX and fails if any
   test skips for another reason than TeX Live. Tests that need both Chrome and
-  TeX Live (Check your PDF fixtures) run only locally.
+  TeX Live (Check your thesis fixtures) run only locally.
 - **Screenshots:** `ui_check.py --baseline save` keeps them in
   `_local/shots/baseline/`; `--baseline compare` lists which pages, widths,
   and themes changed (informational, exit status unaffected). The component
   gallery is shot full length, so its light and dark pair reviews the whole
-  design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your PDF
+  design at once. `ui_check.py --pdf-result [PDF]` screenshots Check your thesis
   showing a result. Shared helpers live in `scripts/common.py` (paths, site
   settings, class version) and `scripts/chrome.py` (the headless browser).
 - **Drawings:** after drawing or editing an SVG in `docs/diagrams/` or
@@ -107,7 +107,7 @@ One version number everywhere. **The class is the version:** the
 `\ProvidesClass` line in `rpi-thesis.cls` holds a date and `vX.Y.Z`; the
 website footer, ZIP names, `CITATION.cff`, and every PDF's Creator property
 use the same number. `main.tex` names no version, so a release never
-changes it; Check your PDF names the class version that made a PDF, and the
+changes it; Check your thesis names the class version that made a PDF, and the
 change log says what changed.
 
 - `Z` (patch): fixes that change no PDF, and guide-only changes.
@@ -156,8 +156,7 @@ writes the ZIPs to `dist/`.
   `<meta name="rpi-thesis-build" content="SHA">`, and the site root has
   `build.txt` (`commit=<SHA>` and `release=v<RELEASE_VERSION>`), so a live
   check can tell which build is served. The SHA is `GITHUB_SHA` in CI, else
-  `git rev-parse HEAD`; `--publish` fails without one. The offline guide
-  carries neither.
+  `git rev-parse HEAD`; `--publish` fails without one.
 - **Search discovery:** online builds generate canonical URLs, page titles and
   descriptions, `sitemap.xml`, and an unrestricted project `robots.txt`.
   The build checks canonical/sitemap agreement and accidental indexing blocks.
@@ -186,7 +185,7 @@ writes the ZIPs to `dist/`.
   `?measurement=off` sets it before the beacon loads, and removes the query
   from the address. Configure this separately in each maintainer browser.
   Global Privacy Control, Do Not Track, browser automation, local previews,
-  and offline builds send no measurements; downloaded thesis files carry no
+  and builds without a site address send no measurements; downloaded thesis files carry no
   telemetry. Clearing browser data clears the
   opt-out. The Google ownership tag runs no code and appears only on the
   online homepage. Update the privacy notice with any measurement change.
@@ -231,9 +230,9 @@ writes the ZIPs to `dist/`.
   `search.js` with its index and `search-engine.js`, and each tool's folder) are enhancements;
   search sends nothing anywhere.
 - **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
-  pattern Explain my error uses, and offers the tool that reads a paste
+  pattern Check your thesis uses, and offers the tool that reads a paste
   whole: a log, a `.bib` entry, or a draft (`#text=` fills the tool's box).
-  Rows of the tables in `SEARCH_ROWS` (`build_site.py`: what Check your PDF
+  Rows of the tables in `SEARCH_ROWS` (`build_site.py`: what Check your thesis
   measures, what OGE commonly flags) are results of their own, so a comment
   such as "remove bold from the contents" lands on its row. Long sections
   count their body text for less, so a table of every message does not win.
@@ -244,31 +243,34 @@ writes the ZIPs to `dist/`.
   example after a colon) or a message's first line (`answer_fields` in
   `site_checks.py`); `NO_ANSWER` in `build_site.py` lists sections whose
   opening only introduces them, and `ANSWERS` in `ui_check.py` checks it. The same engine
-  turns pasted OGE comments into a to-do list (`[data-search-list]` on the
-  Submitting page); `ui_check.py` runs its example.
-- **Check your PDF** (`site/pdf-check/`) reads a PDF in the browser with
+  turns comments pasted from an email into a to-do list (`[data-search-list]` on
+  Share drafts); `ui_check.py` runs its example.
+- **Check your thesis** (`site/pdf-check/`) reads a PDF in the browser with
   pdf.js, vendored unchanged in `site/pdf-check/pdfjs/` with its license (to
   update it, follow the comment at the top of `core.js`). Its checks name
   rules and measurements by id from the requirements map, listed in
   `RULE_IDS` and `MEASURE_IDS` in `core.js`; `build_site.py` stops on an
   unknown id. `check.py` reads the same Measurements table, so change a number
-  only there. The offline guide leaves the checker out.
+  only there.
+- **Convert to LaTeX** (`site/convert/`): `core.js` turns pasted text into
+  LaTeX; a whole Word file is first read by Pandoc's WebAssembly build
+  (`word.js`), which `site/feedback/pandoc.js` runs for any page. Pandoc is
+  62 MB unpacked, so `pandoc_wasm()` in `build_site.py` fetches the pinned npm
+  package once into `build/cache/`; without a network a local build warns and
+  leaves it out.
 - **Share drafts** (`site/feedback/`): `core.js` finds a Word file's, PDF's, or
-  `.tex` file's changes in the chapters, `copy.js` makes the
-  Word copy with Pandoc's WebAssembly build, which `pandoc.js` runs for any page. Pandoc is 62 MB unpacked, so
-  `pandoc_wasm()` in `build_site.py` fetches the pinned npm package once into
-  `build/cache/`; without a network a local build warns and leaves it out. An
-  edit is placed only when the words around it match; anything else is listed
-  for the student. Keep it that way: a change in the wrong place is worse than
-  one to make by hand. The offline guide leaves the tool out.
+  `.tex` file's changes in the chapters;
+  `copy.js` makes the Word copy with the same Pandoc. An edit is placed only
+  when the words around it match; anything else is listed for the student. Keep
+  it that way: a change in the wrong place is worse than one to make by hand.
 - **Colors:** light and dark tokens live in section 2 of `site/site.css`.
 - **Allowed files:** HTML, CSS, SVG, the named scripts, WOFF2 fonts, PNG or
   WebP under `previews/`, and the cheat sheet PDF.
 
 The student ZIP (`rpi-thesis-starter-v<version>.zip`) holds the thesis files,
 `assets/README.md`, `scripts/build.py`, the `.vscode` settings, a student
-`.gitignore`, `README.md`, `LICENSE.md`, the offline guide (`START-HERE.html`),
-the cheat sheet PDF, `latexmkrc`, `.devcontainer/`, and the student copies of
+`.gitignore`, `README.md`, `LICENSE.md`, `START-HERE.html` (a link to the guide),
+the cheat sheet PDF, `latexmkrc`, and the student copies of
 `AGENTS.md` and `CLAUDE.md` from `starter/`. Maintainer pages, the
 repository's own `AGENTS.md` and `CLAUDE.md`, site tooling, and every RPI file
 stay out; `package.py` refuses any seal file and
@@ -286,14 +288,12 @@ destinations are rewritten, and a broken or unfindable link stops the build.
   (`outreach/` printed, replacing the last copies), then `deploy` publishes the
   website and waits until the live `build.txt` names this commit. Run
   workflow on `main` redeploys.
-- **`fresh-machines.yml`** installs TeX on new Windows, macOS, and Ubuntu
-  machines the way the guide says and compiles the starter: on pull requests
-  that change what a fresh install needs (the class, preamble, build files,
-  figures, the citation style in `metadata.tex`), monthly, and on demand. It
-  is not a required check.
-- **`codespace.yml`** starts `starter/.devcontainer` with the Dev Containers
-  CLI and compiles the starter in it: on changes to that folder, monthly
-  (the image is `texlive/texlive:latest`), and on demand.
+- **`fresh-machines.yml`** runs the setup files on new Windows, macOS, and
+  Ubuntu machines (first setup, repair, a broken LaTeX, a new TeX Live year)
+  and compiles the starter with an older Ubuntu's TeX Live: on pull requests
+  that change what a fresh install needs, monthly, and on demand. It is not a
+  required check. MacTeX and the full TeX Live for Windows, the by-hand route,
+  are not installed in CI.
 - **`health.yml`** runs monthly: external links (a failed one is tried once
   more) and RPI's thesis pages
   (`scripts/health.py` against `scripts/oge-watch.json`), and a full verify on
@@ -312,12 +312,13 @@ CI pins its tools so a build does not change by itself.
 - **TeX Live:** the `sha256:` digest after `texlive/texlive:latest@`, from
   [Docker Hub](https://hub.docker.com/r/texlive/texlive/tags), with the date in
   the comment. Look at the PDFs after a change.
-- **pypdf:** `PYPDF_VERSION` and `PYPDF_SHA256` (the `py3-none-any` wheel on
-  [PyPI](https://pypi.org/project/pypdf/#files)).
 - **Pandoc in the browser:** `PANDOC_NPM` and `PANDOC_SHA256` in
   `scripts/build_site.py` (the `pandoc-wasm` package on
   [npm](https://www.npmjs.com/package/pandoc-wasm)), and the version in
-  `site/feedback/pandoc/LICENSE`. Run `test_feedback.py` and make a Word copy.
+  `site/feedback/pandoc/LICENSE`. Run `test_convert.py` and
+  `test_feedback.py`.
+- **pypdf:** `PYPDF_VERSION` and `PYPDF_SHA256` (the `py3-none-any` wheel on
+  [PyPI](https://pypi.org/project/pypdf/#files)).
 - **Actions:** the latest major version of each `actions/...` step.
 - **Helper websites:** the `helpers` list in `sources.json` (named in
   "Helpers for common tasks" in `docs/writing.md`). Each must load without
@@ -344,14 +345,6 @@ CI pins its tools so a build does not change by itself.
 - **A failed run** can be re-run from the Actions page. A published release
   never changes; fix forward with a new version.
 - The `github-pages` environment must allow `main` to deploy.
-- **Codespaces template.** The public template repository
-  [diyanko/rpi-thesis-starter](https://github.com/diyanko/rpi-thesis-starter)
-  holds the starter ZIP's thesis files with its own README
-  (`package.py --template`), so Get started can link one-click Codespaces.
-  After each release, the `release` job refreshes it with the deploy key in
-  the secret `STARTER_TEMPLATE_KEY` (a write deploy key on that repository);
-  without the secret it warns and skips. Never put anything but those files
-  there: students create codespaces and repositories from it.
 
 ## Public release readiness
 

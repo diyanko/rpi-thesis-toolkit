@@ -48,7 +48,7 @@ Planned for 60 minutes. The minutes include the live steps.
 | Live: a section, a figure, a table | 14-18 | 8 |
 | Live: cite a source; Zotero | 19-22 | 5 |
 | When it breaks; exercise: break it on purpose | 23-26 | 7 |
-| Before you submit: OGE first, Check your PDF | 27-29 | 3 |
+| Before you submit: OGE first, Check your thesis | 27-29 | 3 |
 | Bring your draft | 30 | 2 |
 | Hands-on: your turn | 31 | 12 |
 | Feedback and close | 32-33 | 3 |
@@ -56,7 +56,7 @@ Planned for 60 minutes. The minutes include the live steps.
 **For 45 minutes:** skip slides 7 and 15, show slide 22 (Zotero) without the
 steps, demonstrate slide 26 instead of timing it, and shorten the hands-on
 time to 8 minutes. **For 90 minutes:** give the hands-on time 30 minutes and
-add a demonstration of [Check your references](../../docs/check-references.md)
+add a demonstration of the references part of [Check your thesis](../../docs/check-your-thesis.md)
 after slide 22.
 
 ## Prepare
@@ -84,13 +84,11 @@ after slide 22.
 2. Keep a picture file (a PNG or JPG photo or plot) on your laptop for the
    figure demonstration.
 3. Download the compiled sample PDF from your Overleaf project, for the
-   Check your PDF demonstration.
+   Check your thesis demonstration.
 4. Open these tabs in order: the website home page, the
    [Settings builder](../../docs/settings-builder.md),
-   [Explain my error](../../docs/explain-my-error.md),
    [Convert to LaTeX](../../docs/convert-to-latex.md), and
-   [Check your PDF](../../docs/check-pdf.md). Use the website, not the
-   offline guide: Check your PDF does not run from the offline guide.
+   [Check your thesis](../../docs/check-your-thesis.md).
 5. Print `exercises.md` (one per attendee, double-sided is fine) and the
    slides PDF if you want notes in hand.
 
@@ -203,13 +201,13 @@ quotes are a starting point, not a script.
 
 - **Do** on slide 24: walk through the real error: the file, the line, the
   message, and where LaTeX stopped (the end of the `l.13` line).
-  ([Read an error message](../../docs/troubleshooting.md#read-an-error-message))
+  ([Read an error message](../../docs/help.md#read-an-error-message))
 - **Do** on slide 25: on Overleaf, click **Logs and output files**, copy the
-  first error, paste it into Explain my error, and click **Explain the
-  error**.
+  first error, paste it into Check your thesis, and click **Check the
+  text**.
 - **Exercise** on slide 26 (5 minutes): everyone changes `\autocite` to
   `\autocit` in `chapters/01-introduction.tex`, recompiles, finds the
-  error, pastes it into Explain my error, then fixes it.
+  error, pastes it into Check your thesis, then fixes it.
 - **Expected:** "Undefined control sequence" in
   `chapters/01-introduction.tex` on the changed line; after the fix, the
   PDF is back to normal.
@@ -221,7 +219,7 @@ quotes are a starting point, not a script.
   the OGE submission page; start there each term. Request OGE's preliminary
   formatting review before your defense; it is not available afterwards."
   ([Submitting](../../docs/submission.md))
-- **Do** on slide 29: open Check your PDF, click **Choose your PDF**, and
+- **Do** on slide 29: open Check your thesis, click **Choose your PDF**, and
   pick the sample PDF you downloaded. Show the four results: **Looks
   right**, **Differs from the manual's wording**, **Look at this**, and
   **Could not tell**.
@@ -251,7 +249,7 @@ quotes are a starting point, not a script.
 - **Say:** "Tell me where you got stuck: a confusing step, a missing topic,
   or a tip for the next person."
 - **Say** on slide 33: "Next: Get started, to set up your computer; Writing
-  basics; and Fixing problems, for common messages." Repeat that the toolkit
+  basics; and Help, when something stops." Repeat that the toolkit
   is unofficial and that OGE's current requirements come first.
 
 ## Hands-on exercises
@@ -272,8 +270,8 @@ number in the section exercise depends on the sections already in chapter 1.
 
 ## Common snags and fixes
 
-Most messages are also in [common messages](../../docs/troubleshooting.md#common-messages)
-and in Explain my error, which give the same advice.
+Most messages are also in [common messages](../../docs/help.md#common-messages)
+and in Check your thesis, which give the same advice.
 
 | Snag | What to do |
 | --- | --- |
@@ -283,19 +281,18 @@ and in Explain my error, which give the same advice.
 | A box where the seal should be | Expected: the seal is not included. Download it from RPI ITS's Thesis Preparation page and save it as `assets/rpi-seal.jpg` ([add the seal](../../docs/get-started.md#add-the-rpi-seal-one-minute)). |
 | **Copy settings** stays greyed out | The form is not complete yet; read the list under the form. At least one committee member must be Chair or Co-Chair. |
 | `Committee chair is missing` | Put `[Chair]` (or `[Co-Chair]`) on one `\committeemember` line, spelled exactly so. |
-| `Undefined control sequence` | A typo after a backslash. Look at the end of the `l.` line ([read an error message](../../docs/troubleshooting.md#read-an-error-message)). |
+| `Undefined control sequence` | A typo after a backslash. Look at the end of the `l.` line ([read an error message](../../docs/help.md#read-an-error-message)). |
 | ``File `figures/my-plot' not found`` | Upload the picture into the `figures` folder, then compare its name with the one in `\includegraphics`. |
 | `Misplaced alignment tab character &` | An `&` outside a table, often in a title. Write it as `\&`. |
 | `Missing $ inserted` | An underscore in ordinary text. Write `\_`. |
 | **??** or a citation key in bold | Recompile. If it stays, check that the key or label matches exactly ([bold keys and question marks](../../docs/how-it-works.md#bold-citation-keys-and-question-marks)). |
 | The figure or table moved to the next page | Normal: LaTeX places it where it fits. Refer to it with `Figure~\ref{...}`, not "below". |
 | A new Zotero source does not appear | Export again, upload the new `references.bib` to Overleaf, and check that the key matches ([Zotero](../../docs/citations.md#step-2-collect-and-cite-sources-with-zotero)). |
-| The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/troubleshooting.md#clean-recompile)). |
+| The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/help.md#clean-recompile)). |
 | Overleaf says the compile timed out | Large images are the usual cause: shrink photos, or try **Fast [draft]** from the **Recompile** menu for now. |
-| Check your PDF does not start | Open it on the website, not from the offline guide in the starter ZIP. |
 
-Something else? Paste the first error into Explain my error, or use
-[Ask for help](../../docs/troubleshooting.md#ask-for-help) after the
+Something else? Paste the first error into Check your thesis, or use
+[Ask for help](../../docs/help.md#ask-for-help) after the
 session. Never ask attendees to share unpublished research or personal
 details to get help.
 

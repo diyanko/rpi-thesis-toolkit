@@ -1003,7 +1003,7 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 
 /* ---------- 7. Guide layout --------------------------------------------- */
 .guide-frame {
-  --sidebar: 14rem;   /* fits the longest page name, in bold ("Check your references"), on one line; scales with the type */
+  --sidebar: 14rem;   /* fits the longest page name, in bold ("Update your thesis"), on one line; scales with the type */
   max-width: var(--page-max);
   margin: 0 auto clamp(32px, 5vw, 56px);
   padding: 8px var(--gutter) 0;
@@ -2180,8 +2180,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 @media (max-width: 600px) { dialog.benefit-preview { padding-top: 72px; } }
 
 /* ---------- 12. Tools: one pattern ------------------------------------
-   Settings builder, Convert to LaTeX, Check your references, Explain my
-   error, Check your PDF. Every tool page uses the same parts and classes
+   Settings builder, Convert to LaTeX, Check your thesis. Every tool page uses the same parts and classes
    (docs/project/components.md, "Tool pages"):
      .tool          the tool's root; hidden until its script runs
      .tool-privacy  "Nothing is uploaded." under the one-line purpose
@@ -2202,7 +2201,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
    soon as it runs, so a slow load does not flash "JavaScript is off". Browsers
    that cannot animate display show the note at once, as before. */
 @media (scripting: enabled) {
-  .tool-nojs:not([hidden], .tool-offline) { animation: tool-nojs-wait 2.5s step-end; }
+  .tool-nojs:not([hidden]) { animation: tool-nojs-wait 2.5s step-end; }
 }
 @keyframes tool-nojs-wait { from, to { display: none; } }
 .guide-content > .tool { margin: 1.8rem 0; }
@@ -2359,7 +2358,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border-radius: var(--sketch);
   white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; resize: vertical;
 }
-.guide-content .tool-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 1rem 0 0; }
+.guide-content .tool-actions { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 10px 14px; margin: 1rem 0 0; }
 .guide-content > .tool-actions { margin: 1rem 0 1.4rem; }   /* a button in the text keeps room below it */
 @media (max-width: 480px) {   /* phones: a row of actions becomes full-width buttons of one size */
   .guide-content .tool-actions > .button:not(.button-small) { flex: 1 1 100%; }
@@ -2591,61 +2590,6 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   .tool .convert-input, .guide-content .tool .convert-output, .guide-content .tool .convert-preview { height: 15rem; }
 }
 
-/* Check your references: a drop zone for files, then the text fields. */
-.guide-content .bibcheck details { margin: 1.2rem 0 0; }
-.bibcheck .bibcheck-style { margin: 1rem 0 0; }   /* the pasted list's style, under its box */
-.bibcheck details label:has(input) { margin: 1rem 0 0.4rem; font-weight: 600; }
-/* Results: each point names its line as a link-like button that selects the
-   place in the box; a safe fix shows the field now and after, then a button. */
-.bibcheck .bibcheck-line {
-  display: inline; min-height: 0; margin: 0; padding: 0 2px;
-  font: inherit; color: var(--link); background: none; border: 0; border-radius: 4px;
-  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
-  cursor: pointer;
-}
-.bibcheck .bibcheck-line:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
-.bibcheck .bibcheck-line:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-.bibcheck .tool-results h3 .bibcheck-line { font-family: var(--font-body); font-weight: 400; }
-.guide-content .bibcheck .tool-results ul { padding-left: 1.3rem; }
-.bibcheck .bibcheck-item { margin: 0 0 0.8rem; }
-.bibcheck-change {
-  margin: 0.45rem 0 0.2rem; padding: 8px 14px 12px;
-  background: var(--paper-2); border: 1.5px solid var(--line); border-radius: 10px;
-}
-.bibcheck-change p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0.25rem 0; }
-.bibcheck-change code { flex: 1 1 18em; min-width: 0; background: var(--card); }   /* under its label on phones */
-.bibcheck-change-label { flex: 0 0 7.5em; font-weight: 700; }
-@media (max-width: 480px) {   /* phones: the points use the card's width */
-  .bibcheck .tool-results.tool-card { padding: 6px 14px 14px; }
-  .guide-content .bibcheck .tool-results ul { padding-left: 1.1rem; }
-  .bibcheck-change { padding: 6px 10px 10px; }
-}
-.bibcheck-change .button { margin-top: 0.4rem; }
-.bibcheck-fixbar { margin: 1rem 0; padding: 10px 18px 14px; background: var(--sage-wash); border: 1.5px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius: var(--sketch-callout); }
-.bibcheck-fixbar p { margin: 0.4rem 0 0; }
-.guide-content .bibcheck-fixbar .tool-actions { margin-top: 0.7rem; }
-.bibcheck .bibcheck-view { margin: 1.2rem 0 0; }
-/* The same point about several entries: the entries sit in a plain
-   disclosure inside the point, not a boxed section. */
-.guide-content .bibcheck details.bibcheck-keys { margin: 0.2rem 0 0; padding: 0; background: none; border: 0; }
-.guide-content .bibcheck-keys > summary { min-height: var(--control-h); margin: 0; padding: 0 4px; align-items: center; font-weight: 600; }
-.guide-content .bibcheck-keys[open] > summary { margin: 0; border-bottom: 0; }
-.guide-content .bibcheck-keys > summary::before { margin-top: 0; }   /* centred like its one-line label */
-.bibcheck-changes code { overflow-wrap: anywhere; }   /* a long DOI or field wraps instead of running out of the box */
-.bibcheck-keys p { margin: 0 0 0.4rem; }
-.bibcheck .bibcheck-summary-title { margin: 1rem 0 0.2rem; font-weight: 700; }
-.guide-content .bibcheck .bibcheck-summary { margin-top: 0; }
-
-/* Explain my error: one big paste area, the shared file picker under it, and
-   "Also in the log" closed under the first error. */
-.tool .explain-input { min-height: 14rem; }
-.tool .explain-pick { margin-top: 0.8rem; }
-.guide-content .explain-result details { margin: 1.2rem 0 0.6rem; }
-.explain-more > ul { padding-left: 1.3rem; }
-.explain-more ul ul { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
-.explain-more li > p { margin: 0 0 0.2rem; }
-
 /* Share drafts: open the thesis, then two steps side by side; under them one
    card per change, with what goes struck through and what comes in underlined. */
 .tool .feedback-open { padding: 18px 20px; }
@@ -2657,18 +2601,13 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .feedback-step { padding: 14px 18px 18px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
 .guide-content .feedback-step h2 { margin: 0 0 0.3rem; padding: 0; border: 0; font-size: var(--text-lg); }
 .guide-content .feedback-step p:not(.tool-actions) { margin: 0 0 0.6rem; }
-.guide-content .feedback-list { list-style: none; margin: 0.6rem 0 0; padding: 0; }
-.guide-content .feedback-item { margin: 0 0 12px; padding: 10px 18px 12px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
-.feedback-item.is-off { background: transparent; border-style: dashed; }
-.feedback-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.guide-content .feedback-item p { margin: 0.2rem 0 0; }
-.guide-content .feedback-item .feedback-where { margin: 0; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
 .feedback-text del { color: var(--terra); text-decoration-thickness: 2px; }
 .feedback-text ins { margin: 0 0.1em; padding: 0 0.15em; color: var(--sage); background: var(--sage-wash); text-decoration-thickness: 2px; font-weight: 600; white-space: pre-line; }
 .feedback-said { font-weight: 600; white-space: pre-line; }
 .feedback-quote, .feedback-fine { color: var(--muted); }
 
-/* Check your PDF: the drop zone holds the primary button; a summary card
+/* Check your thesis: the drop zone holds the primary button, with a box for
+   pasted text under it; a summary card
    (how many points, how many done, ways to take the result away), then one
    card per point to look at and to check by eye, each with a Done tick that
    folds it to its title line; what looks right is folded at the end.
@@ -2683,8 +2622,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-results .pdf-check-verdict { margin: 0; font-size: var(--text-xl); font-weight: 700; }
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
 .pdf-check-results .pdf-check-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
-.pdf-check-results .tool-card .tool-actions { margin: 0.7rem 0; }
-/* One to-do card for Check your PDF's points and OGE's comments (search.js):
+.pdf-check-results :is(.tool-card, .pdf-check-item) .tool-actions { margin: 0.7rem 0; }
+/* One to-do card for Check your thesis's points, Share drafts' changes, and pasted comments (search.js):
    an even edge, a Done tick at the right, and a done card that fades to dashes. */
 .guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: 0.6rem 0 0; }
 :is(.guide-content .pdf-check-list > li, .search-list-item) { margin: 0 0 14px; }
@@ -2705,7 +2644,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
 .pdf-check-item.is-done { --c: var(--muted); --w: var(--paper-2); padding-block: 8px; }
 .pdf-check-item.is-done .pdf-check-label { margin: 0; color: var(--muted); }
 .pdf-check-body[hidden] { display: none; }
-/* "If OGE asks for changes": the to-do card above, with the guide sections that help. */
+/* "Comments in an email" (search.js): the to-do card above, with the guide sections that help. */
 .guide-content .search-list-item p { margin: 0 0 0.3em; }
 .guide-content .search-list-comment { font-weight: 600; }
 .guide-content .search-list-where { margin: 0; color: var(--muted); }

@@ -7,6 +7,52 @@ those pages. Before updating, read
 [update your thesis](docs/update-your-thesis.md); your version is on the
 `\ProvidesClass` line of `rpi-thesis.cls`.
 
+## 0.14 (beta)
+
+A smaller, simpler starter: one file sets up your computer, repairs it, and
+updates the class, and nothing needs the Terminal.
+
+### 0.14.0, 24 Dec 2026
+
+**Changes your PDF?** No.
+
+- **One file to set up, repair, and update:** the setup file now also offers
+  the newest `rpi-thesis.cls`. It asks first and keeps your old one.
+- **Your title page, already filled in:** the Settings builder can download
+  the whole starter with your details in it.
+- **Your Word draft, in one go:** choose the whole `.docx` on
+  [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
+  chapter, with its equations, footnotes, tables, and pictures.
+- **One page for every check:** [Check your thesis](docs/check-your-thesis.md)
+  takes over from Check your PDF, Check your references, and Explain my
+  error. Drop your whole thesis folder, an Overleaf ZIP, a PDF, or
+  `references.bib`, or paste an error, and get one list: what to look at,
+  where, and the line to paste. It also makes a corrected `references.bib`.
+  Old links still work.
+- **One Help page:** [Help](docs/help.md) now holds the answers by task, the
+  error messages, and how to ask a person. Old links still work.
+- **A small starter:** the ZIP has about 30 files, not over 300. The guide is
+  on the website, and still works without internet after your first visit.
+- **VS Code opens ready to use:** the setup file skips VS Code's Copilot
+  sign-in screen, adds a spell checker, has a new VS Code ask whether you
+  trust the folder (LaTeX stays off until you do), and says which icon shows
+  the PDF beside your text. The PDF now updates three seconds after you stop
+  typing, not one.
+- **An older LaTeX no longer gets in the way:** when the LaTeX already on a
+  computer doesn't run or lacks a package, the setup file adds its own beside
+  it instead of stopping.
+- **Ready for the new TeX Live each spring:** the setup file moves to it by
+  itself when your thesis needs a new package, and keeps the old one if the
+  download fails.
+- **More packages from the start:** 12 that failed to load after setup, such
+  as `tcolorbox`, `algorithm2e`, and `changes`, now work, and about 20 more
+  common ones are included.
+- **Removed:** the GitHub Codespaces setup, and the XeLaTeX recipe in VS Code
+  and `scripts/build.py`. For characters pdfLaTeX can't print, use LuaLaTeX.
+  A thesis you already have keeps working as it is.
+- **Fixed:** `scripts/build.py` no longer overlooks text after a `\%` when it
+  looks for common mistakes.
+
 ## 0.13 (beta)
 
 Setup takes one double-click and minutes, not an hour, on Mac, Windows, and
@@ -581,7 +627,7 @@ not change.
   `\subsetneqq`, and `\supsetneqq`. The class now takes just these from
   STIX Two Math, a Times-style math font included in TeX Live and Overleaf.
 - **Check your PDF:** a new optional guide page,
-  [Check your PDF](docs/check-pdf.md), reads your PDF in your browser (it is
+  [Check your PDF](docs/check-your-thesis.md), reads your PDF in your browser (it is
   never uploaded) and reports paper size, page numbering and its position,
   level-1 heading position, side margins, contents entries, and the toolkit
   version, each with the manual section it comes from. It is not an OGE

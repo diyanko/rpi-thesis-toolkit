@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: No GitHub account? Use the help and feedback form
-    url: https://diyanko.github.io/rpi-thesis-toolkit/guide/troubleshooting.html#ask-for-help
+    url: https://diyanko.github.io/rpi-thesis-toolkit/guide/help.html#ask-for-help
     about: The guide's "Ask for help" section links to a form that needs no sign-in. Questions, suggestions, and tips are all welcome there.
   - name: Official formatting rulings (RPI Office of Graduate Education)
     url: https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation

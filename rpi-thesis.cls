@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/23 v0.13.0 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/24 v0.14.0 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -74,7 +74,7 @@
       "2AB5-"2ABA,"2AC5,"2AC6,"2ACB,"2ACC}]}{%
     \ClassWarningNoLine{rpi-thesis}{STIX Two Math font not found. Some math
       symbols may be blank. Update your full TeX Live installation and
-      recompile, then check your equations. See Fixing problems in the guide}}
+      recompile, then check your equations. See Help in the guide}}
 \fi
 
 % ---------------------------------------------------------------------------
@@ -680,8 +680,8 @@
   {\ClassError{rpi-thesis}{Could not set up appendices: \string\chapter\space
     was changed}{A line above \string\documentclass\space in main.tex, or an
     outdated LaTeX installation, changed \string\chapter. Remove lines added
-    above \string\documentclass, or update TeX Live. See Fixing problems in
-    the guide.}}
+    above \string\documentclass, or update TeX Live. See Help in the
+    guide.}}
 
 % ---------------------------------------------------------------------------
 % 10. Your thesis settings: \thesissetup{...} and \committeemember in

@@ -21,7 +21,7 @@
   var copyButton = root.querySelector("[data-feedback-copy]");
   var zipInput = root.querySelector("#feedback-zip"), folderInput = root.querySelector("#feedback-folder");
   var theirs = root.querySelector("#feedback-file");
-  var MAX_SIZE = 200e6, WALK_LIMIT = 5000;
+  var MAX_SIZE = 200e6;
   var State = window.ToolState || { set: function (r, s, state, c) { s.textContent = typeof c === "string" ? c : c ? c.title + ". " + c.text : ""; } };
   var thesis = null;     // {name, dir, files: [{path, text, file}], chapters}
 
@@ -40,7 +40,7 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function download(name, data, type) {
-    var url = URL.createObjectURL(new Blob([data], { type: type || "application/octet-stream" }));
+    var url = URL.createObjectURL(new Blob(Array.isArray(data) ? data : [data], { type: type || "application/octet-stream" }));
     var a = el("a", "", { href: url, download: name });
     document.body.appendChild(a).click();
     a.remove();
@@ -59,18 +59,17 @@
   function core() { return Promise.all([load("core.js"), load("../convert/core.js")]); }
 
   // ---------- The thesis ----------
-  // found: [{path, file}] or, from a ZIP, [{path, read: () => Promise<bytes>}]
+  function shared(name) { return import(base + "../" + name); }   // site/folder.js, site/zip.js
+  // found: [{path, file}], as site/folder.js gives them
   function open(found, name, dir) {
     result.textContent = "";
     steps.hidden = true;
     thesis = null;
     say("Reading " + name + "\u2026", "working");
     return core().then(function () {
-      found = found.filter(function (f) { return !/(^|\/)(?:\.|__MACOSX)/.test(f.path); }).slice(0, WALK_LIMIT);
       return Promise.all(found.map(function (f) {
-        if (!f.read) f.read = function () { return bytesOf(f.file); };
         if (!/\.(tex|bib)$/i.test(f.path)) return f;
-        return f.read().then(function (data) { f.text = decode(data); return f; });
+        return bytesOf(f.file).then(function (data) { f.text = decode(data); return f; });
       }));
     }).then(function (files) {
       var chapters = window.FeedbackCore.chapters(files.filter(function (f) { return /\.tex$/i.test(f.path); }));
@@ -95,38 +94,16 @@
     var m = /\\(?:front)?chapter\*?\s*(?:\[[^\]]*\])?\s*\{([^{}]*)\}/.exec(chapter.source);
     return (m ? m[1].replace(/\s+/g, " ").trim() + " (" + chapter.name + ")" : chapter.name);
   }
-  function openZip(file) {
-    return core().then(function () { return bytesOf(file); }).then(function (data) {
-      var parts = window.FeedbackCore.unzip(data);
-      return open(Object.keys(parts).map(function (path) { return { path: path, read: parts[path] }; }), file.name);
-    }).catch(function () { fail("The ZIP could not be read", "Download the project's source from Overleaf again, or unzip it and choose the folder."); });
-  }
-  function chosen(list) {
-    return Array.prototype.map.call(list, function (file) {
-      return { file: file, path: file.webkitRelativePath.replace(/^[^/]+\//, "") || file.name };
-    });
-  }
-  function dropped(transfer) {   // a folder is walked, each file with its path in it
-    var entries = Array.prototype.map.call(transfer.items || [], function (item) { return item.webkitGetAsEntry ? item.webkitGetAsEntry() : null; });
-    var folder = entries.filter(function (entry) { return entry && entry.isDirectory; })[0];
-    if (!folder) return Promise.resolve(null);
-    var found = [], seen = 0;
-    function walk(entry, path) {
-      if (seen++ > WALK_LIMIT || entry.name.charAt(0) === ".") return Promise.resolve();
-      if (entry.isFile) return new Promise(function (done) {
-        entry.file(function (file) { found.push({ file: file, path: path + entry.name }); done(); }, function () { done(); });
-      });
-      var reader = entry.createReader(), inside = entry === folder ? "" : path + entry.name + "/";
-      return new Promise(function (done) {
-        (function more() {
-          reader.readEntries(function (batch) {
-            if (!batch.length) return done();
-            Promise.all(batch.map(function (child) { return walk(child, inside); })).then(more);
-          }, function () { done(); });
-        })();
-      });
-    }
-    return walk(folder, "").then(function () { return { name: folder.name, files: found }; });
+  // A chosen or dropped folder, or the project ZIP from Overleaf.
+  function openFiles(files, entries) {
+    var first = files[0], path = first && first.webkitRelativePath;
+    var name = path ? path.split("/")[0] : entries && entries[0] ? entries[0].name : first ? first.name : "Your thesis";
+    say("Reading " + name + "\u2026", "working");
+    shared("folder.js").then(function (api) { return api.opened(files, entries); }).then(function (found) {
+      var top = found.length ? found[0].path.split("/")[0] + "/" : "";   // the folder itself is not part of each path
+      if (found.every(function (f) { return f.path.indexOf(top) === 0; })) found.forEach(function (f) { f.path = f.path.slice(top.length); });
+      return open(found, name);
+    }).catch(function () { fail(name + " could not be read", "Choose the folder that holds main.tex, or download the project ZIP from Overleaf again."); });
   }
 
   // ---------- A Word copy ----------
@@ -146,13 +123,15 @@
                         citeproc: Boolean(ready.bib), bibliography: ready.bib ? ["refs.bib"] : [],
                         metadata: { title: only ? "" : ready.title } }, files);
       });
-    }).then(function (output) { return window.FeedbackCopy.finish(output); }).then(function (data) {
+    }).then(function (output) { return shared("zip.js").then(function (api) {
+      return api.unzip(output).then(window.FeedbackCopy.finish).then(api.zip);
+    }); }).then(function (data) {
       download(name, data, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
       say(name + " is in your downloads. Track changes is already on, so just send it.", "done");
     }).catch(function (error) {
       if (/^pandoc \d|fetch|import/i.test(error.message)) fail("The converter could not be loaded", "Check your internet connection and try again. It is needed only the first time.");
       else fail("The Word copy could not be made", "Something in the LaTeX could not be converted. Compile first and fix any errors, or try one chapter at a time.",
-                "troubleshooting.html#ask-for-help", "Ask for help");
+                "help.html#ask-for-help", "Ask for help");
     });
   }
   function pandoc(options, files) {
@@ -165,7 +144,7 @@
   }
   // Word shows PNG and JPEG; PDF and SVG figures are drawn as PNG.
   function picture(file) {
-    return file.read().then(function (data) {
+    return bytesOf(file.file).then(function (data) {
       if (/\.(png|jpe?g|gif)$/i.test(file.path)) return data;
       var canvas = document.createElement("canvas"), drawn;
       if (/\.pdf$/i.test(file.path)) {
@@ -216,16 +195,16 @@
     var C = window.FeedbackCore;
     bytesOf(file).then(function (data) {
       kind = kind.toLowerCase();
-      if (kind === "docx") return C.wordParts(C.unzip(data)).then(function (parts) {
+      if (kind === "docx") return unzip(data).then(function (files) {
+        var parts = C.wordParts(files);
         if (!parts["word/document.xml"]) throw new Error("word");
         return C.fromWord(C.readWord(parts), thesis.chapters);
       });
       if (kind === "pdf") return notes(data).then(function (list) { return C.fromPdf(list, thesis.chapters); });
       if (kind === "tex") return C.fromTex({ name: file.name, source: decode(data) }, thesis.chapters);
-      var parts = C.unzip(data), names = Object.keys(parts).filter(function (n) { return /\.tex$/i.test(n) && !/__MACOSX/.test(n); });
-      return Promise.all(names.map(function (n) { return parts[n](); })).then(function (all) {
-        return all.reduce(function (sum, d, k) {
-          sum.edits = sum.edits.concat(C.fromTex({ name: names[k], source: decode(d) }, thesis.chapters).edits);
+      return unzip(data).then(function (files) {
+        return Object.keys(files).filter(function (n) { return /\.tex$/i.test(n) && !/__MACOSX/.test(n); }).reduce(function (sum, n) {
+          sum.edits = sum.edits.concat(C.fromTex({ name: n, source: decode(files[n]) }, thesis.chapters).edits);
           return sum;
         }, { edits: [] });
       });
@@ -234,6 +213,8 @@
         : "Open it in its own program, save it again, and choose the new copy.");
     });
   }
+
+  function unzip(data) { return shared("zip.js").then(function (api) { return api.unzip(data); }); }
 
   // The comments of a PDF, each with the words it marks.
   function notes(data) {
@@ -318,9 +299,9 @@
     return parts.join(" \u00b7 ");
   }
   function card(item, k, body, tick) {
-    var li = el("li", "", { "class": "feedback-item" });
-    var head = li.appendChild(el("div", "", { "class": "feedback-head" }));
-    head.appendChild(el("p", where(item) || "Place not found", { "class": "feedback-where" }));
+    var li = el("li", "", { "class": "search-list-item" });
+    var head = li.appendChild(el("div", "", { "class": "search-list-head" }));
+    head.appendChild(el("p", where(item) || "Place not found", { "class": "search-list-where" }));
     if (tick) {
       var label = head.appendChild(el("label", "", { "class": "tool-done" }));
       var box = label.appendChild(el("input", "", { type: "checkbox" }));
@@ -342,7 +323,7 @@
   function section(heading, note, items) {
     result.appendChild(el("h3", heading));
     if (note) result.appendChild(el("p", note));
-    var list = result.appendChild(el("ul", "", { "class": "feedback-list", role: "list" }));
+    var list = result.appendChild(el("ul", "", { "class": "search-list-items", role: "list" }));
     items.forEach(function (li) { list.appendChild(li); });
   }
 
@@ -367,7 +348,7 @@
         : "Untick any you do not want. ") + "Nothing is changed until you press the button.", ready.map(function (item, k) {
         var li = card(item, k, change(item), "Use it");
         item.box.checked = true;
-        item.box.addEventListener("change", function () { li.classList.toggle("is-off", !item.box.checked); update(); });
+        item.box.addEventListener("change", function () { li.classList.toggle("is-done", !item.box.checked); update(); });
         return li;
       }));
       var row = result.appendChild(el("p", "", { "class": "tool-actions" }));
@@ -422,7 +403,7 @@
       return { name: c.name, before: file.text, text: /\r\n/.test(file.text) ? text.replace(/\n/g, "\r\n") : text, file: file };
     }).filter(Boolean);
     say("Saving\u2026", "working", button);
-    var written = thesis.dir ? import(base + "../folder.js").then(function (api) { return api.saveChapters(thesis.dir, changed); }) : Promise.resolve(false);
+    var written = thesis.dir ? shared("folder.js").then(function (api) { return api.saveChapters(thesis.dir, changed); }) : Promise.resolve(false);
     written.then(function (ok) {
       if (ok === "changed") {
         fail("A chapter has changed since it was opened", "Open the thesis folder again, then their file, so nothing you wrote is lost.");
@@ -430,7 +411,9 @@
       }
       if (ok) return done("They are in your chapters (" + changed.map(function (c) { return c.name; }).join(", ") + "). Compile to see them. The earlier version of each file is beside it, ending in .bak.");
       var pack = changed.length === 1 ? Promise.resolve(new TextEncoder().encode(changed[0].text))
-        : load("copy.js").then(function () { return window.FeedbackCopy.zip(changed.map(function (c) { return { name: c.name, data: new TextEncoder().encode(c.text) }; })); });
+        : shared("zip.js").then(function (api) {
+          return api.zip(changed.reduce(function (all, c) { all[c.name] = c.text; return all; }, {}));
+        });
       return pack.then(function (data) {
         download(changed.length === 1 ? changed[0].name.split("/").pop() : "changed-chapters.zip", data);
         done((changed.length === 1 ? "The changed chapter is" : "The changed chapters are") + " in your downloads. Put " +
@@ -459,7 +442,7 @@
       del("matters") + ins("matter") + t(", and how small farms can grow them without heating (Lee 2020). Results are ") + del("very ") + t("promising.") + "</w:p><w:p>" +
       t("Which crops ") + "<w:commentRangeStart w:id=\"5\"/>" + t("grow best") + "<w:commentRangeEnd w:id=\"5\"/><w:r><w:commentReference w:id=\"5\"/></w:r>" + t(" below freezing?") +
       "</w:p></w:body></w:document>", "word/comments.xml": "<w:comments" + ns + "><w:comment w:id=\"5\" w:author=\"Prof. Example\"><w:p>" + t("Best by yield, or by taste? Say which.") + "</w:p></w:comment></w:comments>" };
-    var file = { path: "chapters/01-introduction.tex", read: function () { return Promise.resolve(new TextEncoder().encode(tex)); } };
+    var file = { path: "chapters/01-introduction.tex", file: new File([tex], "01-introduction.tex") };
     open([file], "The example").then(function () {
       show(window.FeedbackCore.fromWord(window.FeedbackCore.readWord(parts), thesis.chapters), "example.docx", "docx");
     });
@@ -473,7 +456,7 @@
   if (typeof window.showDirectoryPicker === "function") {
     var pick = function (fresh) {
       if (busy()) return;
-      import(base + "../folder.js").then(function (api) {
+      shared("folder.js").then(function (api) {
         return api.folder("read", fresh).then(function (dir) {
           if (!dir) return;
           remember(dir.name);
@@ -489,10 +472,9 @@
     openButton.addEventListener("click", function () { if (!busy()) folderInput.click(); });
   }
   folderInput.addEventListener("change", function () {
-    var list = folderInput.files;
-    if (list.length) open(chosen(list), (list[0].webkitRelativePath || "").split("/")[0] || "Your thesis");
+    if (folderInput.files.length) openFiles(Array.from(folderInput.files));
   });
-  zipInput.addEventListener("change", function () { if (zipInput.files[0]) openZip(zipInput.files[0]); zipInput.value = ""; });
+  zipInput.addEventListener("change", function () { if (zipInput.files[0]) openFiles([zipInput.files[0]]); zipInput.value = ""; });
   theirs.addEventListener("change", function () { bringBack(theirs.files[0]); theirs.value = ""; });
   copyButton.addEventListener("click", makeCopy);
   root.querySelector("[data-feedback-example]").addEventListener("click", function () { if (!busy()) example(); });
@@ -501,12 +483,10 @@
     else { node.addEventListener("dragover", function (e) { e.preventDefault(); }); node.addEventListener("drop", function (e) { e.preventDefault(); act(e); }); }
   }
   zone(root.querySelector("[data-feedback-open]"), function (event) {
-    var file = event.dataTransfer.files[0];
-    dropped(event.dataTransfer).then(function (folder) {
-      if (folder) open(folder.files, folder.name);
-      else if (file && /\.zip$/i.test(file.name)) openZip(file);
-      else fail("Drop your thesis folder here", "Drop the whole folder that holds main.tex, or the project ZIP from Overleaf.");
-    });
+    var files = Array.from(event.dataTransfer.files), entries = Array.from(event.dataTransfer.items || [], function (item) { return item.webkitGetAsEntry ? item.webkitGetAsEntry() : null; });
+    if (!files.length) return;
+    if (/\.zip$/i.test(files[0].name) || entries[0] && entries[0].isDirectory) openFiles(files, entries);
+    else fail("Drop your thesis folder here", "Drop the whole folder that holds main.tex, or the project ZIP from Overleaf.");
   });
   zone(theirs.previousElementSibling, function (event) { bringBack(event.dataTransfer.files[0]); });
   root.hidden = false;

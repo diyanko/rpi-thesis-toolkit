@@ -37,7 +37,7 @@ committee, or co-authors? See [Share drafts](share-drafts.md).
 <details id="your-computer-to-overleaf"><summary>Your computer to Overleaf</summary>
 
 1. ZIP your project folder, including the seal in `assets/` (leave out
-   `build/`, `guide/`, `START-HERE.html`, and the cheat sheet PDF).
+   `build/`, `START-HERE.html`, and the cheat sheet PDF).
 2. Upload it as a new Overleaf project, and set the main document and
    compiler as in [the Overleaf route](get-started.md#step-3b-on-overleaf).
 3. Recompile.
@@ -209,56 +209,19 @@ and compare.
 
 </details>
 
-<details>
-<summary>Optional: Git commands for local snapshots</summary>
-
-These commands save **local snapshots**; they upload nothing. First
-[install Git](https://git-scm.com/downloads) and follow
-[Git's first-time setup](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup).
-Open a terminal in the folder containing `main.tex`.
-
-Start a history:
-
-```sh
-git init
-```
-
-Save a snapshot (`git add .` stages every unignored file; run `git status`
-first to see the list):
-
-```sh
-git add .
-```
-
-```sh
-git commit -m "Start my thesis from the starter"
-```
-
-Later, run `git diff` to review a change, then add and commit it the same way.
-If `git diff` or `git log` fills the screen, press `q` to return.
-The `.gitignore` keeps generated files and PDFs next to `main.tex` out of Git;
-PDF figures in `figures/` are kept.
-
-If you **cloned** the toolkit's repository, it is your `origin` remote: never
-push your thesis there. Run `git remote -v` and point `origin` at your own
-private repository before pushing. An AI assistant can walk you through this
-for your system ([AI help](#use-ai-for-technical-help)).
-
-</details>
-
 ## Use AI for technical help
 
 Optional: an AI chat can make LaTeX and terminal steps much easier. Use a
 tool you already have; nothing here needs a subscription. It is for
 technical parts, never for writing your thesis. Web search, official
-documentation, and [community help](troubleshooting.md#ask-for-help) work
+documentation, and [community help](help.md#ask-for-help) work
 too.
 
-- **Explain an error** ([a prompt](troubleshooting.md#ask-an-ai-chat-to-explain-it)).
+- **Explain an error** ([a prompt](help.md#ask-an-ai-chat-to-explain-it)).
 - **Turn a screenshot or sketch into a table, equation, or figure**
   ([prompts](writing.md#ask-an-ai-assistant)).
 - **Convert a file** ([below](#ask-for-a-file-conversion)).
-- **Run terminal steps** such as Pandoc or latexdiff: give your system and
+- **Run terminal steps**: give your system and
   goal, and ask for the exact commands and what to check.
 
 Share one small example or the first error, never confidential material. Try
@@ -279,7 +242,7 @@ them.
 I am using the RPI Thesis Toolkit, an unofficial LaTeX starter for RPI theses. Convert this [Word section / Markdown text / table / equation] into LaTeX for a chapter file of that starter: [paste it or attach the file]. Preserve every word, value, and symbol, and flag anything unclear instead of guessing. Number every displayed equation with the equation environment (a multi-line one with split inside it, never multline or align with \notag) and write web addresses with \url. Use plain LaTeX commands, add no formatting packages, leave rpi-thesis.cls untouched, and do not invent OGE rules.
 ```
 
-For **an error**, see [fixing problems](troubleshooting.md#ask-an-ai-chat-to-explain-it);
+For **an error**, see [Help](help.md#ask-an-ai-chat-to-explain-it);
 for a section or table, try [Convert to LaTeX](convert-to-latex.md) first.
 
 ### Ask for a file conversion
@@ -379,57 +342,7 @@ Other class commands:
 other document types; those need their own requirements check. For a proposal
 or qualifying exam, see [write a proposal or qualifying exam](#write-a-proposal-or-qualifying-exam).
 
-## Build commands
-
-Optional: no step in this guide needs a terminal. These are for anyone who
-prefers typing commands, or wants the build helper's setup check and
-pre-submission hints. Run them from the folder containing `main.tex`. The
-plainest puts `main.pdf` next to `main.tex`:
-
-```sh
-latexmk -norc -pdf main.tex
-```
-
-The build helper needs Python 3.9 or newer and TeX Live 2022 or newer with
-`latexmk` and Biber. On Windows, type `py` instead of `python3`, and prefer
-TeX Live (MiKTeX also needs Perl).
-
-Check the installed tools:
-
-```sh
-python3 scripts/build.py --doctor
-```
-
-Compile; the PDF goes in `build/main.pdf`:
-
-```sh
-python3 scripts/build.py
-```
-
-Recompile everything from scratch:
-
-```sh
-python3 scripts/build.py --fresh
-```
-
-After a build, the helper prints **pre-submission hints**, such as URLs
-without an access date, short captions, a missing seal, and figures too
-large for a page.
-
-<details><summary>Optional: more about the helper and typed commands</summary>
-
-- If `python3` is not recognized on Windows or opens the Microsoft Store,
-  close the Store and use `py`. On macOS, the first `python3` may offer to
-  install developer tools; accept, or use `latexmk`.
-- The helper ignores personal `latexmkrc` files, disables shell escape, and
-  creates the output subfolders (`build/chapters/`, …) a first pass needs. If
-  you type `latexmk -outdir=...` yourself, create them first, or let
-  `latexmk` retry after "I can't write on file".
-- For TeXShop, TeXworks, or TeXstudio, see [other editors](get-started.md#other-editors).
-- An AI assistant can explain or adapt any command for your system
-  ([AI help](#use-ai-for-technical-help)).
-
-</details>
+## PDF and editor settings
 
 ### Name your PDF
 
@@ -443,16 +356,15 @@ describes.
 
 ### Choose a compile engine
 
-pdfLaTeX uses New TX fonts; LuaLaTeX and XeLaTeX use TeX Gyre Termes. Switch
-only for characters pdfLaTeX can't handle, then check glyphs and page
-breaks. Other writing systems are untested.
+The starter uses pdfLaTeX. Switch to LuaLaTeX only for characters pdfLaTeX
+can't handle, then check them and the page breaks: its font, TeX Gyre Termes,
+differs slightly from pdfLaTeX's New TX. Other writing systems are untested.
 
-- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX or XeLaTeX.
+- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX.
 - **VS Code:** Command Palette (Ctrl+Shift+P, or Cmd+Shift+P) → **LaTeX
   Workshop: Build with recipe** → **RPI Thesis Toolkit: LuaLaTeX + Biber
-  (Unicode)** or **XeLaTeX + Biber (Unicode)**. Pick it again after you
-  reopen VS Code.
-- **Build helper:** `python3 scripts/build.py --engine lualatex` (or `xelatex`).
+  (Unicode)**. Pick it again after you reopen VS Code.
+- **Build helper:** `python3 scripts/build.py --engine lualatex`.
 
 ### Change how VS Code shows your text
 
@@ -472,7 +384,7 @@ and compile the whole thesis before sharing or submitting.
 
 ## Recipes for common extras
 
-Each recipe was compiled with pdfLaTeX, LuaLaTeX, and XeLaTeX in a copy of
+Each recipe was compiled with pdfLaTeX and LuaLaTeX in a copy of
 the sample. Uncomment its lines under "Optional extras" in `preamble.tex`,
 add the snippet, compile, and check the pages it changes. OGE has not
 reviewed these; where the manual says nothing, the point is listed under
@@ -631,6 +543,127 @@ same setup compiles them.
 Copy equations, tables, figures, and `references.bib` across as they are.
 Overleaf's [template gallery](https://www.overleaf.com/latex/templates) has
 ready-made examples of all three.
+
+## If you like the terminal
+
+Nothing in this guide needs a terminal: the setup file, your editor, and the
+browser tools do all of it. These are for people who prefer typing commands.
+
+<details id="build-commands"><summary>Compile, and check your setup</summary>
+
+Run these from the folder containing `main.tex`. The plainest puts `main.pdf` next to `main.tex`:
+
+```sh
+latexmk -norc -pdf main.tex
+```
+
+The build helper needs Python 3.9 or newer and TeX Live 2022 or newer with
+`latexmk` and Biber. On Windows, type `py` instead of `python3`, and prefer
+TeX Live (MiKTeX also needs Perl).
+
+Check the installed tools:
+
+```sh
+python3 scripts/build.py --doctor
+```
+
+Compile; the PDF goes in `build/main.pdf`:
+
+```sh
+python3 scripts/build.py
+```
+
+Recompile everything from scratch:
+
+```sh
+python3 scripts/build.py --fresh
+```
+
+After a build, the helper prints **pre-submission hints**, such as URLs
+without an access date, short captions, a missing seal, and figures too
+large for a page.
+
+- If `python3` is not recognized on Windows or opens the Microsoft Store,
+  close the Store and use `py`. On macOS, the first `python3` may offer to
+  install developer tools; accept, or use `latexmk`.
+- The helper ignores personal `latexmkrc` files, disables shell escape, and
+  creates the output subfolders (`build/chapters/`, …) a first pass needs. If
+  you type `latexmk -outdir=...` yourself, create them first, or let
+  `latexmk` retry after "I can't write on file".
+- For TeXShop, TeXworks, or TeXstudio, see [other editors](get-started.md#other-editors).
+- An AI assistant can explain or adapt any command for your system
+  ([AI help](#use-ai-for-technical-help)).
+
+</details>
+
+<details id="git-commands"><summary>Save snapshots with Git</summary>
+
+These commands save **local snapshots**; they upload nothing. First
+[install Git](https://git-scm.com/downloads) and follow
+[Git's first-time setup](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup).
+Open a terminal in the folder containing `main.tex`.
+
+Start a history:
+
+```sh
+git init
+```
+
+Save a snapshot (`git add .` stages every unignored file; run `git status`
+first to see the list):
+
+```sh
+git add .
+```
+
+```sh
+git commit -m "Start my thesis from the starter"
+```
+
+Later, run `git diff` to review a change, then add and commit it the same way.
+If `git diff` or `git log` fills the screen, press `q` to return.
+The `.gitignore` keeps generated files and PDFs next to `main.tex` out of Git;
+PDF figures in `figures/` are kept.
+
+If you **cloned** the toolkit's repository, it is your `origin` remote: never
+push your thesis there. Run `git remote -v` and point `origin` at your own
+private repository before pushing. An AI assistant can walk you through this
+for your system ([AI help](#use-ai-for-technical-help)).
+
+</details>
+
+<details id="linux-steps"><summary>Install LaTeX on Linux</summary>
+
+Install your distribution's full LaTeX package (several gigabytes; it
+includes `latexmk` and `biber`). Ubuntu or Debian:
+
+```sh
+sudo apt update
+```
+
+```sh
+sudo apt install texlive-full
+```
+
+Fedora:
+
+<!-- TODO(verify): Fedora package names not tested on a Fedora machine; CI tests Ubuntu 24.04. -->
+
+```sh
+sudo dnf install texlive-scheme-full latexmk biber
+```
+
+Check with `latexmk -v` and `biber -v`. Distributions often ship an older
+TeX Live (Ubuntu 24.04 has 2023), and then web pages in an IEEE reference
+list print without "Accessed:"; the build says so. If it does, or the compile
+says LaTeX is too old, install
+the current [TeX Live from tug.org](https://tug.org/texlive/quickinstall.html)
+and add its `bin` folder to your `PATH` as its guide describes, or use
+[Overleaf](get-started.md#step-3b-on-overleaf). For VS Code, use the `.deb` or `.rpm`,
+not the Flatpak, which
+[can't see programs installed outside it](https://github.com/flathub/com.visualstudio.code).
+
+</details>
 
 ## Not yet covered
 

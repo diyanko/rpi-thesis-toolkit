@@ -384,8 +384,8 @@ the names' positions into `site/site.css`.
 
 ## Tool pages
 
-Every tool (Settings builder, Convert to LaTeX, Check your references,
-Explain my error, Check your PDF, Share drafts) follows one pattern, so a new tool reuses
+Every tool (Settings builder, Convert to LaTeX, Share drafts, Check your thesis)
+follows one pattern, so a new tool reuses
 it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 `scripts/build_site.py`) keep the same frame as every page, drop the
 right-hand rail so the tool uses the whole main column, and show the tool's
@@ -415,10 +415,11 @@ doodle from the home page before the title. The classes live in section 12 of `s
    a moment before showing, so a slow load does not flash it. The site check
    fails a page whose hidden `.tool` has no such note.
 
-A list of changes or comments to accept (Share drafts) is a `.feedback-list`
-with one `.feedback-item` each: `.feedback-head` (the place on the left, the
-tick on the right) and `.feedback-text`, with `<del>` and `<ins>`, so color is
-never the only sign. An item left out gets `.is-off`.
+A list of changes or comments (Share drafts) uses the to-do card of
+`search.js`: `.search-list-items` with one `.search-list-item` each,
+`.search-list-head` (the place on the left, the tick on the right), and
+`.feedback-text` with `<del>` and `<ins>`, so color is never the only sign.
+An item left out gets `.is-done`.
 
 Wording: each result says what is wrong, why it matters in one clause, and
 the fix, with a guide link. Every tool has a short message for empty input,
@@ -476,13 +477,13 @@ so nothing jumps.
    A clean result says what was checked, never that OGE will accept it.
 
 Start over is always the last button in the tool's actions row: "Clear" on
-the text tools, "Check another PDF" on Check your PDF. A drop zone turns blue
+the text tools, "Check another PDF" on Check your thesis. A drop zone turns blue
 and dashed while a file is over it (`ToolState.dropZone`), on every tool.
 
 <div class="tool">
 <p class="tool-actions"><button type="button" class="button" data-busy aria-disabled="true">Check references</button> <button type="button" class="button button-secondary">Clear</button></p>
 <div class="tool-status" data-state="working">Reading page 12 of 140…</div>
-<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../submission.md#final-pdf-checklist">Final PDF checklist</a>.</p></div></div>
+<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../before-you-submit.md">Before you submit</a>.</p></div></div>
 <div class="tool-status" data-state="done">3 points to review in 42 entries. Nothing was uploaded.</div>
 <p class="tool-actions"><button type="button" class="button" disabled>Copy settings</button> <button type="button" class="button button-secondary">Clear</button></p>
 <label class="tool-drop tool-file is-over" for="gallery-over"><span class="tool-file-button">Choose files</span> <span class="tool-file-or">or drop them here (a file is over this zone)</span></label><input class="visually-hidden" id="gallery-over" type="file">

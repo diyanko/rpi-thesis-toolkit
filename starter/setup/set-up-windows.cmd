@@ -1,13 +1,14 @@
 @echo off
 rem Set up this Windows PC for the RPI Thesis Toolkit starter: a small LaTeX
 rem (TeX Live), VS Code, and its LaTeX Workshop extension. Then make the PDF and
-rem open it beside main.tex. It asks once, skips what is already there, needs no
-rem administrator password, and changes nothing in your thesis files. Run it again
-rem any time: it also installs LaTeX packages your thesis now needs. To undo it,
+rem open it beside main.tex. It asks first, skips what is already there, and needs no
+rem administrator password. Run it again any time: it installs LaTeX packages your
+rem thesis now needs, and offers the newest formatting file. That file,
+rem rpi-thesis.cls, is the only thesis file it ever changes. To undo the setup,
 rem delete the folder named in TL below. Unofficial and community-made.
 rem
 rem For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
-rem RPI_SETUP_CTAN picks the CTAN mirror.
+rem RPI_SETUP_CTAN is the CTAN mirror to try first, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 setlocal
 cd /d "%~dp0"
 set "FOLDER=%CD%"
@@ -29,8 +30,7 @@ mkdir "%SystemDrive%\texlive" >nul 2>&1
 if not exist "%SystemDrive%\texlive" set "TL=%LOCALAPPDATA%\texlive\rpi-thesis"
 :chosen
 if exist "%TL%\bin\windows\tlmgr.bat" set "PATH=%TL%\bin\windows;%PATH%"
-set "HAVE_LATEX="
-where latexmk >nul 2>&1 && where biber >nul 2>&1 && where pdflatex >nul 2>&1 && set "HAVE_LATEX=1"
+call :havelatex
 
 echo.
 echo This sets up your PC for the thesis in this folder:
@@ -40,12 +40,35 @@ if defined HAVE_LATEX echo   LaTeX: already installed
 if not defined HAVE_LATEX echo   LaTeX: will be installed in %TL% (about 200 MB to download)
 if exist "%CODE%" echo   VS Code: already installed
 if not exist "%CODE%" echo   VS Code: will be installed
+echo   In VS Code: LaTeX Workshop and Code Spell Checker, free extensions
 echo.
 echo Then it makes your PDF and opens it.
 echo.
-if defined RPI_SETUP_YES goto :latex
+if defined RPI_SETUP_YES goto :class
 choice /c YN /m "Continue"
 if errorlevel 2 set "WHY=nothing was installed."& goto :fail
+
+:class
+rem A newer formatting file? Only with a yes, and the old one is kept.
+set "OLDCLASS="
+set "HAVE="
+if not defined RPI_SETUP_CLASS set "RPI_SETUP_CLASS=https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls"
+curl.exe -fsL --max-time 20 -o "%WORK%\new.cls" "%RPI_SETUP_CLASS%"
+if errorlevel 1 goto :latex
+for /f "usebackq tokens=1,2" %%A in (`powershell -NoProfile -Command "$v=foreach($f in 'rpi-thesis.cls',(Join-Path $env:WORK 'new.cls')){[regex]::Match((Get-Content -Raw $f),'ProvidesClass\{rpi-thesis\}\[\S+ v([\d.]+)').Groups[1].Value}; if($v[0] -and $v[1] -and ([version]$v[1]).CompareTo([version]$v[0]) -eq 1){$v -join ' '}"`) do set "HAVE=%%A"& set "NEW=%%B"
+if not defined HAVE goto :latex
+echo.
+echo A newer formatting file is out: yours is version %HAVE%, the newest is %NEW%.
+echo   What changed: https://diyanko.github.io/rpi-thesis-toolkit/project/changelog.html
+echo   Your writing stays as it is, and the old file is kept as rpi-thesis-v%HAVE%.cls.
+if defined RPI_SETUP_YES goto :newclass
+choice /c YN /m "Update rpi-thesis.cls? Close to a deadline, choose N"
+if errorlevel 2 goto :latex
+:newclass
+copy /y rpi-thesis.cls "rpi-thesis-v%HAVE%.cls" >nul
+if errorlevel 1 goto :latex
+copy /y "%WORK%\new.cls" rpi-thesis.cls >nul
+set "OLDCLASS=rpi-thesis-v%HAVE%.cls"
 
 :latex
 rem 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
@@ -55,9 +78,11 @@ set "TEXLIVE_INSTALL_ENV_NOCHECK=1"
 if defined HAVE_LATEX goto :code
 echo.
 echo 1 of 3: LaTeX. This takes several minutes; keep this window open.
-if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=https://mirror.ctan.org"
+set "ANY=https://mirror.ctan.org"
+if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=%ANY%"
 set "MIRROR="
-for /l %%N in (1,1,5) do if not defined MIRROR call :mirror
+call :mirror "%RPI_SETUP_CTAN%"
+for /l %%N in (1,1,4) do if not defined MIRROR call :mirror "%ANY%"
 set "WHY=the LaTeX download did not answer. Check your internet connection."
 if not defined MIRROR goto :fail
 if exist "%TL%\bin\windows\tlmgr.bat" goto :packages
@@ -92,8 +117,9 @@ set "WHY=some LaTeX packages did not install."
 set "PACKAGES="
 for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call set "PACKAGES=%%PACKAGES%% %%L"
 call tlmgr --repository "%MIRROR%" install %PACKAGES% < nul
-where latexmk >nul 2>&1 && where biber >nul 2>&1 && where pdflatex >nul 2>&1 && set "HAVE_LATEX=1"
+call :havelatex
 if not defined HAVE_LATEX goto :fail
+if exist "%TL%.old" rmdir /s /q "%TL%.old"
 
 :code
 rem 2. VS Code and LaTeX Workshop
@@ -106,13 +132,20 @@ if errorlevel 1 goto :fail
 start "" /wait "%WORK%\VSCodeUserSetup.exe" /silent /mergetasks=!runcode,addtopath
 if not exist "%CODE%" goto :fail
 :workshop
-call "%CODE%" --list-extensions 2>nul | findstr /i /x "james-yu.latex-workshop" >nul && goto :pdf
-call "%CODE%" --install-extension James-Yu.latex-workshop >nul
-if errorlevel 1 echo The LaTeX Workshop extension did not install. In VS Code, open Extensions, search for LaTeX Workshop, and choose Install.
+rem Both that .vscode/extensions.json recommends, or VS Code covers the thesis with an offer.
+call :extension James-Yu.latex-workshop "LaTeX Workshop"
+call :extension streetsidesoftware.code-spell-checker "Code Spell Checker"
 
 :pdf
-rem 3. The PDF. When LaTeX cannot find a file, install the package that has it
-rem and try again (only in the LaTeX this file installed).
+rem VS Code keeps LaTeX off in a folder until you trust it, and no longer asks. On a
+rem VS Code without settings yet, have it ask once per folder; you still decide.
+if not exist "%APPDATA%\Code\User\settings.json" (
+  mkdir "%APPDATA%\Code\User" >nul 2>&1
+  > "%APPDATA%\Code\User\settings.json" echo { "security.workspace.trust.startupPrompt": "once" }
+)
+rem 3. The PDF. When LaTeX cannot find a file, install the package that has it and
+rem try again. Another LaTeX on this PC is never changed: if it lacks a file, this
+rem file's own LaTeX goes in beside it and is used instead.
 echo.
 echo 3 of 3: your PDF.
 if exist build\main.pdf del /q build\main.pdf
@@ -125,20 +158,34 @@ latexmk -pdf -g -interaction=nonstopmode -file-line-error -synctex=1 -outdir=bui
 call :missing
 if not defined MISSING goto :built
 if "%MISSING%"=="%LAST%" goto :built
-if not exist "%TL%\bin\windows\tlmgr.bat" goto :built
+if not exist "%TL%\bin\windows\tlmgr.bat" goto :ownlatex
 if %TRIES% gtr 25 goto :built
 set "LAST=%MISSING%"
 set "PACKAGE="
-call tlmgr search --global --file "/%MISSING%" > "%WORK%\search.txt" 2>nul < nul
+call tlmgr search --global --file "/%MISSING%" > "%WORK%\search.txt" 2> "%WORK%\search.log" < nul
+findstr /i /c:"cross release" "%WORK%\search.log" >nul && goto :newyear
 for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$p=''; foreach($l in Get-Content (Join-Path $env:WORK 'search.txt')){ if($l -match '^(\S.*):$'){$p=$Matches[1]} elseif($l.EndsWith('/'+$env:MISSING)){$p; break} }"`) do set "PACKAGE=%%P"
 if not defined PACKAGE goto :built
 echo Your thesis uses %MISSING%. Installing the LaTeX package %PACKAGE%.
 call tlmgr install "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
 if not errorlevel 1 goto :compile
 set "WHY=the LaTeX package %PACKAGE% did not install."
-findstr /i /c:"cross release" "%WORK%\package.log" >nul && set "WHY=TeX Live has a new yearly edition, so the old one takes no more packages. Delete the folder %TL% and open this file again."
 type "%WORK%\package.log"
 goto :fail
+:ownlatex
+echo The LaTeX on this PC does not have %MISSING%, so a small complete one goes in beside it.
+set "HAVE_LATEX="
+goto :latex
+:newyear
+rem TeX Live starts a new edition each spring; the old one then takes no more
+rem packages. It goes only once the new one is in; if that fails, it comes back.
+echo TeX Live has a new yearly edition. Replacing the LaTeX this file installed with it.
+if exist "%TL%.old" rmdir /s /q "%TL%.old"
+move "%TL%" "%TL%.old" >nul
+set "WHY=%TL% could not be replaced. Close VS Code and open this file again."
+if exist "%TL%\bin\windows\tlmgr.bat" goto :fail
+set "HAVE_LATEX="
+goto :latex
 :built
 if not exist build\main.pdf goto :notclean
 findstr /r /c:"^!" /c:"^[^ ]*:[0-9][0-9]*: " build\main.log >nul && goto :notclean
@@ -148,24 +195,35 @@ goto :open
 :notclean
 echo.
 echo Setup is done, but this thesis did not compile cleanly. In VS Code, View, Problems
-echo shows the first error; the guide's Explain my error page says what to do.
+echo shows the first error; the guide's Check your thesis page says what to do.
+if defined OLDCLASS echo Did it compile before this update? To go back, delete rpi-thesis.cls and
+if defined OLDCLASS echo rename %OLDCLASS% to rpi-thesis.cls.
 if defined RPI_SETUP_YES type "%WORK%\build.log"
 if defined RPI_SETUP_YES exit /b 1
 :open
 if defined RPI_SETUP_YES exit /b 0
-echo Opening VS Code. If it asks whether you trust the authors of this folder, choose Yes.
+echo Opening VS Code. Two clicks there:
+echo   1. Choose Yes, I trust the authors, when VS Code asks. No question, but a
+echo      Restricted Mode bar at the top? Choose Manage, then Trust.
+echo   2. View LaTeX PDF file, the icon at the top right with a magnifying glass, shows
+echo      the PDF beside your text.
 echo If VS Code was already open, close it and open this folder again.
-if exist build\main.pdf call "%CODE%" "%FOLDER%" main.tex build\main.pdf
-if not exist build\main.pdf call "%CODE%" "%FOLDER%" main.tex
+call "%CODE%" --skip-welcome "%FOLDER%" main.tex
 rmdir /s /q "%WORK%" >nul 2>&1
 pause
 exit /b 0
 
-rem MIRROR: one that answers, with the installer downloaded from it
+rem HAVE_LATEX: the three programs are found, and run (MiKTeX's latexmk needs Perl)
+:havelatex
+set "HAVE_LATEX="
+call latexmk -v >nul 2>&1 < nul && call biber --version >nul 2>&1 < nul && call pdflatex --version >nul 2>&1 < nul && set "HAVE_LATEX=1"
+exit /b 0
+
+rem MIRROR: the CTAN address given, if it answers, with the installer downloaded from it
 :mirror
 set "URL="
 echo Downloading the LaTeX installer...
-for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%RPI_SETUP_CTAN%/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
+for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{url_effective}" "%~1/systems/texlive/tlnet/install-tl.zip"`) do set "URL=%%U"
 if not defined URL exit /b 1
 curl.exe -fsL --speed-limit 20000 --speed-time 20 -o "%WORK%\install-tl.zip" "%URL%"
 if errorlevel 1 exit /b 1
@@ -173,6 +231,13 @@ echo Unpacking the installer...
 tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
 if errorlevel 1 exit /b 1
 set "MIRROR=%URL:/install-tl.zip=%"
+exit /b 0
+
+rem Install one VS Code extension unless it is there: its ID, then its name.
+:extension
+call "%CODE%" --list-extensions 2>nul | findstr /i /x "%~1" >nul && exit /b 0
+call "%CODE%" --install-extension %~1 >nul
+if errorlevel 1 echo The %~2 extension did not install. In VS Code, open Extensions, search for %~2, and choose Install.
 exit /b 0
 
 rem MISSING: the first package, class, style, or font the last compile could not
@@ -191,9 +256,13 @@ echo choose Extract All, and open this file in the new folder.
 if not defined RPI_SETUP_YES pause
 exit /b 1
 :fail
+if exist "%TL%.old" if not exist "%TL%\bin\windows\tlmgr.bat" (
+  if exist "%TL%" rmdir /s /q "%TL%"
+  move "%TL%.old" "%TL%" >nul
+)
 echo.
 echo Stopped: %WHY%
-echo Your thesis files were not changed. You can open this file again to continue, or
+echo Your writing was not changed. You can open this file again to continue, or
 echo see the guide's Get started page.
 if not defined RPI_SETUP_YES pause
 exit /b 1

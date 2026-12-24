@@ -32,7 +32,7 @@
     button.timer = setTimeout(function () { button.textContent = "Copy"; button.dataset.icon = "copy"; live.textContent = ""; }, 1500);
   }
 
-  // window.CopyCode(code) adds the button to a block made later (Explain my error).
+  // window.CopyCode(code) adds the button to a block made later (Check your thesis).
   function attach(code) {
     var pre = code.parentNode, box = document.createElement("div"), button = document.createElement("button");
     var toolbar = document.createElement("div"), label = document.createElement("span");

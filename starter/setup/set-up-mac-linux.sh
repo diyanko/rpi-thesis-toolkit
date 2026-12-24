@@ -1,13 +1,14 @@
 #!/bin/bash
 # Set up this Mac or Linux computer for the RPI Thesis Toolkit starter: a small
 # LaTeX (TeX Live), VS Code, and its LaTeX Workshop extension. Then make the
-# PDF and open it beside main.tex. It asks once, skips what is already there,
-# needs no administrator password, and changes nothing in your thesis files.
-# Run it again any time: it also installs LaTeX packages your thesis now needs.
+# PDF and open it beside main.tex. It asks first, skips what is already there,
+# and needs no administrator password. Run it again any time: it installs LaTeX
+# packages your thesis now needs, and offers the newest formatting file. That
+# file, rpi-thesis.cls, is the only thesis file it ever changes.
 # To undo it, delete the folder named in TL below. Unofficial, community-made.
 #
 # For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
-# RPI_SETUP_CTAN picks the CTAN mirror.
+# RPI_SETUP_CTAN is the CTAN mirror to try first, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 set -u
 YES="${RPI_SETUP_YES:-}"
 TL="$HOME/texlive/rpi-thesis"
@@ -20,7 +21,7 @@ MAC=""; [ "$(uname)" = Darwin ] && MAC=1
 
 say() { printf '\n%s\n' "$*"; }
 pause() { [ -n "$YES" ] || read -r -p "$1"; }
-stop() { say "Stopped: $*"; say "Your thesis files were not changed. You can open this file again to continue, or see the guide's Get started page."; pause "Press Return to close."; exit 1; }
+stop() { say "Stopped: $*"; say "Your writing was not changed. You can open this file again to continue, or see the guide's Get started page."; pause "Press Return to close."; exit 1; }
 
 if [ ! -f main.tex ] || [ ! -f "$LIST" ]; then
   stop "this file must stay in the starter folder, next to main.tex. Unzip the whole starter first."
@@ -31,7 +32,7 @@ fi
 own_bin() { ls -d "$TL"/bin/* 2>/dev/null | head -1; }
 [ -n "$(own_bin)" ] && PATH="$(own_bin):$PATH"
 export PATH
-have_latex() { command -v latexmk && command -v biber && command -v pdflatex; } >/dev/null 2>&1
+have_latex() { latexmk -v && biber --version && pdflatex --version; } >/dev/null 2>&1  # found, and it runs
 find_code() {
   for app in "/Applications" "$HOME/Applications"; do
     CODE="$app/Visual Studio Code.app/Contents/Resources/app/bin/code"
@@ -46,21 +47,41 @@ have_latex && say "  LaTeX: already installed" || say "  LaTeX: will be installe
 if find_code; then say "  VS Code: already installed"
 elif [ -n "$MAC" ]; then say "  VS Code: will be installed"
 else say "  VS Code: not found; this file will open its download page"; fi
+say "  In VS Code: LaTeX Workshop and Code Spell Checker, free extensions"
 say "Then it makes your PDF and opens it."
 if [ -z "$YES" ]; then
   read -r -p "Continue? [y/n] " answer
   case "$answer" in y|Y|yes|Yes) ;; *) stop "nothing was installed." ;; esac
 fi
 
+# A newer formatting file? Only with a yes, and the old one is kept.
+class_version() { sed -n 's/^\\ProvidesClass{rpi-thesis}\[[^ ]* v\([0-9.]*\) .*/\1/p' "$1" 2>/dev/null; }
+old_class=""
+offer_class() {
+  curl -fsL --max-time 20 -o "$WORK/new.cls" "${RPI_SETUP_CLASS:-https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}" || return
+  have="$(class_version rpi-thesis.cls)"; new="$(class_version "$WORK/new.cls")"
+  [ -n "$have" ] && [ -n "$new" ] && [ "$have" != "$new" ] || return
+  [ "$(printf '%s\n' "$have" "$new" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" = "$new" ] || return
+  say "A newer formatting file is out: yours is version $have, the newest is $new."
+  say "  What changed: https://diyanko.github.io/rpi-thesis-toolkit/project/changelog.html"
+  say "  Your writing stays as it is, and the old file is kept as rpi-thesis-v$have.cls."
+  if [ -z "$YES" ]; then
+    read -r -p "Update rpi-thesis.cls? Close to a deadline, choose n. [y/n] " answer
+    case "$answer" in y|Y|yes|Yes) ;; *) return ;; esac
+  fi
+  cp rpi-thesis.cls "rpi-thesis-v$have.cls" && cp "$WORK/new.cls" rpi-thesis.cls && old_class="rpi-thesis-v$have.cls"
+}
+offer_class
+
 # 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
 # mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
 # and keep the one that answers for everything that follows.
-if ! have_latex; then
+install_latex() {
   say "1 of 3: LaTeX. This takes several minutes; keep this window open."
   export TEXLIVE_INSTALL_ENV_NOCHECK=1
-  mirror=""
-  for try in 1 2 3 4 5; do
-    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "${RPI_SETUP_CTAN:-https://mirror.ctan.org}/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
+  mirror="" any="https://mirror.ctan.org"
+  for ctan in "${RPI_SETUP_CTAN:-$any}" "$any" "$any" "$any" "$any"; do
+    url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "$ctan/systems/texlive/tlnet/install-tl-unx.tar.gz")" || continue
     repo="${url%/install-tl-unx.tar.gz}"
     curl -fsL --speed-limit 20000 --speed-time 20 -o "$WORK/install-tl-unx.tar.gz" "$url" || continue  # not a slow one
     expected="$(curl -fsL "$url.sha512" | awk '{print $1}')"
@@ -91,15 +112,19 @@ PROFILE
   # shellcheck disable=SC2046  # one argument per package name
   tlmgr --repository "$mirror" install $(grep -v '^#' "$LIST")
   have_latex || stop "some LaTeX packages did not install."
-fi
+  rm -rf "$TL.old"
+}
+have_latex || install_latex
 # So that editors and new terminal windows find it too.
-if [ -n "$(own_bin)" ]; then
+remember_path() {
+  [ -n "$(own_bin)" ] || return
   case "${SHELL:-}" in
     */zsh) profile="$HOME/.zprofile" ;;
     *) profile="$HOME/.profile"; [ -f "$HOME/.bash_profile" ] && profile="$HOME/.bash_profile" ;;
   esac
   grep -qs "texlive/rpi-thesis" "$profile" || printf '\n# LaTeX, added by the RPI Thesis Toolkit setup\nexport PATH="%s:$PATH"\n' "$(own_bin)" >> "$profile"
-fi
+}
+remember_path
 
 # 2. VS Code and LaTeX Workshop
 say "2 of 3: VS Code."
@@ -110,13 +135,20 @@ if ! find_code && [ -n "$MAC" ]; then
   find_code || stop "VS Code did not install."
 fi
 if [ -n "$CODE" ]; then
-  "$CODE" --list-extensions 2>/dev/null | grep -qi '^james-yu.latex-workshop$' \
-    || "$CODE" --install-extension James-Yu.latex-workshop >/dev/null \
-    || say "The LaTeX Workshop extension did not install. In VS Code, open Extensions, search for LaTeX Workshop, and choose Install."
+  # Both that .vscode/extensions.json recommends, or VS Code covers the thesis with an offer.
+  for extension in James-Yu.latex-workshop streetsidesoftware.code-spell-checker; do
+    "$CODE" --list-extensions 2>/dev/null | grep -qix "$extension" || "$CODE" --install-extension "$extension" >/dev/null \
+      || say "The $extension extension did not install. In VS Code, open Extensions, search for ${extension#*.}, and choose Install."
+  done
+  # VS Code keeps LaTeX off in a folder until you trust it, and no longer asks. On a
+  # VS Code without settings yet, have it ask once per folder; you still decide.
+  if [ -n "$MAC" ]; then settings="$HOME/Library/Application Support/Code/User/settings.json"; else settings="$HOME/.config/Code/User/settings.json"; fi
+  [ -e "$settings" ] || { mkdir -p "$(dirname "$settings")"; printf '{\n  "security.workspace.trust.startupPrompt": "once"\n}\n' > "$settings"; }
 fi
 
-# 3. The PDF. When LaTeX cannot find a file, install the package that has it
-# and try again (only in the LaTeX this file installed).
+# 3. The PDF. When LaTeX cannot find a file, install the package that has it and
+# try again. Another LaTeX on this computer is never changed: if it lacks a file,
+# this file's own LaTeX goes in beside it and is used instead.
 missing_file() {  # the first package, class, style, or font the last compile could not find
   [ -f build/main.log ] || return  # (never a figure or chapter: those are the student's)
   sed -nE "s/.*File \`([^'/]+\.(sty|cls|def|clo|bbx|cbx))' not found.*/\1/p; s/.*Style '([^']+)' not found.*/\1.bbx/p; s/.* Font [^ ]+=([A-Za-z0-9-]+) .*Metric \(TFM\).*/\1.tfm/p" build/main.log | head -1
@@ -126,27 +158,41 @@ rm -f build/main.pdf; last=""
 for _ in $(seq 1 25); do
   max_print_line=1000 latexmk -pdf -g -interaction=nonstopmode -file-line-error -synctex=1 -outdir=build main.tex > "$WORK/build.log" 2>&1
   file="$(missing_file)"
-  [ -n "$file" ] && [ "$file" != "$last" ] && [ -n "$(own_bin)" ] || break
+  [ -n "$file" ] && [ "$file" != "$last" ] || break
+  if [ -z "$(own_bin)" ]; then
+    say "The LaTeX on this computer does not have $file, so a small complete one goes in beside it."
+    install_latex; remember_path; continue
+  fi
   last="$file"
-  package="$(tlmgr search --global --file "/$file" 2>/dev/null | awk -v f="/$file" '/^[^ \t].*:$/ {p = substr($0, 1, length($0) - 1)} /^[ \t]/ {if (substr($0, length($0) - length(f) + 1) == f) {print p; exit}}')"
+  if ! tlmgr search --global --file "/$file" > "$WORK/search" 2> "$WORK/search.log"; then
+    # TeX Live starts a new edition each spring; the old one then takes no more packages.
+    grep -qi "cross release" "$WORK/search.log" || break
+    say "TeX Live has a new yearly edition. Replacing the LaTeX this file installed with it."
+    rm -rf "$TL.old"; mv "$TL" "$TL.old" || stop "$TL could not be replaced. Close VS Code and open this file again."
+    # The old one goes only once the new one is in; if that fails, it comes back.
+    trap 'rm -rf "$WORK"; [ ! -d "$TL.old" ] || [ -n "$(own_bin)" ] || { rm -rf "$TL"; mv "$TL.old" "$TL"; }' EXIT
+    install_latex; last=""; continue
+  fi
+  package="$(awk -v f="/$file" '/^[^ \t].*:$/ {p = substr($0, 1, length($0) - 1)} /^[ \t]/ {if (substr($0, length($0) - length(f) + 1) == f) {print p; exit}}' "$WORK/search")"
   [ -n "$package" ] || break
   say "Your thesis uses $file. Installing the LaTeX package $package."
   tlmgr install "$package" > "$WORK/package.log" 2>&1 || {
-    if grep -qi "cross release" "$WORK/package.log"; then
-      stop "TeX Live has a new yearly edition, so the old one takes no more packages. Delete the folder $TL and open this file again."
-    fi
     tail -3 "$WORK/package.log"; stop "$package did not install."; }
 done
 if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
   say "Done. Your PDF is build/main.pdf."
 else
-  say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Explain my error page says what to do."
+  say "Setup is done, but this thesis did not compile cleanly. In VS Code, View > Problems shows the first error; the guide's Check your thesis page says what to do."
+  [ -n "$old_class" ] && say "Did it compile before this update? To go back, delete rpi-thesis.cls and rename $old_class to rpi-thesis.cls."
   [ -n "$YES" ] && { tail -20 "$WORK/build.log"; exit 1; }
 fi
 if [ -n "$YES" ]; then exit 0; fi
 if [ -n "$CODE" ]; then
-  say "Opening VS Code. If it asks whether you trust the authors of this folder, choose Yes. If VS Code was already open, quit it and open it again."
-  if [ -s build/main.pdf ]; then "$CODE" "$FOLDER" main.tex build/main.pdf; else "$CODE" "$FOLDER" main.tex; fi
+  say "Opening VS Code. Two clicks there:"
+  say "  1. Choose Yes, I trust the authors, when VS Code asks. No question, but a Restricted Mode bar at the top? Choose Manage, then Trust."
+  say "  2. View LaTeX PDF file, the icon at the top right with a magnifying glass, shows the PDF beside your text."
+  say "If VS Code was already open, quit it and open it again."
+  "$CODE" --skip-welcome "$FOLDER" main.tex
 else
   say "Last step: install VS Code from https://code.visualstudio.com/Download, then open this file again."
   xdg-open "https://code.visualstudio.com/Download" >/dev/null 2>&1

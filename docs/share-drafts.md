@@ -18,6 +18,16 @@ description: Share a thesis draft with an advisor, committee, or co-authors as W
 
 <p class="tool-nojs" data-feedback-nojs>This tool needs JavaScript, which is off or not available in this browser. You can still send a PDF and make each change in your <code>.tex</code> files by hand.</p>
 
+## Comments in an email
+
+Comments from OGE or your advisor, in a message rather than on the draft?
+Paste them here. Each becomes a line of a to-do list with the part of this
+guide that helps, to tick off as you go and download as a checklist.
+
+<p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="submission.md#what-oge-commonly-flags">what OGE commonly flags</a> above, or find it from the <a href="help.md">Help</a> page.</p>
+
+<div class="tool search-list" data-search-list hidden><label class="tool-label" for="their-comments">Their comments</label><textarea id="their-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
+
 ## What to send, and what comes back
 
 | They like | You send | They send back |
@@ -25,6 +35,7 @@ description: Share a thesis draft with an advisor, committee, or co-authors as W
 | Word | The Word copy | The same file, with tracked changes and comments |
 | A PDF reader or a tablet | `main.pdf`, from the `build` folder | The PDF with their comments |
 | Overleaf or a text editor | The chapter's `.tex` file | The edited file |
+| Email | Whatever they read best | A message: paste [its comments](#comments-in-an-email) |
 | Paper, or a meeting | A printed PDF | Notes, which you type in |
 
 You see each change before it goes in, and untick any you do not want. In
@@ -90,5 +101,5 @@ On Overleaf, invite them as **viewers** instead;
   and advisor know the usual timing.
 - Send one dated PDF to everyone at once, and say what changed since the
   last one they saw (a [comparison](#show-what-changed-between-drafts) helps).
-- Before you send the final version, run [Check your PDF](check-pdf.md)
-  and the [final PDF checklist](submission.md#final-pdf-checklist).
+- Before you send the final version, run [Check your thesis](check-your-thesis.md)
+  and the [before you submit](before-you-submit.md) checklist.

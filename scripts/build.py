@@ -23,7 +23,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINES = {"pdflatex": "-pdf", "xelatex": "-xelatex", "lualatex": "-lualatex"}
+ENGINES = {"pdflatex": "-pdf", "lualatex": "-lualatex"}
 # rpi-thesis.cls asks for LaTeX 2022-06-01 (\NeedsTeXFormat), first in TeX Live 2022.
 MIN_TEXLIVE = 2022
 
@@ -37,12 +37,9 @@ def student_files(root, pattern):
 
 
 def guide(root, page):
-    """Point to the guide that exists here: docs/ in the repository, or the
-    offline HTML guide (opened from START-HERE.html) in the downloaded ZIP."""
+    """Point to the guide: docs/ in the repository, or the website."""
     if (root / "docs" / (page + ".md")).exists():
         return "docs/" + page + ".md"
-    if (root / "guide" / (page + ".html")).exists():
-        return "guide/" + page + ".html (open START-HERE.html)"
     return "https://diyanko.github.io/rpi-thesis-toolkit/guide/" + page + ".html"
 
 
@@ -71,7 +68,7 @@ def clean_tex(text):
     lines = []
     for line in text.split("\n"):
         line = re.sub(r"\\(?:verb\*?|lstinline)\s*([^a-zA-Z\s*])(.*?)\1", blank, line)
-        lines.append(re.sub(r"((?:\\.|[^\\%])*)%.*", r"\1", line))
+        lines.append(re.sub(r"^((?:\\.|[^\\%])*)%.*", r"\1", line))
     text = "\n".join(lines)
     text = re.sub(r"\\begin\{(" + VERBATIM_ENVS + r")\}.*?\\end\{\1\}", blank, text, flags=re.S)
     return re.sub(r"\\iffalse\b.*?\\fi\b", blank, text, flags=re.S)
@@ -673,7 +670,7 @@ def presubmission_hints(root, output, sources=None, warnings=()):
             "Some characters are missing from your PDF" + detail + ". Search for "
             "'Missing character:' in build/main.log and check those places in the PDF. "
             "A different compile engine or a font with those characters may be needed; see "
-            + guide(root, "troubleshooting") + "."
+            + guide(root, "help") + "."
         )
     for bib in student_files(root, "*.bib"):
         text = bib.read_text(encoding="utf-8", errors="replace")
@@ -784,8 +781,8 @@ def biber_errors(output, since, latexmk_text=""):
 # Known problems: the one table of LaTeX messages, symptoms, and their fixes.
 # Edit it here and nowhere else. build.py prints the matching ones after a
 # build; scripts/build_site.py makes from it the "Common messages" tables in
-# docs/troubleshooting.md (one per section below) and the table and JSON of
-# the "Explain my error" page (docs/explain-my-error.md, site/explain/). Each
+# docs/help.md (one per section below) and the table and JSON of
+# the "Check your thesis" page (docs/check-your-thesis.md, site/explain/). Each
 # entry:
 #   id        a short name, used by scripts/tests/test_explain.py
 #   section   the troubleshooting table it belongs to (a key of SECTIONS)
@@ -794,7 +791,7 @@ def biber_errors(output, since, latexmk_text=""):
 #             problem that shows no message, only a symptom
 #   when      where build.py looks: "failed" (a failed build's output),
 #             "built" (the log of a build that made a PDF), "any", or "page"
-#             (only the Explain my error page: build.py has its own check, or
+#             (only the Check your thesis page: build.py has its own check, or
 #             the message is too common to print after every build)
 #   message   optional: the message as a student sees it
 #   symptom   optional: what the student sees instead of, or as well as, a
@@ -1052,10 +1049,10 @@ KNOWN_PROBLEMS = [
         "message": "File ended while scanning use of \\field, or an error in main.bbl",
         "means": "An entry in references.bib breaks the bibliography file that Biber writes"
                  " (main.bbl), most often an unescaped % or & in a title or an abstract.",
-        "fix": "Run Check your references on references.bib and correct the entry it names"
+        "fix": "Run Check your thesis on references.bib and correct the entry it names"
                " (write \\% and \\&, or delete the abstract field), then do a clean recompile so"
                " the broken main.bbl is written again.",
-        "guide": ("check-references", "read-the-results", "Check your references"),
+        "guide": ("check-your-thesis", "safe-fixes", "Check your thesis"),
     },
     {
         "id": "biber-not-run", "section": "citations-and-references",
@@ -1113,7 +1110,7 @@ KNOWN_PROBLEMS = [
                  " such as \\autocit for \\autocite.",
         "fix": "Look at the end of the l. line: the last command there is the one LaTeX does"
                " not know. Correct its spelling, or load the package it comes from.",
-        "guide": ("troubleshooting", "read-an-error-message", "Read an error message"),
+        "guide": ("help", "read-an-error-message", "Read an error message"),
     },
     {
         "id": "missing-dollar", "section": "layout-and-the-pdf",
@@ -1140,7 +1137,7 @@ KNOWN_PROBLEMS = [
                  " \\begin{...} and its \\end{...} do not match.",
         "fix": "Check that each \\begin{name} has an \\end{name} with the same spelling,"
                " in the right order.",
-        "guide": ("troubleshooting", "read-an-error-message", "Read an error message"),
+        "guide": ("help", "read-an-error-message", "Read an error message"),
     },
     {
         "id": "extra-alignment-tab", "section": "layout-and-the-pdf",
@@ -1291,7 +1288,7 @@ KNOWN_PROBLEMS = [
                  " pages in the reference list print without the \"Accessed:\" date OGE expects.",
         "fix": "Install the current TeX Live from tug.org, or compile on Overleaf, then compile"
                " again and check a web page's entry in the reference list.",
-        "guide": ("get-started", "linux-steps", "If you use Linux"),
+        "guide": ("going-further", "linux-steps", "Install LaTeX on Linux"),
     },
     {
         "id": "math-font", "section": "layout-and-the-pdf",
@@ -1442,7 +1439,7 @@ KNOWN_PROBLEMS = [
         "editor": "In VS Code, run LaTeX Workshop: Clean up auxiliary files; with the build"
                   " helper, python3 scripts/build.py --fresh.",
         "overleaf": "Open the Recompile menu and choose Recompile from scratch.",
-        "guide": ("troubleshooting", "clean-recompile", "Clean recompile"),
+        "guide": ("help", "clean-recompile", "Clean recompile"),
     },
     {
         "id": "biber-mac", "section": "rare",
@@ -1477,7 +1474,7 @@ KNOWN_PROBLEMS = [
         "editor": "In VS Code, run LaTeX Workshop: Clean up auxiliary files; with the build"
                   " helper, python3 scripts/build.py --fresh.",
         "overleaf": "Open the Recompile menu and choose Recompile from scratch.",
-        "guide": ("troubleshooting", "clean-recompile", "Clean recompile"),
+        "guide": ("help", "clean-recompile", "Clean recompile"),
     },
     {
         "id": "unicode-char", "section": "layout-and-the-pdf", "pattern": r"Unicode character [^\n]*\s+not set up for use with LaTeX",
@@ -1498,7 +1495,7 @@ KNOWN_PROBLEMS = [
         "fix": "Install or update the full LaTeX distribution. If you named a font yourself,"
                " check its exact name, or remove that line to use the class's font.",
         "overleaf": "Choose the newest TeX Live version in Overleaf's Settings, then recompile.",
-        "guide": ("troubleshooting", "tools-and-installs", COMMON + "Tools and installs"),
+        "guide": ("help", "tools-and-installs", COMMON + "Tools and installs"),
     },
     # Warnings the page lists under the first error (site/explain/core.js, NOTES).
     {
@@ -1506,7 +1503,7 @@ KNOWN_PROBLEMS = [
         "message": "Label(s) may have changed. Rerun to get cross-references right",
         "means": "Numbers, references, or bookmarks changed in this run; the next compile settles them.",
         "fix": "Compile again.",
-        "guide": ("troubleshooting", "citations-and-references", COMMON + "Citations and references"),
+        "guide": ("help", "citations-and-references", COMMON + "Citations and references"),
     },
     {
         "id": "underfull", "section": "layout-and-the-pdf", "pattern": r"Underfull \\[hv]box", "when": "page",
@@ -1514,7 +1511,7 @@ KNOWN_PROBLEMS = [
         "means": "LaTeX stretched the spaces in a line or page, often after \\\\ or \\linebreak.",
         "fix": "Usually harmless. Look at those lines in the PDF; remove a manual line break if"
                " the spacing looks wrong.",
-        "guide": ("troubleshooting", "layout-and-the-pdf", COMMON + "Layout and the PDF"),
+        "guide": ("help", "layout-and-the-pdf", COMMON + "Layout and the PDF"),
     },
 ]
 
@@ -1525,11 +1522,11 @@ def problem_guide(entry):
         return entry["guide"]
     section = entry["section"]
     anchor = "common-messages" if section == "rare" else section
-    return ("troubleshooting", anchor, COMMON + SECTIONS[section])
+    return ("help", anchor, COMMON + SECTIONS[section])
 
 
 def page_problems():
-    """The known problems the Explain my error page looks for, as its JSON."""
+    """The known problems the Check your thesis page looks for, as its JSON."""
     fields = ("id", "pattern", "means", "fix", "editor", "overleaf")
     return [{**{key: entry[key] for key in fields if key in entry}, "guide": problem_guide(entry)}
             for entry in KNOWN_PROBLEMS if "pattern" in entry]
@@ -1610,7 +1607,7 @@ def build(root=ROOT, engine="pdflatex", fresh=False, output=None):
     if result.returncode:
         print("Build failed. The full output is in " + str(log), file=sys.stderr)
         print(
-            "See " + guide(root, "troubleshooting")
+            "See " + guide(root, "help")
             + ". Your source files have not been changed.",
             file=sys.stderr,
         )
@@ -1659,7 +1656,7 @@ def build(root=ROOT, engine="pdflatex", fresh=False, output=None):
             return 1
         print("\nPDF built: " + str(output / "main.pdf") + (
             " (check the layout hints above: a figure or table does not fit)" if layout else "")
-            + "\nBuilt is not checked: before you submit, run Check your PDF on it.")
+            + "\nBuilt is not checked: before you submit, run Check your thesis on it.")
     return result.returncode
 
 

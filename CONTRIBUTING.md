@@ -12,7 +12,7 @@ everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
 <li class="card help-card"><div class="help-text"><h3>Fix a page yourself</h3><p>Correct a sentence or a step, right in your browser.</p><p class="kicker">On GitHub, nothing to install</p></div><p class="help-action"><a class="button button-secondary" href="#suggest-an-edit">See how</a></p></li>
 </ul>
 
-**No GitHub account?** Send any of these through the <a data-form href="docs/troubleshooting.md#ask-for-help">help and feedback form</a>: two minutes, no sign-in.
+**No GitHub account?** Send any of these through the <a data-form href="docs/help.md#ask-for-help">help and feedback form</a>: two minutes, no sign-in.
 
 ## Ways to help
 

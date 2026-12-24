@@ -172,7 +172,7 @@ def tidy(svg):
 DOODLES = dict(re.findall(r'<svg data-doodle="([\w-]+)" viewBox="0 0 48 48">(.*?)</svg>',
                           (ROOT / "site" / "doodles.html").read_text(encoding="utf-8"), re.S))
 STOPS = [("get-started", "w-blue"), ("writing", "w-sage"), ("citations", "w-terra"),
-         ("check-pdf", "w-butter"), ("submission", "w-plum")]
+         ("check-your-thesis", "w-butter"), ("submission", "w-plum")]
 WIDE = dict(w=1040, h=156, r=44, icon=50, y=96)     # rings in one row at x = 104 + 208 i, so the names line up
 STACK = dict(w=360, h=560, r=34, icon=40, xs=[56, 76, 56, 76, 56])     # rings at y = 56 + 112 i
 STYLE = """  <style>

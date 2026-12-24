@@ -2,7 +2,7 @@
 
 Pick one or more, in any order, once the sample thesis compiles on Overleaf
 (or on your computer). Recompile after each change. Stuck? Raise a hand, or
-paste the first error into Explain my error. Everything here is in the guide:
+paste the first error into Check your thesis. Everything here is in the guide:
 **diyanko.github.io/rpi-thesis-toolkit**.
 
 ## A. Put your name on the title page
