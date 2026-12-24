@@ -326,6 +326,9 @@ CI pins its tools so a build does not change by itself.
   earlier in the same run and `rpi-thesis.cls`; a re-run uploads only missing
   files, and files already there must match by sha256. The website deploys
   only after this job succeeds, so it never links a missing release.
+- **Zenodo** archives each GitHub release by itself and gives it a DOI;
+  `CITATION.cff` and `README.md` name the DOI that covers all versions, so
+  neither changes with a release.
 - **A failed run** can be re-run from the Actions page. A published release
   never changes; fix forward with a new version.
 - The `github-pages` environment must allow `main` to deploy.
