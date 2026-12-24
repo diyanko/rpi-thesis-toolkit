@@ -142,6 +142,10 @@ where it left off. If the compile failed, **View → Problems** in VS Code
 lists the errors; start with the first, or use
 [Check your thesis](check-your-thesis.md).
 
+**To remove LaTeX again:** on Windows, open **TeX Live** in the Start menu and
+choose **Uninstall TeX Live**; on macOS and Linux, delete the `texlive` folder
+in your home folder. Your thesis stays.
+
 <details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
 This installs all of LaTeX (several GB). Allow an hour or more, mostly

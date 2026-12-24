@@ -65,7 +65,10 @@ updates the class, and nothing needs the Terminal.
   downloads only the VS Code for that Mac, about 230 MB less.
 - **An older LaTeX no longer gets in the way:** when the LaTeX already on a
   computer doesn't run or lacks a package, the setup file adds its own beside
-  it instead of stopping.
+  it instead of stopping. On Windows, VS Code then uses the new one, also
+  when a MiKTeX installed for all users comes first.
+- **Any folder name works on Windows:** an `&` in the name of a folder no
+  longer shows an error during setup.
 - **A download server that doesn't answer** no longer stops a repair: the
   setup file tries another one, and says so when none answers.
 - **Ready for the new TeX Live each spring:** the setup file moves to it by

@@ -62,20 +62,20 @@ jobs:
       - name: Make a starter folder, as the ZIP lays it out
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/My Thesis/scripts"
-          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib latexmkrc .vscode chapters frontmatter appendices figures assets "$RUNNER_TEMP/My Thesis/"
-          cp scripts/build.py starter/setup/latex-packages.txt "$RUNNER_TEMP/My Thesis/scripts/"
-          cp "starter/setup/${{ matrix.source }}" "$RUNNER_TEMP/My Thesis/${{ matrix.file }}"
+          mkdir -p "$RUNNER_TEMP/Thesis & Notes (1)/scripts"
+          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib latexmkrc .vscode chapters frontmatter appendices figures assets "$RUNNER_TEMP/Thesis & Notes (1)/"
+          cp scripts/build.py starter/setup/latex-packages.txt "$RUNNER_TEMP/Thesis & Notes (1)/scripts/"
+          cp "starter/setup/${{ matrix.source }}" "$RUNNER_TEMP/Thesis & Notes (1)/${{ matrix.file }}"
 
       - name: Set up (Mac, Linux)
         if: runner.os != 'Windows'
-        run: time "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null
+        run: time "$RUNNER_TEMP/Thesis & Notes (1)/${{ matrix.file }}" < /dev/null
 
       - name: Set up (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         run: |
-          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
+          call "%RUNNER_TEMP%\Thesis & Notes (1)\${{ matrix.file }}" < NUL
           if errorlevel 1 exit /b 1
 
       - name: Check what it installed, with the PATH a new window gets
@@ -95,7 +95,7 @@ jobs:
             grep -ix 'james-yu.latex-workshop' "$RUNNER_TEMP/extensions"
             grep -ix 'streetsidesoftware.code-spell-checker' "$RUNNER_TEMP/extensions"
           fi
-          cd "$RUNNER_TEMP/My Thesis"
+          cd "$RUNNER_TEMP/Thesis & Notes (1)"
           test -s build/main.pdf
           (python3 scripts/build.py --fresh || python scripts/build.py --fresh)
 
@@ -105,7 +105,7 @@ jobs:
         run: |
           PATH="$("$SHELL" -lc 'echo "$PATH"')"
           mkdir "$RUNNER_TEMP/load" && cd "$RUNNER_TEMP/load"
-          for name in $(grep -v '^#' "$RUNNER_TEMP/My Thesis/scripts/latex-packages.txt"); do
+          for name in $(grep -v '^#' "$RUNNER_TEMP/Thesis & Notes (1)/scripts/latex-packages.txt"); do
             kpsewhich "$name.sty" > /dev/null || continue
             options=""; [ "$name" = tcolorbox ] && options="[most]"
             printf '\\documentclass{book}\n\\usepackage%s{%s}\n\\begin{document}x\\end{document}\n' "$options" "$name" > "load-$name.tex"
@@ -117,7 +117,7 @@ jobs:
       - name: Use packages it did not install, and offer a newer rpi-thesis.cls
         shell: bash
         run: |
-          cd "$RUNNER_TEMP/My Thesis"
+          cd "$RUNNER_TEMP/Thesis & Notes (1)"
           sed '/ProvidesClass/s/ v[0-9.]* / v99.0.0 /' rpi-thesis.cls > "$RUNNER_TEMP/newest.cls"
           newest="$RUNNER_TEMP/newest.cls"; [ "$RUNNER_OS" != Windows ] || newest="/$(cygpath -m "$newest")"
           echo "RPI_SETUP_CLASS=file://$newest" >> "$GITHUB_ENV"
@@ -126,19 +126,19 @@ jobs:
 
       - name: Set up again (Mac, Linux)
         if: runner.os != 'Windows'
-        run: '"$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null'
+        run: '"$RUNNER_TEMP/Thesis & Notes (1)/${{ matrix.file }}" < /dev/null'
 
       - name: Set up again (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         run: |
-          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
+          call "%RUNNER_TEMP%\Thesis & Notes (1)\${{ matrix.file }}" < NUL
           if errorlevel 1 exit /b 1
 
       - name: The class is the newer one, and the old one is kept
         shell: bash
         run: |
-          cd "$RUNNER_TEMP/My Thesis"
+          cd "$RUNNER_TEMP/Thesis & Notes (1)"
           grep "ProvidesClass.* v99.0.0 " rpi-thesis.cls
           ls rpi-thesis-v*.cls
 
@@ -148,8 +148,8 @@ jobs:
         run: |  # as MiKTeX without Perl does: the programs are found, then fail
           mkdir -p "$RUNNER_TEMP/broken" "$RUNNER_TEMP/new-home"
           for name in latexmk biber pdflatex; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/broken/$name"; chmod +x "$RUNNER_TEMP/broken/$name"; done
-          rm -rf "$RUNNER_TEMP/My Thesis/build"
-          HOME="$RUNNER_TEMP/new-home" PATH="$RUNNER_TEMP/broken:/usr/bin:/bin" RPI_SETUP_YES=e "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/other.log"
+          rm -rf "$RUNNER_TEMP/Thesis & Notes (1)/build"
+          HOME="$RUNNER_TEMP/new-home" PATH="$RUNNER_TEMP/broken:/usr/bin:/bin" RPI_SETUP_YES=e "$RUNNER_TEMP/Thesis & Notes (1)/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/other.log"
           grep "VS Code is left out" "$RUNNER_TEMP/other.log"
           test -d "$RUNNER_TEMP/new-home/texlive/rpi-thesis"
 
@@ -159,15 +159,28 @@ jobs:
         run: |
           mkdir "%RUNNER_TEMP%\broken"
           for %%N in (latexmk biber pdflatex) do (echo @exit /b 1)> "%RUNNER_TEMP%\broken\%%N.cmd"
+          powershell -NoProfile -Command "[Environment]::SetEnvironmentVariable('Path', $env:RUNNER_TEMP + '\broken;' + [Environment]::GetEnvironmentVariable('Path','Machine'), 'Machine')"
           move "C:\texlive\rpi-thesis" "C:\texlive\first" >nul
-          rmdir /s /q "%RUNNER_TEMP%\My Thesis\build"
+          rmdir /s /q "%RUNNER_TEMP%\Thesis & Notes (1)\build"
           set "PATH=%RUNNER_TEMP%\broken;%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\WindowsPowerShell\v1.0"
           set "RPI_SETUP_YES=e"
-          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\other.log"
+          call "%RUNNER_TEMP%\Thesis & Notes (1)\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\other.log"
           if errorlevel 1 (type "%RUNNER_TEMP%\other.log" & exit /b 1)
           type "%RUNNER_TEMP%\other.log"
           findstr /c:"VS Code is left out" "%RUNNER_TEMP%\other.log" || exit /b 1
+          findstr /c:"is not recognized" "%RUNNER_TEMP%\other.log" && exit /b 1
           if not exist "C:\texlive\rpi-thesis\bin\windows\latexmk.exe" exit /b 1
+
+      - name: VS Code, opened later, finds the LaTeX that runs (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |  # the broken one is first on the PATH of a new window, as an all-users MiKTeX is
+          $env:PATH = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          Set-Location "$env:RUNNER_TEMP\Thesis & Notes (1)"
+          Remove-Item -Recurse build
+          $tool = (Get-Content -Raw .vscode\settings.json | ConvertFrom-Json).'latex-workshop.latex.tools'[0]
+          & $tool.command ($tool.args -replace '%OUTDIR%','build' -replace '%DOC%','main')
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path build\main.pdf)) { exit 1 }
 
       - name: A new TeX Live year replaces the old one (Mac, Linux)
         if: runner.os != 'Windows'
@@ -175,9 +188,9 @@ jobs:
         run: |  # make the installed LaTeX believe it is last year's
           TL="$HOME/texlive/rpi-thesis"
           perl -pi -e 's/(ReleaseYear = )(\d+)/$1.($2-1)/e' "$TL/tlpkg/TeXLive/TLConfig.pm"
-          echo '\usepackage{bbding}' >> "$RUNNER_TEMP/My Thesis/preamble.tex"
-          rm -rf "$RUNNER_TEMP/My Thesis/build"
-          "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/year.log"
+          echo '\usepackage{bbding}' >> "$RUNNER_TEMP/Thesis & Notes (1)/preamble.tex"
+          rm -rf "$RUNNER_TEMP/Thesis & Notes (1)/build"
+          "$RUNNER_TEMP/Thesis & Notes (1)/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/year.log"
           grep "new yearly edition" "$RUNNER_TEMP/year.log"
           test -d "$TL"; test ! -e "$TL.old"
 
@@ -186,16 +199,16 @@ jobs:
         shell: cmd
         run: |
           powershell -NoProfile -Command "$f='C:\texlive\rpi-thesis\tlpkg\TeXLive\TLConfig.pm'; $t=[IO.File]::ReadAllText($f); $y=[int][regex]::Match($t,'ReleaseYear = (\d+)').Groups[1].Value; [IO.File]::WriteAllText($f,$t.Replace(\"ReleaseYear = $y\",\"ReleaseYear = $($y-1)\"))"
-          echo \usepackage{bbding}>> "%RUNNER_TEMP%\My Thesis\preamble.tex"
-          rmdir /s /q "%RUNNER_TEMP%\My Thesis\build"
-          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\year.log"
+          echo \usepackage{bbding}>> "%RUNNER_TEMP%\Thesis & Notes (1)\preamble.tex"
+          rmdir /s /q "%RUNNER_TEMP%\Thesis & Notes (1)\build"
+          call "%RUNNER_TEMP%\Thesis & Notes (1)\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\year.log"
           if errorlevel 1 (type "%RUNNER_TEMP%\year.log" & exit /b 1)
           findstr /c:"new yearly edition" "%RUNNER_TEMP%\year.log" || exit /b 1
           if exist "C:\texlive\rpi-thesis.old" exit /b 1
 
       - name: The PDF is there
         shell: bash
-        run: test -s "$RUNNER_TEMP/My Thesis/build/main.pdf"
+        run: test -s "$RUNNER_TEMP/Thesis & Notes (1)/build/main.pdf"
 
   older-latex:
     # Jammy's TeX Live 2021 is older than the class's minimum kernel.
@@ -246,8 +259,8 @@ jobs:
       - name: Compile with the build helper in a folder with a space
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/My Thesis"
-          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib chapters frontmatter appendices figures assets scripts "$RUNNER_TEMP/My Thesis/"
-          cd "$RUNNER_TEMP/My Thesis"
+          mkdir -p "$RUNNER_TEMP/Thesis & Notes (1)"
+          cp -R main.tex metadata.tex preamble.tex rpi-thesis.cls references.bib chapters frontmatter appendices figures assets scripts "$RUNNER_TEMP/Thesis & Notes (1)/"
+          cd "$RUNNER_TEMP/Thesis & Notes (1)"
           python3 scripts/build.py --fresh
           test -s build/main.pdf

@@ -7,6 +7,7 @@ Needs Pandoc, as package.py does.
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -194,6 +195,10 @@ class SetupScripts(unittest.TestCase):
             for name in unix_names:
                 self.assertTrue((z.getinfo(name).external_attr >> 16) & 0o111, f"{name} ships executable")
                 self.assertTrue(stat.S_ISREG(z.getinfo(name).external_attr >> 16), "macOS's ditto needs the file type")
+        # cmd runs what follows an & in a folder's name, unless it is in quotes.
+        for line in win_text.splitlines():
+            if not line.startswith("rem "):
+                self.assertNotIn("%FOLDER%", re.sub(r'"[^"]*"', "", line), line)
         # The question comes before the first download.
         self.assertLess(unix_text.index("Continue? [y/e/n]"), unix_text.index("curl "))
         self.assertLess(win_text.index("choice /c YEN"), win_text.index("curl.exe "))

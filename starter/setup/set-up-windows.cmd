@@ -5,7 +5,8 @@ rem open it beside main.tex. It asks first, skips what is already there, and nee
 rem administrator password. Run it again any time: it installs LaTeX packages your
 rem thesis now needs, and offers the newest formatting file. That file,
 rem rpi-thesis.cls, is the only thesis file it ever changes. To undo the setup,
-rem delete the folder named in TL below. Unofficial and community-made.
+rem open TeX Live in the Start menu and choose Uninstall TeX Live. Unofficial and
+rem community-made.
 rem
 rem To run it without questions: RPI_SETUP_YES=1 answers yes, RPI_SETUP_YES=e also
 rem leaves VS Code out, and both skip pauses. For the toolkit's own tests:
@@ -35,7 +36,8 @@ call :havelatex
 
 echo.
 echo This sets up your PC for the thesis in this folder:
-echo   %FOLDER%
+rem In quotes, or Windows would run what follows an & in the name.
+echo   "%FOLDER%"
 echo.
 if defined HAVE_LATEX echo   LaTeX: already installed
 if not defined HAVE_LATEX echo   LaTeX: will be installed in %TL% (about 200 MB to download)
@@ -129,6 +131,10 @@ if not defined HAVE_LATEX goto :fail
 if exist "%TL%.old" rmdir /s /q "%TL%.old"
 
 :code
+rem A LaTeX installed for all users of this PC, such as MiKTeX, comes before this
+rem one in a new window. Then this folder's VS Code settings name this one.
+if exist "%TL%\bin\windows\tlmgr.bat" powershell -NoProfile -Command "$own=$env:TL+'\bin\windows'; $other=[Environment]::GetEnvironmentVariable('Path','Machine') -split ';' | Where-Object { $_ -and $_.TrimEnd('\') -ne $own -and (Test-Path ($_.TrimEnd('\')+'\latexmk.*')) }; $file=$env:FOLDER+'\.vscode\settings.json'; if($other -and (Test-Path -LiteralPath $file)){ $q=[string][char]34; $key=$q+'command'+$q+': '+$q; [IO.File]::WriteAllText($file, [IO.File]::ReadAllText($file).Replace($key+'latexmk'+$q, $key+$own.Replace('\','/')+'/latexmk.exe'+$q)) }"
+
 rem 2. VS Code and LaTeX Workshop, unless the answer was E
 echo.
 if defined OTHER echo 2 of 3: VS Code is left out.
