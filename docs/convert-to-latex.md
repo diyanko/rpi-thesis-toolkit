@@ -107,7 +107,8 @@ in the LaTeX, or in the preview; press it again for the next place.
   `\autocite{key}` with its key ([cite a source](writing.md#cite-a-source)).
 - **Cross-references:** "see Figure 3" takes its number from the caption that
   has it, with [`\ref`](writing.md#cross-references). With no such caption it
-  stays as typed, and the notes say so. Equations and sections stay as typed.
+  stays as typed, and the notes say so. Equations and sections stay as typed;
+  the notes point to each line that mentions an equation.
 - **Table captions:** a line such as "Table 2: Visits by site" right above
   or below a table becomes its caption; otherwise the caption says to write one.
 - **Merged table cells** are split into separate cells; check them.

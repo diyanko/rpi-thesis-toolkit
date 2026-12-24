@@ -170,12 +170,18 @@
                "figures-tables-equations", "equations"],
     figcaption: ["1 figure needs a caption: replace \"Your full caption, ending with a period.\"",
                  "{n} figures need a caption: replace \"Your full caption, ending with a period.\"", "figures-tables-equations", "add-a-figure"],
+    shared: ["1 figure holds several pictures, because they stood together with one caption. Check that they belong together.",
+             "{n} figures hold several pictures each, because they stood together with one caption. Check that they belong together.",
+             "figures-tables-equations", "add-a-figure"],
     refs: ["1 mention of a figure or table, such as \"Figure 1\", now takes its number from the caption (\\ref), because LaTeX numbers them itself. Check that it is about your own figure.",
            "{n} mentions of figures and tables, such as \"Figure 1\", now take their numbers from the captions (\\ref), because LaTeX numbers them itself. Check that each is about your own figure or table.",
            "writing", "cross-references"],
     "typed-refs": ["1 mention of a figure or table keeps its typed number: no caption here has that number, or several do. LaTeX numbers figures itself, so write \\ref{...} with the label.",
                    "{n} mentions of figures or tables keep their typed numbers: no caption here has that number, or several do. LaTeX numbers figures itself, so write \\ref{...} with the label.",
                    "writing", "cross-references"],
+    "typed-eqs": ["1 line mentions an equation by its typed number. LaTeX numbers equations itself, so write Equation~\\eqref{...} with the equation's label.",
+                  "{n} lines mention equations by their typed numbers. LaTeX numbers equations itself, so write Equation~\\eqref{...} with each equation's label.",
+                  "writing", "cross-references"],
     "display-math": ["1 display equation went into a numbered equation environment. Check it and its label.",
                      "{n} display equations went into numbered equation environments. Check each one and its label.",
                      "figures-tables-equations", "equations"],
@@ -255,6 +261,10 @@
   }
   function footnotes(nodes) {
     return nodes.reduce(function (all, n) { return all.concat(n.type === "footnote" ? n : n.children ? footnotes(n.children) : []); }, []);
+  }
+  // A caption is plain text: a footnote's words follow it.
+  function spoken(nodes) {
+    return nodes.map(function (n) { return n.type === "footnote" ? txt(" " + plain(n.children)) : n.children ? { type: n.type, children: spoken(n.children) } : n; });
   }
   // An equation's own text. "l\ " keeps no lone backslash at its end.
   function formula(text) {
@@ -399,7 +409,8 @@
         return [{ type: "picture", alt: node.getAttribute("data-alt") || "", file: file }];
       }
       if (word && tag === "span" && /^math (inline|display)$/.test(cls)) {   // Pandoc's reading of a Word equation
-        return [{ type: "math", display: cls === "math display", text: formula(node.textContent) }];
+        var math = formula(node.textContent);
+        return math ? [{ type: "math", display: cls === "math display", text: math }] : [txt(" ")];
       }
       if (tag === "x-equation" || /cambria math/.test(s)) return [{ type: "equation" }];
       if (tag === "br") return [txt(" ")];
@@ -527,7 +538,7 @@
       var block = tableBlock(rows.filter(Boolean));
       block.merged = merged;
       var title = table.querySelector("caption");
-      if (title && title.closest("table") === table) named(block, title.textContent.replace(/\s+/g, " "), "table", true);
+      if (title && title.closest("table") === table) named(block, plain(spoken(inlineOf(title))).replace(/\s+/g, " "), "table", true);
       return block;
     }
     // Equations laid out in a table, one in each row beside its number.
@@ -657,28 +668,45 @@
     var rest = b && b.type === "para" ? b.children.filter(function (n) { return n.type !== "text" || /[^\s\u00a0]/.test(n.text); }) : [];
     return rest.length && rest.every(function (n) { return n.type === "picture" && n.file; }) ? rest : null;
   }
+  // Captions sit on one side in a draft: under its figures and above its tables,
+  // unless more of them have one on the other side. Only that side is read, so a
+  // caption never goes to the neighbor of its own figure.
   function attachCaptions(blocks) {
-    for (var i = 0; i < blocks.length; i++) {
-      var all = pictures(blocks[i]), figure = all && all[0], onto = figure || blocks[i];
-      if (!figure && blocks[i].type !== "table" || onto.caption || blocks[i].used) continue;
-      (figure ? [i + 1, i - 1] : [i - 1, i + 1]).some(function (j) {
-        var b = blocks[j];
-        if (!b || b.type !== "para" || b.used || pictures(b)) return false;
-        var text = plain(b.children);
-        if (text.length > (figure ? 2000 : 300)) return false;
-        b.used = named(onto, text, figure ? "figure" : "table", b.caption);
-        // One caption for several pictures: they are one figure.
-        for (var step = i - j, k = i + step, more; figure && b.used && (more = pictures(blocks[k])) && !blocks[k].used && !more[0].caption; k += step) {
-          all = step < 0 ? more.concat(all) : all.concat(more);
-          blocks[k].used = true;
+    ["figure", "table"].forEach(function (kind) {
+      var found = [], sides = { "-1": 0, 1: 0 }, usual = kind === "figure" ? 1 : -1;
+      function is(b, what) { return !!b && (what === "table" ? b.type === "table" : !!pictures(b)); }
+      function caption(at, side) {   // of the figure or table whose edge on this side is at
+        var b = blocks[at + side], text = b && b.type === "para" && !pictures(b) ? plain(spoken(b.children)).replace(/\s+/g, " ") : "";
+        if (!text || text.length > (kind === "figure" ? 2000 : 300)) return null;
+        var other = kind === "figure" ? "table" : "figure";
+        if (new RegExp("^\\s*" + other.slice(0, 3), "i").test(text) && is(blocks[at + 2 * side], other)) return null;
+        var read = {};
+        return named(read, text, kind, b.caption) ? read : null;
+      }
+      for (var i = 0; i < blocks.length; i++) {
+        if (!is(blocks[i], kind)) continue;
+        var one = { "-1": i };
+        while (kind === "figure" && pictures(blocks[i + 1])) i++;   // pictures in a row share a caption
+        one[1] = i;
+        found.push(one);
+        [-1, 1].forEach(function (side) { if (caption(one[side], side)) sides[side]++; });
+      }
+      var side = sides[-usual] > sides[usual] ? -usual : usual;
+      found.forEach(function (one) {
+        var onto = blocks[one[-1]], read = onto.caption ? null : caption(one[side], side);
+        if (!read) return;
+        if (kind === "figure") {
+          var all = [];
+          blocks.slice(one[-1], one[1] + 1).forEach(function (b, k) { all = all.concat(pictures(b)); b.used = k > 0; });
+          onto.children = [all[0]];
+          onto = all[0];
+          onto.files = all.map(function (n) { return n.file; });
         }
-        if (figure && b.used) {
-          figure.files = all.map(function (n) { return n.file; });
-          blocks[i].children = [figure];
-        }
-        return b.used;
+        onto.caption = read.caption;
+        onto.number = read.number;
+        blocks[one[side] + side].used = true;
       });
-    }
+    });
     return blocks.filter(function (b) { return !b.used; });
   }
   // Empty rows and columns are dropped first, so the limits count only what
@@ -1024,6 +1052,7 @@
       if (!caption) { notes.add("figcaption"); at("figcaption", out.length + 3); }
       counts.fig++;
       out.push("\\begin{figure}[htbp]", "  \\centering");
+      if (picture.files && picture.files.length > 1) { notes.add("shared"); at("shared", out.length, out.length + picture.files.length); }
       (picture.files || [picture.file]).forEach(function (file, k, all) {   // several: two to a row
         out.push("  \\includegraphics[width=" + (all.length > 1 ? "0.48" : "0.8") + "\\linewidth]{figures/" + file + "}");
       });
@@ -1181,7 +1210,7 @@
       first[k] = Math.min(first[k], lines.length - 1);
       last[k] = lines.length - 1;
     });
-    var places = {}, citeLines = 0;
+    var places = {}, citeLines = 0, eqLines = 0;
     function put(id, from, to) { (places[id] = places[id] || []).push({ from: from, to: to }); }
     Object.keys(where).forEach(function (id) {
       where[id].forEach(function (r) { put(id, first[r[0]], last[r[1]]); });
@@ -1192,6 +1221,7 @@
       if (l.indexOf("[@") >= 0) put("citation", n, n);
       if (l.indexOf("[\\textasciicircum{}") >= 0) put("footnote_md", n, n);
       if (CITE_TEXT.test(l) && !/^\s*\\(chapter|section|subsection|subsubsection|caption|label)[\[{]/.test(l)) { put("cite-text", n, n); citeLines++; }
+      if (counts.eq && /\b(?:eqs?\.|eqns?\.?|equations?)[\s~]*\(?(?:[A-Z][.\-]?)?[0-9]/i.test(l) && !/^\s*\\label\{/.test(l)) { put("typed-eqs", n, n); eqLines++; }
       if (notes.odd.some(function (c) { return l.indexOf(c) >= 0; })) put("odd", n, n);
     });
     Object.keys(places).forEach(function (id) {   // in order, each once
@@ -1200,6 +1230,7 @@
       }).slice(0, MAX_PLACES);
     });
     if (citeLines) notes.add("cite-text", citeLines);
+    if (eqLines) notes.add("typed-eqs", eqLines);
     var latex = lines.join("\n");
     files = files.length ? files : [{ path: "chapters/" + base, at: 0 }];
     return { files: files.map(function (f, k) {

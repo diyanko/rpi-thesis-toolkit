@@ -697,6 +697,9 @@ class Convert(unittest.TestCase):
         self.assertIn("Where $l$ is long.", result["latex"])
         self.assertEqual((result["latex"].count("\\begin{equation}\n  E = m c^{2}\n"), result["latex"].count("\\begin{table}")), (2, 1))
         self.outputs["equations"] = result["latex"]
+        result = self.word("<h1>ONE</h1><p>See Equation 3 and" + math % ("inline", r"\(\ \)") + "Eq. (1.1).</p><p>" + math % ("display", r"\[x\]") + "</p>")
+        self.assertIn("See Equation 3 and Eq. (1.1).", result["latex"])
+        self.assertTrue(self.notes(result)["typed-eqs"].startswith("1 line mentions"))
 
     def test_pictures_that_share_a_caption(self):
         def picture(name):
@@ -709,6 +712,30 @@ class Convert(unittest.TestCase):
             figures[name] = [(re.findall(r"figures/(\w)\.png", f), re.search(r"caption\{(.*?)\}", f)[1]) for f in latex.split("\\begin{figure}")[1:]]
         for name, found in figures.items():
             self.assertEqual(found, [(["a", "b"], "Both."), (["c"], "Your full caption, ending with a period.")], name)
+
+    def test_a_caption_stays_with_its_own_figure(self):
+        def draft(*parts):
+            html = "".join(f'<p><img src="media/{p}.png" /></p>' if len(p) == 1 else f"<p>{p}</p>" for p in parts)
+            result = self.word("<h1>ONE</h1><p>Text.</p>" + html)
+            return result["latex"], [(re.findall(r"figures/(\w)\.png", f), re.search(r"caption\{(.*?)\}", f)[1]) for f in result["latex"].split("\\begin{figure}")[1:]]
+        none = "Your full caption, ending with a period."
+        one, two = "Figure 1.1: One.", "Figure 1.2: Two."
+        self.assertEqual(draft(one, "a", two, "b")[1], [(["a"], "One."), (["b"], "Two.")])
+        self.assertEqual(draft("a", one, "b", two)[1], [(["a"], "One."), (["b"], "Two.")])
+        # Something stands between a figure and its caption: the next figure does not take it.
+        latex, found = draft("a", one, "Text.", "b", two, "Text.", "c", "Path of the print", "Figure 1.3: Three.", "d", "e")
+        self.assertEqual(found, [(["a"], "One."), (["b"], "Two."), (["c"], none), (["d"], none), (["e"], none)])
+        self.assertIn("\nFigure 1.3: Three.\n", latex)
+        # A table's caption between a picture and the table is the table's.
+        table = '<p class="MsoCaption">Table 1. Visits</p><table><tr><td>x</td><td>y</td></tr></table>'
+        latex = self.word('<h1>ONE</h1><p>Text.</p><p><img src="media/a.png" /></p>' + table)["latex"]
+        self.assertIn("figures/a.png}\n  \\caption{" + none, latex)
+        self.assertIn("\\begin{table}[htbp]\n  \\centering\n  \\caption{Visits}", latex)
+
+    def test_a_footnote_in_a_caption(self):
+        html = ('<h1>ONE</h1><figure><img src="media/a.png" /><figcaption>Figure 1: Map.<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a></figcaption></figure>'
+                '<section class="footnotes"><ol><li id="fn1"><p>Drawn by hand.<a href="#fnref1" class="footnote-back">x</a></p></li></ol></section>')
+        self.assertIn("\\caption{Map. Drawn by hand.}", self.word(html)["latex"])
 
     def test_characters_the_fonts_do_not_have(self):
         result = self.convert("<p>5 \u02daC, CO\u2082, s\u207b\u00b9, m\u00b2, 10\u00b2\u2070, 1\u2159, \U0001d446, \U0001d431, \U0001d6e5, C\u2500C, \u2713</p>")
