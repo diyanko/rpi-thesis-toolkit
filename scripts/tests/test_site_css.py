@@ -33,6 +33,13 @@ class SiteCss(unittest.TestCase):
         for size in sizes:
             self.assertRegex(size, r"^[\d.]+rem$", "a control's size is in rem")
 
+    def test_folds_share_one_chevron(self):
+        """One arrow for every folded part, drawn in the middle of its box, so it is
+        level with the title when closed and when open."""
+        folds = re.findall(r"^([^{}\n]*summary::before) \{[^}]*mask:[^}]*var\(--chevron\) center", CSS, re.M)
+        self.assertEqual(len(folds), 1)
+        self.assertNotRegex(CSS, r"summary::before[^{]*\{[^}]*rotate\(-?45deg\)", "a corner turned 45 degrees is off center")
+
     def test_every_copy_of_the_mark_matches_the_logo(self):
         """The braces, the dot, and the line weight are those of site/logo.svg."""
         braces = re.findall(r'class="brace" d="([^"]+)"', (ROOT / "site/logo.svg").read_text(encoding="utf-8"))

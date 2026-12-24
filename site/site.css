@@ -1117,7 +1117,7 @@ body > .stage-strip { display: none; }
   font-size: 1rem;
 }
 .guide-content .page-toc > summary { margin: 0 calc(-1 * var(--space-3)); padding-block: var(--space-2); }
-.guide-content .page-toc > summary::before { top: calc(var(--space-2) + (1.35em - 10px) / 2); }
+.guide-content .page-toc > summary::before { top: var(--space-2); }
 .guide-content .page-toc[open] > summary { margin-bottom: var(--space-2); }
 .page-toc ol, .page-toc-wide ol { list-style: none; margin: 0; padding: 0; }
 .guide-content .page-toc ol { padding: 0 0 var(--space-2) var(--space-5); columns: 2 16rem; column-gap: var(--space-6); }
@@ -1510,21 +1510,24 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   position: relative; padding-left: var(--space-6);   /* room for the chevron; the words, code among them, wrap as one text */
 }
 .guide-content summary::-webkit-details-marker { display: none; }
-.guide-content summary::before {   /* chevron: right when closed, down when open */
+/* The one chevron of every folded part: the hand-drawn arrow of the select menus,
+   right when closed, down when open. Its box is one line high and the arrow sits in
+   the middle of it, so it turns on the spot and stays level with the capitals. */
+:is(.guide-content details, .guide-topics) > summary::before {
   content: "";
-  position: absolute; left: var(--space-3); top: calc(var(--space-4) + (1.35em - 10px) / 2);   /* centered on the first line */
-  width: 10px; height: 10px; margin-left: 2px;
-  border-right: 2.5px solid var(--terra);
-  border-bottom: 2.5px solid var(--terra);
-  transform: rotate(-45deg);
+  flex: none; width: 1.1em; height: 1.35em; margin-inline: -.2em;   /* the open arrow's edge lines up with the text under it */
+  background: var(--terra);
+  -webkit-mask: var(--chevron) center / 1em 1em no-repeat; mask: var(--chevron) center / 1em 1em no-repeat;
+  transform: rotate(-90deg);
   transition: transform var(--move);
 }
+:is(.guide-content details, .guide-topics)[open] > summary::before { transform: none; }
+.guide-content summary::before { position: absolute; left: var(--space-3); top: var(--space-4); }
 /* A run of details reads as one list: one box, a rule between the rows. */
 .guide-content details:has(+ details) { margin-bottom: 0; border-bottom-style: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .guide-content details + details { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .guide-content details[open] { padding-bottom: var(--space-box); }
 .guide-content details[open] > summary { margin-bottom: var(--space-4); border-bottom: 1.5px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }   /* a straight rule under the summary */
-.guide-content details[open] > summary::before { transform: rotate(45deg); }
 .guide-content summary:hover { color: var(--link); }
 .guide-content summary:focus-visible { outline-offset: -3px; }
 
@@ -1827,15 +1830,6 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   .guide-topics-here { font-weight: 400; color: var(--muted); flex: 1; min-width: 0; }
   .guide-topics-here { margin-left: calc(-1 * var(--space-1)); }
   .guide-topics-here:not(:empty)::before { content: "· "; }
-  .guide-topics > summary::before {   /* the same chevron as every other folded part: right when closed, down when open */
-    content: "";
-    width: 10px; height: 10px; flex: none; margin-left: 2px;
-    border-right: 2.5px solid var(--terra);
-    border-bottom: 2.5px solid var(--terra);
-    transform: rotate(-45deg);
-    transition: transform var(--move);
-  }
-  .guide-topics[open] > summary::before { transform: rotate(45deg); }
   .guide-topics > nav { padding: 0 var(--space-3) var(--space-2); }
   .guide-topics .guide-groups { padding: var(--space-2) 0 var(--space-1); border-top: 1.5px solid var(--line); }
   .guide-topics :is(.guide-group, .guide-nav a) { min-height: var(--control-h); padding-inline: var(--space-2); }   /* 44px rows */
@@ -2237,6 +2231,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
     width: auto; height: auto; background: none; border: 0; box-shadow: none;
   }
   .tool-switch input::before { content: none; }
+  :is(.guide-content details, .guide-topics) > summary::before { background: CanvasText; forced-color-adjust: none; }
 }
 
 /* A yes/no setting: a native checkbox (role="switch") drawn as a switch. */
