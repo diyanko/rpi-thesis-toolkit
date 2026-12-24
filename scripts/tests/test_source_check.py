@@ -28,7 +28,7 @@ SAMPLES = {
 }
 
 
-@unittest.skipUnless(find_chrome(), "no Chrome")
+@unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
 class SameAsTheBuildHelper(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
