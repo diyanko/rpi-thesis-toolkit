@@ -177,7 +177,8 @@
     }
     out = out.replace(/\u0001[^\u0002]*\u0002|\u0003/g, "")
       .replace(/\\(?:thesissetup|committeemember)\b/g, "")
-      .replace(/\\(?:fbox|frame|framebox|centerline|makebox)\s*XX with their text
+      .replace(/\\(?:centering|raggedright|raggedleft)\b/g, " ")   // Pandoc takes what follows as its argument
+      .replace(/\\(?:fbox|frame|framebox|centerline|makebox)\s*(?:\[[^\]]*\]\s*)*\{/g, "{")   // Pandoc drops these with their text
       .replace(/\\(begin|end)\{tabular[xy*]\*?\}|\\(begin|end)\{tabulary\}/g, function (_, a, b) { return "\\" + (a || b) + "{tabular}"; })
       .replace(/\\eqref\s*\{([^}]*)\}/g, function (_, l) { return "(" + (labels[l] || "??") + ")"; })
       .replace(/\\(?:ref|cref|Cref|autoref|vref)\*?\s*\{([^}]*)\}/g, function (_, l) {

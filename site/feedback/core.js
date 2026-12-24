@@ -192,7 +192,11 @@
           if (j > 0) { own(i + 1, j - 1); i = j; }
         }
         else if (command === "par" || command === "newline" || command === "linebreak") { flush(); i = after; }
-        else if (command === "href" || command === "textcolor" || command === "parbox") i = Math.max(after, group(after, end, "{"), group(group(after, end, "["), end, "{"));
+        else if (command === "parbox" || command === "makebox" || command === "framebox") {   // [..][..][..]{width}{text}; the boxes have no {width}
+          for (i = after; (j = group(i, end, "[")) > 0;) i = j;
+          if (command === "parbox") i = Math.max(i, group(i, end, "{"));
+        }
+        else if (command === "href" || command === "textcolor") i = Math.max(after, group(after, end, "{"), group(group(after, end, "["), end, "{"));
         else if (command === "multicolumn" || command === "multirow") i = Math.max(after, group(group(after, end, "{"), end, "{"));
         else if (HIDDEN.test(command)) {
           if (source.charAt(after) === "(") after = source.indexOf(")", after) + 1;   // \cmidrule(lr){1-2}
