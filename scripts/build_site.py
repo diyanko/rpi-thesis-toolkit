@@ -81,7 +81,7 @@ STAGES = ["Set up", "Write", "Check and submit"]   # numbered in the sidebar and
 # The home page. Its first question, "Where are you with your thesis?", has one
 # door per answer: (page, answer, what you get, button, note).
 DOORS = [
-    ("get-started", "I'm starting", "Get a sample RPI thesis and type over it. The margins and headings are already set up.",
+    ("get-started", "I'm just starting", "Get a sample RPI thesis and type over it. The margins and headings are already set up.",
      "Start my thesis", "On your own computer or in Overleaf"),
     ("bring-your-draft", "I have a draft", "Turn a Word or Google Docs draft into LaTeX chapters, or bring the LaTeX chapters you already have.",
      "Bring my draft", "Your original stays as it is"),

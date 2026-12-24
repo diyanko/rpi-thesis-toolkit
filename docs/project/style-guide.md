@@ -26,7 +26,7 @@ next step in one or two clicks:
 
 | Visitor | First click | Then |
 | --- | --- | --- |
-| First-time student | Home: I'm starting | Your computer or Overleaf, first PDF |
+| First-time student | Home: I'm just starting | Your computer or Overleaf, first PDF |
 | Draft written elsewhere | Home: I have a draft | Convert to LaTeX, place into the starter |
 | Already uses LaTeX | Home: I have a draft, or the starter's ZIP | Swap the class, compile |
 | Stuck on an error | Home: Fix an error, or Help | Check your thesis, or the first error by hand |

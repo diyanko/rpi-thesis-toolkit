@@ -958,7 +958,6 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 @media (max-width: 37.5em) {   /* phones */
 }
 @media (max-width: 37.5em) {
-  .home-top br { display: none; }   /* the message wraps naturally on phones */
   .home-foot { justify-content: flex-start; }
 }
 
