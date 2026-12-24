@@ -20,8 +20,8 @@ updates the class, and nothing needs the Terminal.
   the newest `rpi-thesis.cls`. It asks first and keeps your old one.
 - **A friendlier setup window:** it says what it installs and how long that
   takes, starts with one key, and shows a progress bar for each part. Before
-  it opens VS Code, at your first chapter, it names the two clicks left to
-  do there. [Get started](docs/get-started.md) says what each piece is for,
+  it opens VS Code, at your first chapter, it names the clicks left to do
+  there. [Get started](docs/get-started.md) says what each piece is for,
   and has a map of the VS Code window.
 - **No warning in a new starter:** VS Code marked `references.bib` because of
   its comment, and could not suggest citation keys from it. The spelling

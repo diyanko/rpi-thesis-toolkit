@@ -73,10 +73,10 @@ find_code() {
 [ -n "$YES" ] || clear 2>/dev/null
 title "Set up this computer for your thesis"
 say
-say "This installs what is missing, makes your PDF, and opens it. Your thesis folder:"
+say "This installs what is missing, makes your first PDF, and opens your thesis:"
 say "  $FOLDER"
 say
-wait="10 to 20 minutes, almost all of it waiting"
+wait="about 10 minutes, longer on slow internet"
 if have_latex; then say "  LaTeX, which makes the PDF:   already here"; wait="a few minutes"
 else say "  LaTeX, which makes the PDF:   to install, about 200 MB, in $TL"; fi
 if find_code; then say "  VS Code, where you write:     already here"
@@ -123,6 +123,7 @@ offer_class
 # mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
 # and keep the one that answers for everything that follows: first a quick one,
 # then any that works (the number is bytes a second).
+new_latex=""
 install_latex() {
   title "Step 1 of 3: LaTeX"
   say "  You can use your computer meanwhile. Keep this window open and the computer awake."
@@ -165,7 +166,7 @@ PROFILE
   say "  Starting LaTeX for the first time. This can take two minutes..."
   have_latex || stop "some LaTeX packages did not install."
   rm -rf "$TL.old"
-  say "  LaTeX is ready."
+  say "  LaTeX is ready."; new_latex=1
 }
 if have_latex; then title "Step 1 of 3: LaTeX"; say "  Already here."; else install_latex; fi
 # So that editors and new terminal windows find it too.
@@ -268,7 +269,7 @@ if [ -n "$OTHER" ]; then
   if [ ! -s build/main.pdf ]; then :; elif [ -n "$MAC" ]; then open build/main.pdf; else xdg-open build/main.pdf >/dev/null 2>&1; fi
 elif [ -n "$CODE" ]; then
   say
-  say "Next, two clicks in VS Code:"
+  say "Next, in VS Code:"
   if [ -n "$asks" ]; then say "  1. When it asks, choose Yes, I trust the authors."
   else
     say "  1. In the Restricted Mode bar at the top, choose Manage, then Trust, and go"
@@ -279,8 +280,10 @@ elif [ -n "$CODE" ]; then
   say "From then on, just write: VS Code saves, and the PDF follows."
   say "Next time, open VS Code, and your thesis is there."
   say
-  say "Was VS Code already open? Quit it now."
-  say
+  # A VS Code that is already open does not know the new LaTeX yet.
+  if [ -n "$new_latex" ] && { pgrep -f "Visual Studio Code.app/Contents/MacOS" || pgrep -x code; } >/dev/null 2>&1; then
+    say "VS Code is open. Save your work and quit it first, so that it finds LaTeX."
+  fi
   pause "Press Return to open VS Code."
   # The first chapter, where the writing is; main.tex if that one is gone.
   first=chapters/01-introduction.tex; [ -f "$first" ] || first=main.tex
