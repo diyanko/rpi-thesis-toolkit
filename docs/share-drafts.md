@@ -24,7 +24,7 @@ Comments from OGE or your advisor, in a message rather than on the draft?
 Paste them here. Each becomes a line of a to-do list with the part of this
 guide that helps, to tick off as you go and download as a checklist.
 
-<p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="submission.md#what-oge-commonly-flags">what OGE commonly flags</a>, or find it from the <a href="help.md">Help</a> page.</p>
+<p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="before-you-submit.md#what-oge-commonly-flags">what OGE commonly flags</a>, or find it from the <a href="help.md">Help</a> page.</p>
 
 <div class="tool search-list" data-search-list hidden><label class="tool-label" for="their-comments">Their comments</label><textarea id="their-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button button-secondary" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
 
@@ -93,7 +93,7 @@ On Overleaf, invite them as **viewers** instead;
 
 - **They send edits:** share a chapter as above, and bring their file back.
 - **You both edit often:** share **one** project, in Overleaf or a
-  [private GitHub repository](going-further.md#use-a-private-github-repository),
+  [private GitHub repository](update-your-thesis.md#use-a-private-github-repository),
   and agree who edits which chapter. Overleaf's free plan has room for one
   other editor
   ([Overleaf's plans](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).

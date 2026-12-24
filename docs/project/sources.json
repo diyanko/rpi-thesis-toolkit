@@ -124,7 +124,7 @@
     ]
   },
   "helpers": {
-    "note": "Optional third-party helper websites named in docs/writing.md (Helpers for common tasks). Each URL loaded on the review date. Re-check links, menu names, and privacy notes yearly; name no other tool on student pages without a recorded re-review.",
+    "note": "Optional third-party helper websites named in docs/tools.md and docs/figures-tables-equations.md. Each URL loaded on the review date. Re-check links, menu names, and privacy notes yearly; name no other tool on student pages without a recorded re-review.",
     "last_reviewed": "2026-10-14",
     "tools": [
       {

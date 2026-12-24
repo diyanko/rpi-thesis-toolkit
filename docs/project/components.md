@@ -50,7 +50,7 @@ not the one spot where it showed up.
   sits above them. `ui_check.py` fails when they do not.
 - **Only what you press lifts.** Buttons, cards that are links, and fields
   cast a hard offset shadow (`--lift`, `--lift-btn`; one pixel more on
-  hover). Boxes that only hold text (In short, side cards, results) sit flat;
+  hover). Boxes that only hold text (In short, results) sit flat;
   `ui_check.py` fails one that casts a shadow. A control at a container's
   edge leaves room for its shadow.
 - **A calm type scale.** `h1` to `h4` step down evenly from the base rules;
@@ -58,8 +58,7 @@ not the one spot where it showed up.
   size except a card title. Use `##` for sections and `###` for parts of one;
   a bold line labels a list or prompt, never a section.
 - **Cards in a row match.** A task card's name fits one line and its blurb
-  two (`.task-blurb` reserves two lines); Help and Learn more hold the same
-  number of links with short hints. `ui_check.py` fails a row whose cards
+  two (`.task-blurb` reserves two lines). `ui_check.py` fails a row whose cards
   differ by half a line (`ROW_CARDS`).
 - **One reading width.** The guide column is `--measure` wide (68ch of body
   text); every block in it spans that width or is centered in it, so text,

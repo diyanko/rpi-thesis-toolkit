@@ -260,7 +260,7 @@ produce:
 | Exercise | Expected result | Guide |
 | --- | --- | --- |
 | A. Your title page | The title in capitals, the name, the degree wording, the committee under "Approved by", the bracketed graduation date; a seal box until the seal is added | [Put your name on it](../../docs/get-started.md#put-your-name-on-it) |
-| B. A figure and a table | Figure 1.1 with its caption below, Table 1.1 with its caption above, "As Figure 1.1 shows" in the text, new lines in both lists | [Figures and tables](../../docs/writing.md#figures-and-tables) |
+| B. A figure and a table | Figure 1.1 with its caption below, Table 1.1 with its caption above, "As Figure 1.1 shows" in the text, new lines in both lists | [Figures and tables](../../docs/figures-tables-equations.md) |
 | C. Cite a source | Another [1] for Lamport's book; with a pasted entry, a new number and a new entry under REFERENCES | [Citations](../../docs/citations.md#try-the-sample-citation) |
 | D. One section of a draft | The text with headings, bold, italics, and lists in LaTeX; a list of what the page left to do by hand | [Convert to LaTeX](../../docs/convert-to-latex.md) |
 
@@ -285,7 +285,7 @@ and in Check your thesis, which give the same advice.
 | ``File `figures/my-plot' not found`` | Upload the picture into the `figures` folder, then compare its name with the one in `\includegraphics`. |
 | `Misplaced alignment tab character &` | An `&` outside a table, often in a title. Write it as `\&`. |
 | `Missing $ inserted` | An underscore in ordinary text. Write `\_`. |
-| **??** or a citation key in bold | Recompile. If it stays, check that the key or label matches exactly ([bold keys and question marks](../../docs/how-it-works.md#bold-citation-keys-and-question-marks)). |
+| **??** or a citation key in bold | Recompile. If it stays, check that the key or label matches exactly ([bold keys and question marks](../../docs/help.md#bold-citation-keys-and-question-marks)). |
 | The figure or table moved to the next page | Normal: LaTeX places it where it fits. Refer to it with `Figure~\ref{...}`, not "below". |
 | A new Zotero source does not appear | Export again, upload the new `references.bib` to Overleaf, and check that the key matches ([Zotero](../../docs/citations.md#step-2-collect-and-cite-sources-with-zotero)). |
 | The PDF does not update, or an error looks impossible | Open the **Recompile** menu (the small arrow beside the button) and choose **Recompile from scratch** ([clean recompile](../../docs/help.md#clean-recompile)). |

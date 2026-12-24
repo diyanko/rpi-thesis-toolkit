@@ -43,7 +43,7 @@ https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 for the rest of your degree. Overleaf needs no install and is easier to
 share, but it sets the limits, and has
 [shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
-twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
+twice since 2023. You can [move to your computer later](update-your-thesis.md#use-your-computer-and-overleaf)
 with the same files.
 
 
@@ -69,7 +69,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
 With the same files, engine, packages, and fonts, both make the same PDF.
 It is your choice, not an OGE requirement, and you can
-[switch later](going-further.md#use-your-computer-and-overleaf).
+[switch later](update-your-thesis.md#use-your-computer-and-overleaf).
 
 **Questions before you install**
 
@@ -79,10 +79,10 @@ It is your choice, not an OGE requirement, and you can
 - **How much space?** About 1.5 GB with the editor, or half a GB without. No administrator password.
 - **My advisor or coauthors use Overleaf.** Send them the PDF to comment on,
   or keep a copy on Overleaf for them and
-  [move the files](going-further.md#use-your-computer-and-overleaf) when
+  [move the files](update-your-thesis.md#use-your-computer-and-overleaf) when
   they are done. Edit in one place at a time.
 - **Can I start on Overleaf and move later?** Yes, any time
-  ([how to move](going-further.md#overleaf-to-your-computer)); your writing
+  ([how to move](update-your-thesis.md#overleaf-to-your-computer)); your writing
   stays the same.
 
 
@@ -107,7 +107,7 @@ the [Settings builder](settings-builder.md) instead.
 - **Your computer:** unzip it (on Windows, right-click → **Extract All**) and
   move the folder somewhere normal, such as `Documents`. In OneDrive, iCloud
   Drive, or Dropbox, set it to "Always keep on this device"
-  ([why](going-further.md#back-up-your-work)).
+  ([why](update-your-thesis.md#back-up-your-work)).
 - **Overleaf:** nothing to download; go to [Step 3b](#step-3b-on-overleaf).
 
 ## Step 3a: On your computer
@@ -313,7 +313,7 @@ the folder; it tells assistants which files they may change.
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
 the first into [Check your thesis](check-your-thesis.md). Timed out? The free
 plan has a short compile time limit, and large photos are the usual cause.
-For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
+For a lasting fix, [move to your computer](update-your-thesis.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
 
 <details id="where-things-are-in-overleaf"><summary>Where things are in Overleaf</summary>
@@ -331,7 +331,7 @@ For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-com
 6. **Settings**, the gear at the bottom left: main document, compiler, and
    TeX Live version.
 7. **File** menu: **Download → Download as source (.zip)** saves the whole
-   project, your [backup](going-further.md#back-up-your-work).
+   project, your [backup](update-your-thesis.md#back-up-your-work).
 
 Overleaf changes its layout from time to time; its own
 [editor guide](https://docs.overleaf.com/getting-started/how-do-i-use-overleaf/redesigned-overleaf-editor)
@@ -361,7 +361,7 @@ how it went through the [help and feedback form](help.md#ask-for-help).
 You should see a title page reading "YOUR THESIS TITLE" with a seal
 placeholder, the contents, and three short chapters. Any problem now comes
 from the installation, not your edits. Can't find the PDF? See
-[where the PDF ends up](how-it-works.md#where-the-pdf-ends-up).
+[where the PDF ends up](help.md#where-the-pdf-ends-up).
 
 <p data-sample-pdf>Compare yours with the whole <a data-sample-pdf></a>, made from the starter as it comes.</p>
 
@@ -401,7 +401,7 @@ Save and check the title page. For an `&` in your title, type `\&`.
 the fixed wording and the seal.
 
 The copyright page is optional ({{cite:copyright-page}}). It and every other
-setting are listed under [all thesis settings](going-further.md#all-thesis-settings).
+setting are listed under [all thesis settings](settings-builder.md#all-thesis-settings).
 
 <!-- TODO(verify): re-read the current manual §1.2, printed p. 3, before describing any connection between the optional copyright page and copyright registration. -->
 
@@ -413,7 +413,7 @@ setting are listed under [all thesis settings](going-further.md#all-thesis-setti
 2. **Cite:** [try the sample citation](citations.md#try-the-sample-citation).
 3. **Back up** off your computer: a cloud-synced folder or a **private**
    GitHub repository; on Overleaf, download the source ZIP now and then
-   ([backups](going-further.md#back-up-your-work)).
+   ([backups](update-your-thesis.md#back-up-your-work)).
 
 **Next:** [bring your draft](bring-your-draft.md), or start fresh with
 [writing basics](writing.md). Coming from Word?

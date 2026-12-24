@@ -34,7 +34,7 @@ handle the repetition.
 <dialog class="viewer benefit-preview benefit-caption" id="view-benefit-citations" aria-label="Keep citations connected"><a class="viewer-close" href="#benefit-citations">Close<span class="visually-hidden"> the picture</span></a><p class="viewer-hint">Choose your citation style and the matching commands. Zotero is optional.</p><div class="viewer-pan" role="region" aria-label="Concept picture, scroll if needed"><picture><source media="(max-width: 600px)" srcset="diagrams/citation-flow-narrow.svg"><img src="diagrams/citation-flow.svg" alt="Bibliography records and citation keys feed the formatted citations and reference list when you compile." width="720" height="612" loading="lazy"></picture></div></dialog>
 
 LaTeX lays out and numbers equations for you, it is free, and your files are
-plain text that [back up like any folder](going-further.md#back-up-your-work).
+plain text that [back up like any folder](update-your-thesis.md#back-up-your-work).
 Word can automate too, but its
 [fields need updating](https://support.microsoft.com/en-au/word/update-fields)
 and [pasted text brings its own formatting](https://support.microsoft.com/en-us/word/control-the-formatting-when-you-paste-text).
@@ -86,7 +86,7 @@ your images in `figures/`. One more file, `rpi-thesis.cls`, sets margins,
 spacing, page numbers, headings, captions, and the title page.
 
 Leave that one alone: replace it with a newer version, compile, and the same
-words come out in the updated formatting ([update your thesis](update-your-thesis.md)).
+words come out in the updated formatting ([how](update-your-thesis.md#update-the-formatting)).
 
 ![Two thesis pages. Front matter (ABSTRACT): heading at the top margin, centered, bold; double-spaced text; 1 inch margins on all sides; roman page number (vi) bottom center, 0.75 inch from the edge. Body page: arabic page number top right, 0.75 inch from the edge; bold table caption above the table and bold figure caption below the figure; single-spaced footnotes. Chapter-opening pages put the number at the bottom center. Margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls. Each label names the section and page of OGE's manual it comes from.](diagrams/page-anatomy.svg)
 
@@ -138,27 +138,9 @@ that their alt text still matches the pictures. -->
 
 Overleaf and VS Code run every pass for you (with a tool called `latexmk`),
 and the same files make the same PDF in both
-([move between them](going-further.md#use-your-computer-and-overleaf)).
+([move between them](update-your-thesis.md#use-your-computer-and-overleaf)).
 The extra files (`.aux`, `.bbl`, `.toc`) are scratch notes; the `.log` file
 holds the full error messages.
-
-### Bold citation keys and question marks
-
-A key in **bold**, **??** instead of a number, or an empty contents page
-means "not filled in yet": each pass reads the notes from the one before.
-Compile again; if it stays, see
-[Help](help.md#citations-and-references).
-
-### Where the PDF ends up
-
-| How you compile | Your PDF |
-| --- | --- |
-| VS Code (with the starter's settings) | The tab beside your text; the file is `build/main.pdf` |
-| Overleaf | The preview pane; use its download button for a copy |
-| Another editor, TeXShop, TeXworks, or TeXstudio | Usually `main.pdf`, next to `main.tex` |
-| Optional [build commands](going-further.md#build-commands) in a terminal | `build/main.pdf` (build helper) or `main.pdf` (`latexmk`) |
-
-Switched methods? Open the PDF from the method you just used, not an old copy.
 
 ## The recommended workflow, and why
 
@@ -176,9 +158,9 @@ win over anything here ([submitting](submission.md)). `rpi-thesis.cls` is
 this toolkit's reading of those rules, starting from RPI's official LaTeX
 template on RPI ITS's
 [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation),
-so you still check the PDF ([what OGE commonly flags](submission.md#what-oge-commonly-flags)).
+so you still check the PDF ([what OGE commonly flags](before-you-submit.md#what-oge-commonly-flags)).
 Everything else, from drafting apps and Zotero to
-[optional helpers](writing.md#helpers-for-common-tasks), is a convenience.
+[optional helpers](tools.md#other-free-tools-that-help), is a convenience.
 
 1. **Talk about your research early;** feedback on the argument matters
    before the layout. Have a stable draft? [Bring it in](bring-your-draft.md).

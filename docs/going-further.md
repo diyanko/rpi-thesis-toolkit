@@ -1,66 +1,18 @@
 ---
-description: For a thesis or dissertation that already compiles. Move between Overleaf and your computer, back up, use AI for technical help, change settings, and add extras.
+description: Optional extras for a thesis or dissertation that already compiles. Reuse a chapter as a paper, make slides, use AI for technical help, customize, and use the terminal.
 ---
 
 # Going further
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** pick the one task you need; each section stands alone.
-- **You need:** a thesis that compiles ([get started](get-started.md)). Git, AI, and the extra packages are optional.
-- **Updating?** See [update your thesis](update-your-thesis.md).
+- **You'll:** pick the one you need; each section stands alone, and all are optional.
+- **You need:** a thesis that compiles ([get started](get-started.md)).
+- **Files:** to back up, move, or update them, see [back up, move, and update](update-your-thesis.md).
 
 </div>
 
-## Move your thesis or reuse it
-
-Pick yours; each opens with its steps. Bringing in a draft? See
-[Bring your draft](bring-your-draft.md). Sharing drafts with an advisor,
-committee, or co-authors? See [Share drafts](share-drafts.md).
-
-<details id="overleaf-to-your-computer"><summary>Overleaf to your computer</summary>
-
-1. In Overleaf, download the project **source** as a ZIP
-   ([Overleaf: downloading a project](https://docs.overleaf.com/managing-projects-and-files/downloading-a-project)),
-   and extract it into a normal folder.
-2. **Add the desktop build files** the Overleaf starter leaves out. Find your
-   version in the `\ProvidesClass` line of `rpi-thesis.cls`, download that
-   version's **starter ZIP** from [all releases](https://github.com/diyanko/rpi-thesis-toolkit/releases),
-   and copy only `scripts/build.py`, `latexmkrc`, and the `.vscode` folder
-   into your thesis folder (show hidden files to see `.vscode`).
-3. No LaTeX on your computer yet? Follow
-   [Step 3a: On your computer](get-started.md#step-3a-on-your-computer).
-4. Compile `main.tex` and compare the PDF with Overleaf's.
-
-</details>
-
-<details id="your-computer-to-overleaf"><summary>Your computer to Overleaf</summary>
-
-1. ZIP your project folder, including the seal in `assets/` (leave out
-   `build/`, `START-HERE.html`, and the cheat sheet PDF).
-2. Upload it as a new Overleaf project, and set the main document and
-   compiler as in [the Overleaf route](get-started.md#step-3b-on-overleaf).
-3. Recompile.
-
-</details>
-
-<details id="use-your-computer-and-overleaf"><summary>Use your computer and Overleaf</summary>
-
-**Only one copy is the source of truth at a time.** Edit there; treat the
-other as a backup.
-
-![Your thesis folder and an Overleaf project. Download source (ZIP) goes from Overleaf to your computer; Upload project (ZIP) goes back. Edit in one place at a time. On some Overleaf plans, Git or GitHub sync can keep them in step.](diagrams/overleaf-sync.svg)
-
-*In words:* download a ZIP to move to your computer, upload a ZIP to move to
-Overleaf, and edit in only one place.
-
-Move the whole project by ZIP ([to your computer](#overleaf-to-your-computer)
-or [to Overleaf](#your-computer-to-overleaf)), then rename the old copy, e.g.
-`thesis-OLD-2027-02-10`. On some plans, Overleaf's
-[Git and GitHub sync](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization)
-skips the ZIPs.
-
-</details>
+## Reuse your work
 
 <details id="turn-a-chapter-into-a-paper"><summary>Turn a chapter into a paper</summary>
 
@@ -148,72 +100,6 @@ shows it.
   can [rewrite `references.bib`](citations.md#set-it-and-forget-it) whenever your library
   changes.
 
-## Back up your work
-
-Keep your thesis in two places, one off your computer:
-
-- **A cloud-synced folder** (OneDrive, Google Drive, Dropbox, or iCloud).
-- **A [private GitHub repository](#use-a-private-github-repository)**, never public.
-- **Overleaf:** download the **source ZIP** regularly; on the free plan,
-  **History** reaches back only a short time
-  ([plan limits](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).
-- **Your computer's own backup** (Time Machine, File History, an external drive).
-
-Watch for these:
-
-- **Sync is not backup:** a deleted file syncs everywhere; know where your
-  service keeps version history.
-- **Keep files on your computer:** mark the folder "Always keep on this
-  device", or LaTeX may not find online-only files.
-- **Edit on one computer at a time,** and let sync finish, or you get
-  conflict copies such as `main (1).tex`.
-- **Zotero:** keep its data folder out of synced folders
-  ([details](citations.md#where-zotero-keeps-your-library)).
-- **Sensitive data** (IRB interviews, export-controlled data, data-use
-  agreements) follows RPI's rules and your agreement, not personal cloud
-  storage.
-
-Keep each dated PDF you send and the data behind your figures. At
-submission, archive the final source, the submitted PDF (Git leaves PDFs and
-the seal out), and your permission documents in two places. Now and then,
-unzip a backup and compile it.
-
-## Use a private GitHub repository
-
-Optional. **Git** saves snapshots of your folder; **GitHub** stores them
-online. Keep a thesis in a **private** repository: unpublished research
-doesn't belong in public.
-
-> [!WARNING]
-> **Don't fork the toolkit for your thesis.** A fork of a public repository
-> is public, and GitHub doesn't let you make it private
-> ([GitHub: visibility of forks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-permissions-and-visibility-of-forks)).
-
-Instead, create a new repository, choose **Private**
-([GitHub: creating a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)),
-and add the starter's files with **Add file → Upload files**.
-
-<details><summary>Without a terminal: upload changes and get an old version back</summary>
-
-1. On GitHub, open the folder where the file lives (for
-   `chapters/02-research.tex`, open `chapters` first), choose **Add file →
-   Upload files**, drag in the changed file, and commit.
-2. Check the path above the file, and that your commit is in the
-   **Commits** list.
-3. Renamed or deleted a file? Delete the old one on GitHub (the pencil or
-   **…** menu) and upload the new one.
-
-The browser uploads at most 100 files at a time, so upload folders in
-batches, or use [GitHub Desktop](https://desktop.github.com/)
-([GitHub: adding a file](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)).
-<!-- TODO(verify): the 100-file browser-upload limit and the folder-upload behavior were not re-checked against GitHub's current documentation. -->
-
-To get an older chapter back, open the file on GitHub → **History**, and
-download the old version. Try it in a *copy* of your project first, compile,
-and compare.
-
-</details>
-
 ## Use AI for technical help
 
 Optional: an AI chat can make LaTeX and terminal steps much easier. Use a
@@ -224,7 +110,7 @@ too.
 
 - **Explain an error** ([a prompt](help.md#ask-an-ai-chat-to-explain-it)).
 - **Turn a screenshot or sketch into a table, equation, or figure**
-  ([prompts](writing.md#ask-an-ai-assistant)).
+  ([prompts](figures-tables-equations.md#ask-an-ai-assistant)).
 - **Convert a file** ([below](#ask-for-a-file-conversion)).
 - **Run terminal steps**: give your system and
   goal, and ask for the exact commands and what to check.
@@ -233,7 +119,7 @@ Share one small example or the first error, never confidential material. Try
 one change, compile, and undo it if it doesn't help. An assistant that can
 edit files should work on a backup, with every change reviewed.
 
-### Prompts to copy
+<details id="prompts-to-copy"><summary>Prompts to copy</summary>
 
 Replace the parts in [brackets], and leave out anything confidential.
 
@@ -250,7 +136,9 @@ I am using the RPI Thesis Toolkit, an unofficial LaTeX starter for RPI theses. C
 For **an error**, see [Help](help.md#ask-an-ai-chat-to-explain-it);
 for a section or table, try [Convert to LaTeX](convert-to-latex.md) first.
 
-### Ask for a file conversion
+</details>
+
+<details id="ask-for-a-file-conversion"><summary>Ask for a file conversion</summary>
 
 Describe the result in ordinary words: a chapter as a Word review copy, a
 Word draft as Markdown, or an image in a format LaTeX accepts.
@@ -263,13 +151,15 @@ Try one section or image first, and compare wording, values, equations,
 citation keys, and image quality with the original. Without AI:
 [bring a draft into LaTeX](bring-your-draft.md),
 [make a Word copy](share-drafts.md#your-advisor-wants-word), or
-[export a chart or image](writing.md#export-a-chart-or-convert-an-image).
+[export a chart or image](figures-tables-equations.md#export-a-chart-or-convert-an-image).
+
+</details>
 
 ## Where customizations belong
 
 | You want to change… | Edit | Notes |
 | --- | --- | --- |
-| Details shown on the title page, and the citation style | `metadata.tex` | Every setting is in the table below |
+| Details shown on the title page, and the citation style | `metadata.tex` | [Every setting](settings-builder.md#all-thesis-settings) |
 | Document order, chapters, optional sections | `main.tex` | References stay before appendices |
 | Packages and `.bib` files | `preamble.tex` | Loaded after the class and `metadata.tex` |
 | Formatting rules | `rpi-thesis.cls` | Avoid: [updating the class](update-your-thesis.md) overwrites edits. Check [the requirements map](project/requirements.md) first |
@@ -285,48 +175,7 @@ changed" warning, but other changes go unnoticed.
   `\hypersetup{...}` in `preamble.tex`; packages that must load before it
   need a class change.
 
-## All thesis settings
-
-Settings go inside `\thesissetup{...}` in `metadata.tex`. Names and
-values are case-sensitive: `degree = doctoral` and `graduation-month = May`
-work, `Doctoral` and `may` stop the compile with a message naming them, as
-does a setting name the class does not know.
-
-| Key | Values | Notes |
-| --- | --- | --- |
-| `title` | text, required | Type it in normal capitalization; the title page prints capitals. Math needs [one extra step](going-further.md#math-in-the-title) |
-| `author` | text, required | Your full name |
-| `degree` | `doctoral` (starter), `masters`, `engineering-doctorate`; required | Doctor of Philosophy, Master of Science, Doctor of Engineering |
-| `degree-name` | text (default: from `degree`) | Overrides the degree name shown; put it **after** `degree` |
-| `department` | text, required | Full name, e.g. `Department of Physics, Applied Physics and Astronomy` |
-| `graduation-month` | `May`, `August`, `December`; required | When you graduate, not when you submit |
-| `graduation-year` | four digits, required | For example `2027` |
-| `seal-file` | file path (default: `assets/rpi-seal.jpg`) | Download the seal from RPI ([add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)). If missing, `assets/rpi-seal.png` is tried, then a placeholder box with a warning |
-| `copyright-page` | `true`, `false` (default) | Adds the optional copyright page (ii); read that part of the current OGE manual before choosing |
-| `list-of-tables` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a table caption (appendices included); `true` always prints it, `false` never |
-| `list-of-figures` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a figure caption (appendices included); `true` always prints it, `false` never |
-| `citation-style` | `ieee` (starter), `numeric`, `apa`, `chicago`, `acs`, `mla`, `custom` | The style your advisor or field expects ([choose a style](citations.md#change-the-citation-style)). `custom`: you load biblatex or natbib yourself in `preamble.tex` |
-| `separate-citation-brackets` | `true` (default), `false` | In numbered styles, each number in its own brackets, [1], [2], as OGE asks; `false` keeps the style's own [1, 2] |
-
-### Math in the title
-
-Write math in the title as `\texorpdfstring{$\alpha$}{alpha}`. The
-first part is printed; the second is the plain text the PDF's title property
-shows (PDF readers and library catalogs read that).
-
-### Committee members and other commands
-
-List committee members outside `\thesissetup`, one per line, in order:
-
-- `\committeemember[Chair]{Name}` or `\committeemember[Co-Chair]{Name}`: at
-  least one is required.
-- `\committeemember{Name}` for everyone else. Text in the optional brackets
-  prints after the name, following a comma.
-
-There is no fixed committee size. Check the title page with long titles,
-department names, or large committees.
-
-Other class commands:
+<details id="other-commands"><summary>Commands the class adds</summary>
 
 - `\frontchapter{Title}`: an unnumbered front-matter section listed in the
   contents.
@@ -347,31 +196,9 @@ Other class commands:
 other document types; those need their own requirements check. For a proposal
 or qualifying exam, see [write a proposal or qualifying exam](#write-a-proposal-or-qualifying-exam).
 
-## PDF and editor settings
+</details>
 
-### Name your PDF
-
-The starter always builds `main.pdf`, and every editor expects that name. To
-hand in a clearer name, such as `Lastname-Dissertation-2027.pdf`, rename a
-copy of the finished PDF; do not rename `main.tex`. You submit through
-ProQuest ETD Administrator, as the
-[OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation)
-describes.
-<!-- TODO(verify): the OGE submission page and the master's checklist set no file-name rule (read 2026-10-20); check the current Dissertation and Thesis Manual for one and quote it here if it exists. -->
-
-### Choose a compile engine
-
-The starter uses pdfLaTeX. Switch to LuaLaTeX only for characters pdfLaTeX
-can't handle, then check them and the page breaks: its font, TeX Gyre Termes,
-differs slightly from pdfLaTeX's New TX. Other writing systems are untested.
-
-- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX.
-- **VS Code:** Command Palette (Ctrl+Shift+P, or Cmd+Shift+P) → **LaTeX
-  Workshop: Build with recipe** → **RPI Thesis Toolkit: LuaLaTeX + Biber
-  (Unicode)**. Pick it again after you reopen VS Code.
-- **Build helper:** `python3 scripts/build.py --engine lualatex`.
-
-### Change how VS Code shows your text
+<details id="change-how-vs-code-shows-your-text"><summary>Change how VS Code shows your text</summary>
 
 The starter's `.vscode/settings.json` gives `.tex` files larger text, more
 line spacing, and wrapped lines, in a fixed-width font so tables and aligned
@@ -381,158 +208,7 @@ for example, `"editor.fontSize": 17` for larger text, or
 columns then no longer line up in the editor; the PDF is unchanged). These
 settings change only the editor, never your PDF.
 
-### Compile selected chapters
-
-After one full compile, uncomment the `\includeonly` line in `preamble.tex`
-and list the chapter files you want, without `.tex`. Comment it out again
-and compile the whole thesis before sharing or submitting.
-
-## Recipes for common extras
-
-Each recipe was compiled with pdfLaTeX and LuaLaTeX in a copy of
-the sample. Uncomment its lines under "Optional extras" in `preamble.tex`,
-add the snippet, compile, and check the pages it changes. OGE has not
-reviewed these; where the manual says nothing, the point is listed under
-[Needs OGE confirmation](project/requirements.md#needs-oge-confirmation).
-
-<details id="show-a-figure-in-parts-a-b"><summary>Show a figure in parts (a), (b)</summary>
-
-Uncomment the `subcaption` line in `preamble.tex`. The manual asks for only
-the letter under each part, all explanation in the main caption, and the
-same letter style in every caption (§2.5).
-
-```latex
-\begin{figure}[htbp]
-  \centering
-  \begin{subfigure}{0.45\linewidth}
-    \includegraphics[width=\linewidth]{figures/front.png}
-    \caption{}\label{fig:sample-front}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.45\linewidth}
-    \includegraphics[width=\linewidth]{figures/side.png}
-    \caption{}\label{fig:sample-side}
-  \end{subfigure}
-  \caption{Two views of the sample: (a) from the front; (b) from the side.}
-  \label{fig:sample}
-\end{figure}
-```
-
-Each empty `\caption{}` prints only its letter, (a) or (b). In the main
-caption, name the parts as (a) and (b), not "Figure 2.1a". In the text,
-`Figure~\ref{fig:sample}\subref{fig:sample-side}` prints "Figure 2.1(b)".
-Only the main caption is in the list of figures.
-
 </details>
-
-<details id="add-theorems-and-proofs"><summary>Add theorems and proofs</summary>
-
-The manual does not specify theorem formatting. Uncomment the three lines
-under "Theorems and proofs" in `preamble.tex`; theorems and lemmas share one
-numbering by chapter. Displayed equations inside them may be unnumbered
-(§2.7).
-
-```latex
-\begin{theorem}\label{thm:sum}
-For every integer $n \ge 1$,
-\[
-  \sum_{k=1}^{n} k = \frac{n(n+1)}{2}.
-\]
-\end{theorem}
-\begin{proof}
-Use induction on $n$. \ldots
-\end{proof}
-```
-<!-- looks-like theorem: Theorem 1.1 in bold with its statement in italics and a centered sum, then the proof, ending with a small square at the right. -->
-
-</details>
-
-<details id="add-an-algorithm"><summary>Add an algorithm</summary>
-
-The manual does not mention algorithms. Uncomment the four lines under
-"Algorithms" in `preamble.tex`: algorithms are numbered by chapter, with
-captions like figure captions, single-spaced, and not in the lists of tables
-or figures.
-
-```latex
-\begin{algorithm}[htbp]
-  \caption{Euclid's algorithm for the greatest common divisor.}
-  \label{alg:euclid}
-  \begin{algorithmic}[1]
-    \Function{Gcd}{$a, b$}
-      \While{$b \neq 0$}
-        \State $(a, b) \gets (b, a \bmod b)$
-      \EndWhile
-      \State \Return $a$
-    \EndFunction
-  \end{algorithmic}
-\end{algorithm}
-```
-<!-- looks-like algorithm: Algorithm 1.1 with its bold caption between two rules, and six numbered lines of pseudocode. -->
-
-</details>
-
-<details id="add-code-to-an-appendix"><summary>Add code to an appendix</summary>
-
-The manual does not mention code listings, and the typewriter font is
-unconfirmed. Uncomment the four lines under "Code listings" in
-`preamble.tex`, and put the snippet in an appendix file. Code is
-single-spaced with the caption above and long lines wrapped. Keep code
-black, with no colored syntax styles (§2.1).
-
-```latex
-\begin{lstlisting}[language=Python,
-    caption={A Python function that computes the mean of a list of numbers.},
-    label={lst:mean}]
-def mean(values):
-    return sum(values) / len(values)
-\end{lstlisting}
-```
-<!-- looks-like listing: Listing 1.1 with its bold caption above, and the Python code below in a typewriter font, single-spaced. -->
-
-For a whole file, use
-`\lstinputlisting[language=Python,caption={...}]{code/analysis.py}`. If OGE
-asks you to avoid the typewriter font (the checklist asks for one font
-throughout), change `\ttfamily` to `\rmfamily` in `preamble.tex` and add
-`columns=fullflexible,keepspaces=true` to the second `\lstset` line.
-
-</details>
-
-<details id="add-a-list-of-symbols-or-abbreviations"><summary>Add a list of symbols or abbreviations</summary>
-
-The manual calls this optional section a nomenclature (§1.6): after the
-list of figures, before any preface or acknowledgment, in the contents, and
-formatted like the lists. Another title, such as LIST OF ABBREVIATIONS, is a
-point to confirm with OGE.
-
-1. Uncomment the `longtable` line in `preamble.tex`.
-2. Create `frontmatter/nomenclature.tex` with the snippet below, one row per
-   entry in the order you choose. `\\[10pt]` matches the spacing in the lists
-   of tables and figures; the last row has none.
-3. In `main.tex`, add `\input{frontmatter/nomenclature}` below the comment
-   about optional sections, before the acknowledgments.
-
-```latex
-\frontchapter{NOMENCLATURE}
-\begin{longtable}{@{}p{1in}p{5.3in}@{}}
-$c$   & Speed of light in vacuum \\[10pt]
-$k_B$ & Boltzmann constant \\[10pt]
-FEM   & Finite element method \\
-\end{longtable}
-```
-
-Packages that sort entries for you, such as `nomencl` or `glossaries`, need an
-extra program run that the build helper does not do.
-
-</details>
-
-## Use another case for chapter titles
-
-The starter writes chapter, appendix, and built-in titles (CONTENTS,
-REFERENCES) in capitals. For another consistent case (manual §2.3),
-redefine the built-in names in `preamble.tex`
-(`\renewcommand{\contentsname}{Contents}`, likewise `\listtablename`,
-`\listfigurename`, `\appendicesname`, and `\referencesname`), then match
-every chapter, appendix, and front-matter title.
 
 ## If you like the terminal
 

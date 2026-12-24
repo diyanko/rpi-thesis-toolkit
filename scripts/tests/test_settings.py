@@ -66,22 +66,22 @@ class Schema(unittest.TestCase):
             folder = Path(tmp)
             (folder / "docs").mkdir()
             (folder / "rpi-thesis.cls").write_text((ROOT / "rpi-thesis.cls").read_text(encoding="utf-8"), encoding="utf-8")
-            page = (ROOT / "docs/going-further.md").read_text(encoding="utf-8")
+            page = (ROOT / "docs/settings-builder.md").read_text(encoding="utf-8")
             page += "\n## Another section\n\n| A | B | C |\n| --- | --- | --- |\n| x | y | z |\n"
-            (folder / "docs/going-further.md").write_text(page, encoding="utf-8")
+            (folder / "docs/settings-builder.md").write_text(page, encoding="utf-8")
             self.assertEqual(settings.load(folder)["table"], settings.load()["table"])
 
     def test_drift_stops_generation(self):
         for filename, before, after in (
-            ("docs/going-further.md", "`engineering-doctorate`;", "`engineering`;"),
-            ("docs/going-further.md", "`false` (default)", "`true` (default)"),
+            ("docs/settings-builder.md", "`engineering-doctorate`;", "`engineering`;"),
+            ("docs/settings-builder.md", "`false` (default)", "`true` (default)"),
             ("rpi-thesis.cls", "[0-9]{4}", "[0-9]{5}"),
             ("rpi-thesis.cls", "department .tl_gset:N", "field .tl_gset:N"),
         ):
             with self.subTest(filename=filename, before=before), tempfile.TemporaryDirectory() as tmp:
                 folder = Path(tmp)
                 (folder / "docs").mkdir()
-                for source in ("rpi-thesis.cls", "docs/going-further.md"):
+                for source in ("rpi-thesis.cls", "docs/settings-builder.md"):
                     text = (ROOT / source).read_text(encoding="utf-8")
                     if source == filename:
                         self.assertIn(before, text)
@@ -93,6 +93,7 @@ class Schema(unittest.TestCase):
     def test_pages_include_rows_of_the_one_table(self):
         # Review: three pages kept their own copies of the settings table.
         table = settings.load()["table"]
+        self.assertIn(table, (ROOT / "docs/settings-builder.md").read_text(encoding="utf-8"))
         text, problems = settings.include("{{settings-table:degree,title}}\n\n{{settings-table}}", table, "docs/x.md")
         self.assertEqual(problems, [])
         part, whole = text.split("\n\n")
@@ -102,13 +103,13 @@ class Schema(unittest.TestCase):
         _, problems = settings.include("{{settings-table:title,nowhere}}", table, "docs/x.md")
         self.assertEqual(len(problems), 1)
         self.assertIn("docs/x.md: {{settings-table:title,nowhere}} names no setting (nowhere)", problems[0])
-        for page in ("get-started", "settings-builder"):
+        for page in ("get-started", "bring-your-draft", "going-further"):
             self.assertNotIn("| `title` |", (ROOT / f"docs/{page}.md").read_text(encoding="utf-8"), page)
 
     @unittest.skipUnless(build_site.pandoc_ready(), "no Pandoc 3.11 or newer")
     def test_reference_table(self):
         html = build_site.Site().render("docs/settings-builder.md")
-        self.assertNotIn("{{settings-table}}", html)
+        self.assertNotIn("{{settings-table", html)
         self.assertIn("engineering-doctorate", html)
         self.assertIn("data-settings-nojs", html)
         self.assertIn('data-settings-builder hidden', html)

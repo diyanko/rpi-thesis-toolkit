@@ -384,7 +384,7 @@
   input.addEventListener("paste", function (event) {
     if (!event.clipboardData) return;  // the browser pastes plain text itself
     event.preventDefault();
-    if (!take(event.clipboardData)) fail("Only text can be converted", "Pictures go in figures/ and are added with a line of LaTeX.", "writing.html#add-a-figure", "Add a figure");
+    if (!take(event.clipboardData)) fail("Only text can be converted", "Pictures go in figures/ and are added with a line of LaTeX.", "figures-tables-equations.html#add-a-figure", "Add a figure");
   });
   input.addEventListener("input", function () {
     revision++;
@@ -441,7 +441,7 @@
       readFile(file);
       return;
     }
-    if (!take(data)) fail("Only text can be converted", "Pictures go in figures/ and are added with a line of LaTeX.", "writing.html#add-a-figure", "Add a figure");
+    if (!take(data)) fail("Only text can be converted", "Pictures go in figures/ and are added with a line of LaTeX.", "figures-tables-equations.html#add-a-figure", "Add a figure");
   }
   if (State.dropZone) State.dropZone(input, dropped);
   else input.addEventListener("drop", function (event) { event.preventDefault(); dropped(event); });

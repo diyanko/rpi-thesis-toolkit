@@ -1465,7 +1465,7 @@ def case_build_undefined(proj, work):
            "\nUnknown \\parencite{nosuchkey} and \\ref{sec:nosuchlabel}.\n")
     code, out = run([sys.executable, "scripts/build.py"], proj, work)
     check(code == 0, "build.py exited %d: %s" % (code, tail(out)))
-    check("Named in the log: nosuchkey, sec:nosuchlabel." in out and "how-it-works" in out,
+    check("Named in the log: nosuchkey, sec:nosuchlabel." in out and "help" in out,
           "no hint for the undefined citation and reference: " + tail(out))
 
 
@@ -1813,8 +1813,8 @@ def case_longtable_recipe(proj, work):
     headings, and build.py flags a caption in the repeated heading."""
     if PdfReader is None:
         raise Skip("needs pypdf")
-    doc = read(ROOT / "docs/writing.md")
-    section = doc[doc.index("### Tables longer than a page"):]
+    doc = read(ROOT / "docs/figures-tables-equations.md")
+    section = doc[doc.index('<details id="tables-longer-than-a-page">'):]
     begin = section.index("```tex") + 6
     recipe = section[begin: section.index("```", begin)]
     check("\\endfirsthead" in recipe and "\\endhead" in recipe, "fixture drift: no longtable recipe")
