@@ -148,8 +148,8 @@
     citation: ["Citation keys such as [@key] were kept as text. Change each one to \\autocite{key}, with the key from references.bib.",
                "Citation keys such as [@key] were kept as text. Change each one to \\autocite{key}, with the key from references.bib.",
                "writing", "cite-a-source"],
-    "cite-text": ["Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your references, and write \\autocite{key} instead.",
-                  "Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your references, and write \\autocite{key} instead.",
+    "cite-text": ["Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your thesis, and write \\autocite{key} instead.",
+                  "Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your thesis, and write \\autocite{key} instead.",
                   "writing", "cite-a-source"],
     comment: ["1 comment was left out.", "{n} comments were left out.", "", ""],
     link: ["1 link was kept as text only: only web and e-mail addresses become links.",
@@ -187,8 +187,8 @@
       if (id === "left") {
         var refs = /references|bibliography|cited/i.test(n);
         if (n) out.push({ id: id, text: "Left out, because the starter makes it or keeps it elsewhere: " + n + ". The ZIP has all of it in left-out.tex, to check." +
-                            (refs ? " Your sources go in references.bib: paste the list into Check your references." : ""),
-                          page: refs ? "check-references" : "", anchor: "paste-a-reference-list", places: [] });
+                            (refs ? " Your sources go in references.bib: paste the list into Check your thesis." : ""),
+                          page: refs ? "check-your-thesis" : "", anchor: "paste", places: [] });
         return;
       }
       if (id === "odd") {

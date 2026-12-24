@@ -48,7 +48,7 @@ import drawings
 import package  # scripts/package.py: the starter ZIP, also filled in by the Settings builder
 from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PANDOC, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SearchSections, STARTER_DOWNLOAD,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
-import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
+import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Check your thesis"
 
 SITE = ROOT / "site"
 NAME = "RPI Thesis Toolkit"
@@ -71,8 +71,7 @@ NAV = [
     ("Submit", [("submission", "Submitting")]),
     # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
     ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
-                 ("convert-to-latex", "Convert to LaTeX"), ("explain-my-error", "Explain my error"),
-                 ("check-references", "Check your references"), ("check-pdf", "Check your thesis")]),
+                 ("convert-to-latex", "Convert to LaTeX"), ("check-your-thesis", "Check your thesis")]),
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Update your thesis")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
@@ -86,15 +85,15 @@ GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one l
 GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 # Tool -> the stop it helps with: its page shows that stop in the journey strip,
 # and the stop's sidebar lists it under Tools.
-TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-references": "Cite",
-             "check-pdf": "Check"}
+TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "check-your-thesis": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
 HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
 # Each becomes a small page that forwards without JavaScript (online site only).
-MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help", "troubleshooting": "help"}
+MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help", "troubleshooting": "help",
+         "check-pdf": "check-your-thesis", "check-references": "check-your-thesis", "explain-my-error": "check-your-thesis"}
 # Guide pages with at least this many ## sections get an "On this page" list.
 TOC_MIN = 5
 # Project pages: source -> (name in project/, footer label or None), in footer
@@ -123,9 +122,8 @@ FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't wor
 # link fills in the page's title, so a note says where it came from.
 FORM_PAGE = "entry.335479543"
 # Scripts that only one guide page loads: page -> script.
-PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
-                 "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
-                 "explain-my-error": "explain/ui.js"}
+PAGE_SCRIPTS = {"check-your-thesis": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
+                 "settings-builder": "settings/ui.js"}
 # Pages a phone visitor (a poster's QR code) would rather open on a computer:
 # on a touch phone they show "On a phone?" and a button that shares or copies
 # the page's address (site/share.js; site.css .phone-note). Page -> what to say.
@@ -766,10 +764,10 @@ GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your thesis measures, and what OGE commonly flags.
 NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "What it looks at",
-             "What it leaves for you", "Messages this page knows", "Settings reference", "Helpers for common tasks",
+             "What it leaves for you", "Settings reference", "Helpers for common tasks",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
-SEARCH_ROWS = {"docs/check-pdf.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
+SEARCH_ROWS = {"docs/check-your-thesis.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
@@ -1000,7 +998,7 @@ class Site:
                        "site/dates.js": "dates.js",     # optional: footer dates as "3 weeks ago"
                        "site/progress.js": "progress.js",   # optional: checklists remember their ticks, in the browser
                        "site/os-first.js": "os-first.js"}   # optional: the visitor's system first in setup steps
-        self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: "Explain my error" page
+        self.assets.update({f"site/{name}": name for name in EXPLAIN})  # optional: errors on "Check your thesis"
         self.assets["site/measurement.js"] = "measurement.js"
         self.assets.update({f"site/{name}": name for name in PDF_CHECK})  # optional: "Check your thesis" page
         self.assets.update({f"site/{name}": name for name in BIB_CHECK})
@@ -1374,7 +1372,7 @@ class Site:
             answer = answer_fields(text, SearchText(re.split(r"<br\s*/?>", cells[1])[0]).text) if kind == "message" else {}
             self.search.append({"page": title, "title": label, "context": context,
                                 "href": here + "#" + anchor, "kind": kind, **answer,
-                                # The pattern Explain my error uses, so a pasted log finds its row.
+                                # The pattern Check your thesis uses, so a pasted log finds its row.
                                 **({"pattern": pattern} if pattern else {}),
                                 "signatures": [SearchText(code).text for code in re.findall(
                                     r"<code>(.*?)</code>", cells[0], flags=re.S)
@@ -1389,7 +1387,7 @@ class Site:
         """Put the known problems (KNOWN_PROBLEMS in scripts/build.py) into the
         Markdown before Pandoc reads it, so their links are checked like any
         other: one table per section on the troubleshooting page, where
-        {{common-messages:SECTION}} is. Explain my error links there."""
+        {{common-messages:SECTION}} is. Check your thesis links there."""
         sections = {key: [entry for entry in build_helper.KNOWN_PROBLEMS if entry["section"] == key]
                     for key in build_helper.SECTIONS}
 
@@ -1411,12 +1409,6 @@ class Site:
                 self.errors.append(f"{source}: put {{{{common-messages:{key}}}}} on its own line exactly once; "
                                    "the known problems of that section (scripts/build.py) go there.")
         return text
-
-    def explain_page(self, body):
-        """Give site/explain/ui.js the known problems as JSON."""
-        payload = json.dumps(build_helper.page_problems(), ensure_ascii=True, separators=(",", ":"))
-        return (body + '\n<script type="application/json" id="explain-problems">'
-                + payload.replace("<", "\\u003c") + "</script>\n")
 
     def changelog_page(self, body):
         return changelog_page(body, self.repo)
@@ -1491,8 +1483,6 @@ class Site:
             if source == GLOSSARY:
                 body, problems = glossary_page(body, self.glossary)
                 self.errors.extend(problems)
-            if source == "docs/explain-my-error.md":
-                body = self.explain_page(body)
             if source == "CHANGELOG.md":
                 body = self.changelog_page(body)
                 if re.search(r'<h2 id="[^"]*">\d+\.\d+\.\d+', body) or "TODO: one sentence" in body:
@@ -1519,7 +1509,7 @@ class Site:
             body = highlight_code(body)
             if Path(source).stem in PAGE_SCRIPTS:
                 body = tool_mark(body, Path(source).stem)
-            if Path(source).stem == "check-pdf":  # the page script reads rules and measurements
+            if Path(source).stem == "check-your-thesis":  # the page script reads rules and measurements
                 body += rules.embed()
             # Update your thesis names the newest release, from CHANGELOG.md.
             news = whats_new() if 'data-newest-version' in body else None
@@ -1535,10 +1525,9 @@ class Site:
                 body = body.replace("<p data-sample-pdf>", "<p>")
             else:
                 body = re.sub(r"<p data-sample-pdf>.*?</p>\s*", "", body, flags=re.S)
-            # Check your thesis and Explain my error compare a class version with the release the website links.
+            # Check your thesis compares a class version with the release the website links.
             body = body.replace('data-pdf-check data-version=""', f'data-pdf-check data-version="{RELEASE_VERSION}" data-pdf-changes="{" ".join(pdf_changing_versions())}"'
                                 + (f' data-sample="{self.relative(here, self.sample_pdf)}"' if self.sample_pdf else ""))
-            body = body.replace('data-explain hidden', f'data-explain data-version="{RELEASE_VERSION}" hidden', 1)
             # Keyboard users must also be able to pan long code lines without
             # JavaScript, including Safari's non-focusable scroll containers.
             body = re.sub(r"<pre\b(?![^>]*\btabindex=)", '<pre tabindex="0"', body)
@@ -2235,7 +2224,7 @@ def build_into(destination, previews, cheatsheet, publish):
         shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
     except OSError as error:   # no internet: everything else still builds
         (site.errors if publish else site.warnings).append(f"Convert to LaTeX cannot read Word files in this build: {error}")
-    # For a log in the folder on "Check your thesis"; the Explain my error page has them inline.
+    # The known error messages, for "Check your thesis".
     (destination / "explain/problems.js").write_text(
         "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")
     if previews:

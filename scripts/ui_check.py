@@ -35,7 +35,7 @@ What it does:
     is not affected). Images are compared by inflated PNG data, so a changed
     compression level does not count as a change.
   * --pdf-result runs no sweep: it drops a PDF (default build/main.pdf) on
-    the built "Check your thesis" page (guide/check-pdf.html) and saves the
+    the built "Check your thesis" page (guide/check-your-thesis.html) and saves the
     result at 390 and 1280 px in light and dark, the end of the result, and
     the printout as a PDF, to _local/shots/pdf-check-<timestamp>/.
 
@@ -668,8 +668,8 @@ DROP = """(async function () {
 
 def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
     """Screenshots of the Check your thesis page with a result, and its printout."""
-    if not (site / "guide" / "check-pdf.html").is_file():
-        raise SystemExit("ui_check.py --pdf-result: guide/check-pdf.html not found; run build_site.py first.")
+    if not (site / "guide" / "check-your-thesis.html").is_file():
+        raise SystemExit("ui_check.py --pdf-result: guide/check-your-thesis.html not found; run build_site.py first.")
     dest = SHOTS / ("pdf-check-" + time.strftime("%Y%m%d-%H%M%S"))
     dest.mkdir(parents=True, exist_ok=True)
     with LocalServer(site, routes(site, {}, pdf)) as server, Chrome(chrome) as browser:
@@ -677,7 +677,7 @@ def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
             for dark in (False, True):
                 browser.viewport(width, 1000, mobile=width < 600)
                 browser.scheme(dark)
-                browser.open(server.url + "/guide/check-pdf.html")
+                browser.open(server.url + "/guide/check-your-thesis.html")
                 browser.evaluate(DROP % json.dumps(pdf.name))
                 time.sleep(0.3)
                 name = f"check-pdf-result-{width}-{'dark' if dark else 'light'}"

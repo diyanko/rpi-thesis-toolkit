@@ -782,7 +782,7 @@ def biber_errors(output, since, latexmk_text=""):
 # Edit it here and nowhere else. build.py prints the matching ones after a
 # build; scripts/build_site.py makes from it the "Common messages" tables in
 # docs/help.md (one per section below) and the table and JSON of
-# the "Explain my error" page (docs/explain-my-error.md, site/explain/). Each
+# the "Check your thesis" page (docs/check-your-thesis.md, site/explain/). Each
 # entry:
 #   id        a short name, used by scripts/tests/test_explain.py
 #   section   the troubleshooting table it belongs to (a key of SECTIONS)
@@ -791,7 +791,7 @@ def biber_errors(output, since, latexmk_text=""):
 #             problem that shows no message, only a symptom
 #   when      where build.py looks: "failed" (a failed build's output),
 #             "built" (the log of a build that made a PDF), "any", or "page"
-#             (only the Explain my error page: build.py has its own check, or
+#             (only the Check your thesis page: build.py has its own check, or
 #             the message is too common to print after every build)
 #   message   optional: the message as a student sees it
 #   symptom   optional: what the student sees instead of, or as well as, a
@@ -1049,10 +1049,10 @@ KNOWN_PROBLEMS = [
         "message": "File ended while scanning use of \\field, or an error in main.bbl",
         "means": "An entry in references.bib breaks the bibliography file that Biber writes"
                  " (main.bbl), most often an unescaped % or & in a title or an abstract.",
-        "fix": "Run Check your references on references.bib and correct the entry it names"
+        "fix": "Run Check your thesis on references.bib and correct the entry it names"
                " (write \\% and \\&, or delete the abstract field), then do a clean recompile so"
                " the broken main.bbl is written again.",
-        "guide": ("check-references", "read-the-results", "Check your references"),
+        "guide": ("check-your-thesis", "safe-fixes", "Check your thesis"),
     },
     {
         "id": "biber-not-run", "section": "citations-and-references",
@@ -1526,7 +1526,7 @@ def problem_guide(entry):
 
 
 def page_problems():
-    """The known problems the Explain my error page looks for, as its JSON."""
+    """The known problems the Check your thesis page looks for, as its JSON."""
     fields = ("id", "pattern", "means", "fix", "editor", "overleaf")
     return [{**{key: entry[key] for key in fields if key in entry}, "guide": problem_guide(entry)}
             for entry in KNOWN_PROBLEMS if "pattern" in entry]

@@ -75,7 +75,7 @@ class SameAsTheBuildHelper(unittest.TestCase):
         self.assertEqual(self.js("m.checkTex([{name: 'one.tex', text: 'Fine.'}])"), [])
 
     def test_a_log_without_an_error_is_no_point(self):
-        self.assertIsNone(self.js("m.checkLog({error: null, problem: null, fix: null}, 'main.log')"))
+        self.assertEqual(self.js("m.checkLog({error: null, problem: null, fix: null}, 'main.log')"), [])
 
 
 if __name__ == "__main__":

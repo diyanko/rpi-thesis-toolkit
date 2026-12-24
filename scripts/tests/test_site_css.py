@@ -74,8 +74,8 @@ class SiteCss(unittest.TestCase):
                 "[OGE](https://graduate.rpi.edu/), and [notes](missing.md).\n"
                 "![A diagram](diagrams/a.svg) and [the class](../rpi-thesis.cls).\n"
                 '<p class="pdf-check-nojs tool-nojs">Needs JavaScript.</p>\n')
-        copy = build_site.Site.markdown_copy(site, text, "docs/check-pdf.md", "guide/check-pdf.html")
-        self.assertTrue(copy.startswith("<!-- https://example.org/t/guide/check-pdf.html as Markdown."))
+        copy = build_site.Site.markdown_copy(site, text, "docs/check-your-thesis.md", "guide/check-your-thesis.html")
+        self.assertTrue(copy.startswith("<!-- https://example.org/t/guide/check-your-thesis.html as Markdown."))
         self.assertNotIn("maintainer note", copy)
         self.assertNotIn("widget", copy)
         self.assertIn("[Help](help.md#ask)", copy)
@@ -88,8 +88,8 @@ class SiteCss(unittest.TestCase):
 
     def test_phone_note_goes_under_the_title(self):
         body = build_site.phone_note("<h1>Check your thesis</h1>\n<p>Intro</p>", "This tool works best on a computer.",
-                                     "https://example.org/guide/check-pdf.html")
-        self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-pdf.html"')
+                                     "https://example.org/guide/check-your-thesis.html")
+        self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-your-thesis.html"')
         self.assertIn("mailto:?subject=", body)
         self.assertLess(body.index("phone-note"), body.index("Intro"))
 

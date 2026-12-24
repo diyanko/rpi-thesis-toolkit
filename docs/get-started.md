@@ -163,7 +163,7 @@ your text. It needs no administrator password.
 Something stopped? The window says what, and opening the file again picks up
 where it left off. If the compile failed, **View → Problems** in VS Code
 lists the errors; start with the first, or use
-[Explain my error](explain-my-error.md).
+[Check your thesis](check-your-thesis.md).
 
 <details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
@@ -222,7 +222,7 @@ waiting.
 Compile failed? **View → Problems** lists the errors; start with the first.
 "latexmk not found" or `spawn latexmk ENOENT` right after installing: quit
 VS Code completely and reopen it (on Windows, restart the computer).
-Anything else: [Explain my error](explain-my-error.md).
+Anything else: [Check your thesis](check-your-thesis.md).
 
 **The LaTeX installer fails?**
 
@@ -307,7 +307,7 @@ the folder; it tells assistants which files they may change.
 4. Click **Recompile**. The sample PDF appears beside the editor.
 
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
-the first into [Explain my error](explain-my-error.md). Timed out? The free
+the first into [Check your thesis](check-your-thesis.md). Timed out? The free
 plan has a short compile time limit, and large photos are the usual cause.
 For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->

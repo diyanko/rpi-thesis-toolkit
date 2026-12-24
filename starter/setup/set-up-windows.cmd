@@ -195,7 +195,7 @@ goto :open
 :notclean
 echo.
 echo Setup is done, but this thesis did not compile cleanly. In VS Code, View, Problems
-echo shows the first error; the guide's Explain my error page says what to do.
+echo shows the first error; the guide's Check your thesis page says what to do.
 if defined OLDCLASS echo Did it compile before this update? To go back, delete rpi-thesis.cls and
 if defined OLDCLASS echo rename %OLDCLASS% to rpi-thesis.cls.
 if defined RPI_SETUP_YES type "%WORK%\build.log"

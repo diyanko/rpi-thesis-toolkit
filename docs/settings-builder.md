@@ -53,7 +53,7 @@ Overleaf. Your title page is already filled in; you still add the seal.
    `metadata.tex` in place of the old one. In Chrome or Edge on a computer,
    **Save in your thesis folder** does this for you: choose the folder with
    `main.tex` and allow the browser to change it. The old file is kept as
-   `metadata.tex.bak`, and [Check your thesis](check-pdf.md) can check the
+   `metadata.tex.bak`, and [Check your thesis](check-your-thesis.md) can check the
    same folder.
 2. Compile and check your title page. The form checks the settings, not
    whether the names are right; use the

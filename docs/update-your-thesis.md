@@ -19,7 +19,7 @@ description: Get the newest formatting for a thesis or dissertation by replacing
 
 ## Before you update
 
-1. **Find your version.** Drop your PDF into [Check your thesis](check-pdf.md):
+1. **Find your version.** Drop your PDF into [Check your thesis](check-your-thesis.md):
    it names the version that made it, says whether a newer one exists, and
    names the newer versions that change how the PDF can look.
    The `\ProvidesClass` line near the top of `rpi-thesis.cls` shows it too.
@@ -79,7 +79,7 @@ GitHub, open the file, choose **History**, and download the older version.
 
 Put your old `rpi-thesis.cls` back (the setup file kept it with its version in
 the name; rename it) and compile again: you are where you
-started. Then paste the first error into [Explain my error](explain-my-error.md),
+started. Then paste the first error into [Check your thesis](check-your-thesis.md),
 or [ask for help](help.md#ask-for-help) and name both versions.
 
 To hear about new versions, use **Watch → Custom → Releases** on the

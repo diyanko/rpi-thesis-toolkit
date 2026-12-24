@@ -74,7 +74,7 @@ the manual, and FC to OGE's Formatting Checklist.
 | Attributions and co-contribution | Exact wording from the current manual ({{cite:attribution}}) with the full citation (`\fullcite{key}`); an attribution for every reused paper, even sole-authored; every co-authored one on the Declaration of Co-Contribution |
 | Reproduced figures and tables | Permission or license for each item; credit in the caption; permissions documents as OGE instructs |
 | Equations | {{rule:equations}}. {{rule:unnumbered-displays}}. Long equations broken ({{cite:equations,unnumbered-displays}}) |
-| Citations and references | Style agreed with your advisor; every reference checked against that style's official guide, because OGE checks every one; for IEEE, abbreviated journal and conference names and the other points [Check your references](check-references.md) lists |
+| Citations and references | Style agreed with your advisor; every reference checked against that style's official guide, because OGE checks every one; for IEEE, abbreviated journal and conference names and the other points [Check your thesis](check-your-thesis.md) lists |
 
 ## If OGE asks for changes
 

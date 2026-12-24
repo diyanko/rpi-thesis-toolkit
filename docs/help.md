@@ -6,7 +6,7 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Find the answ
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **An error?** Paste it into [Explain my error](explain-my-error.md), fix only the **first** one, and compile again.
+- **An error?** Paste it into [Check your thesis](check-your-thesis.md), fix only the **first** one, and compile again.
 - **A task?** Search the guide, or [find it below](#find-your-task).
 - **Still stuck?** [Ask for help](#ask-for-help); every question is welcome.
 
@@ -15,7 +15,7 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Find the answ
 <p class="tool-actions"><button type="button" class="button" data-search-open data-icon="search" aria-haspopup="dialog" hidden>Search the guide</button></p>
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Explain my error</h3><p>Paste an error or the whole log; see what it means and what to try.</p></div><p class="help-action"><a class="button button-secondary" href="explain-my-error.md">Explain an error</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Paste an error</h3><p>See what it means and what to try; the whole log works too.</p></div><p class="help-action"><a class="button button-secondary" href="check-your-thesis.md#paste">Check an error</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Fix a compile that stops</h3><p>Find the first error, and the common messages.</p></div><p class="help-action"><a class="button button-secondary" href="#when-a-compile-stops">My PDF won’t build</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Glossary</h3><p>Compile, class, preamble, and other LaTeX words in plain English.</p></div><p class="help-action"><a class="button button-secondary" href="glossary.md">Look up a word</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Ask a person</h3><p>A short form, no account needed; every question is welcome.</p></div><p class="help-action"><a class="button button-secondary" href="#ask-for-help">Ask for help</a></p></li>
@@ -82,7 +82,7 @@ Open a group, and follow the link to the answer.
 - [Add a source without Zotero](citations.md#if-you-cant-use-zotero-paste-an-entry-by-hand)
 - [Add a web source with an access date](citations.md#web-sources-need-an-access-date)
 - [Change the citation style](citations.md#change-the-citation-style)
-- [Check my references.bib for common problems](check-references.md)
+- [Check my references for common problems](check-your-thesis.md)
 - [Fix a bold citation key or ??](how-it-works.md#bold-citation-keys-and-question-marks)
 
 </details>
@@ -103,7 +103,7 @@ Open a group, and follow the link to the answer.
 
 - [See the steps to graduation](submission.md#the-path-to-graduation)
 - [Run a final check of my PDF](before-you-submit.md)
-- [Check my PDF's page size, margins, page numbers, and contents](check-pdf.md)
+- [Check my PDF's page size, margins, page numbers, and contents](check-your-thesis.md)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
 
@@ -148,9 +148,9 @@ l.13 example~\autocit
 
 Fix the typo and compile again. With several errors, fix only the first; the
 rest are often side effects. Or paste it into
-[Explain my error](explain-my-error.md):
+[Check your thesis](check-your-thesis.md):
 
-![An error, explained. The log says "! Undefined control sequence." at line 28, under \texbf{results}. Explain my error turns it into plain words: a typo in a command name, on line 28; try \textbf, then compile again.](diagrams/error-explained.svg)
+![An error, explained. The log says "! Undefined control sequence." at line 28, under \texbf{results}. Check your thesis turns it into plain words: a typo in a command name, on line 28; try \textbf, then compile again.](diagrams/error-explained.svg)
 
 ### Ask an AI chat to explain it
 
@@ -200,7 +200,7 @@ Then check the whole PDF ([compile engines](going-further.md#choose-a-compile-en
 ## Common messages
 
 Open a group to see its messages, or paste yours into
-[Explain my error](explain-my-error.md), which reads the same list (so does
+[Check your thesis](check-your-thesis.md), which reads the same list (so does
 the optional [build helper](going-further.md#build-commands)).
 
 <details id="setup-and-files"><summary>Setup and files</summary>

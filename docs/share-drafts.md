@@ -140,5 +140,5 @@ with this starter.
   and advisor know the usual timing.
 - Send one dated PDF to everyone at once, and say what changed since the
   last one they saw (a [changes PDF](#show-what-changed-between-drafts) helps).
-- Before you send the final version, run [Check your thesis](check-pdf.md)
+- Before you send the final version, run [Check your thesis](check-your-thesis.md)
   and the [before you submit](before-you-submit.md) checklist.

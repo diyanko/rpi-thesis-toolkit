@@ -24,9 +24,9 @@ ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.pn
 # "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every
 # page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
-# The "Check your thesis" page (docs/check-pdf.md) reads a student's PDF in the
-# browser: ui.js (the page), core.js (the checks), source.js (the .tex files and
-# the log in a chosen folder), and Mozilla's pdf.js, kept
+# The "Check your thesis" page (docs/check-your-thesis.md) reads a student's
+# files in the browser: ui.js (the page), core.js (the PDF checks), source.js
+# (everything else, with explain/ for errors and bibcheck/ for references), and Mozilla's pdf.js, kept
 # unchanged with its license. core.js lists every rule and measurement id it
 # uses in RULE_IDS and MEASURE_IDS (checker_ids); each must be a row of
 # docs/project/requirements.md, whose rules and measurements the page carries
@@ -46,10 +46,8 @@ PANDOC = ["feedback/pandoc.js", "feedback/worker.js"] + [
     f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
                                            "strace.js", "wasi.js", "wasi_defs.js")]
 PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"
-BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
-# The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
-# (finding the first error).
-EXPLAIN = ["explain/ui.js", "explain/core.js"]
+BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js"]
+EXPLAIN = ["explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
                 *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "zip.js", "settings/data.js", "folder.js", *PANDOC, PANDOC_WASM}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built

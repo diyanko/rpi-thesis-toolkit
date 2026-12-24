@@ -152,7 +152,7 @@ style normally leaves it out. Add `urldate` with the date you read it:
 
 From Zotero, fill in the item's **Accessed** field and export again; typing
 into an exported file is lost at the next export. Check that the date
-**prints** in your PDF; [Check your references](check-references.md) lists
+**prints** in your PDF; [Check your thesis](check-your-thesis.md) lists
 any `url` without one. DOIs need no access date.
 
 ## Change the citation style
@@ -287,7 +287,7 @@ pages by people and organizations. Not tested: Chicago notes-bibliography,
 Citation managers handle journal articles well but are much less reliable
 for **websites, reports, theses, datasets, software, standards, and archival
 sources**. Compare every reference in the PDF with your style guide.
-[Check your references](check-references.md) catches common key, field,
+[Check your thesis](check-your-thesis.md) catches common key, field,
 name, and date problems first; nothing is uploaded.
 
 ### Numbered styles: check delayed figures and tables

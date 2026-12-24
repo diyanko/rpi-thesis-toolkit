@@ -348,27 +348,5 @@ export function checkList(text, {style = 'ieee'} = {}, rules = RULES) {
     entry.findings.sort((a, b) => at(a) - at(b));
   }
   findings.splice(0, findings.length, ...findings.filter(f => f.entry === null), ...entries.flatMap(e => e.findings));
-  const flagged = entries.filter(e => e.findings.length).length;
-  return {style, form, entries, findings, skipped: split.skipped, paragraphs: split.paragraphs, flagged, ieee: ieee ? {url: rules.ieee.url, version: rules.ieee.version} : null,
-    common: commonPoints(findings), notChecked: L.notChecked};
-}
-
-// The points that come up most, by how many entries have them.
-function commonPoints(findings) {
-  const counts = new Map();
-  for (const f of findings) {
-    if (!counts.has(f.many)) counts.set(f.many, new Set());
-    counts.get(f.many).add(f.entry === null ? 'list' : f.entry);
-  }
-  return [...counts.entries()].map(([many, set]) => ({many, count: set.size})).sort((a, b) => b.count - a.count);
-}
-
-// The plain-text checklist: one line per point, under its entry number.
-export function checklist(report) {
-  const out = [];
-  for (const f of report.findings.filter(f => f.entry === null)) out.push('Whole list: ' + f.title);
-  for (const e of report.entries) {
-    for (const f of e.findings) out.push(e.label + ' ' + f.title + (f.after ? ': ' + f.after : ''));
-  }
-  return out.join('\n') + (out.length ? '\n' : '');
+  return {style, form, entries, findings, skipped: split.skipped, paragraphs: split.paragraphs, ieee: ieee ? {url: rules.ieee.url, version: rules.ieee.version} : null};
 }

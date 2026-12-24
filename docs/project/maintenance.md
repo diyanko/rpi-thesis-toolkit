@@ -230,7 +230,7 @@ writes the ZIPs to `dist/`.
   `search.js` with its index and `search-engine.js`, and each tool's folder) are enhancements;
   search sends nothing anywhere.
 - **Guide search** finds a pasted message by the same `KNOWN_PROBLEMS`
-  pattern Explain my error uses, and offers the tool that reads a paste
+  pattern Check your thesis uses, and offers the tool that reads a paste
   whole: a log, a `.bib` entry, or a draft (`#text=` fills the tool's box).
   Rows of the tables in `SEARCH_ROWS` (`build_site.py`: what Check your thesis
   measures, what OGE commonly flags) are results of their own, so a comment

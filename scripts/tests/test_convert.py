@@ -229,7 +229,7 @@ class Convert(unittest.TestCase):
         self.assertNotIn(r"a\_b", latex)
         self.assertEqual(self.places(result, "cite-text"), ["Prior work (Smith et al., 2020) and [12, 13] agree."])
         self.assertIn("\\autocite", self.notes(result)["cite-text"])
-        self.assertIn("Check your references", self.notes(result)["cite-text"])
+        self.assertIn("Check your thesis", self.notes(result)["cite-text"])
         # An address with % or # becomes \href, and a link's own text is not linked twice.
         self.assertIn(r"\href{https://example.org/a\%20b}{https://example.org/a\%20b}", self.convert(text="Go to https://example.org/a%20b now.")["latex"])
         linked = self.convert(html='<p><a href="https://example.org/x">see https://example.org/x here</a></p>')["latex"]

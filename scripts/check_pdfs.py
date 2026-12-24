@@ -27,6 +27,7 @@ from pathlib import Path
 
 from chrome import Chrome, LocalServer
 from common import ROOT, class_version, find_chrome
+import build
 import rules
 
 SAMPLES = ROOT / "_local" / "oge" / "sample-theses"
@@ -53,10 +54,10 @@ window.Worker = class extends Worker {
 
 
 def checker_markup():
-    """The checker's markup from docs/check-pdf.md (one line starting <div class="pdf-check")."""
-    found = re.search(r'(?m)^<div class="[^"]*\bpdf-check\b[^"]*" .*$', (ROOT / "docs/check-pdf.md").read_text(encoding="utf-8"))
+    """The checker's markup from docs/check-your-thesis.md (one line starting <div class="pdf-check")."""
+    found = re.search(r'(?m)^<div class="[^"]*\bpdf-check\b[^"]*" .*$', (ROOT / "docs/check-your-thesis.md").read_text(encoding="utf-8"))
     if not found:
-        raise RuntimeError("docs/check-pdf.md has no <div class=\"pdf-check\" ...> line")
+        raise RuntimeError("docs/check-your-thesis.md has no <div class=\"pdf-check\" ...> line")
     return found[0].replace('data-version=""', f'data-version="{class_version()[0]}"', 1)
 
 RUN = """(async function () {
@@ -83,6 +84,8 @@ def server(folder, pdfs=()):
             if "sample" in (query or {}):   # "Show an example" checks the first PDF
                 markup = markup.replace("data-pdf-check ", 'data-pdf-check data-sample="/__pdf__/0" ', 1)
             return (UI_HARNESS % (markup, rules.embed())).encode(), page
+        if path == "/explain/problems.js":   # as build_site.py writes it
+            return ("self.ExplainProblems = " + json.dumps(build.page_problems())).encode(), "text/javascript"
         if path.startswith("/__pdf__/"):
             return Path(pdfs[int(path.rsplit("/", 1)[1])]).read_bytes(), "application/pdf"
         return None

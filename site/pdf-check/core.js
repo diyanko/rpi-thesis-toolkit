@@ -1,4 +1,4 @@
-// "Check your thesis" (docs/check-pdf.md): reading and analysis, without any page
+// "Check your thesis" (docs/check-your-thesis.md): reading and analysis, without any page
 // or window code, so scripts/tests/test_pdf_check.py and scripts/check_pdfs.py can
 // run it in a headless browser. site/pdf-check/ui.js shows the results.
 //
@@ -1041,7 +1041,7 @@
       return match ? (match[0] === "??" ? "has ?? where a reference goes." : "has " + match[0] + " where a citation goes.") : "";
     });
     textCheck("references", "References and citations resolved", unresolved,
-      function (n) { return plural(n, "line") + " with ?? or a citation key in brackets: a label or citation LaTeX could not find. Check its spelling and references.bib (Check your references), then compile again, Biber included."; },
+      function (n) { return plural(n, "line") + " with ?? or a citation key in brackets: a label or citation LaTeX could not find. Check its spelling in the text and in references.bib, then compile again, Biber included."; },
       "No ?? or bracketed citation keys were found.");
 
     // Heading numbers printed twice.
