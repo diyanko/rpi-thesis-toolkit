@@ -77,6 +77,8 @@ jobs:
         run: |
           call "%RUNNER_TEMP%\Thesis & Notes (1)\${{ matrix.file }}" < NUL
           if errorlevel 1 exit /b 1
+          rem The progress bar passes every line on to the log.
+          findstr /c:"install: biblatex-ieee" "%TEMP%\rpi-thesis-setup\log.txt" || exit /b 1
 
       - name: Check what it installed, with the PATH a new window gets
         shell: bash

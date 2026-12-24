@@ -91,9 +91,9 @@ the [Settings builder](settings-builder.md) instead.
 One file sets up LaTeX and VS Code, a free editor that shows the PDF beside
 your text. It needs no administrator password.
 
-1. **Open the setup file** in the starter folder from Step 2. It lists what
-   it will install and asks once before it starts. Prefer
-   [another editor](#other-editors)? Answer **e**, and it leaves VS Code out.
+1. **Open the setup file** in the starter folder from Step 2. A window lists
+   what it will install; press **Y** to start. Prefer
+   [another editor](#other-editors)? Press **E**, and it leaves VS Code out.
 
    <div class="os-list" data-os-list>
    <div class="os-item" data-os="windows">
@@ -121,8 +121,9 @@ your text. It needs no administrator password.
    </div>
    </div>
 
-2. **Wait 10 to 20 minutes** with the window open. LaTeX is a download of
-   about 200 MB, plus VS Code.
+2. **Wait 10 to 20 minutes** with the window open. A bar shows how far it is,
+   and you can keep using your computer. LaTeX is a download of about 200 MB,
+   plus VS Code.
 3. **Trust the folder.** VS Code opens with `main.tex` and asks whether you
    trust the authors of the files: choose **Yes, I trust the authors**. No
    question, but a **Restricted Mode** bar at the top? Choose
@@ -137,8 +138,9 @@ your text. It needs no administrator password.
 > `.sty` is not found, or to get the newest `rpi-thesis.cls`: it installs what
 > is missing.
 
-Something stopped? The window says what, and opening the file again picks up
-where it left off. If the compile failed, **View → Problems** in VS Code
+Something stopped? The window says why, and opening the file again picks up
+where it left off. The details, for anyone who helps you, are in
+`build/setup-log.txt`. If the compile failed, **View → Problems** in VS Code
 lists the errors; start with the first, or use
 [Check your thesis](check-your-thesis.md).
 
@@ -218,7 +220,7 @@ VS Code completely and reopen it (on Windows, restart the computer).
 
 <details id="other-editors"><summary>If you use another editor: TeXShop, TeXworks, TeXstudio, Vim, Emacs, or Sublime Text</summary>
 
-In [Step 3a](#step-3a-on-your-computer), answer **e**: the setup file installs
+In [Step 3a](#step-3a-on-your-computer), press **E**: the setup file installs
 only LaTeX, makes your PDF, and says where LaTeX is, in case your editor asks.
 
 Any editor that runs LaTeX can compile the starter: open the folder

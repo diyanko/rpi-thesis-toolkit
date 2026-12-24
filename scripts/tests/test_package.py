@@ -200,7 +200,7 @@ class SetupScripts(unittest.TestCase):
             if not line.startswith("rem "):
                 self.assertNotIn("%FOLDER%", re.sub(r'"[^"]*"', "", line), line)
         # The question comes before the first download.
-        self.assertLess(unix_text.index("Continue? [y/e/n]"), unix_text.index("curl "))
+        self.assertLess(unix_text.index("ask yYeEnN"), unix_text.index("curl "))
         self.assertLess(win_text.index("choice /c YEN"), win_text.index("curl.exe "))
 
     def test_package_list_names_are_plain_and_unique(self):
