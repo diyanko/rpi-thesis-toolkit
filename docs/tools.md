@@ -49,7 +49,6 @@ optional, and the guide explains how it fits.
 | Converting Word or Markdown files | [Pandoc](https://pandoc.org/) | [Convert a long draft](bring-your-draft.md#convert-a-draft-with-pandoc-optional) |
 | Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](writing.md#make-a-table-from-a-spreadsheet) |
 | Finding a symbol | [Detexify](https://detexify.kirelabs.org/) | [Find a symbol's command](writing.md#find-a-symbols-command) |
-| Showing what changed | latexdiff (comes with TeX Live) | [Show what changed](share-drafts.md#show-what-changed-between-drafts) |
 | History and backups | Git, or [GitHub Desktop](https://desktop.github.com/) | [Use a private GitHub repository](going-further.md#use-a-private-github-repository) |
 
 Prefer paper? The [cheat sheet](../cheatsheet/) has the commands you use

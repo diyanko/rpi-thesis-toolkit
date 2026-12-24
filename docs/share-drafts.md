@@ -66,51 +66,11 @@ On Overleaf, invite them as **viewers** instead;
 
 ## Show what changed between drafts
 
-- **Word readers:** make a Word copy of each draft, then use Word's
-  **Review → Compare** on the two.
-- **PDF readers:** `latexdiff` makes a PDF with additions and deletions
-  marked. It runs in a terminal, so it is optional; check the result, since
-  changed equations and tables can come out messy.
-
-Either way, keep a copy of your thesis folder each time you send a draft.
-
-<details>
-<summary>Optional: make a changes PDF with latexdiff</summary>
-
-The setup file and full TeX Live include `latexdiff`. On Overleaf, follow
-[Overleaf's latexdiff article](https://www.overleaf.com/learn/latex/Articles/How_to_use_latexdiff_on_Overleaf).
-
-Extract the old version into a folder named `old` beside your project
-folder, create a `build` folder in your project, and open a terminal there:
-**Command Prompt** on Windows (in PowerShell 5.1, `>` writes a different
-encoding), **Terminal** on macOS or Linux. Comment out any `\includeonly`
-line in both versions. Then:
-
-```sh
-latexdiff --flatten ../old/main.tex main.tex > build/changes.tex
-```
-
-So that citations you deleted still print, give the changes file a
-bibliography with both versions' entries, leaving your real `references.bib`
-alone:
-
-1. Create `build/compare.bib`: the text of `references.bib`, then the text
-   of `../old/references.bib` (on macOS or Linux,
-   `cat references.bib ../old/references.bib > build/compare.bib`).
-2. In the generated `build/changes.tex`, change
-   `\addbibresource{references.bib}` to `\addbibresource{build/compare.bib}`.
-
-Then compile it:
-
-```sh
-latexmk -norc -pdf -no-shell-escape -outdir=build build/changes.tex
-```
-
-The result is `build/changes.pdf`. Biber's warnings about duplicate keys
-are expected. The Overleaf method in the linked article has not been tested
-with this starter.
-
-</details>
+1. Make a Word copy each time you send a draft, and keep it.
+2. For the next draft, make a new copy. In Word, open **Review → Compare**
+   and choose the old copy, then the new one.
+3. Send the result: it shows every addition and deletion. If they prefer a
+   PDF, save it as one from Word.
 
 ## Co-authors and lab-mates
 
@@ -129,6 +89,6 @@ with this starter.
   and how much time they want before a meeting or defense; your department
   and advisor know the usual timing.
 - Send one dated PDF to everyone at once, and say what changed since the
-  last one they saw (a [changes PDF](#show-what-changed-between-drafts) helps).
+  last one they saw (a [comparison](#show-what-changed-between-drafts) helps).
 - Before you send the final version, run [Check your PDF](check-pdf.md)
   and the [final PDF checklist](submission.md#final-pdf-checklist).

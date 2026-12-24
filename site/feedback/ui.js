@@ -24,7 +24,6 @@
   var MAX_SIZE = 200e6, WALK_LIMIT = 5000;
   var State = window.ToolState || { set: function (r, s, state, c) { s.textContent = typeof c === "string" ? c : c ? c.title + ". " + c.text : ""; } };
   var thesis = null;     // {name, dir, files: [{path, text, file}], chapters}
-  var worker = null;
 
   function say(text, state, button) { State.set(root, status, state || "", text, button); }
   function fail(title, text, href, link) { State.set(root, status, "error", { title: title, text: text, href: href, link: link }); }
@@ -157,19 +156,11 @@
     });
   }
   function pandoc(options, files) {
-    if (!worker) worker = new Worker(base + "worker.js", { type: "module" });
-    return new Promise(function (resolve, reject) {
-      function stop(message) { worker.terminate(); worker = null; reject(new Error(message)); }
-      worker.onmessage = function (event) {
-        if (event.data.progress !== undefined) {
-          say("Getting the converter (17 MB, only the first time)\u2026", "working", copyButton);
-          status.style.setProperty("--done", event.data.progress);
-          if (event.data.progress === 1) say("Making the Word copy\u2026", "working", copyButton);
-        } else if (event.data.error) stop(event.data.error);
-        else resolve(event.data.output);
-      };
-      worker.onerror = function () { stop("import"); };
-      worker.postMessage({ options: options, files: files });
+    return import(base + "pandoc.js").then(function (api) {
+      return api.pandoc(options, files, function (part) {
+        say(part < 1 ? "Getting the converter (17 MB, only the first time)\u2026" : "Making the Word copy\u2026", "working", copyButton);
+        if (part < 1) status.style.setProperty("--done", part);
+      });
     });
   }
   // Word shows PNG and JPEG; PDF and SVG figures are drawn as PNG.

@@ -44,11 +44,11 @@ BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # (finding the first error). They run in the offline guide too.
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
 # The Share drafts page (docs/share-drafts.md): ui.js (the page), core.js
-# (finding their changes in the chapters), copy.js and worker.js (the Word
-# copy), and pandoc/: browser_wasi_shim, unchanged, which runs Pandoc's own
+# (finding their changes in the chapters), copy.js (the Word copy), pandoc.js
+# and worker.js (Pandoc for any page), and pandoc/: browser_wasi_shim, unchanged, which runs Pandoc's own
 # WebAssembly build. PANDOC_WASM is that build: 62 MB unpacked, too big for
 # Git, so build_site.py fetches it (see pandoc_wasm there). Online only.
-SHARE_DRAFTS = ["feedback/ui.js", "feedback/core.js", "feedback/copy.js", "feedback/worker.js"] + [
+SHARE_DRAFTS = ["feedback/ui.js", "feedback/core.js", "feedback/copy.js", "feedback/pandoc.js", "feedback/worker.js"] + [
     f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
                                            "strace.js", "wasi.js", "wasi_defs.js")]
 PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"

@@ -254,8 +254,8 @@ writes the ZIPs to `dist/`.
   unknown id. `check.py` reads the same Measurements table, so change a number
   only there. The offline guide leaves the checker out.
 - **Share drafts** (`site/feedback/`): `core.js` finds a Word file's, PDF's, or
-  `.tex` file's changes in the chapters, `copy.js` and `worker.js` make the
-  Word copy with Pandoc's WebAssembly build. Pandoc is 62 MB unpacked, so
+  `.tex` file's changes in the chapters, `copy.js` makes the
+  Word copy with Pandoc's WebAssembly build, which `pandoc.js` runs for any page. Pandoc is 62 MB unpacked, so
   `pandoc_wasm()` in `build_site.py` fetches the pinned npm package once into
   `build/cache/`; without a network a local build warns and leaves it out. An
   edit is placed only when the words around it match; anything else is listed
