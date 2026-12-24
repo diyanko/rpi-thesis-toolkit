@@ -62,10 +62,12 @@ whole draft: the text, footnotes, and tables as above, and also
 - **Chapters:** each **Heading 1** starts a file of its own in `chapters/`.
   Your abstract and acknowledgments go to `frontmatter/`, and appendices to
   `appendices/`.
-- **Equations** become LaTeX math.
+- **Equations** become LaTeX math. One laid out in a table beside its number
+  becomes an equation that LaTeX numbers.
 - **Pictures** (PNG and JPEG) go to `figures/`, each in a figure, with the
   line below it, such as "Figure 2.1: The site", as its caption. A `%` line
-  marks a picture in another format; save it from Word as PNG.
+  marks a picture in another format; save it from Word as PNG. Pictures that
+  share one caption go in one figure.
 - **Titles without a heading style** stay as text, and the page points to
   each one. Give it **Heading 1** or **Heading 2** in Word, and choose the
   file again.

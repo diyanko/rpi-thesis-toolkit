@@ -674,6 +674,49 @@ class Convert(unittest.TestCase):
         shown = json.dumps(self.preview(self.word(html % "See Figure 2.")["latex"]))
         self.assertIn("See Figure\\u00a0N.2.", shown)
 
+    def test_word_titles_that_need_care(self):
+        note = '<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a>'
+        notes = ('<section class="footnotes"><ol><li id="fn1"><p>See a &amp; b.<a href="#fnref1" class="footnote-back">\u21a9</a></p></li></ol></section>')
+        result = self.word(f"<h1>ABSTRACT{note}</h1><p>Text.</p>" + notes)
+        self.assertIn("\\frontchapter{ABSTRACT}\n\n\\footnote{See a \\& b.}\n\nText.", result["files"][0]["latex"])
+        result = self.word(f"<h1></h1><h1>Farms{note}</h1><h2>Who [and] why</h2><h1> </h1><p>Text.</p>" + notes)
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/farms.tex"])
+        self.assertIn("\\chapter[FARMS]{FARMS\\footnote{See a \\& b.}}\n\\label{chap:farms}", result["latex"])
+        shown = [b for b in self.preview(result["latex"]) if b["type"] == "heading"]
+        self.assertEqual([b["level"] for b in shown], [0, 1])
+        self.outputs["titles"] = result["latex"]
+        result = self.word("<h1>ONE</h1><p>Text.</p><h1>Table of Figures</h1><p>Figure 1</p>")
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/one.tex", "left-out.tex"])
+        self.assertTrue(any("No appendix" in step for step in result["steps"] if isinstance(step, str)))
+
+    def test_word_equations_laid_out_in_a_table(self):
+        math = '<span class="math %s">%s</span>'
+        row = "<tr><td>" + math % ("display", r"\[E = m c^{2}\]") + "</td><td>(%s)</td></tr>"
+        result = self.word("<h1>ONE</h1><p>Where " + math % ("inline", r"\(l\ \)") + " is long.</p><table>" + row % "1.1" + row % "1.2" + "</table>"
+                           "<table><tr><td>" + math % ("inline", r"\(a\)") + "</td><td>5</td></tr><tr><td>" + math % ("inline", r"\(b\)") + "</td><td>6</td></tr></table>")
+        self.assertIn("Where $l$ is long.", result["latex"])
+        self.assertEqual((result["latex"].count("\\begin{equation}\n  E = m c^{2}\n"), result["latex"].count("\\begin{table}")), (2, 1))
+        self.outputs["equations"] = result["latex"]
+
+    def test_pictures_that_share_a_caption(self):
+        def picture(name):
+            return f'<p><img src="media/{name}.png" /></p>'
+        figures = {}
+        for name, html in (("below", picture("a") + picture("b") + "<p>Figure 1: Both.</p>" + picture("c")),
+                           ("above", "<p>Figure 1: Both.</p>" + picture("a") + picture("b") + "<p>Words.</p>" + picture("c")),
+                           ("one line", '<p><img src="media/a.png" /><img src="media/b.png" /></p><p>Figure 1: Both.</p>' + picture("c"))):
+            latex = self.word("<h1>ONE</h1><p>Text.</p>" + html)["latex"]
+            figures[name] = [(re.findall(r"figures/(\w)\.png", f), re.search(r"caption\{(.*?)\}", f)[1]) for f in latex.split("\\begin{figure}")[1:]]
+        for name, found in figures.items():
+            self.assertEqual(found, [(["a", "b"], "Both."), (["c"], "Your full caption, ending with a period.")], name)
+
+    def test_characters_the_fonts_do_not_have(self):
+        result = self.convert("<p>5 \u02daC, CO\u2082, s\u207b\u00b9, m\u00b2, 10\u00b2\u2070, 1\u2159, \U0001d446, \U0001d431, \U0001d6e5, C\u2500C, \u2713</p>")
+        self.assertIn(r"5 °C, CO\textsubscript{2}, s\ensuremath{^{-1}}, m², 10\textsuperscript{20}, 1\ensuremath{^{1}/_{6}}, "
+                      r"\ensuremath{S}, \ensuremath{\mathbf{x}}, \ensuremath{\Delta}, C--C, \ensuremath{\checkmark}", result["latex"])
+        self.assertNotIn("odd", self.notes(result))
+        self.outputs["characters"] = result["latex"]
+
     def test_word_file_without_heading_styles_or_as_part_of_a_chapter(self):
         result = self.word("<p><strong>CHAPTER 1</strong></p><p>Text.</p>")
         self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex"])
@@ -781,13 +824,14 @@ class Typeset(unittest.TestCase):  # named to run after Convert
     """The converted fixtures, together in one chapter, compile in the starter."""
 
     def test_combined_output_compiles(self):
-        missing = {"word-chapter", "word", "gdocs", "sheets", "tsv", "markdown", "chapter"} - set(Convert.outputs)
+        missing = {"titles", "equations", "characters", "word-chapter", "word", "gdocs", "sheets", "tsv", "markdown", "chapter"} - set(Convert.outputs)
         if missing:  # this class runs after Convert; on its own, convert here
             suite = unittest.TestSuite(Convert(name) for name in (
                 "test_word_paste", "test_google_docs_paste", "test_spreadsheet_cells",
-                "test_tab_separated_cells_with_quotes", "test_markdown", "test_notes_point_at_their_lines"))
+                "test_tab_separated_cells_with_quotes", "test_markdown", "test_notes_point_at_their_lines", "test_word_titles_that_need_care",
+                "test_word_equations_laid_out_in_a_table", "test_characters_the_fonts_do_not_have"))
             self.assertTrue(unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful())
-        chapter = "\n".join(Convert.outputs[k] for k in ("word-chapter", "gdocs", "sheets", "tsv", "markdown", "chapter"))
+        chapter = "\n".join(Convert.outputs[k] for k in ("word-chapter", "gdocs", "sheets", "tsv", "markdown", "chapter", "titles", "equations", "characters"))
         with tempfile.TemporaryDirectory(prefix="test_convert_") as tmp:
             folder = Path(tmp)
             for name in STARTER:

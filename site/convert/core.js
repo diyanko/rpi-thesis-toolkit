@@ -64,11 +64,13 @@
     "⇒": "\\Rightarrow", "⇔": "\\Leftrightarrow", "∑": "\\sum", "∏": "\\prod", "√": "\\surd",
     "∂": "\\partial", "∇": "\\nabla", "∈": "\\in", "∉": "\\notin", "⊂": "\\subset", "⊆": "\\subseteq",
     "∪": "\\cup", "∩": "\\cap", "∀": "\\forall", "∃": "\\exists", "∅": "\\emptyset", "∝": "\\propto",
-    "∼": "\\sim", "≡": "\\equiv", "⋅": "\\cdot", "∘": "\\circ", "′": "^{\\prime}", "″": "^{\\prime\\prime}"
+    "∼": "\\sim", "≡": "\\equiv", "⋅": "\\cdot", "∘": "\\circ", "′": "^{\\prime}", "″": "^{\\prime\\prime}",
+    "ℎ": "h", "●": "\\bullet", "○": "\\bigcirc", "✓": "\\checkmark"
   };
   var TEXT = { "\u00a0": "~", "\u2013": "--", "\u2014": "---", "\u2026": "\\dots{}", "\u2010": "-", "\u2011": "-",
                "\u2009": "\\,", "\u202f": "\\,", "\u2002": " ", "\u2003": " ", "\u2004": " ", "\u2005": " ",
-               "\u2006": " ", "\u2007": " ", "\u2008": " ", "\t": " " };
+               "\u2006": " ", "\u2007": " ", "\u2008": " ", "\t": " ",
+               "\u02da": "\u00b0", "\u2015": "---", "\u2500": "--" };   // a ring typed for a degree sign; drawn lines
   // Dropped: soft hyphens, zero-width and direction marks, control characters.
   var DROP = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u00ad\u200b-\u200f\u2028\u2029\u2060\ufeff]/;
   // Printed by the starter's fonts as they are (Latin letters with accents,
@@ -77,6 +79,24 @@
   // that every character in this range prints without a missing-glyph warning.
   var KEEP = /[\u0020-\u007e\u00a1-\u017f\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2021\u2022\u2030\u2122]/;
 
+  // Small numbers typed as characters, such as the 2 of CO₂ or the -1 of s⁻¹,
+  // and fractions such as ⅙. ¹²³ print as they are, unless another one follows.
+  var SMALL = /([\u2080-\u208b]+)|(?![\u00b2\u00b3\u00b9]+(?![\u00b2\u00b3\u00b9\u2070-\u207f]))([\u00b2\u00b3\u00b9\u2070\u2074-\u207b\u207f]+)|[\u2150-\u215e]/y;
+  function small(text, at) {   // {length, latex}, or null
+    SMALL.lastIndex = at;
+    var m = SMALL.exec(text);
+    if (!m) return null;
+    var plain = m[0].normalize("NFKD").replace(/\u2212/g, "-"), parts = plain.split("\u2044"), low = !!m[1];
+    return { length: m[0].length, latex: parts.length > 1 ? "\\ensuremath{^{" + parts[0] + "}/_{" + parts[1] + "}}"
+      : /[-+]/.test(plain) ? "\\ensuremath{" + (low ? "_{" : "^{") + plain + "}}" : (low ? "\\textsubscript{" : "\\textsuperscript{") + plain + "}" };
+  }
+  // Math's own slanted and bold letters, 𝑆 and 𝐱, as an equation editor types them.
+  function mathLetter(c) {
+    var code = c.codePointAt(0), letter = c.normalize("NFKD");
+    if (code >= 0x1d400 && code <= 0x1d433) return "\\mathbf{" + letter + "}";
+    if (code >= 0x1d434 && code <= 0x1d467) return letter;
+    return code >= 0x1d6e2 && code <= 0x1d71b && MATH[letter] || "";
+  }
   // escapeText(text, state): prose. state counts escaped characters and
   // collects characters that may not print.
   function escapeText(text, state) {
@@ -85,6 +105,12 @@
       var c = text.charAt(i);
       var code = text.charCodeAt(i);
       if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) c = text.substr(i++, 2);
+      var run = code > 0xb1 && c.length === 1 && small(text, i), letter = c.length > 1 && mathLetter(c);
+      if (run || letter) {
+        out += run ? run.latex : "\\ensuremath{" + letter + "}";
+        if (run) i += run.length - 1;
+        continue;
+      }
       if (SPECIAL[c]) { out += SPECIAL[c]; if (state) state.escaped++; }
       else if (TEXT[c] !== undefined) out += TEXT[c];
       else if (MATH[c]) out += "\\ensuremath{" + MATH[c] + "}";
@@ -220,6 +246,20 @@
     return nodes.map(function (n) {
       return n.type === "text" ? n.text : n.type === "math" || n.type === "code" ? n.text : n.children ? plain(n.children) : "";
     }).join("");
+  }
+  // The words of a title without its footnotes.
+  function unnoted(nodes) {
+    return nodes.filter(function (n) { return n.type !== "footnote"; }).map(function (n) {
+      return n.children ? { type: n.type, href: n.href, note: n.note, children: unnoted(n.children) } : n;
+    });
+  }
+  function footnotes(nodes) {
+    return nodes.reduce(function (all, n) { return all.concat(n.type === "footnote" ? n : n.children ? footnotes(n.children) : []); }, []);
+  }
+  // An equation's own text. "l\ " keeps no lone backslash at its end.
+  function formula(text) {
+    text = text.trim().replace(/^\\[(\[]|\\[)\]]$/g, "").trim();
+    return /\\*$/.exec(text)[0].length % 2 ? text.slice(0, -1).trim() : text;
   }
   function hasContent(nodes) {
     return nodes.some(function (n) {
@@ -359,7 +399,7 @@
         return [{ type: "picture", alt: node.getAttribute("data-alt") || "", file: file }];
       }
       if (word && tag === "span" && /^math (inline|display)$/.test(cls)) {   // Pandoc's reading of a Word equation
-        return [{ type: "math", display: cls === "math display", text: node.textContent.trim().replace(/^\\[(\[]|\\[)\]]$/g, "").trim() }];
+        return [{ type: "math", display: cls === "math display", text: formula(node.textContent) }];
       }
       if (tag === "x-equation" || /cambria math/.test(s)) return [{ type: "equation" }];
       if (tag === "br") return [txt(" ")];
@@ -481,12 +521,27 @@
           }
         });
       });
+      var laidOut = word && equations(rows.filter(Boolean));
+      if (laidOut) return laidOut;
       if (merged) notes.add("merged");
       var block = tableBlock(rows.filter(Boolean));
       block.merged = merged;
       var title = table.querySelector("caption");
       if (title && title.closest("table") === table) named(block, title.textContent.replace(/\s+/g, " "), "table", true);
       return block;
+    }
+    // Equations laid out in a table, one in each row beside its number.
+    function equations(rows) {
+      var found = [], own = rows.every(function (row) {
+        var cells = row.filter(hasContent), math = cells.filter(function (cell) {
+          var pieces = cell.filter(function (n) { return n.type !== "text" || /[^\s\u00a0.,;]/.test(n.text); });
+          return pieces.length === 1 && pieces[0].type === "math" && found.push({ type: "math", text: pieces[0].text });
+        });
+        return !cells.length || math.length === 1 && cells.length < 3 && cells.every(function (cell) {
+          return cell === math[0] || (rows.length < 2 || /\(.*\)/.test(plain(cell))) && /^\s*\(?(?:eq(?:uation|n)?\.?\s*)?\(?(?:[A-Z][.\-]?)?\d+(?:[.\-]\d+)*[a-z]?\)?\s*$/i.test(plain(cell));
+        });
+      });
+      return own && found.length ? found : null;
     }
     function captionOf(el) {
       return /MsoCaption/i.test(el.getAttribute("class") || "") ? true : false;
@@ -510,7 +565,9 @@
         if (tag === "p" && node.querySelector("a[href^='#cmnt_ref']")) { flush(); return; }  // a Google Docs comment
         if (h) {
           flush();
-          blocks.push({ type: "heading", level: +h[1], children: inlineOf(node) });
+          var title = inlineOf(node);   // an empty line, or a picture, in a heading style is no title
+          if (/\S/.test(plain(title).replace(/\u00a0/g, " ")) || title.some(function (n) { return n.type === "equation"; })) blocks.push({ type: "heading", level: +h[1], children: title });
+          else if (hasContent(title)) blocks.push({ type: "para", children: title });
         } else if (tag === "p" || (tag === "div" && !node.querySelector("p,div,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,pre"))) {
           flush();
           var item = wordItem(node);
@@ -529,7 +586,7 @@
           flat.forEach(function (i) { blocks.push({ type: "item", level: i.level, ordered: i.ordered, children: i.children }); });
         } else if (tag === "table") {
           flush();
-          blocks.push(readTable(node));
+          blocks = blocks.concat(readTable(node));
         } else if (tag === "blockquote") {
           flush();
           var start = blocks.length;
@@ -595,21 +652,31 @@
     onto.number = m && m[1] ? m[1].toUpperCase() : "";
     return true;
   }
-  // The picture of a paragraph that holds nothing else, when its file is known.
-  function lonePicture(b) {
-    var rest = b.children.filter(function (n) { return n.type !== "text" || /\S/.test(n.text); });
-    return rest.length === 1 && rest[0].type === "picture" && rest[0].file ? rest[0] : null;
+  // The pictures of a paragraph that holds nothing else, when their files are known.
+  function pictures(b) {
+    var rest = b && b.type === "para" ? b.children.filter(function (n) { return n.type !== "text" || /[^\s\u00a0]/.test(n.text); }) : [];
+    return rest.length && rest.every(function (n) { return n.type === "picture" && n.file; }) ? rest : null;
   }
   function attachCaptions(blocks) {
     for (var i = 0; i < blocks.length; i++) {
-      var figure = blocks[i].type === "para" && lonePicture(blocks[i]), onto = figure || blocks[i];
-      if (!figure && blocks[i].type !== "table" || onto.caption) continue;
+      var all = pictures(blocks[i]), figure = all && all[0], onto = figure || blocks[i];
+      if (!figure && blocks[i].type !== "table" || onto.caption || blocks[i].used) continue;
       (figure ? [i + 1, i - 1] : [i - 1, i + 1]).some(function (j) {
         var b = blocks[j];
-        if (!b || b.type !== "para" || b.used || lonePicture(b)) return false;
+        if (!b || b.type !== "para" || b.used || pictures(b)) return false;
         var text = plain(b.children);
         if (text.length > (figure ? 2000 : 300)) return false;
-        return (b.used = named(onto, text, figure ? "figure" : "table", b.caption));
+        b.used = named(onto, text, figure ? "figure" : "table", b.caption);
+        // One caption for several pictures: they are one figure.
+        for (var step = i - j, k = i + step, more; figure && b.used && (more = pictures(blocks[k])) && !blocks[k].used && !more[0].caption; k += step) {
+          all = step < 0 ? more.concat(all) : all.concat(more);
+          blocks[k].used = true;
+        }
+        if (figure && b.used) {
+          figure.files = all.map(function (n) { return n.file; });
+          blocks[i].children = [figure];
+        }
+        return b.used;
       });
     }
     return blocks.filter(function (b) { return !b.used; });
@@ -844,7 +911,7 @@
     })(blocks);
     var top = levels.length ? Math.min.apply(null, levels) : 1;
     var firstHeading = blocks.filter(function (b) { return b.type === "heading"; })[0];
-    var base = slug(firstHeading && plain(firstHeading.children), chapter ? "new-chapter" : "pasted");
+    var base = slug(firstHeading && plain(unnoted(firstHeading.children)), chapter ? "new-chapter" : "pasted");
     var kind = chapter ? "chapter" : (blocks.length && blocks.every(function (b) { return b.type === "table"; }) ? "table" : "body");
 
     function label(prefix, text) {
@@ -899,7 +966,7 @@
           return t.split(ctx.link ? /(?!)/ : BARE_URL).map(function (part, k) {
             return k % 2 ? piece({ type: "link", href: part, children: [txt(part)] }, ctx) : escapeText(part, state).replace(/\s+/g, " ");
           }).join("");
-        case "footnote": return "\\footnote{" + inlines(n.children, ctx).trim() + "}";
+        case "footnote": return "\\footnote{" + inlines(n.children, { pictures: ctx.pictures, found: ctx.found }).trim() + "}";
         case "equation": return EQ;
         case "strong": return ctx.heading ? inlines(n.children, ctx) : wrapCmd("\\textbf", inlines(n.children, ctx));
         case "em": return wrapCmd("\\emph", inlines(n.children, ctx));
@@ -956,8 +1023,11 @@
       if (out.length && out[out.length - 1] !== "") out.push("");
       if (!caption) { notes.add("figcaption"); at("figcaption", out.length + 3); }
       counts.fig++;
-      out.push("\\begin{figure}[htbp]", "  \\centering", "  \\includegraphics[width=0.8\\linewidth]{figures/" + picture.file + "}",
-               "  \\caption{" + (caption || NO_CAPTION) + "}", "  \\label{" + captionLabel("fig", "figure", picture, picture.caption || here() + "-" + counts.fig) + "}", "\\end{figure}", "");
+      out.push("\\begin{figure}[htbp]", "  \\centering");
+      (picture.files || [picture.file]).forEach(function (file, k, all) {   // several: two to a row
+        out.push("  \\includegraphics[width=" + (all.length > 1 ? "0.48" : "0.8") + "\\linewidth]{figures/" + file + "}");
+      });
+      out.push("  \\caption{" + (caption || NO_CAPTION) + "}", "  \\label{" + captionLabel("fig", "figure", picture, picture.caption || here() + "-" + counts.fig) + "}", "\\end{figure}", "");
     }
     // The name that labels without a caption start with: the file they are in.
     function here() { return files.length ? files[files.length - 1].path.replace(/.*\//, "") : base; }
@@ -975,18 +1045,24 @@
       var deep = depth >= commands.length;
       if (deep) { notes.add("deep"); depth = commands.length - 1; }
       var ctx = { heading: true, upper: chapter && depth === 0, pictures: [] };
-      var path = options.word && chapter && depth === 0 ? fileFor(plain(b.children).trim()) : "";
-      var numbered = unnumber(b.children);
+      var path = options.word && chapter && depth === 0 ? fileFor(plain(unnoted(b.children)).trim()) : "";
+      var numbered = unnumber(b.children), front = /^front/.test(path);
+      // A footnote stays out of the contents, where it would stop the compile.
+      var bare = unnoted(b.children), noted = footnotes(b.children), escaped = state.escaped;
+      var short = noted.length ? line(bare, { heading: true, upper: ctx.upper }) : "";
+      state.escaped = escaped;
       if (numbered) notes.add("numbers");
       var text = line(b.children, ctx) || (depth === 0 && chapter ? "TITLE" : "Heading");
       if (out.length && out[out.length - 1] !== "" && !/^% !TEX/.test(out[out.length - 1])) out.push("");
       if (path) files.push({ path: path, at: out.length });
-      out.push("\\" + (/^front/.test(path) ? "frontchapter" : commands[depth]) + "{" + text + "}");
+      if (/[\[\]]/.test(short)) short = "{" + short + "}";
+      out.push("\\" + (front ? "frontchapter" : commands[depth]) + (short && !front ? "[" + short + "]" : "") + "{" + (short && front ? short : text) + "}");
       place(ctx, out.length - 1);
       if (deep) at("deep", out.length - 1);
       if (numbered) at("numbers", out.length - 1);
       if (chapter && depth === 0 && chapters > 1 && !options.word) at("chapters", out.length - 1);
-      if (chapter && depth === 0 && !/^front/.test(path)) out.push("\\label{" + label("chap", plain(b.children)) + "}");
+      if (chapter && depth === 0 && !front) out.push("\\label{" + label("chap", plain(bare)) + "}");
+      if (short && front) out.push("", line(noted));   // \frontchapter has no place for a footnote
       out.push("");
       pictureLines(ctx.pictures, "");
     }
@@ -1115,7 +1191,7 @@
       if (/^\s*%/.test(l)) return;
       if (l.indexOf("[@") >= 0) put("citation", n, n);
       if (l.indexOf("[\\textasciicircum{}") >= 0) put("footnote_md", n, n);
-      if (CITE_TEXT.test(l) && !/^\s*\\(chapter|section|subsection|subsubsection|caption|label)\{/.test(l)) { put("cite-text", n, n); citeLines++; }
+      if (CITE_TEXT.test(l) && !/^\s*\\(chapter|section|subsection|subsubsection|caption|label)[\[{]/.test(l)) { put("cite-text", n, n); citeLines++; }
       if (notes.odd.some(function (c) { return l.indexOf(c) >= 0; })) put("odd", n, n);
     });
     Object.keys(places).forEach(function (id) {   // in order, each once
@@ -1146,6 +1222,7 @@
         "Press Download ZIP, unzip it, and copy its folders into your thesis folder. On Overleaf, upload the files into the folders of the same names.",
         chapters && { text: "In main.tex, put these lines in place of the starter's \\include{chapters/...} lines:", code: chapters },
         appendices && { text: "After \\appendix in main.tex, put these in place of \\include{appendices/additional-material}:", code: appendices },
+        !appendices && "No appendix came with your draft. If you have none, delete the \\appendix line in main.tex, and the \\include line below it.",
         "Compile, and read the PDF next to your Word file."
       ].filter(Boolean);
     }
@@ -1182,7 +1259,7 @@
   // The parts of a whole Word file that the starter makes itself, or keeps
   // elsewhere, by the title of their top heading. What comes before the first
   // chapter is the title page. left gets the titles, and left.blocks the text.
-  var MADE = /^(?:table of contents|contents|(?:list of )?(?:tables|figures)|references|bibliography|works cited|literature cited)$/i;
+  var MADE = /^(?:table of contents|contents|(?:(?:list|table) of )?(?:tables|figures)|references|bibliography|works cited|literature cited)$/i;
   function leaveOut(blocks, left, notes) {
     var heads = blocks.filter(function (b) { return b.type === "heading"; });
     if (!heads.length) { notes.add("unstyled"); return blocks; }
@@ -1421,7 +1498,7 @@
           out.push(figure);
           continue;
         }
-        if ((m = /^\\(chapter|frontchapter|section|subsection|subsubsection)\{(.*)\}$/.exec(l))) {
+        if ((m = /^\\(chapter|frontchapter|section|subsection|subsubsection)(?:\[(?:\{.*?\}|[^\]]*)\])?\{(.*)\}$/.exec(l))) {
           para = null;
           var level = LEVELS[m[1]];
           counts[level]++;
