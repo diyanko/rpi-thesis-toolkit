@@ -1098,7 +1098,7 @@ body > .stage-strip { display: none; }
   margin: var(--space-block) 0;
   padding: 0 var(--space-box);
   background: transparent;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--radius);
   font-size: 1rem;
 }
