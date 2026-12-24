@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 726" width="420" height="726" role="img" aria-labelledby="t d">
+  <title id="t">How LaTeX works: the same labels as LaTeX commands, and the page you get</title>
+  <desc id="d">A chapter title, a paragraph, a source, a section title, and another paragraph, each with its label, written as LaTeX: the chapter, autocite, and section commands. LaTeX does the layout: 1. INTRODUCTION, the paragraph double-spaced with [1] for the source, 1.1 A new section, and the page number.</desc>
+  <style>
+    svg { --bg: #faf5ea; --card: #fffcf5; --paper2: #f1e8d6; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --red: #c8102e; --plum: #70466a; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --ontag: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #181614; --card: #27231e; --paper2: #211e1a; --ink: #f2ece2; --muted: #b9ae9d; --terra: #f6a57f; --sage: #a6d49a; --blue: #a2c8fb; --red: #ff8d98; --plum: #e0b6dc; --terra-w: #3b2418; --sage-w: #273b27; --blue-w: #1d2c43; --ontag: #181614; }
+    }
+    .card { fill: var(--card); }
+    .p2 { fill: var(--paper2); }
+    .ln { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .thin { stroke-width: 1.6; }
+    .mut { stroke: var(--muted); }
+    .terra { stroke: var(--terra); }
+    .sage { stroke: var(--sage); }
+    .blue { stroke: var(--blue); }
+    .plum { stroke: var(--plum); }
+    .w-terra { fill: var(--terra-w); }
+    .w-sage { fill: var(--sage-w); }
+    .w-blue { fill: var(--blue-w); }
+    .f-red { fill: var(--red); }
+    .ontag { fill: var(--ontag); }
+    text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 17px; }
+    .b { font-weight: 700; }
+    .s { fill: var(--muted); }
+    .hand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; font-size: 24px; fill: var(--terra); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+    .hs { fill: var(--sage); }
+    .mid { text-anchor: middle; }
+    .note { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+    .n-blue { fill: var(--blue); }
+    .n-sage { fill: var(--sage); }
+    .n-terra { fill: var(--terra); }
+    .n-plum { fill: var(--plum); }
+    .dotfill { stroke: none; }
+    .d-blue { fill: var(--blue); }
+    .d-sage { fill: var(--sage); }
+    .d-terra { fill: var(--terra); }
+    .d-plum { fill: var(--plum); }
+    .c { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-variant-ligatures: none; font-size: 15px; }
+    .k { fill: var(--blue); }
+    .g { fill: var(--sage); }
+    .pg { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 12px; }
+    .chip { font-size: 13px; font-weight: 700; }
+    .w-plum { fill: color-mix(in srgb, var(--plum) 16%, var(--card)); }
+    .w-terra { fill: color-mix(in srgb, var(--terra) 16%, var(--card)); }
+    .t-plum { fill: var(--plum); }
+    .t-sage { fill: var(--sage); }
+    .t-terra { fill: var(--terra); }
+    @media (prefers-reduced-motion: no-preference) {   /* plays once, about 3 s, in reading order */
+      .a { animation: a-in .5s ease-out both; }
+      .a2 { animation-delay: .35s; } .a3 { animation-delay: .6s; } .a4 { animation-delay: 1.1s; }
+      .a5 { animation-delay: 1.5s; } .a6 { animation-delay: 2s; } .a7 { animation-delay: 2.2s; }
+      .a8 { animation-delay: 2.4s; } .a9 { animation-delay: 2.6s; }
+      @keyframes a-in { from { opacity: 0; transform: translateY(6px); } }
+    }
+  </style>
+  <defs>
+    <marker id="at" viewBox="0 0 14 14" refX="10" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path class="ln terra" d="M3 2.5 11 7 3.5 11.5"/></marker>
+  </defs>
+  <g class="b0 a1">
+<path class="w-blue" d="M6 8H410V258H6z" transform="translate(6 7)"/><path class="card" d="M6 8H410V258H6z"/><path class="ln" d="M5.9 8.1c13.6 0 54.7-.2 81.7-.2 26.9 0 53.3.2 80 .3 26.7 0 53.3-.2 80.2-.2 27 .1 54.7.6 81.6.5 26.9 0 66.6-.7 79.9-.9m.7.7c0 8.2.4 32.5.3 49.1-.1 16.5-1.1 33.5-1.2 50.4-.1 16.8.3 34 .5 50.8.2 16.7.7 33 .7 49.6.1 16.6-.2 41.7-.2 50.1m-.5 0c-13.4.1-53.1.5-80.1.3-26.9-.1-54.6-.9-81.7-1.1-27.1-.2-54.1 0-80.8 0-26.8 0-53-.2-79.8-.2-26.8 0-67.6.2-81.1.2m-.8.9c.2-8.3.9-32.8 1-49.6 0-16.8-.7-34.5-.7-51.2 0-16.8.8-32.8.8-49.3 0-16.6-.7-33.3-.8-50-.1-16.6.2-41.5.2-49.8"/><rect class="w-plum" x="20" y="29" width="104" height="25" rx="7"/><text class="chip mid t-plum" x="72.0" y="46">chapter title</text><text class="c" x="136" y="46" style="font-size:14px"><tspan class="k">\chapter</tspan>{INTRODUCTION}</text><rect class="w-sage" x="20" y="69" width="104" height="25" rx="7"/><text class="chip mid t-sage" x="72.0" y="86">paragraph</text><text class="c" x="136" y="86" style="font-size:14px">Write as usual. LaTeX adds the</text><text class="c" x="136" y="110" style="font-size:14px">numbers and lists your sources.</text><rect class="w-terra" x="20" y="133" width="104" height="25" rx="7"/><text class="chip mid t-terra" x="72.0" y="150">source</text><text class="c" x="136" y="150" style="font-size:14px"><tspan class="k">\autocite</tspan>{<tspan class="g">lamport1994</tspan>}</text><rect class="w-plum" x="20" y="173" width="104" height="25" rx="7"/><text class="chip mid t-plum" x="72.0" y="190">section title</text><text class="c" x="136" y="190" style="font-size:14px"><tspan class="k">\section</tspan>{A new section}</text><rect class="w-sage" x="20" y="213" width="104" height="25" rx="7"/><text class="chip mid t-sage" x="72.0" y="230">paragraph</text><text class="c" x="136" y="230" style="font-size:14px">Every page matches.</text><text class="hand mid" x="210" y="292" style="font-size:25px">your words, in LaTeX</text><text class="s mid" x="210" y="315" style="font-size:16px">a label becomes a short command</text>
+  </g>
+  <g class="b0 a4">
+<path class="ln terra" d="M148 332c-1 2.3-5.3 9.7-6 14-.7 4.3 1 7.7 2 12 1 4.3 3.3 11.7 4 14" marker-end="url(#at)"/><text class="hand" x="172" y="360" style="font-size:21px">LaTeX does the layout</text>
+  </g>
+  <g class="b0 a5">
+<g transform="rotate(3 148.0 528.0)"><path class="p2" d="M34 394H262V662H34z"/><path class="ln thin mut" d="M34 394H262V662H34z"/></g><path class="w-sage" d="M34 394H262V662H34z" transform="translate(6 7)"/><path class="card" d="M34 394H262V662H34z"/><path class="ln" d="M33.1 393.3c7.7.2 31.1 1 46.3 1 15.2 0 30-1 45.1-1 15.2 0 30.6 1 45.8 1.2 15.2.2 30.1.1 45.5-.1 15.3-.2 38.7-.9 46.5-1.1m-1.1.2c.1 9.1.3 36.8.4 54.8.2 18 .5 35.5.4 53.3-.1 17.7-.8 35.4-.7 53.2.1 17.8 1.1 35.7 1.3 53.6.3 18 .2 45.2.2 54.3m-.7-.5c-7.5-.1-30-.7-45.1-.6-15.2.1-30.8 1.1-45.9 1.1-15.2 0-30-1.2-45.2-1.3-15.2 0-30.7.6-46 .8-15.3.2-38.2.5-45.9.6m.1-.6c0-8.9.4-35.1.5-53.1.1-17.9.1-36.5.1-54.5 0-18.1.3-35.6.1-53.5-.2-18-1-36.3-1.1-54.2-.2-18 .3-44.6.3-53.5"/><rect x="60" y="418" width="176" height="208" rx="3" fill="none" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="4 5"/><text class="pg b mid" x="148.0" y="438" style="font-size:13px">1. INTRODUCTION</text><text class="pg" x="80" y="464">Write as usual. LaTeX</text><text class="pg" x="66" y="487">adds the numbers and lists</text><text class="pg" x="66" y="510">your sources [1].</text><text class="pg b" x="66" y="539">1.1 A new section</text><text class="pg" x="80" y="563">Every page matches.</text><text class="pg mid" x="148.0" y="648">1</text><rect class="f-red" x="232" y="381" width="46" height="25" rx="5"/><text class="b mid ontag" x="255" y="399" style="font-size:13px">PDF</text><text class="hand mid hs" x="148" y="692" style="font-size:25px">your thesis</text><text class="s mid" x="148" y="715" style="font-size:16px">a PDF laid out for RPI</text>
+  </g>
+  <g class="b0 a6">
+<text class="note n-plum" x="292" y="426" style="font-size:17px">numbers</text><path class="ln thin plum" d="M286 420c-6.2 1.8-24.7 8.7-37 11-12.3 2.3-30.8 2.5-37 3"/><circle class="dotfill d-plum" cx="212" cy="434" r="2.6"/>
+  </g>
+  <g class="b0 a7">
+<text class="note n-sage" x="292" y="486" style="font-size:17px">spacing</text><path class="ln thin sage" d="M286 480c-4.8 1.3-19.3 7.3-29 8-9.7.7-24.2-3.3-29-4"/><circle class="dotfill d-sage" cx="228" cy="484" r="2.6"/>
+  </g>
+  <g class="b0 a8">
+<text class="note n-blue" x="292" y="546" style="font-size:17px">margins</text><path class="ln thin blue" d="M286 540c-4.1 1.2-16.3 6.3-24.5 7-8.2.7-20.4-2.5-24.5-3"/><circle class="dotfill d-blue" cx="237" cy="544" r="2.6"/>
+  </g>
+  <g class="b0 a9">
+<text class="note n-terra" x="292" y="662" style="font-size:17px">page numbers</text><path class="ln thin terra" d="M286 656c-10.8.3-43.3 4-65 2-21.7-2-54.2-11.7-65-14"/><circle class="dotfill d-terra" cx="156" cy="644" r="2.6"/>
+  </g>
+</svg>

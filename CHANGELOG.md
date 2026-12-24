@@ -49,8 +49,8 @@ updates the class, and nothing needs the Terminal.
   error messages, and how to ask a person. Old links still work.
 - **One question on the home page:** "Where are you with your thesis?", with
   a way in for someone starting, someone with a draft, and someone almost
-  done, also in Word. Below it: what you type beside the page you get, and
-  what helps later.
+  done, also in Word. Below it: how LaTeX works, in plain words first with
+  the LaTeX one switch away, and what helps later.
 - **One order for the guide:** three stages, Set up, Write, and Check and
   submit, with each page and tool in the stage where it helps.
 - **A calmer guide:** shorter pages, each thing in one place.
