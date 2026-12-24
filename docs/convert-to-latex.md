@@ -20,7 +20,30 @@ description: Choose a whole Word file, or paste a section from Word, Google Docs
 
 <!-- TODO(verify): the readers follow the clipboard shapes Word, Google Docs, Excel, and Google Sheets are known to write, tested on synthetic samples; check them with text copied from current Word (Windows and macOS) and Google Docs. -->
 
+## Put it in your thesis
+
+A whole Word file: follow the steps the page shows under the result. For
+pasted text:
+
+1. **Part of a chapter:** open the chapter file in `chapters/` where the text
+   belongs, and paste it below the `\chapter{...}` and `\label{...}` lines.
+2. **A new chapter:** **Download .tex**, save it in `chapters/` with a name
+   that keeps the order, such as `04-methods.tex`, and add
+   `\include{chapters/04-methods}` to `main.tex` after the other `\include`
+   lines ([add a chapter](writing.md#chapters)).
+3. **Compile.** If an error appears, it is almost always in the part you just
+   pasted ([when a compile stops](help.md#when-a-compile-stops)). Then compare every
+   heading, table, and number with your original.
+
 ## What it converts
+
+Headings, bold and italics, lists, links, footnotes, tables, special
+characters, and math signs. Choose **Part of a chapter** for a section that
+goes into an existing chapter file, and **A new chapter** for a whole chapter
+in a file of its own. **Preview** is a rough sketch, not your PDF; **Copy** and
+**Download** always give the LaTeX.
+
+<details id="what-becomes-what"><summary>What each thing becomes in LaTeX</summary>
 
 | In your draft | In the LaTeX |
 | --- | --- |
@@ -35,14 +58,7 @@ description: Choose a whole Word file, or paste a section from Word, Google Docs
 | Greek letters and math signs, such as α and ± | `\ensuremath{\alpha}`, `\ensuremath{\pm}` |
 | In Markdown: `$x$` and `$$ ... $$` | `$x$` unchanged; a numbered `equation` with a `\label` |
 
-Choose **Part of a chapter** for a section that goes into an existing
-chapter file, and **A new chapter** for a whole chapter in a file of its own.
-
-**Preview**, beside **LaTeX**, shows the result roughly as a page would:
-numbered headings, lists, and tables with the caption above. It is drawn by
-this page, not your PDF, so fonts and spacing differ, math shows as its
-LaTeX, and N stands for the chapter's number. **Copy** and **Download**
-always give the LaTeX.
+</details>
 
 ### A whole Word file
 
@@ -72,6 +88,8 @@ Under the LaTeX, the page lists what it did not convert, with a link to the
 guide section that shows how. **Show where** marks the lines a point is about
 in the LaTeX, or in the preview; press it again for the next place.
 
+<details id="what-to-finish-by-hand"><summary>What to finish by hand, and how</summary>
+
 - **Pasted pictures:** a `%` line marks where each one was. Save the picture in
   `figures/` and [add a figure](writing.md#add-a-figure).
 - **Footnotes** whose text was not copied with the marker, and endnotes: the
@@ -96,20 +114,7 @@ in the LaTeX, or in the preview; press it again for the next place.
 - **Other files:** open an Excel or PowerPoint file, select the text, copy
   it, and paste it here. Save an old `.doc` as `.docx` first.
 
-## Put it in your thesis
-
-A whole Word file: follow the steps the page shows under the result. For
-pasted text:
-
-1. **Part of a chapter:** open the chapter file in `chapters/` where the text
-   belongs, and paste it below the `\chapter{...}` and `\label{...}` lines.
-2. **A new chapter:** **Download .tex**, save it in `chapters/` with a name
-   that keeps the order, such as `04-methods.tex`, and add
-   `\include{chapters/04-methods}` to `main.tex` after the other `\include`
-   lines ([add a chapter](writing.md#chapters)).
-3. **Compile.** If an error appears, it is almost always in the part you just
-   pasted ([when a compile stops](help.md#when-a-compile-stops)). Then compare every
-   heading, table, and number with your original.
+</details>
 
 ## Without the converter
 

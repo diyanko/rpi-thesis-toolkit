@@ -6,9 +6,9 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** drop your thesis folder, an Overleaf ZIP, or just the PDF, made with any program; or paste an error message or your references.
-- **You get:** one list of points to look at, each with its fix: the PDF against OGE's *Dissertation and Thesis Manual*, your references, your `.tex` files, and the error that stopped the last compile.
-- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist. Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
+- **You'll:** drop your thesis folder, an Overleaf ZIP, or a PDF made with any program; or paste an error message or your references.
+- **You get:** one list of what to fix, with the PDF checked against OGE's *Dissertation and Thesis Manual*.
+- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist, or the [reviewer checklist](reviewer-checklist.md) for someone else's thesis.
 
 </div>
 
@@ -79,7 +79,7 @@ paste where there is one. Tick **Done** when you have fixed or checked it.
 What looks right, style advice, and facts about the files are folded at the
 end.
 
-<details id="what-each-result-means"><summary>Optional: what each result means, and how to take the results with you</summary>
+<details id="what-each-result-means"><summary>What each result means, and how to take the results with you</summary>
 
 Each point gets one result:
 
@@ -115,7 +115,7 @@ and printed page it comes from; the
 [requirements map](project/requirements.md) has the details. If OGE's
 current manual says otherwise, follow it.
 
-<details id="all-the-checks"><summary>Optional: every PDF check, with the manual section it comes from</summary>
+<details id="all-the-checks"><summary>Every PDF check, with the manual section it comes from</summary>
 
 | Point | What the page measures | Manual |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ PDF: text hidden after a % sign, a short caption that differs in the list, an
 equation without a number, a table shrunk to fit, and a quotation that opens
 with the wrong mark.
 
-<details id="reference-checks"><summary>Optional: the reference checks, also as a list to work through by hand</summary>
+<details id="reference-checks"><summary>The reference checks, also as a list to work through by hand</summary>
 
 - [ ] Every entry comes from Zotero, a library database, or the DOI, and
   you have seen the source. Never use a reference that an AI chat wrote or
@@ -245,7 +245,7 @@ OGE's own notes on author counts for ACS and APA are checked too, from
 
 </details>
 
-<details id="safe-fixes"><summary>Optional: the fixes the page can make for you</summary>
+<details id="safe-fixes"><summary>The fixes the page can make for you</summary>
 
 When a reference problem has a fix that is certain and keeps the meaning,
 the page makes it in a corrected copy of your `.bib` file and lists each
@@ -290,7 +290,7 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
 </details>
 
-<details id="styles-and-limits"><summary>Optional: the styles it knows, and its limits</summary>
+<details id="styles-and-limits"><summary>The styles it knows, and its limits</summary>
 
 With your thesis folder, the style comes from your files. Without them, the
 page checks for IEEE, the starter's style, until you choose **Another style**.
@@ -324,7 +324,7 @@ limited to 5 MB per selection; split larger libraries before checking.
 
 </details>
 
-## What it cannot tell you
+<details id="what-it-cannot-tell-you"><summary>What it cannot tell you</summary>
 
 - **Anything a person must judge:** wording, most capitalization, equations,
   the details of each reference, permissions, and chapter attributions. The
@@ -345,6 +345,8 @@ limited to 5 MB per selection; split larger libraries before checking.
   been tried on LaTeX PDFs and on word-processor PDFs made with LibreOffice;
   expect more "Look at this" results to check by eye.
   <!-- TODO(verify): tried on 8 Dec 2026 with LibreOffice Writer PDFs (double, 1.5 and 1.15 spacing, A4, chapters without page breaks); paper size, numbering, number position, spacing and contents were read correctly. PDFs saved from Microsoft Word and Google Docs themselves are still untested. -->
+
+</details>
 
 If a result looks wrong for your PDF, [ask for help](help.md#ask-for-help)
 and say which point and page; never send your thesis file unless you choose to.

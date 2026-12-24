@@ -193,6 +193,8 @@ class HeadingOutline(unittest.TestCase):
         html = Site.card_headings(card + "<h2>Section</h2>" + card + "<h3>Part</h3>" + card)
         self.assertEqual(re.findall(r"<h(\d)>", html), ["2", "2", "3", "3", "4"])
         self.assertEqual(self.skips("<h1>T</h1>" + html), [])
+        kicked = Site.card_headings('<div class="help-text"><p class="kicker">Check</p><h3>Card</h3></div>')
+        self.assertEqual(kicked, '<div class="help-text"><p class="kicker">Check</p><h2>Card</h2></div>')
 
 
 class ExampleLinks(unittest.TestCase):

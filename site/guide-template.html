@@ -126,7 +126,7 @@ $-- pages (and a stop's tools) of the group this page is in.
   <nav class="guide-sidebar" aria-label="Guide">
     <ol class="guide-groups" role="list">
 $for(navgroups)$
-      <li><a class="guide-group" href="$it.href$"$if(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
+      <li><a class="guide-group" href="$it.href$"$if(it.page)$ aria-current="page"$elseif(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
 $if(it.pages)$
         <ol class="guide-nav" role="list">
 $for(it.pages)$
@@ -151,7 +151,7 @@ $endfor$
     <nav aria-label="Guide pages">
       <ol class="guide-groups" role="list">
 $for(navgroups)$
-        <li><a class="guide-group" href="$it.href$"$if(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
+        <li><a class="guide-group" href="$it.href$"$if(it.page)$ aria-current="page"$elseif(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
 $if(it.pages)$
           <ol class="guide-nav" role="list">
 $for(it.pages)$

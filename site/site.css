@@ -829,7 +829,6 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .task-name .nw::after { content: "→" / ""; display: inline-block; margin-left: 0.35em; color: var(--terra); transition: transform .15s ease; }
 .task-card:is(:hover, :focus-visible) .nw::after { transform: translateX(3px); }
 .task-blurb { min-height: 2lh; color: var(--ink-soft); font-size: var(--text-md); line-height: 1.45; }   /* two lines, so the cards of a row match whatever the width */
-.task-kind { margin-top: 6px; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 /* The journey map: a decorative drawing (site/art/home-journey*.svg) with the
    stops' names laid over it as links. scripts/drawings.py journey draws it
@@ -879,10 +878,10 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .side-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .side-card { padding: 18px 22px 10px; }
 .side-card > .tk-icon { position: absolute; top: 16px; right: 18px; width: 44px; height: 44px; }
-.side-card .kicker { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+:is(.side-card, .action-rows) .kicker { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .side-help .kicker { color: var(--sage); }
 .side-learn .kicker { color: var(--terra); }
-.side-card h2 { margin: 0 0 4px; padding-right: 52px; font-size: var(--text-2xl); }
+.side-card h2 { margin: 0 0 8px; padding-right: 52px; font-size: var(--text-2xl); }
 .side-card > p { margin: 0 0 8px; color: var(--ink-soft); }
 .side-card ul { list-style: none; margin: 0; padding: 0; }
 .side-card li { margin: 0; padding: 8px 0; border-top: 1.5px dashed var(--line-strong); line-height: 1.4; }

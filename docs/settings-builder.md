@@ -37,7 +37,7 @@ description: Fill in your title page details and download the starter with them 
 </div>
 
 <p class="tool-nojs" data-settings-nojs>The form needs JavaScript, which is off or not available in this browser.
-You can still edit <code>metadata.tex</code> using the settings table below.
+You can still edit <code>metadata.tex</code> using <a href="#settings-reference">the list of settings</a> below.
 Keep text inside braces, for example <code>title = {Your thesis title},</code>.</p>
 
 ## After you download or copy
@@ -59,32 +59,26 @@ Overleaf. Your title page is already filled in; you still add the seal.
    whether the names are right; use the
    [before you submit](before-you-submit.md) checklist.
 
-## Settings reference
+<details id="settings-reference"><summary>Every setting and its choices</summary>
 
-Names and choices are case-sensitive. These are the same settings listed in
-[Going further](going-further.md#all-thesis-settings).
+Names and choices are case-sensitive.
 
 {{settings-table}}
 
-After the settings block come the committee lines, one per member, with
-at least one `[Chair]` or `[Co-Chair]`; the builder writes them, and
-[committee members](going-further.md#committee-members-and-other-commands)
-has the details.
+The committee lines come after this block, one per member, with at least one
+`[Chair]` or `[Co-Chair]`
+([committee members](going-further.md#committee-members-and-other-commands)).
+
+</details>
 
 ## Add the seal
 
-Download the seal from RPI using
-[Add the RPI seal](get-started.md#add-the-rpi-seal-one-minute), then put it in
-your project's `assets` folder. The seal is not included in the toolkit.
+1. Download it from RPI ([how](get-started.md#add-the-rpi-seal-one-minute)). It
+   is not included in the toolkit.
+2. Put it in your project's `assets` folder and keep its filename.
+3. If the name is not `rpi-seal.jpg`, choose **Use the seal's filename** in the
+   form. It copies only the name into `seal-file`, for example
+   `assets/RPI seal (1).jpeg`; the image is not read, uploaded, or moved.
 
-The usual name is `rpi-seal.jpg` (or `rpi-seal.png` for a PNG). If your file
-has a different name or extension, keep it: choose **Use the seal's filename** in the
-form, or drop the file on it. It fills in the location, for example
-`assets/RPI seal (1).jpeg`. This only copies the filename; it does not upload
-or move the image. Copy the updated settings block, then compile again.
-
-Without JavaScript, set `seal-file` in `metadata.tex` to the file's actual
-location, for example `seal-file = {assets/RPI seal (1).jpeg},`. Keep the
-extension that came with the image; changing `.png` to `.jpg` does not
-convert it. Until the file is in that location, the title page shows a box
-naming the missing file.
+Until LaTeX finds the file, the title page shows a box naming what is missing.
+Renaming `.png` to `.jpg` does not convert it.

@@ -133,7 +133,7 @@ class Browser(unittest.TestCase):
             html = build_site.Site().render("docs/settings-builder.md")
         else:
             doc = (ROOT / "docs/settings-builder.md").read_text(encoding="utf-8")
-            form = doc[doc.index('<div class="tool settings-builder"'):doc.index("## Settings reference")]
+            form = doc[doc.index('<div class="tool settings-builder"'):doc.index("## After you download or copy")]
             html = '<!doctype html><meta charset="utf-8">' + form + '<script src="../settings/ui.js" defer></script>'
         if build_site.pandoc_ready():
             (cls.folder / "downloads").mkdir()

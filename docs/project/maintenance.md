@@ -28,7 +28,9 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   outside `build/`, are leftovers: delete them.
 - **Pages:** guide groups and order are `NAV` in `scripts/build_site.py`: the
   five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help,
-  and Learn more. The header (`HEADER`), sidebar, journey strip (narrow screens),
+  and Learn more. A tool sits in the stop where it helps; a page with a script in
+  `PAGE_SCRIPTS` is a tool, listed apart in the sidebar, in the footer, and as a
+  card on the Toolbox page (add that card by hand). The header (`HEADER`), sidebar, journey strip (narrow screens),
   previous/next links and footer follow it; the guide list in `README.md`
   follows it by hand. The home page (`site/index.html`) links pages from its
   task cards, journey map, and Help and Learn more cards by hand; its icons
