@@ -162,8 +162,8 @@ SAMPLE_PAGES = [("contents", "Contents"), ("chapter", "Chapter 1"), ("figure-tab
                 ("references", "References")]
 REQUIRED_PREVIEWS = ["compile-pass-1-chapter", "compile-pass-2-chapter", "class-demo-ams", "class-demo-ieee"]
 CHEATSHEET_SOURCES = {"cheatsheet", "cheatsheet/cheatsheet.tex", "cheatsheet/README.md"}
-OG_ALT = ("RPI Thesis Toolkit, an unofficial community starter for RPI theses and "
-          "dissertations: write where you like, and let LaTeX handle the formatting.")
+OG_ALT = ("RPI Thesis Toolkit, unofficial and community-made. Writing your RPI thesis? "
+          "Or ready to check it?")
 FENCE = "`" * 12
 SVG_SCHEME = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)")
 
