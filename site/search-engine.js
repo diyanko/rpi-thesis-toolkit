@@ -125,6 +125,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Help"]],
     [/^(compile|compiling|compiled|compilation) (mean|means|meaning)$|^compilation$/, ['What "compiling" does']],
     [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Leave out optional parts", "What each file does"]],
+    [/\b(seal|logo)\b/, ["Add the RPI seal (one minute)"]],
     // What OGE looks at, and why a PDF came back.
     [/\boge\b.*\b(flag|flags|flagged|check|checks|checking|look|looks|review|reviews|want|wants)\b|\b(flag|flags|flagged)\b.*\boge\b/, ["What OGE commonly flags", "Step 3: Look at what no tool can"]],
     // Where to write: moving between Overleaf and a computer, or choosing.
