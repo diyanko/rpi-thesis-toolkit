@@ -204,9 +204,14 @@ class Feedback(unittest.TestCase):
 
     def test_a_paragraph_typed_after_a_heading_or_a_caption(self):
         _, made = self.docx(paragraph("2.1 Yield by site", TYPED), "{+Sites were chosen by hand.+}")
-        self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand.")})
+        self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand.\n")})
         _, made = self.docx(paragraph("Chapter 1. Growing Things", TYPED), "{+Farms come first.+}")
         self.assertEqual(made, {"chapters/one.tex": ONE.replace("{ch:one}", "{ch:one}\n\nFarms come first.")})
+        thesis = {**THESIS, "chapters/two.tex": "\\chapter{Results}\nWords start on the next line of the file here.\n"}
+        for paragraphs in ([paragraph("Chapter 2. Results", TYPED), "{+Plots came first that year, not farms.+}"],
+                           ["Chapter 2. Results", "Plots came first that year, not farms.", "Words start on the next line of the file here."]):
+            _, made = self.docx(*paragraphs, thesis=thesis)
+            self.assertEqual(made, {"chapters/two.tex": "\\chapter{Results}\n\nPlots came first that year, not farms.\n\nWords start on the next line of the file here.\n"})
         found, made = self.docx(paragraph("Table 2.1. Yield in each plot.", TYPED), "{+No room for this in a table.+}")
         self.assertEqual((made, found["edits"][0]["why"]), ({}, "markup"))
 
@@ -268,7 +273,7 @@ class Feedback(unittest.TestCase):
 
     def test_a_new_paragraph_goes_after_the_heading(self):
         _, made = self.compared(("Yield by site", ["Sites were chosen by hand in the spring."]))
-        self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand in the spring.")})
+        self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand in the spring.\n")})
         found, made = self.compared(("Yield in each plot.", ["There is no room for this inside a table."]))
         self.assertEqual((made, [e["why"] for e in found["edits"]]), ({}, ["markup"]))
 

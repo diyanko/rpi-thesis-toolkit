@@ -536,6 +536,11 @@
     if (b === a && a > 0 && /\s/.test(source.charAt(from - 1)) && edit.added) from = to;
     return { from: from, to: to };
   }
+  // As LaTeX, with a blank line after a new paragraph where the next one would join it.
+  function typed(added, source, at) {
+    var next = /^[ \t]*(\n?)[ \t]*(?!\\(?:begin|end|\[)|%)\S/.exec(source.slice(at, at + 400));
+    return latex(added) + (/^\n\n/.test(added) && next ? next[1] ? "\n" : "\n\n" : "");
+  }
   function fromWord(word, chapters) {
     var places = index(chapters), edits = [], comments = [];
     word.paras = word.paras.filter(function (para, n) {   // what copy.js adds
@@ -566,7 +571,7 @@
         if (mine) { item.file = mine.file; item.line = lineOf(mine.chapter, at.why ? near(map, edit.a, mine) : at.from); }
         if (para.reference) item.file = "references.bib";
         if (at.why) item.why = at.why;
-        else { item.from = at.from; item.to = at.to; item.put = latex(edit.added); }
+        else { item.from = at.from; item.to = at.to; item.put = typed(edit.added, mine.chapter.source, at.to); }
         edits.push(item);
       });
     });
@@ -674,7 +679,7 @@
                      removed: "", added: added, after: "", who: "" };
         if (para.note) { item.file = item.before = ""; item.added = text.trim(); item.why = "place"; }
         else if (/\ufffc|\[Picture: /.test(text) || (text.match(/\p{L}{2,}/gu) || []).length < 5 || boxed(last.chapter.source, end)) item.why = "markup";
-        else { item.from = item.to = end; item.put = latex(added); }
+        else { item.from = item.to = end; item.put = typed(added, last.chapter.source, end); }
         edits.push(item);
       }
       if (!para.note) last = mine || last;
