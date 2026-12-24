@@ -192,8 +192,8 @@ class SetupScripts(unittest.TestCase):
                 self.assertTrue((z.getinfo(name).external_attr >> 16) & 0o111, f"{name} ships executable")
                 self.assertTrue(stat.S_ISREG(z.getinfo(name).external_attr >> 16), "macOS's ditto needs the file type")
         # The question comes before the first download.
-        self.assertLess(unix_text.index("Continue? [y/n]"), unix_text.index("curl "))
-        self.assertLess(win_text.index("choice /c YN"), win_text.index("curl.exe "))
+        self.assertLess(unix_text.index("Continue? [y/e/n]"), unix_text.index("curl "))
+        self.assertLess(win_text.index("choice /c YEN"), win_text.index("curl.exe "))
 
     def test_package_list_names_are_plain_and_unique(self):
         lines = (self.root / "starter/setup/latex-packages.txt").read_text(encoding="ascii").splitlines()

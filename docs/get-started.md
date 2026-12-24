@@ -89,7 +89,7 @@ It is your choice, not an OGE requirement, and you can
 - **Is it technical?** No: you double-click one file and answer yes
   ([Step 3a](#step-3a-on-your-computer)). Or let
   [an AI assistant](#let-an-ai-assistant-set-it-up) do it while you watch.
-- **How much space?** About 1 GB with the editor. No administrator password.
+- **How much space?** About 1.5 GB with the editor, or half a GB without. No administrator password.
 - **My advisor or coauthors use Overleaf.** Send them the PDF to comment on,
   or keep a copy on Overleaf for them and
   [move the files](going-further.md#use-your-computer-and-overleaf) when
@@ -135,7 +135,8 @@ One file sets up everything: **LaTeX**, the programs that make the PDF, and
 you type. Both are free, and it needs no administrator password.
 
 1. **Open the setup file** in the starter folder from Step 2. It lists what
-   it will install and asks once before it starts.
+   it will install and asks once before it starts. Prefer
+   [another editor](#other-editors)? Answer **e**, and it leaves VS Code out.
 
    <div class="os-list" data-os-list>
    <div class="os-item" data-os="windows">
@@ -163,8 +164,8 @@ you type. Both are free, and it needs no administrator password.
    </div>
    </div>
 
-2. **Wait 10 to 20 minutes**, depending on your connection. The download is about 200 MB for LaTeX, plus
-   VS Code. Keep the window open.
+2. **Wait 10 to 20 minutes**, depending on your connection. The
+   download is about 200 MB for LaTeX, plus VS Code. Keep the window open.
 3. **Trust the folder.** VS Code opens with `main.tex` and asks whether you
    trust the authors of the files: choose **Yes, I trust the authors**. No
    question, but a **Restricted Mode** bar at the top? Choose
@@ -260,7 +261,10 @@ Anything else: [Check your thesis](check-your-thesis.md).
 
 <details id="other-editors"><summary>If you use another editor: TeXShop, TeXworks, TeXstudio, Vim, Emacs, or Sublime Text</summary>
 
-Any editor with a LaTeX extension can compile the starter: open the folder
+In [Step 3a](#step-3a-on-your-computer), answer **e**: the setup file installs
+only LaTeX, makes your PDF, and says where LaTeX is, in case your editor asks.
+
+Any editor that runs LaTeX can compile the starter: open the folder
 that contains `main.tex`. The PDF usually appears next to `main.tex`, not in
 `build/`. LaTeX apps with a built-in PDF view need a few clicks for the
 bibliography step:
