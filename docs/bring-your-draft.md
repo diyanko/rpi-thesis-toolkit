@@ -14,11 +14,11 @@ description: Move a thesis or dissertation draft from Word, Google Docs, Markdow
 
 Where do you start?
 
-- **Word or Google Docs:** [From Word or Google Docs](#from-word-or-google-docs)
-- **Markdown:** [From Markdown](#from-markdown)
-- **A LaTeX paper (IEEE, ACM, Elsevier):** [From a LaTeX paper](#from-a-latex-paper-ieee-acm-elsevier)
-- **RPI's official LaTeX template:** [From RPI's official LaTeX template](#from-rpis-official-latex-template)
-- **Your own LaTeX thesis project:** [Use just the class](#already-have-a-latex-thesis-use-just-the-class)
+- [Word or Google Docs](#from-word-or-google-docs)
+- [Markdown](#from-markdown)
+- [A LaTeX paper (IEEE, ACM, Elsevier)](#from-a-latex-paper-ieee-acm-elsevier)
+- [RPI's official LaTeX template](#from-rpis-official-latex-template)
+- [Your own LaTeX thesis](#already-have-a-latex-thesis-use-just-the-class)
 
 ## What goes where
 

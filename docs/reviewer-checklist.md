@@ -49,9 +49,10 @@ result. Check the finished PDF as well.
 | [Page](project/requirements.md#page-layout-and-spacing) and [fonts](project/requirements.md#fonts) | {{rule:page-size}}. {{rule:font}}. {{rule:black-text}}. {{rule:double-spacing}}. {{rule:single-spacing}}. | {{cite:page-size,font,black-text,double-spacing,single-spacing}} |
 | [Page numbers](project/requirements.md#page-numbers) | {{rule:front-roman}}. {{rule:body-arabic}}. {{rule:page-number-position}}. | {{cite:front-roman,body-arabic,page-number-position}} |
 | [Title and copyright](project/requirements.md#title-page-and-copyright) | Layout, degree wording, committee list, graduation month; optional copyright page ii | {{cite:title-page,degree-wording,copyright-page}} |
-| [Contents](project/requirements.md#contents-and-lists) and [appendices](project/requirements.md#appendices-and-permissions) | Automatic contents and object lists; aligned numbers; lettered appendices. Short title or caption arguments can make entries differ from the document. | {{cite:contents-entries,contents-match,lists,appendices}} |
+| [Contents](project/requirements.md#contents-and-lists) and [appendices](project/requirements.md#appendices-and-permissions) | Automatic contents and object lists, in plain weight; aligned numbers; lettered appendices. Short title or caption arguments can make entries differ from the document. | {{cite:contents-entries,contents-match,lists,appendices}} |
 | [Order (starter)](project/requirements.md#contents-and-lists) | Set by the starter's `main.tex`, not the class: front-matter order, references before appendices | {{cite:front-matter-order,appendices}} |
 | [Headings](project/requirements.md#headings), [captions](project/requirements.md#captions-tables-and-figures), [attributions](project/requirements.md#chapter-attributions) | Four distinct heading levels; bold captions with a colon, numbered by chapter; `\chapterattribution` sets an unmarked note at the foot of a chapter's first page | {{cite:headings,captions,attribution}} |
+| [Citations](project/requirements.md#citations-and-references) | The chosen `citation-style`, set up as OGE checks it. {{rule:citation-brackets}}. Access dates print when an entry has one. | {{cite:citation-brackets,access-dates}} |
 
 ## What still needs a human look
 

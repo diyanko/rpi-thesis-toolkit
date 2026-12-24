@@ -8,7 +8,7 @@ description: One checklist before a thesis or dissertation goes to OGE, in three
 
 - **You'll:** compile cleanly, let the tools check the files, then look at what no tool can.
 - **When:** before OGE's preliminary formatting review, and again before the final upload.
-- **You need:** a complete draft. Every tool is optional, and the ticks are not saved.
+- **You need:** a complete draft. Every tool is optional.
 
 </div>
 

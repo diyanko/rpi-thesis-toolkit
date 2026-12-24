@@ -42,7 +42,7 @@ You need [about ten commands](writing.md#the-10-commands-youll-actually-use).
 
 <span id="see-it-in-action"></span>
 
-## Change one word, watch the layout
+### Change one word, watch the layout
 
 The same words look different under another set of formatting rules. This
 teaching example uses the [`amsart` class](https://ctan.org/pkg/amsart);
@@ -56,14 +56,9 @@ It does not use the thesis starter; a real
 [chapter-to-paper move](going-further.md#turn-a-chapter-into-a-paper) also
 means adapting thesis-only commands.
 
-The first line of the file is what changed:
+## Is it right for you?
 
-```latex
-\documentclass{amsart}    % the first page
-\documentclass{IEEEtran}  % the second page
-```
-
-## The honest costs
+### The honest costs
 
 - **A first week of getting used to it:** you see the page when you compile,
   not as you type.
@@ -75,7 +70,7 @@ The first line of the file is what changed:
 - **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
   review formatting, not code ([ask for help](help.md#ask-for-help)).
 
-## When Word might still make sense
+### When Word might still make sense
 
 A short thesis with no equations and few figures, a committee that edits
 only in Word, or a submission within days with no LaTeX experience. OGE
@@ -89,13 +84,8 @@ Each chapter is its own file, your sources live in `references.bib`, and
 your images in `figures/`. One more file, `rpi-thesis.cls`, sets margins,
 spacing, page numbers, headings, captions, and the title page.
 
-![Swapping the class file. On the left, your files (metadata.tex, frontmatter, chapters, appendices, figures, references.bib, preamble.tex) stay exactly as they are. In the middle, an old rpi-thesis.cls is replaced with a new one, with a note that this is for compatible updates and to see the changelog. On the right, recompiling produces a PDF with the same words in the updated formatting.](diagrams/class-swap.svg)
-
-*In words:* your files + `rpi-thesis.cls` give your PDF. Replace the class
-file, recompile, and the same words come out in the updated formatting
-([update your thesis](update-your-thesis.md)).
-
-So leave the class file alone: edits there would be lost in the next update.
+Leave that one alone: replace it with a newer version, compile, and the same
+words come out in the updated formatting ([update your thesis](update-your-thesis.md)).
 
 ![Two thesis pages. Front matter (ABSTRACT): heading at the top margin, centered, bold; double-spaced text; 1 inch margins on all sides; roman page number (vi) bottom center, 0.75 inch from the edge. Body page: arabic page number top right, 0.75 inch from the edge; bold table caption above the table and bold figure caption below the figure; single-spaced footnotes. Chapter-opening pages put the number at the bottom center. Margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls.](diagrams/page-anatomy.svg)
 
@@ -106,10 +96,6 @@ still type your headings and place each caption.
 ## What each file does
 
 ![Which file changes which part of the PDF. On the left, five project files; on the right, pages of main.pdf. metadata.tex points to the title page, with your title, name, and degree. main.tex points to the contents: it sets the order of the chapters. chapters/ points to a chapter page: these files hold your words. references.bib points to the reference list: it holds your sources. rpi-thesis.cls points to a dashed frame around the whole PDF: it sets the formatting of every page and is normally never edited.](diagrams/file-to-pdf.svg)
-
-*In words:* `metadata.tex` fills the title page, `main.tex` sets the
-order, `chapters/` hold your words, `references.bib` holds your sources, and
-`rpi-thesis.cls` formats every page.
 
 | File or folder | What it is | Do you edit it? |
 | --- | --- | --- |
@@ -148,18 +134,20 @@ that their alt text still matches the pictures. -->
 
 <!-- preview compile-pass-2-chapter: Chapter 1 after step 3: "a real citation example [1]", then "Chapter 2 contains small examples you can adapt, and Chapter 3 closes the document." -->
 
-Overleaf and VS Code run every pass for you (with a tool called `latexmk`).
+Overleaf and VS Code run every pass for you (with a tool called `latexmk`),
+and the same files make the same PDF in both
+([move between them](going-further.md#use-your-computer-and-overleaf)).
 The extra files (`.aux`, `.bbl`, `.toc`) are scratch notes; the `.log` file
 holds the full error messages.
 
-## Bold citation keys and question marks
+### Bold citation keys and question marks
 
 A key in **bold**, **??** instead of a number, or an empty contents page
 means "not filled in yet": each pass reads the notes from the one before.
 Compile again; if it stays, see
 [Help](help.md#citations-and-references).
 
-## Where the PDF ends up
+### Where the PDF ends up
 
 | How you compile | Your PDF |
 | --- | --- |
@@ -169,13 +157,6 @@ Compile again; if it stays, see
 | Optional [build commands](going-further.md#build-commands) in a terminal | `build/main.pdf` (build helper) or `main.pdf` (`latexmk`) |
 
 Switched methods? Open the PDF from the method you just used, not an old copy.
-
-## Your computer or Overleaf?
-
-![Your computer compared with Overleaf. Both start from the same project files and run the same compile steps (pdfLaTeX, Biber, then pdfLaTeX again as often as needed), so they produce matching PDFs when both use the same files, engine, packages, and fonts. On your computer the files live in a folder you control, LaTeX is installed locally, and you work offline in an editor. On Overleaf the files and the LaTeX installation live on Overleaf's servers and you work in a browser.](diagrams/overleaf-vs-local.svg)
-
-Same files, same programs; only *where* things live differs. To move or use
-both, see [going further](going-further.md#use-your-computer-and-overleaf).
 
 ## The recommended workflow, and why
 

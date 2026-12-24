@@ -12,8 +12,6 @@ description: Everything you need to write a thesis or dissertation in the starte
 
 </div>
 
-<figure class="loop" id="loop-compile"><input class="loop-pause visually-hidden" type="checkbox" id="loop-compile-pause" aria-label="Pause the animation"><div class="loop-bar"><label class="loop-play paper-button paper-button-sm" for="loop-compile-pause" aria-hidden="true"><span>Pause</span><span>Play</span></label></div><div class="loop-stage" aria-hidden="true"><div class="loop-file"><span class="loop-name">chapters/03-conclusion.tex</span><code>\chapter{<span class="loop-swap"><span>CONCLUSION</span><span>CONCLUSIONS</span></span>}</code><i></i><i></i></div><span class="loop-arrow">compile</span><div class="loop-page"><span class="loop-name">main.pdf</span><span class="loop-head loop-swap"><span>3. CONCLUSION</span><span>3. CONCLUSIONS</span></span><i></i><i></i></div></div><figcaption><em>In words:</em> change a word in a <code>.tex</code> file and compile; the PDF shows it, formatted by the class.</figcaption></figure>
-
 ## The 10 commands you'll actually use
 
 A *command* starts with a backslash, `\`. Coming from Word?
@@ -241,7 +239,7 @@ numbers and captions afterwards.
 
 </details>
 
-### Tables longer than a page
+<details id="tables-longer-than-a-page"><summary>If a table is longer than a page</summary>
 
 Keep a table on one page whenever you can (manual §2.4, p. 18). If it must
 continue, uncomment the `longtable` line in `preamble.tex` and use this
@@ -271,6 +269,8 @@ headings.
   and `\endhead` start each later page. Never put `\caption` there.
 - `\bottomrule` above `\endfoot` closes the table on every page.
 <!-- The manual (§2.4, p. 18) asks only for one page whenever possible; OGE confirmed in Dec 2026 that a continued table does not repeat its caption (requirements map, continued-tables). -->
+
+</details>
 
 ### Use one full caption, not a short one
 

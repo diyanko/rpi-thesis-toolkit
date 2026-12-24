@@ -80,14 +80,19 @@ instead of `\thesisreferences`, and replace `\textcite` with `\citet`
 
 <details id="make-slides"><summary>Make slides, posters, and reports</summary>
 
-Reuse the images in `figures/` in any slide or poster tool: drag them from
-the folder, so the talk shows the same plots as the thesis. Or keep the talk
-in LaTeX too: start from a **Beamer** or poster template (Overleaf's gallery
-has many) in a folder beside the thesis, and paste equations, tables, and
-citation keys across. A progress report or a paper draft can start the same
-way, [from a chapter](#turn-a-chapter-into-a-paper). Optional: turn Markdown
-slides into PowerPoint with
-`pandoc talk.md --slide-level=1 --output=talk.pptx`.
+In PowerPoint, Keynote, or Google Slides, drag in the images from `figures/`,
+so the talk shows the same plots as the thesis. Or keep it in LaTeX: put the
+new document in a folder beside the thesis and copy equations, tables, and
+citation keys across.
+
+| To make | Use | Start from |
+| --- | --- | --- |
+| Slides for a defense or talk | Beamer, included in TeX Live | [Beamer user guide](https://ctan.org/pkg/beamer) |
+| A conference poster | `tikzposter` or `beamerposter` | [tikzposter](https://ctan.org/pkg/tikzposter), [beamerposter](https://ctan.org/pkg/beamerposter) |
+
+Overleaf's [template gallery](https://www.overleaf.com/latex/templates) has
+ready-made examples of both. A progress report can start
+[from a chapter](#turn-a-chapter-into-a-paper).
 
 </details>
 
@@ -528,21 +533,6 @@ redefine the built-in names in `preamble.tex`
 (`\renewcommand{\contentsname}{Contents}`, likewise `\listtablename`,
 `\listfigurename`, `\appendicesname`, and `\referencesname`), then match
 every chapter, appendix, and front-matter title.
-
-## Slides, posters, and papers
-
-Not part of the toolkit, but the LaTeX you learn here carries over, and the
-same setup compiles them.
-
-| To make | Use | Start from |
-| --- | --- | --- |
-| Slides for a defense or talk | Beamer, included in TeX Live | [Beamer user guide](https://ctan.org/pkg/beamer) |
-| A conference poster | `tikzposter` or `beamerposter` | [tikzposter](https://ctan.org/pkg/tikzposter), [beamerposter](https://ctan.org/pkg/beamerposter) |
-| A journal or conference paper | The publisher's own template | The author instructions of the venue |
-
-Copy equations, tables, figures, and `references.bib` across as they are.
-Overleaf's [template gallery](https://www.overleaf.com/latex/templates) has
-ready-made examples of all three.
 
 ## If you like the terminal
 
