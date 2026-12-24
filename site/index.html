@@ -38,17 +38,23 @@ $-- Posters and handouts send people here on a phone; setup and the tools work b
 $endif$
 </section>
 
-$-- ============ How it works, in one drawing ============
-$-- What you type beside what you get, so nobody has to imagine LaTeX. Phones get
-$-- the stacked version.
+$-- ============ How LaTeX works, in one drawing ============
+$-- Plain words with their labels first, so nobody meets a command cold. The switch
+$-- shows the same lines as LaTeX (CSS only, works without JavaScript). Phones get
+$-- the stacked versions.
 <section class="home-how" aria-labelledby="how-title">
-  <h2 class="section-title" id="how-title">How it works</h2>
-  <p class="section-lead"><strong>LaTeX</strong> is free software that turns plain text into a formatted PDF. The <strong>starter</strong> is a folder of files already set up for an RPI thesis. You write the words, and LaTeX does the layout. <a href="docs/how-it-works.md#is-it-right-for-you">Is LaTeX right for me?</a></p>
-<figure class="home-figure wide">
-  <picture>
-    <source media="(max-width: 37.5em)" srcset="${root}art/home-write-stack.svg" width="420" height="696">
-    <img src="${root}art/home-write.svg" width="1040" height="364" alt="What you type and what you get. In a chapter file: a chapter title, two sentences with a citation, and a section title. Save, and beside it is the page: 1. INTRODUCTION, the text double-spaced with [1] for the citation, 1.1 A new section, and the page number. The numbers, spacing, and margins are set for you.">
+  <h2 class="section-title" id="how-title">How LaTeX works</h2>
+  <p class="section-lead">You write the words and label what each part is. <strong>LaTeX</strong>, a free program, does the layout. The <strong>starter</strong> is a folder where the RPI layout is already set up. <a class="nowrap" href="docs/how-it-works.md#is-it-right-for-you">Is LaTeX right for me?</a></p>
+<figure class="home-figure wide how-latex">
+  <picture class="how-words">
+    <source media="(max-width: 37.5em)" srcset="${root}art/home-words-stack.svg" width="420" height="726">
+    <img src="${root}art/home-words.svg" width="1040" height="364" alt="Your words, from Word, Google Docs, or a blank page, each with a label: chapter title, paragraph, source, section title, paragraph. LaTeX does the layout, and you get a PDF laid out for RPI: 1. INTRODUCTION, the paragraph double-spaced with [1] for the source, 1.1 A new section, and the page number.">
   </picture>
+  <picture class="how-code">
+    <source media="(max-width: 37.5em)" srcset="${root}art/home-latex-stack.svg" width="420" height="726">
+    <img src="${root}art/home-latex.svg" width="1040" height="364" alt="The same words in LaTeX. The chapter title is written with the chapter command, the source with the autocite command, and the section title with the section command. The paragraphs stay plain text, and the page is the same.">
+  </picture>
+  <label class="tool-switch"><input type="checkbox" role="switch" autocomplete="off"> <span>Show the LaTeX</span></label>
 </figure>
 $-- Real pages of the sample thesis, from previews.py (website builds with LaTeX only).
 $-- Each opens its page large on this page (viewer.js); Get started links the whole PDF.

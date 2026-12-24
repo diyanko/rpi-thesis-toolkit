@@ -798,6 +798,10 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
 .home-figure { max-width: var(--page-max); margin: var(--space-4) auto 0; padding: 0 var(--gutter); }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
+/* How LaTeX works: the switch under the drawing swaps the words for the LaTeX. */
+.how-latex { text-align: center; }
+.how-latex .tool-switch { margin-top: var(--space-2); }
+.how-latex:not(:has(input:checked)) .how-code, .how-latex:has(input:checked) .how-words { display: none; }
 .home-sample { max-width: var(--page-max); margin: var(--space-2) auto 0; padding: 0 var(--gutter); text-align: center; }
 .home-sample-note { margin: 0 0 var(--space-4); font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }   /* reads like the drawing's labels above */
 /* A loose sheaf of pages: each sits at a slight angle and straightens when picked. */
@@ -2236,7 +2240,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 }
 
 /* A yes/no setting: a native checkbox (role="switch") drawn as a switch. */
-.tool .tool-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); margin: 0; font-weight: 700; cursor: pointer; }
+:is(.tool, .home-figure) .tool-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); margin: 0; font-weight: 700; cursor: pointer; }
 .tool-switch input {
   -webkit-appearance: none; appearance: none;
   flex: none; position: relative; font: inherit;

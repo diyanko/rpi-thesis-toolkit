@@ -447,6 +447,10 @@ the only one on the page.
 
 <ul class="door-map" role="list"><li class="card door-card"><h3>An answer</h3><p>What you get, in two short sentences. Nothing technical.</p><p class="door-action"><a class="button" href="../get-started.md">Do this</a> <span class="door-note">A short note</span></p></li><li class="card door-card"><h3>Another</h3><p>What you get, in two short sentences. Nothing technical.</p><p class="door-action"><a class="button" href="../bring-your-draft.md">Do this</a> <span class="door-note">A short note</span></p></li></ul>
 
+**How LaTeX works** (`.how-latex`, home page): the same drawing twice, in plain
+words and as LaTeX, and a switch that swaps them without JavaScript. Keep both
+drawings the same size, with the same rows, so nothing jumps.
+
 **Task grid** (`.task-grid`, home page): the later moments, each one link in a
 student's words with a hint. `TASKS` in `scripts/build_site.py`; keep eight, so
 the rows stay full.
