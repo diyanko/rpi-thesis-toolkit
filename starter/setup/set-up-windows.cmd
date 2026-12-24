@@ -94,9 +94,10 @@ rem and keep the one that answers for everything that follows: first a quick one
 rem then any that works (the number is bytes a second).
 set "TEXLIVE_INSTALL_ENV_NOCHECK=1"
 rem What the installers say goes to a log, kept only if something stops. TeX Live
-rem names each package on its own line; this shows one line that fills up.
+rem names each package on its own line; this shows one line that fills up (without
+rem the installer's own first four).
 set "LOG=%WORK%\log.txt"
-set "PROGRESS=$show=-not [Console]::IsOutputRedirected; while($null -ne ($line=[Console]::In.ReadLine())){ [IO.File]::AppendAllText($env:LOG, $line+[Environment]::NewLine); if($show -and $line -match '\[ *(\d+)/(\d+), '){ $part=[int]$Matches[1]/[int]$Matches[2]; [Console]::Write('{0}  {1} [{2}] {3,3}{4}', [char]13, $env:LABEL, ('#'*[Math]::Floor(25*$part)).PadRight(25), [Math]::Floor(100*$part), [char]37) } }; if($show){ [Console]::WriteLine() }"
+set "PROGRESS=$show=-not [Console]::IsOutputRedirected; while($null -ne ($line=[Console]::In.ReadLine())){ [IO.File]::AppendAllText($env:LOG, $line+[Environment]::NewLine); if($show -and $line -match '\[ *(\d+)/(\d\d+), '){ $part=[int]$Matches[1]/[int]$Matches[2]; [Console]::Write('{0}  {1} [{2}] {3,3}{4}', [char]13, $env:LABEL, ('#'*[Math]::Floor(25*$part)).PadRight(25), [Math]::Floor(100*$part), [char]37) } }; if($show){ [Console]::WriteLine() }"
 echo.
 echo Step 1 of 3: LaTeX
 if defined HAVE_LATEX echo   Already here.
@@ -144,6 +145,7 @@ set "PACKAGES="
 for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call set "PACKAGES=%%PACKAGES%% %%L"
 set "LABEL=Thesis packages"
 call tlmgr --repository "%MIRROR%" install %PACKAGES% < nul 2>&1 | powershell -NoProfile -InputFormat None -Command "%PROGRESS%"
+echo   Starting LaTeX for the first time. This can take two minutes...
 call :havelatex
 if not defined HAVE_LATEX goto :fail
 if exist "%TL%.old" rmdir /s /q "%TL%.old"
@@ -179,6 +181,8 @@ if not exist "%APPDATA%\Code\User\settings.json" (
   mkdir "%APPDATA%\Code\User" >nul 2>&1
   > "%APPDATA%\Code\User\settings.json" echo { "security.workspace.trust.startupPrompt": "once" }
 )
+set "ASKS="
+findstr /c:"startupPrompt" "%APPDATA%\Code\User\settings.json" >nul 2>&1 && set "ASKS=1"
 echo   VS Code is ready.
 :pdf
 rem 3. The PDF. When LaTeX cannot find a file, install the package that has it and
@@ -266,14 +270,18 @@ goto :end
 :opencode
 if defined RPI_SETUP_YES exit /b 0
 echo.
-echo VS Code opens now. Two clicks there:
-echo   1. When it asks, choose Yes, I trust the authors.
-echo      No question, but a Restricted Mode bar at the top? Choose Manage, then Trust.
-echo   2. Click the magnifying glass at the top right. Your PDF opens beside your text.
+echo Next, two clicks in VS Code:
+if defined ASKS echo   1. When it asks, choose Yes, I trust the authors.
+if not defined ASKS echo   1. In the Restricted Mode bar at the top, choose Manage, then Trust.
+if not defined ASKS echo      No bar? Then this folder is trusted already.
+echo   2. Click main.tex, then the magnifying glass at the top right. Your PDF opens
+echo      beside your text.
 echo.
 echo From then on, write and save: the PDF updates by itself.
-echo Was VS Code already open? Close it once and open it again.
+echo Was VS Code already open? Close it now.
 echo.
+echo Press any key to open VS Code.
+pause >nul
 call "%CODE%" --skip-welcome "%FOLDER%" main.tex
 :end
 rmdir /s /q "%WORK%" >nul 2>&1

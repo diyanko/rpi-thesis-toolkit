@@ -23,7 +23,11 @@ MAC=""; [ "$(uname)" = Darwin ] && MAC=1
 
 say() { printf '%s\n' "$*"; }
 title() { if [ -t 1 ]; then printf '\n\033[1m%s\033[0m\n' "$*"; else printf '\n%s\n' "$*"; fi; }
-pause() { [ -n "$YES" ] || read -r -p "$1"; }
+pause() {  # a key pressed earlier, such as a Return after the Y, does not count
+  [ -z "$YES" ] || return
+  while read -r -n 1 -t 1; do :; done
+  read -r -p "$1 "
+}
 ask() {  # one key, out of those in $1
   while read -r -n 1 -p "$2 " answer; do say; case "$answer" in [$1]) return ;; esac; done
   stop "nothing was installed."
@@ -38,7 +42,7 @@ stop() {
   pause "Press Return to close this window."; exit 1
 }
 progress() {  # TeX Live names each package on its own line; show one line that fills up
-  local line done all count='\[ *([0-9]+)/([0-9]+), '
+  local line done all count='\[ *([0-9]+)/([0-9]{2,}), '  # (not the installer's own first four)
   while IFS= read -r line; do
     printf '%s\n' "$line" >> "$LOG"
     [ -t 1 ] && [[ $line =~ $count ]] || continue
@@ -158,6 +162,7 @@ PROFILE
   fi
   # shellcheck disable=SC2046  # one argument per package name
   tlmgr --repository "$mirror" install $(grep -v '^#' "$LIST") 2>&1 | progress "Thesis packages"
+  say "  Starting LaTeX for the first time. This can take two minutes..."
   have_latex || stop "some LaTeX packages did not install."
   rm -rf "$TL.old"
   say "  LaTeX is ready."
@@ -197,6 +202,7 @@ if [ -n "$CODE" ]; then
   # VS Code without settings yet, have it ask once per folder; you still decide.
   if [ -n "$MAC" ]; then settings="$HOME/Library/Application Support/Code/User/settings.json"; else settings="$HOME/.config/Code/User/settings.json"; fi
   [ -e "$settings" ] || { mkdir -p "$(dirname "$settings")"; printf '{\n  "security.workspace.trust.startupPrompt": "once"\n}\n' > "$settings"; }
+  asks=""; grep -qs startupPrompt "$settings" && asks=1
   say "  VS Code is ready."
 elif [ -z "$OTHER" ]; then say "  Not here yet; its download page opens at the end."
 fi
@@ -262,13 +268,19 @@ if [ -n "$OTHER" ]; then
   if [ ! -s build/main.pdf ]; then :; elif [ -n "$MAC" ]; then open build/main.pdf; else xdg-open build/main.pdf >/dev/null 2>&1; fi
 elif [ -n "$CODE" ]; then
   say
-  say "VS Code opens now. Two clicks there:"
-  say "  1. When it asks, choose Yes, I trust the authors."
-  say "     No question, but a Restricted Mode bar at the top? Choose Manage, then Trust."
-  say "  2. Click the magnifying glass at the top right. Your PDF opens beside your text."
+  say "Next, two clicks in VS Code:"
+  if [ -n "$asks" ]; then say "  1. When it asks, choose Yes, I trust the authors."
+  else
+    say "  1. In the Restricted Mode bar at the top, choose Manage, then Trust."
+    say "     No bar? Then this folder is trusted already."
+  fi
+  say "  2. Click main.tex, then the magnifying glass at the top right. Your PDF opens"
+  say "     beside your text."
   say
   say "From then on, write and save: the PDF updates by itself."
-  say "Was VS Code already open? Quit it once and open it again."
+  say "Was VS Code already open? Quit it now."
+  say
+  pause "Press Return to open VS Code."
   "$CODE" --skip-welcome "$FOLDER" main.tex
 else
   say

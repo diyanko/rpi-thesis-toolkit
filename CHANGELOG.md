@@ -19,8 +19,11 @@ updates the class, and nothing needs the Terminal.
 - **One file to set up, repair, and update:** the setup file now also offers
   the newest `rpi-thesis.cls`. It asks first and keeps your old one.
 - **A friendlier setup window:** it says what it installs and how long that
-  takes, starts with one key, and shows a progress bar for each part. It ends
-  with the two clicks left to do in VS Code.
+  takes, starts with one key, and shows a progress bar for each part. Before
+  it opens VS Code, it names the two clicks left to do there.
+- **No warning in a new starter:** VS Code marked `references.bib` because of
+  its comment, and could not suggest citation keys from it. The spelling
+  checker now knows the starter's own words.
 - **Your title page, already filled in:** the Settings builder can download
   the whole starter with your details in it. The form asks only for what
   everyone needs; the rest is under **More choices**.

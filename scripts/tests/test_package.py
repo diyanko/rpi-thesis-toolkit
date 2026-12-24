@@ -203,6 +203,13 @@ class SetupScripts(unittest.TestCase):
         self.assertLess(unix_text.index("ask yYeEnN"), unix_text.index("curl "))
         self.assertLess(win_text.index("choice /c YEN"), win_text.index("curl.exe "))
 
+    def test_the_starter_references_open_without_a_warning(self):
+        # VS Code's LaTeX Workshop reads an @ in a comment as an entry, fails on it,
+        # marks the file, and offers no citation keys.
+        for line in (self.root / "references.bib").read_text(encoding="utf-8").splitlines():
+            if line.startswith("%"):
+                self.assertNotIn("@", line)
+
     def test_package_list_names_are_plain_and_unique(self):
         lines = (self.root / "starter/setup/latex-packages.txt").read_text(encoding="ascii").splitlines()
         names = [name for line in lines if not line.startswith("#") for name in line.split()]

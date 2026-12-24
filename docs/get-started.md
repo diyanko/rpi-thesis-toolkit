@@ -124,11 +124,11 @@ your text. It needs no administrator password.
 2. **Wait 10 to 20 minutes** with the window open. A bar shows how far it is,
    and you can keep using your computer. LaTeX is a download of about 200 MB,
    plus VS Code.
-3. **Trust the folder.** VS Code opens with `main.tex` and asks whether you
-   trust the authors of the files: choose **Yes, I trust the authors**. No
-   question, but a **Restricted Mode** bar at the top? Choose
-   **Manage → Trust**. Until then, VS Code keeps LaTeX off.
-4. **See your PDF:** click **View LaTeX PDF file**, the icon with a
+3. **Trust the folder.** The window names the next clicks, then opens VS Code
+   with `main.tex`. VS Code keeps LaTeX off until you trust the folder: in the
+   **Restricted Mode** bar at the top, choose **Manage → Trust**. If VS Code
+   asks instead, choose **Yes, I trust the authors**.
+4. **See your PDF:** go back to `main.tex` and click **View LaTeX PDF file**, the icon with a
    magnifying glass at the top right. The PDF opens beside your text.
 5. **Try it:** change a word in a chapter and save (Ctrl+S, or Cmd+S on
    macOS). The PDF updates a moment later.
