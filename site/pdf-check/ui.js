@@ -768,7 +768,7 @@
     setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
     say("Your browser is saving " + name + ", usually to Downloads.", "done");
   }
-  function download(found, name) { save(name.replace(/\.pdf$/i, "") + "-check.md", markdown(found, name)); }
+  function download(found, name) { save(name.replace(/^your /, "").replace(/\.pdf$/i, "").replace(/\s+/g, "-") + "-check.md", markdown(found, name)); }
   function printReport(found, name) {
     printStyle();
     removePrintout();
@@ -847,13 +847,14 @@
   // The PDF: the one picked, the only one, or main.pdf (the newest when there
   // are several, such as main.pdf and build/main.pdf). Several PDFs and no
   // main.pdf: no guess (figures are PDFs too); the page asks (askWhich). With
-  // main.tex, a PDF in another folder, such as figures/, is never the thesis.
+  // main.tex, a PDF in another folder, such as figures/, is never the thesis, nor is
+  // the starter's cheat sheet.
   function sortOut(chosen, picked) {
     var pdfs = chosen.filter(function (c) { return /\.pdf$/i.test(c.file.name) || c.file.type === "application/pdf"; });
     var main = chosen.filter(function (c) { return /(^|\/)main\.tex$/i.test(c.path); }).sort(function (a, b) { return a.path.length - b.path.length; })[0];
     if (main) {
       var top = main.path.replace(/[^/]*$/, "");
-      pdfs = pdfs.filter(function (c) { return /^(?:(?:build|out|output)\/)?[^/]*$/.test(c.path.indexOf(top) ? c.path : c.path.slice(top.length)); });
+      pdfs = pdfs.filter(function (c) { return c.file.name !== "rpi-thesis-cheatsheet.pdf" && /^(?:(?:build|out|output)\/)?[^/]*$/.test(c.path.indexOf(top) ? c.path : c.path.slice(top.length)); });
     }
     var mains = pdfs.filter(function (c) { return /^main\.pdf$/i.test(c.file.name); });
     var pool = picked ? [picked] : mains.length ? mains : pdfs.length === 1 ? pdfs : [];
