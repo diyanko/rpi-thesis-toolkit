@@ -8,7 +8,7 @@ description: What to type in LaTeX for things you already do in Word, from bold 
 
 - **Answer:** most of what you click in Word is a short command here; the class does the layout.
 - **You need:** a starter that compiles ([get started](get-started.md)).
-- **Tip:** have a Word draft? Paste a section into [Convert to LaTeX](convert-to-latex.md) for a first pass.
+- **Tip:** have a Word draft? Choose the file in [Convert to LaTeX](convert-to-latex.md) for a first pass.
 
 </div>
 

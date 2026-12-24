@@ -21,7 +21,7 @@ description: The toolkit's five browser tools in the order a thesis needs them, 
 ## While you write
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Convert to LaTeX</h3><p>Paste text or a table from Word or Google Docs; get LaTeX for a chapter.</p><img class="tool-thumb" src="diagrams/tool-convert-to-latex.svg" width="280" height="96" alt="Example: **three sites** becomes \textbf{three sites}." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="convert-to-latex.md">Convert text</a> <a class="text-link" href="convert-to-latex.md#example">or see an example</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Convert to LaTeX</h3><p>Choose your Word file, or paste text or a table; get LaTeX chapters.</p><img class="tool-thumb" src="diagrams/tool-convert-to-latex.svg" width="280" height="96" alt="Example: **three sites** becomes \textbf{three sites}." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="convert-to-latex.md">Convert text</a> <a class="text-link" href="convert-to-latex.md#example">or see an example</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Explain my error</h3><p>Paste an error or the whole log; see what it means and what to try.</p><img class="tool-thumb" src="diagrams/tool-explain-my-error.svg" width="280" height="96" alt="Example: Undefined control sequence becomes “a typo in a command name, on line 28”." loading="lazy"></div><p class="help-action"><a class="button button-secondary" href="explain-my-error.md">Explain an error</a> <a class="text-link" href="explain-my-error.md#example">or see an example</a></p></li>
 </ul>
 
@@ -45,7 +45,6 @@ optional, and the guide explains how it fits.
 | Writing and compiling | [VS Code](https://code.visualstudio.com/) with LaTeX Workshop | [Step 3a: On your computer](get-started.md#step-3a-on-your-computer) |
 | Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-3b-on-overleaf) |
 | Collecting sources | [Zotero](https://www.zotero.org/) and Better BibTeX | [Collect and cite with Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero) |
-| Converting Word or Markdown files | [Pandoc](https://pandoc.org/) | [Convert a long draft](bring-your-draft.md#convert-a-draft-with-pandoc-optional) |
 | Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](writing.md#make-a-table-from-a-spreadsheet) |
 | Finding a symbol | [Detexify](https://detexify.kirelabs.org/) | [Find a symbol's command](writing.md#find-a-symbols-command) |
 | Showing what changed | latexdiff (comes with TeX Live) | [Show what changed](share-drafts.md#show-what-changed-between-drafts) |

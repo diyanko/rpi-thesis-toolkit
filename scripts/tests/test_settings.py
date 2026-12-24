@@ -124,7 +124,8 @@ class Browser(unittest.TestCase):
         cls.folder = Path(cls.tmp.name)
         (cls.folder / "settings").mkdir()
         (cls.folder / "guide").mkdir()
-        for name in ("core", "starter", "ui"):
+        shutil.copyfile(ROOT / "site/zip.js", cls.folder / "zip.js")
+        for name in ("core", "ui"):
             shutil.copyfile(ROOT / f"site/settings/{name}.js", cls.folder / f"settings/{name}.js")
         shutil.copyfile(ROOT / "site/folder.js", cls.folder / "folder.js")
         (cls.folder / "settings/data.js").write_text(settings.javascript(settings.load()), encoding="utf-8")

@@ -9,7 +9,10 @@ Google-Docs-like paste, spreadsheet cells (HTML and tab-separated, with
 quoted tabs), Markdown, and a whole Markdown chapter. Each case checks that
 the words arrive and the markup is right, not only that it compiles; each
 note must point at the lines it is about, and the preview must read the
-LaTeX back with its numbers, captions, and characters. The page part is
+LaTeX back with its numbers, captions, and characters. A whole Word file is
+read as Pandoc writes it, and once from a real .docx with Pandoc in the
+browser, which needs the pandoc command and its browser build (fetched once by
+build_site.py). The page part is
 tested with a real paste event, including one full of things that would load
 or run: nothing may reach the server and nothing may run. The LaTeX / Preview
 switch and "Show where" are tested by keyboard. Finally the converted
@@ -17,6 +20,7 @@ fixtures go into one chapter of a temporary copy of the starter, which must
 compile with latexmk. Skipped without Chrome; the compile is skipped without
 TeX Live. Standard library only.
 """
+import base64
 import io
 import json
 from pathlib import Path
@@ -26,8 +30,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/
+import build_site  # noqa: E402
 from chrome import Chrome, LocalServer  # noqa: E402
 from common import ROOT, find_chrome  # noqa: E402
 
@@ -62,6 +68,8 @@ def dynamic(path, query):
         return HARNESS.encode(), "text/html; charset=utf-8"
     if path == "/__convert_ui__.html":
         return (UI_HARNESS % widget_markup()).encode(), "text/html; charset=utf-8"
+    if path == "/feedback/pandoc/pandoc.wasm.gz":
+        return build_site.pandoc_wasm().read_bytes(), "application/gzip"
     if path.startswith("/__probe__/"):
         return b"", "text/plain"
     return None
@@ -579,6 +587,103 @@ class Convert(unittest.TestCase):
         self.assertEqual(self.browser.evaluate("document.querySelectorAll('.is-marked').length"), 0)
         self.assertEqual(self.browser.evaluate(preview + ".querySelector('.convert-heading').textContent"), "N.1Field Study")
         self.assertEqual(REQUESTS, [])
+
+    # What Pandoc makes of a Word draft with a title page, contents, and references.
+    WORD = """<p>A title page</p>
+<h1 id="abstract">ABSTRACT</h1><p>Rivers &amp; streams.</p>
+<h1>TABLE OF CONTENTS</h1><p>1. Introduction 1</p>
+<h1>CHAPTER 1<br />INTRODUCTION</h1>
+<p>Here <span class="math inline">\\(x_{1} + \\alpha\\)</span>, noted.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p><span class="math display">\\[E = m c^{2}\\]</span></p>
+<p><img src="media/image1.png" style="width:2in" /></p><p>Figure 1.1: Flow at 5%.</p>
+<p><img src="media/image2.emf" /></p>
+<figure><img src="media/image3.jpg" alt="b" /><figcaption aria-hidden="true">Figure 1.2. A map.</figcaption></figure>
+<table><caption>Table 1.1: Visits.</caption><thead><tr><th>Site</th><th>Visits</th></tr></thead><tbody><tr><td>A</td><td>12</td></tr></tbody></table>
+<ul><li><p>one <img src="media/image4.png" /></p></li></ul>
+<h1>CHAPTER 2</h1><h1>METHODS</h1><h2>2.1 Sites</h2><p>Text.</p><h1>METHODS</h1><p>Again.</p>
+<h1>REFERENCES</h1><p>[1] J. Smith.</p>
+<h1>APPENDIX A: DATA</h1><p>More.</p>
+<section class="footnotes" role="doc-endnotes"><hr /><ol><li id="fn1"><p>A note.</p><p>In two parts.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li></ol></section>"""
+
+    def word(self, html, chapter=True):
+        return self.browser.evaluate("ConvertCore.convert({html: %s}, {word: true, chapter: %s})" % (json.dumps(html), json.dumps(chapter)))
+
+    def test_word_file_becomes_one_file_for_each_chapter(self):
+        result = self.word(self.WORD)
+        files = {f["path"]: f["latex"] for f in result["files"]}
+        self.assertEqual(list(files), ["frontmatter/abstract.tex", "chapters/introduction.tex", "chapters/methods.tex",
+                                       "chapters/methods-2.tex", "appendices/data.tex"])
+        self.assertEqual(files["frontmatter/abstract.tex"], "% !TEX root = ../main.tex\n\\frontchapter{ABSTRACT}\n\nRivers \\& streams.\n")
+        first = files["chapters/introduction.tex"]
+        self.assertTrue(first.startswith("% !TEX root = ../main.tex\n\\chapter{INTRODUCTION}\n\\label{chap:introduction}\n"), first)
+        self.assertIn(r"Here $x_{1} + \alpha$, noted.\footnote{A note. In two parts.}", " ".join(first.split()))
+        self.assertIn("\\begin{equation}\n  E = m c^{2}\n  \\label{eq:introduction-1}\n\\end{equation}", first)
+        self.assertIn("\\includegraphics[width=0.8\\linewidth]{figures/image1.png}\n  \\caption{Flow at 5\\%.}\n  \\label{fig:flow-at-5}", first)
+        self.assertIn("{figures/image3.jpg}\n  \\caption{A map.}", first)
+        self.assertNotIn("image2.emf", first)          # LaTeX cannot show it: a % line marks the place
+        self.assertEqual(first.count("% A picture was here"), 2)
+        self.assertIn('  % A picture was here ("figures/image4.png"). Add its figure after the list', first)
+        self.assertIn(r"\caption{Visits.}", first)
+        self.assertIn(r"\section{Sites}", files["chapters/methods.tex"])
+        self.assertIn(r"\label{chap:methods-2}", files["chapters/methods-2.tex"])
+        self.assertNotIn("Smith", result["latex"])
+        notes = self.notes(result)
+        self.assertIn("what comes before the first heading; TABLE OF CONTENTS; REFERENCES.", notes["left"])
+        self.assertNotIn("chapters", notes)
+        lines = [step["code"] for step in result["steps"] if isinstance(step, dict)]
+        self.assertEqual(lines, ["\\include{chapters/introduction}\n\\include{chapters/methods}\n\\include{chapters/methods-2}",
+                                 "\\include{appendices/data}"])
+        shown = self.preview(result["latex"])
+        self.assertEqual([b["file"] for b in shown if b.get("file")], ["figures/image1.png", "figures/image3.jpg"])
+        self.assertEqual([b["number"] for b in shown if b["type"] == "heading" and b["level"] == 0], ["", "N.", "N.", "N.", "N."])
+
+    def test_word_file_without_heading_styles_or_as_part_of_a_chapter(self):
+        result = self.word("<p><strong>CHAPTER 1</strong></p><p>Text.</p>")
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex"])
+        self.assertIn("Heading 1", self.notes(result)["unstyled"])
+        result = self.word("<p>First words.</p><h1>Sites</h1><p>Text.</p><h1>References</h1><p>[1]</p>", chapter=False)
+        self.assertEqual(result["latex"], "First words.\n\n\\section{Sites}\n\nText.\n")
+        # The same picture address in pasted text is not a file of theirs.
+        self.assertNotIn("includegraphics", self.convert('<p><img src="media/image1.png"></p>')["latex"])
+
+    @unittest.skipUnless(shutil.which("pandoc"), "no pandoc")
+    def test_ui_reads_a_word_file(self):
+        try:
+            build_site.pandoc_wasm()
+        except OSError as error:
+            self.skipTest(f"Pandoc's browser build could not be fetched: {error}")
+        with tempfile.TemporaryDirectory(prefix="test_convert_") as tmp:
+            shutil.copyfile(ROOT / "site/apple-touch-icon.png", Path(tmp) / "plot.png")
+            subprocess.run(["pandoc", "--from=markdown", "-o", "draft.docx"], cwd=tmp, check=True, encoding="utf-8",
+                           input="# INTRODUCTION\n\nBudget: 5% & $x^2$.[^1]\n\n[^1]: Noted.\n\n![Figure 1: Flow.](plot.png)\n\n# METHODS\n\nWords.\n")
+            draft = (Path(tmp) / "draft.docx").read_bytes()
+            picture = (Path(tmp) / "plot.png").read_bytes()
+        self.ui()
+        found = self.browser.evaluate("""(async function (text) {
+          const $ = s => document.querySelector(s), data = new DataTransfer();
+          const bytes = Uint8Array.from(atob(text), c => c.charCodeAt(0));
+          data.items.add(new File([bytes], 'My draft.docx'));
+          $('.convert-file').files = data.files;
+          $('.convert-file').dispatchEvent(new Event('change'));
+          for (let k = 0; k < 600 && $('.convert-output').textContent === '' && !$('.tool-error, .convert-status[data-state=error]'); k++) await new Promise(r => setTimeout(r, 100));
+          let saved = null;
+          URL.createObjectURL = blob => { saved = blob; return 'data:,'; };
+          HTMLAnchorElement.prototype.click = function () { this.remove(); };
+          $('.convert-download').click();
+          const zip = saved ? new Uint8Array(await saved.arrayBuffer()) : [];
+          return {status: $('.convert-status').textContent, label: $('.convert-download').textContent, results: $('.convert-results').textContent,
+                  zip: btoa(Array.from(zip, b => String.fromCharCode(b)).join(''))};
+        })(%s)""" % json.dumps(base64.b64encode(draft).decode()))
+        self.assertEqual(found["label"], "Download ZIP", found["status"])
+        self.assertIn("\\include{chapters/introduction}\n\\include{chapters/methods}", found["results"])
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(found["zip"]))) as made:
+            self.assertIsNone(made.testzip())
+            pictures = [n for n in made.namelist() if n.startswith("figures/")]
+            self.assertEqual(sorted(made.namelist()), sorted(["chapters/introduction.tex", "chapters/methods.tex", *pictures]))
+            self.assertEqual([made.read(n) for n in pictures], [picture])
+            text = made.read("chapters/introduction.tex").decode("utf-8")
+            self.assertIn("Budget: 5\\% \\& $x^{2}$.\\footnote{Noted.}", text)
+            self.assertIn("{" + pictures[0] + "}\n  \\caption{Flow.}", text)
 
     def test_ui_late_file_read_is_ignored(self):
         self.ui()

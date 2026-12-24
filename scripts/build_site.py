@@ -20,10 +20,12 @@ Needs Pandoc (CI uses 3.11). Nothing is published or uploaded.
 """
 import argparse
 import contextlib
+import gzip
 import hashlib
 from datetime import date
 from html import escape, unescape
 from html.parser import HTMLParser
+import io
 import json
 import os
 from pathlib import Path
@@ -32,8 +34,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from urllib.parse import quote, unquote, urlencode, urlsplit
+from urllib.request import urlopen
 from xml.etree import ElementTree
 
 import settings
@@ -42,7 +46,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 from common import ROOT, class_version, site_config
 import drawings
 import package  # scripts/package.py: the starter ZIP, also filled in by the Settings builder
-from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections, STARTER_DOWNLOAD,
+from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PANDOC, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SearchSections, STARTER_DOWNLOAD,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
 
@@ -996,9 +1000,10 @@ class Site:
         self.assets["site/measurement.js"] = "measurement.js"
         self.assets.update({f"site/{name}": name for name in PDF_CHECK})  # optional: "Check your PDF" page
         self.assets.update({f"site/{name}": name for name in BIB_CHECK})
-        self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "starter", "ui")})
+        self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
         self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
-        self.assets.update({f"site/{name}": name for name in CONVERT})  # "Convert to LaTeX"
+        self.assets.update({f"site/{name}": name for name in CONVERT + PANDOC})  # "Convert to LaTeX"
+        self.assets["site/zip.js"] = "zip.js"   # ZIP files: the filled-in starter, a Word file's chapters
         self.starter_zip = self.overleaf = ""
         if self.repo:
             version = RELEASE_VERSION
@@ -2167,6 +2172,30 @@ def write_service_worker(destination):
     (destination / "sw.js").write_text(source, encoding="utf-8")
 
 
+# Pandoc for the browser: the pandoc-wasm package, published by the Pandoc
+# organization, from the npm registry. To update: change both lines (the hash is
+# of the .tgz) and run scripts/tests/test_convert.py.
+PANDOC_NPM = "https://registry.npmjs.org/pandoc-wasm/-/pandoc-wasm-1.2.0.tgz"
+PANDOC_SHA256 = "854727ed0cf00ea47fd611019faa340a9fe730eb3cc786e0faa20b3a22c754c8"
+
+
+def pandoc_wasm():
+    """pandoc.wasm, packed: fetched once, checked, and kept in build/cache/."""
+    kept = ROOT / f"build/cache/pandoc-{PANDOC_SHA256[:12]}.wasm.gz"
+    if not kept.is_file():
+        with urlopen(PANDOC_NPM, timeout=60) as reply:
+            package = reply.read()
+        if hashlib.sha256(package).hexdigest() != PANDOC_SHA256:
+            raise OSError(f"{PANDOC_NPM} is not the file PANDOC_SHA256 names")
+        with tarfile.open(fileobj=io.BytesIO(package)) as archive:
+            wasm = archive.extractfile("package/src/pandoc.wasm").read()
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        part = kept.with_suffix(".part")
+        part.write_bytes(gzip.compress(wasm, 9, mtime=0))
+        part.replace(kept)
+    return kept
+
+
 def build_into(destination, previews, cheatsheet, publish):
     """Write and check the site in `destination` (the staging folder)."""
     site = Site()
@@ -2208,6 +2237,10 @@ def build_into(destination, previews, cheatsheet, publish):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(svg_appearance(text, theme), encoding="utf-8")
     (destination / "settings/data.js").write_text(settings.javascript(site.settings), encoding="utf-8")
+    try:
+        shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
+    except OSError as error:   # no internet: everything else still builds
+        (site.errors if publish else site.warnings).append(f"Convert to LaTeX cannot read Word files in this build: {error}")
     # For a log in the folder on "Check your PDF"; the Explain my error page has them inline.
     (destination / "explain/problems.js").write_text(
         "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")

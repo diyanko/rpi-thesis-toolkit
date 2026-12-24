@@ -137,7 +137,7 @@ def hygiene():
         path = ROOT / name
         if path.suffix.lower() in {".png", ".jpg", ".pdf", ".woff2", ".zip", ".webp"} or not path.is_file():
             continue
-        if name.startswith("site/pdf-check/pdfjs/"):  # vendored pdf.js, unchanged from its release
+        if name.startswith(("site/pdf-check/pdfjs/", "site/feedback/pandoc/")):  # vendored, unchanged from their releases
             continue
         try:
             text = path.read_text(encoding="utf-8")

@@ -221,7 +221,7 @@ too.
 - **Turn a screenshot or sketch into a table, equation, or figure**
   ([prompts](writing.md#ask-an-ai-assistant)).
 - **Convert a file** ([below](#ask-for-a-file-conversion)).
-- **Run terminal steps** such as Pandoc: give your system and
+- **Run terminal steps**: give your system and
   goal, and ask for the exact commands and what to check.
 
 Share one small example or the first error, never confidential material. Try

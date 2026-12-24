@@ -392,7 +392,7 @@ hand, and they are independent services whose terms can change.
 
 | I need to... | Start here |
 | --- | --- |
-| Turn pasted text, or spreadsheet cells, into LaTeX | [Convert to LaTeX](convert-to-latex.md), on this site |
+| Turn a Word file, pasted text, or spreadsheet cells into LaTeX | [Convert to LaTeX](convert-to-latex.md), on this site |
 | Edit a table's layout cell by cell | [Tables Generator](#make-a-table-from-a-spreadsheet) |
 | Build an equation by clicking | [Equation editor](#write-an-equation) |
 | Find a symbol I can draw | [Detexify](#find-a-symbols-command) |

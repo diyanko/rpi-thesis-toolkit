@@ -390,7 +390,7 @@
       status.textContent = "Getting the starter…";
       try {
         const [{replaceInZip}, response] = await Promise.all([
-          import(new URL("starter.js", base).href), fetch(new URL("../downloads/rpi-thesis-starter.zip", base))]);
+          import(new URL("../zip.js", base).href), fetch(new URL("../downloads/rpi-thesis-starter.zip", base))]);
         if (!response.ok) throw new Error(response.status);
         give(replaceInZip(new Uint8Array(await response.arrayBuffer()), "metadata.tex", text), "application/zip", "rpi-thesis-starter.zip");
         document.dispatchEvent(new CustomEvent("rpi:starter"));

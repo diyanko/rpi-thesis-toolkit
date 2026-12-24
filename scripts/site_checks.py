@@ -35,15 +35,23 @@ BUILD_FILE = "build.txt"
 PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/source.js", "pdf-check/pdfjs/LICENSE",
              "pdf-check/pdfjs/pdf.min.mjs", "pdf-check/pdfjs/pdf.worker.min.mjs"]
 # The "Convert to LaTeX" page (docs/convert-to-latex.md) converts pasted
-# text to LaTeX in the browser: ui.js (the page) and core.js (the readers and
-# the LaTeX writer).
-CONVERT = ["convert/ui.js", "convert/core.js"]
+# text to LaTeX in the browser: ui.js (the page), core.js (the readers and
+# the LaTeX writer), and word.js (a whole Word file, read by Pandoc).
+CONVERT = ["convert/ui.js", "convert/core.js", "convert/word.js"]
+# Pandoc in the browser, for any page: pandoc.js and worker.js, and pandoc/:
+# browser_wasi_shim, unchanged, which runs Pandoc's own WebAssembly build.
+# PANDOC_WASM is that build: 62 MB unpacked, too big for Git, so
+# build_site.py fetches it (see pandoc_wasm there).
+PANDOC = ["feedback/pandoc.js", "feedback/worker.js"] + [
+    f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
+                                           "strace.js", "wasi.js", "wasi_defs.js")]
+PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"
 BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
 # (finding the first error).
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "settings/starter.js", "settings/data.js", "folder.js"}
+                *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "zip.js", "settings/data.js", "folder.js", *PANDOC, PANDOC_WASM}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. package.py
 # puts a copy in the starter ZIP.

@@ -252,6 +252,12 @@ writes the ZIPs to `dist/`.
   `RULE_IDS` and `MEASURE_IDS` in `core.js`; `build_site.py` stops on an
   unknown id. `check.py` reads the same Measurements table, so change a number
   only there.
+- **Convert to LaTeX** (`site/convert/`): `core.js` turns pasted text into
+  LaTeX; a whole Word file is first read by Pandoc's WebAssembly build
+  (`word.js`), which `site/feedback/pandoc.js` runs for any page. Pandoc is
+  62 MB unpacked, so `pandoc_wasm()` in `build_site.py` fetches the pinned npm
+  package once into `build/cache/`; without a network a local build warns and
+  leaves it out.
 - **Colors:** light and dark tokens live in section 2 of `site/site.css`.
 - **Allowed files:** HTML, CSS, SVG, the named scripts, WOFF2 fonts, PNG or
   WebP under `previews/`, and the cheat sheet PDF.
@@ -301,6 +307,10 @@ CI pins its tools so a build does not change by itself.
 - **TeX Live:** the `sha256:` digest after `texlive/texlive:latest@`, from
   [Docker Hub](https://hub.docker.com/r/texlive/texlive/tags), with the date in
   the comment. Look at the PDFs after a change.
+- **Pandoc in the browser:** `PANDOC_NPM` and `PANDOC_SHA256` in
+  `scripts/build_site.py` (the `pandoc-wasm` package on
+  [npm](https://www.npmjs.com/package/pandoc-wasm)), and the version in
+  `site/feedback/pandoc/LICENSE`. Run `test_convert.py`.
 - **pypdf:** `PYPDF_VERSION` and `PYPDF_SHA256` (the `py3-none-any` wheel on
   [PyPI](https://pypi.org/project/pypdf/#files)).
 - **Actions:** the latest major version of each `actions/...` step.
