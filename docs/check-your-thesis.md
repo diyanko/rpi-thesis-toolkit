@@ -23,12 +23,12 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 | You have | Give the page |
 | --- | --- |
 | A thesis on your computer | Your thesis folder, with `main.tex` in it |
-| A thesis on Overleaf | The ZIP from **Menu → Download → Source**, and the **PDF** from the same menu, together |
+| A thesis on Overleaf | The ZIP from **File → Download → Download as source (.zip)**, and the PDF from the same menu, together |
 | A thesis from Word or another program | The PDF, and your reference list pasted in the box |
 | An error message | The error, or the whole log, pasted in the box |
 | References only | `references.bib`, or its text pasted in the box |
 
-<!-- TODO(verify): the Overleaf menu names; checked only from its documentation, not in Overleaf. -->
+<!-- Menu names from docs.overleaf.com, "Downloading a project", read Dec 2026. -->
 
 <span id="where-to-copy-the-error-from"></span>**Where to copy an error from**
 

@@ -39,9 +39,8 @@ thing you do in Word.
 2. **Put the files in your thesis folder,** and the lines the page shows into
    `main.tex`. A pasted section goes into a chapter file
    ([add a chapter](writing.md#chapters)).
-3. **Finish what the page lists for you,** such as cross-references and
-   citations, from [writing basics](writing.md). Use `\label` and `\ref`, not
-   "see Figure 3".
+3. **Finish what the page lists for you,** such as citations and any "see
+   Figure 3" it could not link ([cross-references](writing.md#cross-references)).
 4. **References:** [export from Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero)
    or [paste entries](citations.md#if-you-cant-use-zotero-paste-an-entry-by-hand)
    into `references.bib`.

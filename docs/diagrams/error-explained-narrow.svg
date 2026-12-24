@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 400" width="330" height="400" role="img" aria-labelledby="t d">
   <title id="t">An error, explained</title>
-  <desc id="d">An error, explained. The log says: exclamation mark, Undefined control sequence, l.28, The \texbf{results} show. Explain my error turns it into plain words: a typo in a command name, on line 28. Try \textbf, then compile again.</desc>
+  <desc id="d">An error, explained. The log says: exclamation mark, Undefined control sequence, l.28, The \texbf{results} show. Check your thesis turns it into plain words: a typo in a command name, on line 28. Try \textbf, then compile again.</desc>
   <style>
     svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --red: #c8102e; --sage-w: #e4ecd2; --plum-w: #f1e0ea; }
     @media (prefers-color-scheme: dark) {
@@ -43,5 +43,5 @@
   <text class="s" x="62" y="370" style="font-size:15px">then compile again.</text>
   <text class="hand hs mid" x="163" y="246" style="font-size:17px">what it means</text>
   <path class="ln terra" d="M163 176q0 19 0 38m4.8-8.8L163 214l-4.8-8.8"/>
-  <text class="hand" x="176" y="200" style="font-size:15px">Explain my error</text>
+  <text class="hand" x="176" y="200" style="font-size:15px">Check your thesis</text>
 </svg>
