@@ -3,7 +3,8 @@ name: Setup-script test
 # Run the starter's double-click setup files on fresh runners, answering yes
 # (RPI_SETUP_YES), in a folder laid out like the ZIP. Each installs a small
 # TeX Live and VS Code and ends with the PDF. Then it runs again on a thesis that
-# uses packages it did not install, which it must find and add by itself.
+# uses packages it did not install, beside a LaTeX that does not run, and with last
+# year's TeX Live: it must put each right by itself.
 # Runs on pull requests that change the setup files or this workflow, once a
 # month, and on demand. Not a required check; a failure on main means a fix.
 # GitHub's Windows image is Windows Server, standing in for a Windows computer.
@@ -28,7 +29,7 @@ jobs:
   setup:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -81,6 +82,21 @@ jobs:
           test -s build/main.pdf
           (python3 scripts/build.py --fresh || python scripts/build.py --fresh)
 
+      - name: Every package on the list loads (Linux; the list is the same everywhere)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          PATH="$("$SHELL" -lc 'echo "$PATH"')"
+          mkdir "$RUNNER_TEMP/load" && cd "$RUNNER_TEMP/load"
+          for name in $(grep -v '^#' "$RUNNER_TEMP/My Thesis/scripts/latex-packages.txt"); do
+            kpsewhich "$name.sty" > /dev/null || continue
+            options=""; [ "$name" = tcolorbox ] && options="[most]"
+            printf '\\documentclass{book}\n\\usepackage%s{%s}\n\\begin{document}x\\end{document}\n' "$options" "$name" > "load-$name.tex"
+            pdflatex -interaction=nonstopmode -halt-on-error "load-$name.tex" > /dev/null || true
+          done
+          # A package that needs another engine or option is fine; a missing file is not.
+          if grep -H "^! LaTeX Error: File .* not found" load-*.log; then exit 1; fi
+
       - name: Use packages it did not install
         shell: bash
         run: |
@@ -98,6 +114,53 @@ jobs:
         run: |
           call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
           if errorlevel 1 exit /b 1
+
+      - name: Set up beside a LaTeX that does not run (Mac, Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |  # as MiKTeX without Perl does: the programs are found, then fail
+          mkdir -p "$RUNNER_TEMP/broken" "$RUNNER_TEMP/new-home"
+          for name in latexmk biber pdflatex; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/broken/$name"; chmod +x "$RUNNER_TEMP/broken/$name"; done
+          rm -rf "$RUNNER_TEMP/My Thesis/build"
+          HOME="$RUNNER_TEMP/new-home" PATH="$RUNNER_TEMP/broken:/usr/bin:/bin" "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null
+          test -d "$RUNNER_TEMP/new-home/texlive/rpi-thesis"
+
+      - name: Set up beside a LaTeX that does not run (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          mkdir "%RUNNER_TEMP%\broken"
+          for %%N in (latexmk biber pdflatex) do (echo @exit /b 1)> "%RUNNER_TEMP%\broken\%%N.cmd"
+          move "C:\texlive\rpi-thesis" "C:\texlive\first" >nul
+          rmdir /s /q "%RUNNER_TEMP%\My Thesis\build"
+          set "PATH=%RUNNER_TEMP%\broken;%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\WindowsPowerShell\v1.0"
+          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
+          if errorlevel 1 exit /b 1
+          if not exist "C:\texlive\rpi-thesis\bin\windows\latexmk.exe" exit /b 1
+
+      - name: A new TeX Live year replaces the old one (Mac, Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |  # make the installed LaTeX believe it is last year's
+          TL="$HOME/texlive/rpi-thesis"
+          perl -pi -e 's/(ReleaseYear = )(\d+)/$1.($2-1)/e' "$TL/tlpkg/TeXLive/TLConfig.pm"
+          echo '\usepackage{yhmath}' >> "$RUNNER_TEMP/My Thesis/preamble.tex"
+          rm -rf "$RUNNER_TEMP/My Thesis/build"
+          "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/year.log"
+          grep "new yearly edition" "$RUNNER_TEMP/year.log"
+          test -d "$TL"; test ! -e "$TL.old"
+
+      - name: A new TeX Live year replaces the old one (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          powershell -NoProfile -Command "$f='C:\texlive\rpi-thesis\tlpkg\TeXLive\TLConfig.pm'; $t=[IO.File]::ReadAllText($f); $y=[int][regex]::Match($t,'ReleaseYear = (\d+)').Groups[1].Value; [IO.File]::WriteAllText($f,$t.Replace(\"ReleaseYear = $y\",\"ReleaseYear = $($y-1)\"))"
+          echo \usepackage{yhmath}>> "%RUNNER_TEMP%\My Thesis\preamble.tex"
+          rmdir /s /q "%RUNNER_TEMP%\My Thesis\build"
+          call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\year.log"
+          if errorlevel 1 (type "%RUNNER_TEMP%\year.log" & exit /b 1)
+          findstr /c:"new yearly edition" "%RUNNER_TEMP%\year.log" || exit /b 1
+          if exist "C:\texlive\rpi-thesis.old" exit /b 1
 
       - name: The PDF is there
         shell: bash

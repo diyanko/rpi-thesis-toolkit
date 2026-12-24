@@ -11,22 +11,26 @@ xetex fontspec unicode-math tex-gyre tex-gyre-math
 
 # Math, science, and units
 siunitx mhchem chemfig chemformula physics braket cancel mathdots tensor esint stmaryrd wasysym wasy
-marvosym nicematrix bbm bbm-macros bbold doublestroke rsfs jknapltx esvect diffcoeff thmtools nth units
+marvosym nicematrix bbm bbm-macros bbold doublestroke rsfs jknapltx esvect diffcoeff mleftright thmtools nth units
+was siunits gensymb accents cases mathabx ntheorem isotope ncctools
 
 # Algorithms and code
-algorithms algorithmicx algorithm2e algpseudocodex listings minted fancyvrb tcolorbox mdframed framed
+algorithms algorithmicx algorithm2e ifoddpage algpseudocodex varwidth listings minted fancyvrb
+tcolorbox tikzfill pdfcol listingsutf8 mdframed zref framed
 
 # Drawings and plots
-pgf pgfplots circuitikz tikz-cd forest quantikz standalone pgfgantt overpic svg transparent epstopdf
+pgf pgfplots circuitikz tikz-cd forest quantikz xargs standalone pgfgantt overpic eepic pict2e svg transparent epstopdf
+smartdiagram tikz-3dplot pgf-pie
 
 # Tables and figures
 multirow makecell tabularray threeparttable threeparttablex pdflscape arydshln colortbl xltabular ltablex
-diagbox tablefootnote csvsimple subfig wrapfig floatrow placeins float adjustbox pdfpages sidecap
+diagbox tablefootnote csvsimple subfig wrapfig floatrow placeins float adjustbox pdfpages sidecap rotfloat tabulary
 
 # Text, lists, and notes
-cleveref enumitem todonotes soul ulem microtype lipsum blindtext glossaries glossaries-extra acronym acro
-nomencl appendix chngcntr comment footmisc fancyhdr lineno changepage changes ragged2e titling tocbibind
-epigraph quoting relsize xifthen lastpage needspace hyphenat upquote textcase import subfiles
+cleveref enumitem todonotes soul ulem microtype lipsum blindtext glossaries glossaries-extra acronym bigfoot acro translations
+nomencl appendix chngcntr comment footmisc fancyhdr lineno changepage changes truncate ragged2e titling tocbibind
+epigraph nextpage quoting relsize xifthen lastpage needspace hyphenat upquote textcase import subfiles
+xurl preprint etoc minitoc outlines
 
 # References and journal classes (for published chapters)
 natbib cite bibunits multibib notoccite doi biblatex-nature biblatex-science biblatex-phys biblatex-trad

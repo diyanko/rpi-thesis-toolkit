@@ -113,7 +113,7 @@ the Overleaf link in Step 3b to the new tag, and build_site.py stops if they
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-starter-v0.13.0.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-starter-v0.13.1.zip">Download the starter (ZIP)</a></p>
 
 The ZIP (one compressed file holding a folder) has the thesis files, this
 guide for offline reading (`START-HERE.html`), a cheat sheet, and
@@ -165,15 +165,21 @@ you type. Both are free, and it needs no administrator password.
 
 2. **Wait 10 to 20 minutes**, depending on your connection. The download is about 200 MB for LaTeX, plus
    VS Code. Keep the window open.
-3. **See your PDF.** VS Code opens with `main.tex` and the finished PDF. If
-   it asks whether you trust the authors of the folder, choose **Yes**.
-4. **Try it:** change a word in `main.tex` or a chapter and save (Ctrl+S, or
+3. **Trust the folder.** VS Code opens with `main.tex` and asks whether you
+   trust the authors of the folder: choose **Yes**. No question, but a
+   **Restricted Mode** bar at the top? Choose **Manage → Trust**. Until then,
+   VS Code keeps LaTeX off.
+4. **See your PDF:** click **View LaTeX PDF**, the icon with a magnifying
+   glass at the top right. The PDF opens beside your text.
+5. **Try it:** change a word in `main.tex` or a chapter and save (Ctrl+S, or
    Cmd+S on macOS). The PDF updates a moment later. Ctrl+click (Cmd+click)
    in the PDF jumps to that line.
 
 > [!TIP]
 > **Keep that file.** Open it again whenever LaTeX says a file ending in
-> `.sty` is not found: it finds the package that has it and installs it.
+> `.sty` is not found: it finds the package that has it and installs it. It
+> also moves you to the new TeX Live, which comes out each spring, when you
+> need a package from it.
 
 Something stopped? The window says what, and opening the file again picks up
 where it left off. If the compile failed, **View → Problems** in VS Code
@@ -224,8 +230,9 @@ LaTeX package from the start. Allow an hour or more, mostly waiting.
    the folder, VS Code also suggests Code Spell Checker; install it to
    underline misspelled words.
 4. **Open the folder:** **File → Open Folder**, and pick the folder that
-   contains `main.tex`. If VS Code asks whether you trust the authors, choose
-   **Yes**.
+   contains `main.tex`. Asked whether you trust the authors? Choose **Yes**.
+   A **Restricted Mode** bar at the top? Choose **Manage → Trust**; until
+   then, VS Code keeps LaTeX off.
 5. **Compile:** open `main.tex` and type anything, or save (Ctrl+S, or
    Cmd+S on macOS). The first compile can take a minute.
 6. **See the PDF:** click **View LaTeX PDF file** (top right of the editor).
@@ -342,9 +349,9 @@ the folder; it tells assistants which files they may change.
 ## Step 3b: On Overleaf
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.0%2Frpi-thesis-overleaf-v0.13.0.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.13.1%2Frpi-thesis-overleaf-v0.13.1.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.0/rpi-thesis-overleaf-v0.13.0.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.13.1/rpi-thesis-overleaf-v0.13.1.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a

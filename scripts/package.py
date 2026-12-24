@@ -13,6 +13,7 @@ from pathlib import Path
 import json
 import posixpath
 import re
+import stat
 import subprocess
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
@@ -145,7 +146,7 @@ ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 def add_text(archive, name, text, mode=0o644):
     info = zipfile.ZipInfo(name, date_time=ZIP_DATE)
     info.compress_type = zipfile.ZIP_DEFLATED
-    info.external_attr = mode << 16
+    info.external_attr = (stat.S_IFREG | mode) << 16   # a regular file, or macOS's ditto drops "executable"
     archive.writestr(info, text)
 
 

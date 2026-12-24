@@ -29,8 +29,7 @@ mkdir "%SystemDrive%\texlive" >nul 2>&1
 if not exist "%SystemDrive%\texlive" set "TL=%LOCALAPPDATA%\texlive\rpi-thesis"
 :chosen
 if exist "%TL%\bin\windows\tlmgr.bat" set "PATH=%TL%\bin\windows;%PATH%"
-set "HAVE_LATEX="
-where latexmk >nul 2>&1 && where biber >nul 2>&1 && where pdflatex >nul 2>&1 && set "HAVE_LATEX=1"
+call :havelatex
 
 echo.
 echo This sets up your PC for the thesis in this folder:
@@ -92,8 +91,9 @@ set "WHY=some LaTeX packages did not install."
 set "PACKAGES="
 for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call set "PACKAGES=%%PACKAGES%% %%L"
 call tlmgr --repository "%MIRROR%" install %PACKAGES% < nul
-where latexmk >nul 2>&1 && where biber >nul 2>&1 && where pdflatex >nul 2>&1 && set "HAVE_LATEX=1"
+call :havelatex
 if not defined HAVE_LATEX goto :fail
+if exist "%TL%.old" rmdir /s /q "%TL%.old"
 
 :code
 rem 2. VS Code and LaTeX Workshop
@@ -111,8 +111,15 @@ call "%CODE%" --install-extension James-Yu.latex-workshop >nul
 if errorlevel 1 echo The LaTeX Workshop extension did not install. In VS Code, open Extensions, search for LaTeX Workshop, and choose Install.
 
 :pdf
-rem 3. The PDF. When LaTeX cannot find a file, install the package that has it
-rem and try again (only in the LaTeX this file installed).
+rem VS Code keeps LaTeX off in a folder until you trust it, and no longer asks. On a
+rem VS Code without settings yet, have it ask once per folder; you still decide.
+if not exist "%APPDATA%\Code\User\settings.json" (
+  mkdir "%APPDATA%\Code\User" >nul 2>&1
+  > "%APPDATA%\Code\User\settings.json" echo { "security.workspace.trust.startupPrompt": "once" }
+)
+rem 3. The PDF. When LaTeX cannot find a file, install the package that has it and
+rem try again. Another LaTeX on this PC is never changed: if it lacks a file, this
+rem file's own LaTeX goes in beside it and is used instead.
 echo.
 echo 3 of 3: your PDF.
 if exist build\main.pdf del /q build\main.pdf
@@ -125,20 +132,34 @@ latexmk -pdf -g -interaction=nonstopmode -file-line-error -synctex=1 -outdir=bui
 call :missing
 if not defined MISSING goto :built
 if "%MISSING%"=="%LAST%" goto :built
-if not exist "%TL%\bin\windows\tlmgr.bat" goto :built
+if not exist "%TL%\bin\windows\tlmgr.bat" goto :ownlatex
 if %TRIES% gtr 25 goto :built
 set "LAST=%MISSING%"
 set "PACKAGE="
-call tlmgr search --global --file "/%MISSING%" > "%WORK%\search.txt" 2>nul < nul
+call tlmgr search --global --file "/%MISSING%" > "%WORK%\search.txt" 2> "%WORK%\search.log" < nul
+findstr /i /c:"cross release" "%WORK%\search.log" >nul && goto :newyear
 for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$p=''; foreach($l in Get-Content (Join-Path $env:WORK 'search.txt')){ if($l -match '^(\S.*):$'){$p=$Matches[1]} elseif($l.EndsWith('/'+$env:MISSING)){$p; break} }"`) do set "PACKAGE=%%P"
 if not defined PACKAGE goto :built
 echo Your thesis uses %MISSING%. Installing the LaTeX package %PACKAGE%.
 call tlmgr install "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
 if not errorlevel 1 goto :compile
 set "WHY=the LaTeX package %PACKAGE% did not install."
-findstr /i /c:"cross release" "%WORK%\package.log" >nul && set "WHY=TeX Live has a new yearly edition, so the old one takes no more packages. Delete the folder %TL% and open this file again."
 type "%WORK%\package.log"
 goto :fail
+:ownlatex
+echo The LaTeX on this PC does not have %MISSING%, so a small complete one goes in beside it.
+set "HAVE_LATEX="
+goto :latex
+:newyear
+rem TeX Live starts a new edition each spring; the old one then takes no more
+rem packages. It goes only once the new one is in; if that fails, it comes back.
+echo TeX Live has a new yearly edition. Replacing the LaTeX this file installed with it.
+if exist "%TL%.old" rmdir /s /q "%TL%.old"
+move "%TL%" "%TL%.old" >nul
+set "WHY=%TL% could not be replaced. Close VS Code and open this file again."
+if exist "%TL%\bin\windows\tlmgr.bat" goto :fail
+set "HAVE_LATEX="
+goto :latex
 :built
 if not exist build\main.pdf goto :notclean
 findstr /r /c:"^!" /c:"^[^ ]*:[0-9][0-9]*: " build\main.log >nul && goto :notclean
@@ -153,12 +174,21 @@ if defined RPI_SETUP_YES type "%WORK%\build.log"
 if defined RPI_SETUP_YES exit /b 1
 :open
 if defined RPI_SETUP_YES exit /b 0
-echo Opening VS Code. If it asks whether you trust the authors of this folder, choose Yes.
+echo Opening VS Code. Two clicks there:
+echo   1. Trust this folder when VS Code asks. No question, but a Restricted Mode bar at
+echo      the top? Choose Manage, then Trust.
+echo   2. View LaTeX PDF, the icon at the top right with a magnifying glass, shows the
+echo      PDF beside your text.
 echo If VS Code was already open, close it and open this folder again.
-if exist build\main.pdf call "%CODE%" "%FOLDER%" main.tex build\main.pdf
-if not exist build\main.pdf call "%CODE%" "%FOLDER%" main.tex
+call "%CODE%" --skip-welcome "%FOLDER%" main.tex
 rmdir /s /q "%WORK%" >nul 2>&1
 pause
+exit /b 0
+
+rem HAVE_LATEX: the three programs are found, and run (MiKTeX's latexmk needs Perl)
+:havelatex
+set "HAVE_LATEX="
+call latexmk -v >nul 2>&1 < nul && call biber --version >nul 2>&1 < nul && call pdflatex --version >nul 2>&1 < nul && set "HAVE_LATEX=1"
 exit /b 0
 
 rem MIRROR: one that answers, with the installer downloaded from it
@@ -191,6 +221,10 @@ echo choose Extract All, and open this file in the new folder.
 if not defined RPI_SETUP_YES pause
 exit /b 1
 :fail
+if exist "%TL%.old" if not exist "%TL%\bin\windows\tlmgr.bat" (
+  if exist "%TL%" rmdir /s /q "%TL%"
+  move "%TL%.old" "%TL%" >nul
+)
 echo.
 echo Stopped: %WHY%
 echo Your thesis files were not changed. You can open this file again to continue, or

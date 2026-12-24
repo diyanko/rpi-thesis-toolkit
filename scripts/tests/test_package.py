@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -171,6 +172,9 @@ class SetupScripts(unittest.TestCase):
             self.assertIn("--install-extension James-Yu.latex-workshop", text)
             self.assertIn("latex-packages.txt", text)
             self.assertNotIn("sudo", text)  # no administrator password
+            self.assertIn(" --skip-welcome ", text)  # not VS Code's Copilot sign-in screen
+            self.assertIn('"security.workspace.trust.startupPrompt": "once"', text)  # ask; never trust by itself
+            self.assertNotIn("disable-workspace-trust", text)
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as z:
             package.add_file(z, self.win, "Set up my Windows PC.cmd")
@@ -181,6 +185,7 @@ class SetupScripts(unittest.TestCase):
             self.assertEqual(shipped.count(b"\r\n"), shipped.count(b"\n"), "cmd files ship with Windows line endings")
             for name in unix_names:
                 self.assertTrue((z.getinfo(name).external_attr >> 16) & 0o111, f"{name} ships executable")
+                self.assertTrue(stat.S_ISREG(z.getinfo(name).external_attr >> 16), "macOS's ditto needs the file type")
         # The question comes before the first download.
         self.assertLess(unix_text.index("Continue? [y/n]"), unix_text.index("curl "))
         self.assertLess(win_text.index("choice /c YN"), win_text.index("curl.exe "))

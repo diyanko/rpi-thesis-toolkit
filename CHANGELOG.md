@@ -13,6 +13,23 @@ Setup takes one double-click and minutes, not an hour, on Mac, Windows, and
 Linux, with no administrator password, and it adds missing LaTeX packages
 for you.
 
+### 0.13.1, 24 Dec 2026
+
+**Changes your PDF?** No.
+
+- **VS Code opens ready to use:** the setup file skips VS Code's Copilot
+  sign-in screen, has a new VS Code ask whether you trust the folder (LaTeX
+  stays off until you do), and says which icon shows the PDF beside your text.
+- **An older LaTeX no longer gets in the way:** when the LaTeX already on a
+  computer doesn't run or lacks a package, the setup file adds its own beside
+  it instead of stopping.
+- **Ready for the new TeX Live each spring:** the setup file moves to it by
+  itself when your thesis needs a new package, and keeps the old one if the
+  download fails.
+- **More packages from the start:** 12 that failed to load after setup, such
+  as `tcolorbox`, `algorithm2e`, and `changes`, now work, and about 20 more
+  common ones are included.
+
 ### 0.13.0, 23 Dec 2026
 
 **Changes your PDF?** No.
