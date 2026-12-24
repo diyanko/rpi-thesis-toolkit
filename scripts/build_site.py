@@ -59,36 +59,33 @@ HOME_DESCRIPTION = (
 )
 
 # The guide, grouped: the five stops of the journey through a thesis (STOPS),
-# then the Toolbox, Help, Learn more, and For advisors and OGE. Each page is in one group:
+# then the Toolbox, Help, and Learn more. Each page is in one group:
 # (group, [(file in docs/, label), ...]); a group's name links its first page.
-# The header, sidebar, breadcrumb, journey strip, previous/next links and the
+# The header, sidebar, journey strip, previous/next links and the
 # footer all come from here.
 NAV = [
-    ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft")]),
-    ("Write", [("writing", "Writing basics")]),
+    ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft"),
+                ("settings-builder", "Settings builder"), ("convert-to-latex", "Convert to LaTeX")]),
+    ("Write", [("writing", "Writing basics"), ("figures-tables-equations", "Figures, tables, equations"),
+               ("share-drafts", "Share drafts")]),
     ("Cite", [("citations", "Citations")]),
-    ("Check", [("before-you-submit", "Before you submit")]),
+    ("Check", [("before-you-submit", "Before you submit"), ("check-your-thesis", "Check your thesis")]),
     ("Submit", [("submission", "Submitting")]),
-    # Only tools that exist, in the order a thesis needs them, after the page that lists them all.
-    ("Toolbox", [("tools", "All tools"), ("settings-builder", "Settings builder"),
-                 ("convert-to-latex", "Convert to LaTeX"), ("share-drafts", "Share drafts"),
-                 ("check-your-thesis", "Check your thesis")]),
+    # One page that lists the tools; each tool is in the stop where it helps.
+    ("Toolbox", [("tools", "Toolbox")]),
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
-              ("update-your-thesis", "Update your thesis")]),
+              ("update-your-thesis", "Back up, move, update")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
-                    ("from-word", "If you know Word")]),
-    # Readers who check a thesis rather than write one.
-    ("For advisors and OGE", [("reviewer-checklist", "Reviewer checklist")]),
+                    ("from-word", "If you know Word"),
+                    # For readers who check a thesis rather than write one.
+                    ("reviewer-checklist", "For advisors and OGE")]),
 ]
 # The journey: numbered in the sidebar and the strip; previous/next run on from one stop to the next.
 STOPS = [group for group, _ in NAV[:5]]
 GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one list
 GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
-# Tool -> the stop it helps with: its page shows that stop in the journey strip,
-# and the stop's sidebar lists it under Tools.
-TOOL_STOP = {"settings-builder": "Set up", "convert-to-latex": "Set up", "share-drafts": "Write", "check-your-thesis": "Check"}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Guide", "get-started", STOPS + ["Learn more", "For advisors and OGE"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STOPS + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
@@ -122,7 +119,8 @@ FORM_PREFILL = ("entry.2080101800", {"help": "I need help or something isn't wor
 # The form's optional "Which page or tool?" question: a guide page's "Send a note"
 # link fills in the page's title, so a note says where it came from.
 FORM_PAGE = "entry.335479543"
-# Scripts that only one guide page loads: page -> script.
+# The tools: guide page -> the script only it loads. The sidebar, the footer,
+# and the page's layout follow this list.
 PAGE_SCRIPTS = {"check-your-thesis": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
                  "settings-builder": "settings/ui.js", "share-drafts": "feedback/ui.js"}
 # Pages a phone visitor (a poster's QR code) would rather open on a computer:
@@ -158,12 +156,6 @@ def prefilled(form, reason, page=""):
     entry, answers = FORM_PREFILL
     fields = {"usp": "pp_url", entry: answers[reason], **({FORM_PAGE: page} if page else {})}
     return form + "?" + urlencode(fields, quote_via=quote)
-
-
-def issue_link(repo, template, title, **fields):
-    """A new GitHub issue with one of .github/ISSUE_TEMPLATE's forms open and filled in.
-    Each extra field names a form field by its id (scripts/tests/test_issue_forms.py)."""
-    return f"{repo}/issues/new?" + urlencode({"template": template, "title": title, **fields}, quote_via=quote)
 
 
 def svg_appearance(text, theme):
@@ -486,6 +478,16 @@ def last_updated(source):
     return stamp(day) if day else ""
 
 
+def captions(body):
+    """The text after a picture that says it in words ("*In words:* ..." in
+    Markdown) becomes its caption. The label helps on GitHub, where nothing
+    ties the two together; on the website the caption's place says it."""
+    def caption(match):
+        text = match[2]
+        return (match[1] or '<p class="caption">') + text[:1].upper() + text[1:]
+    return re.sub(r"(?:<p>|(<figcaption>))<em>In words:</em>\s*(.)", caption, body, flags=re.S)
+
+
 def heading_links(body):
     """A small link at the end of each ## and ### heading, so a section can be
     shared; site/copy.js also copies its address when clicked."""
@@ -761,10 +763,10 @@ GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your thesis measures, and what OGE commonly flags.
 NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "About these checks",
-             "What it leaves for you", "Settings reference", "Helpers for common tasks",
+             "What to finish by hand, and how", "All thesis settings",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
-SEARCH_ROWS = {"docs/check-your-thesis.md": "About these checks", "docs/submission.md": "What OGE commonly flags"}
+SEARCH_ROWS = {"docs/check-your-thesis.md": "About these checks", "docs/before-you-submit.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
@@ -774,10 +776,10 @@ GLOSSARY_MAX = 150   # one plain line
 TERM_SKIP_TAGS = {"a", "abbr", "b", "button", "code", "dfn", "dialog", "fieldset", "h1", "h2", "h3", "h4", "h5",
                   "h6", "kbd", "label", "legend", "nav", "option", "pre", "script", "select", "style",
                   "strong", "summary", "svg", "table", "textarea", "title"}
-# ... and inside tool interfaces, the "In short" box (kept quiet; the body
-# marks the term), and page furniture, by class.
+# ... and inside tool interfaces, the "In short" box and choice cards (kept
+# quiet; the body marks the term), and page furniture, by class.
 TERM_SKIP_CLASS = re.compile(r'\bclass="[^"]*(?<![\w-])(?:tool(?:-[\w-]+)?|in-short|page-toc'
-                             r'|class-demo|viewer|loop-stage)(?![\w-])')
+                             r'|class-demo|viewer|loop-stage|help-card)(?![\w-])')
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -1162,7 +1164,7 @@ class Site:
 
     @staticmethod
     def card_headings(html):
-        """A card's title (`<div class="help-text"><h3>`) takes the level under the
+        """A card's title (`<h3>` at the top of its help-text, under a kicker if any) takes the level under the
         heading above its cards, so a list of cards right under the page title has
         h2 titles and the outline never skips a level (site_checks fails a skip)."""
         level = 1   # the page title, in the template
@@ -1173,14 +1175,14 @@ class Site:
                 level = int(match["plain"])
                 return match[0]
             depth = min(level + 1, 6)
-            return f'<div class="help-text"><h{depth}>{match["title"]}</h{depth}>'
+            return f'<div class="help-text">{match["kicker"] or ""}<h{depth}>{match["title"]}</h{depth}>'
 
-        return re.sub(r'<div class="help-text"><h3>(?P<title>.*?)</h3>|<h(?P<plain>[1-6])[\s>]', fix, html, flags=re.S)
+        return re.sub(r'<div class="help-text">(?P<kicker><p class="kicker">[^<]*</p>)?<h3>(?P<title>.*?)</h3>|<h(?P<plain>[1-6])[\s>]', fix, html, flags=re.S)
 
     @staticmethod
     def diagrams(html):
         """Each diagram from docs/diagrams/ becomes a figure with a "View larger"
-        link under it that shows the drawing large on the same page (viewer_dialog).
+        link that shows the drawing large on the same page (viewer_dialog).
         If docs/diagrams/NAME-narrow.svg exists, phones get that taller drawing
         instead (the <picture> element picks it)."""
         seen = {}
@@ -1204,7 +1206,7 @@ class Site:
                        f'{size_attrs(svg_size(narrow_path))}>{tag}</picture>')
             return (
                 f'<figure class="diagram{" has-narrow" if narrow_file else ""}" id="fig-{key}">{tag}'
-                + viewer_link("diagram-open", f"view-{key}", f"open-{key}", src, "View larger")
+                + viewer_link("diagram-open", f"view-{key}", f"open-{key}", src, "<span>View larger</span>")
                 + viewer_dialog(f"view-{key}", f"open-{key}", "Diagram, full size", big)
                 + "</figure>"
             )
@@ -1294,26 +1296,20 @@ class Site:
 
     @staticmethod
     def page_top(body):
-        """On a page with TOC_MIN or more ## sections and named disclosures, put
-        an "On this page" list after the opening paragraph and the "In short" box.
-        A disclosure the source names (<details id="...">, not an example the
-        build names) is listed under its section, so what is folded away can
-        still be found; search.js opens it. Returns (body, [{href, label, sub}]);
-        the template also shows the list beside the text on wide screens."""
+        """On a page with TOC_MIN or more ## sections, put an "On this page" list of
+        them after the opening paragraph and the "In short" box. Only the main
+        sections: a list that repeats every folded part is as long to read as
+        the page (search finds those). Returns (body, [{href, label}]); the
+        template also shows the list beside the text on wide screens."""
         def label(html):
             text = unescape(re.sub(r"<[^>]+>", "", html)).strip()
             text = re.sub(r"^Optional:\s*", "", text)
             return escape(text[:1].upper() + text[1:])
-        toc = []
-        for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>'
-                             r'|<details\b[^>]*\bid="(?!example-)([^"]+)"[^>]*>\s*<summary\b[^>]*>(.*?)</summary>',
-                             body, flags=re.S):
-            folded = bool(m[3])
-            toc.append({"href": "#" + (m[3] if folded else m[1]), "label": label(m[4] if folded else m[2]), "sub": folded})
-        if sum(not entry["sub"] for entry in toc) < 2 or len(toc) < TOC_MIN:
+        toc = [{"href": "#" + m[1], "label": label(m[2])}
+               for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body, flags=re.S)]
+        if len(toc) < TOC_MIN:
             return body, []
-        links = "".join(('<li class="toc-sub">' if entry["sub"] else "<li>")
-                        + f'<a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
+        links = "".join(f'<li><a href="{entry["href"]}">{entry["label"]}</a></li>' for entry in toc)
         box = (f'<details class="page-toc"><summary>On this page</summary>'
                f'<nav aria-label="On this page"><ol role="list">{links}</ol></nav></details>')
         opening = re.search(r'</h1>\s*(?:<p>.*?</p>\s*)?(?:<div class="in-short">.*?</div>)?', body, flags=re.S)
@@ -1455,7 +1451,7 @@ class Site:
             title, description, text = read_markdown(source)
             if title == NAME:
                 title = PROJECT[source][1]
-            # {{settings-table}} includes the settings table of docs/going-further.md (scripts/settings.py).
+            # {{settings-table}} includes the settings table of docs/settings-builder.md (scripts/settings.py).
             text, problems = settings.include(text, self.settings["table"], source)
             self.errors.extend(problems)
             if source == "docs/help.md":
@@ -1504,6 +1500,7 @@ class Site:
                         self.search_tasks.append((target, address.fragment, SearchText(label).text))
             body = self.card_headings(body)
             body = self.diagrams(body)
+            body = captions(body)
             body = self.pictures(body, source, here)
             body = responsive_tables(body)
             body = keep_short_code(body)
@@ -1513,7 +1510,7 @@ class Site:
                 body = tool_mark(body, Path(source).stem)
             if Path(source).stem == "check-your-thesis":  # the page script reads rules and measurements
                 body += rules.embed()
-            # Update your thesis names the newest release, from CHANGELOG.md.
+            # "Update the formatting" names the newest release, from CHANGELOG.md.
             news = whats_new() if 'data-newest-version' in body else None
             if news:
                 body = re.sub(r'(<p class="release-meta" data-newest-version>).*?</p>', lambda m: m[1] +
@@ -1539,7 +1536,8 @@ class Site:
             if kind == "guide":
                 body = search_disclosures(body)
                 self.search.extend(SearchSections(body, here, title).entries)
-                body, toc = self.page_top(body)
+                if Path(source).stem not in PAGE_SCRIPTS:   # a tool comes first on its page, not a list
+                    body, toc = self.page_top(body)
                 if source != GLOSSARY and self.glossary:   # after the search index, which keeps plain text
                     body = mark_terms(body, self.glossary, self.relative(here, self.pages[GLOSSARY]),
                                       self.glossary_used)
@@ -1549,7 +1547,8 @@ class Site:
 
         stem = Path(source).stem if kind == "guide" else ""
         group = GROUP_OF.get(stem)
-        stop = TOOL_STOP.get(stem, group if group in STOPS else None)
+        stop = group if group in STOPS else None
+        tool = stem in PAGE_SCRIPTS   # listed under Tools in its stop, and part of the Toolbox in the header
 
         def link(path, label):
             entry = {"href": self.relative(here, path), "label": escape(label)}
@@ -1561,7 +1560,8 @@ class Site:
                     if f"docs/{name}.md" in self.pages]
 
         # The sidebar: every group by name (the stops numbered); the current
-        # group also lists its pages and, for a stop, the tools it uses.
+        # group also lists its pages, a stop's tools apart. A group that is
+        # one page of the same name (Toolbox) is that page's own link.
         groups = []
         for number, (name, entries) in enumerate(NAV, 1):
             listed = pages(entries)
@@ -1569,14 +1569,16 @@ class Site:
                 continue
             groups.append({"label": escape(name), "href": listed[0]["href"],
                            **({"number": number} if name in STOPS else {})})
-            if name == group:
-                groups[-1].update(current=True, pages=listed,
-                                  tools=pages([entry for entry in GUIDE if TOOL_STOP.get(entry[0]) == name]))
+            if name == group and [label for _, label in entries] == [name]:
+                groups[-1].update(current=True, page=True)
+            elif name == group:
+                groups[-1].update(current=True, pages=pages([entry for entry in entries if entry[0] not in PAGE_SCRIPTS]),
+                                  tools=pages([entry for entry in entries if entry[0] in PAGE_SCRIPTS]))
         stops = [{key: entry[key] for key in ("label", "href", "number")} for entry in groups if "number" in entry]
         header = []
         for label, name, owns in HEADER:
             header.append(link(self.pages[f"docs/{name}.md"], label))
-            if group in owns and not header[-1].get("current"):
+            if ("Toolbox" if tool else group) in owns and not header[-1].get("current"):
                 header[-1]["section"] = True   # a page in this part of the site
         values = {
             "lang": "en",
@@ -1593,9 +1595,8 @@ class Site:
             "stops": stops,
             # Footer columns: the stops (above), the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
-            "footer_tools": pages(dict(NAV)["Toolbox"][1:]),
-            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]
-                                 + dict(NAV)["For advisors and OGE"]),
+            "footer_tools": pages([entry for entry in GUIDE if entry[0] in PAGE_SCRIPTS]),
+            "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
             "project": [
                 link(self.pages[path], label)
                 for path, (_, label) in PROJECT.items()
@@ -1623,10 +1624,14 @@ class Site:
             values["os_first"] = True
         if 'class="viewer"' in body:   # viewer.js only where a picture opens full size
             values["viewer"] = True
-        if group:
+        if group and stop:
+            values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
+                                 for entry in stops]
+        if group and not tool:
             # Previous and next stay inside one group; along the journey they
-            # run on from the last page of a stop to the next stop.
-            chain = [name for name, _ in GUIDE if f"docs/{name}.md" in self.pages]
+            # run on from the last page of a stop to the next stop. Tools are
+            # side trips: they are not in the chain and have no previous or next.
+            chain = [name for name, _ in GUIDE if f"docs/{name}.md" in self.pages and name not in PAGE_SCRIPTS]
             index, labels = chain.index(stem), dict(GUIDE)
             for key, other in (("prev", index - 1), ("next", index + 1)):
                 near = GROUP_OF[chain[other]] if 0 <= other < len(chain) else None
@@ -1634,11 +1639,6 @@ class Site:
                     values[key] = link(self.pages[f"docs/{chain[other]}.md"], labels[chain[other]])
                     if near != group:
                         values[key + "_label"] = ("Previous" if key == "prev" else "Next") + " stop: " + escape(near)
-            values["crumb"] = {"href": next(entry["href"] for entry in groups if entry.get("current")),
-                               "label": escape(group), "page": escape(labels[stem])}
-            if stop:
-                values["journey"] = [{**entry, "current": True} if entry["label"] == escape(stop) else entry
-                                     for entry in stops]
         if kind == "guide" and "data-share=" in body:
             values["share_url"] = True   # loads share.js
         if kind == "guide" and stem in PHONE_NOTE and self.site_url:
@@ -1648,8 +1648,8 @@ class Site:
         if kind == "guide":
             values["pager"] = bool(values.get("prev") or values.get("next"))
             values["updated"] = last_updated(source)
-            # Tool pages use a wider column and no "On this page" rail (the box
-            # in the text stays), so forms, the converter and results have room.
+            # Tool pages use a wider column and no "On this page" list, so the
+            # tool comes first and forms and results have room.
             if Path(source).stem in PAGE_SCRIPTS:
                 values["tool"] = True
             elif toc:
@@ -1674,9 +1674,7 @@ class Site:
             values["repo_url"] = self.repo
         if kind == "guide" and self.form_url:   # "Something wrong or unclear here?" under each guide page
             values["page_feedback"] = escape(prefilled(self.form_url, "feedback", unescape(title)), quote=True)
-            if self.repo:   # the same, for people with a GitHub account: an issue or an edit, no Git needed
-                values["page_issue"] = escape(issue_link(self.repo, "suggestion.yml", f"Suggestion: {title}",
-                                                         page=(self.url + "/" + here) if self.url else here), quote=True)
+            if self.repo:   # the same, for people with a GitHub account: an edit in the browser, no Git needed
                 values["page_edit"] = escape(f"{self.repo}/edit/main/{source}", quote=True)
         if self.build_id:
             values["build_id"] = self.build_id
@@ -1898,7 +1896,7 @@ def write_llms(site, destination):
               f"- Bring in a draft (Word, Markdown, a LaTeX paper): {guide}bring-your-draft.html",
               "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
               " for input and explains the first error and other problems with file and line.",
-              f"- Comments from OGE: {guide}submission.html#what-oge-commonly-flags",
+              f"- Comments from OGE: {guide}before-you-submit.html#what-oge-commonly-flags",
               "- Each guide page also has a plain Markdown copy (same address, .md instead of .html):"
               " the same text in far fewer tokens.",
               "- The rules for editing a student's thesis are below; the starter ships them as AGENTS.md.",

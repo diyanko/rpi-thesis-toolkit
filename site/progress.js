@@ -1,6 +1,6 @@
 // Checklists remember their ticks, in this browser only (localStorage): nothing
 // is sent anywhere. A page whose every box is ticked counts as done, and the
-// journey strip shows a tick on that stop. An extra only: without JavaScript
+// journey strip and the sidebar show a tick on that stop. An extra only: without JavaScript
 // (or storage) the boxes still tick and clear when you leave the page.
 (function () {
   "use strict";
@@ -34,10 +34,10 @@
     mark();
   }
 
-  // The journey strip: a tick on each stop whose page is done.
+  // The journey strip and the sidebar's stops: a tick on each stop whose page is done.
   function mark() {
     var data = load();
-    Array.prototype.forEach.call(document.querySelectorAll(".journey-strip a"), function (link) {
+    Array.prototype.forEach.call(document.querySelectorAll(".journey-strip a, .guide-group:has(.guide-num)"), function (link) {
       var entry = data[page(link.href)];
       link.classList.toggle("is-done", !!(entry && entry.done));
     });

@@ -6,9 +6,9 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** drop your thesis folder, an Overleaf ZIP, or just the PDF, made with any program; or paste an error message or your references.
-- **You get:** one list of points to look at, each with its fix: the PDF against OGE's *Dissertation and Thesis Manual*, your references, your `.tex` files, and the error that stopped the last compile.
-- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist.
+- **You'll:** drop your thesis folder, an Overleaf ZIP, or a PDF made with any program; or paste an error message or your references.
+- **You get:** one list of what to fix, with the PDF checked against OGE's *Dissertation and Thesis Manual*.
+- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist, or the [reviewer checklist](reviewer-checklist.md) for someone else's thesis.
 
 </div>
 
@@ -46,6 +46,13 @@ Every message the page knows is in the guide, under
 [common messages](help.md#common-messages).
 
 </details>
+
+## Writing in Word?
+
+![Writing in Word: draft.docx is saved as a PDF, and Check your thesis measures that PDF against the manual. The example result ticks page numbers, headings, and line spacing, and marks a margin on page 12 to look at.](diagrams/word-to-checked.svg)
+
+*In words:* keep writing in Word, save a copy as a PDF, and drop that PDF
+above. Fix what the page points out in Word, then check again.
 
 ## Check by eye
 
@@ -321,7 +328,7 @@ limited to 5 MB per selection; split larger libraries before checking.
   the details of each reference, permissions, and chapter attributions. The
   checks for heading case, caption endings, and citation brackets are hints
   to look at, not a verdict. See
-  [what OGE commonly flags](submission.md#what-oge-commonly-flags).
+  [what OGE commonly flags](before-you-submit.md#what-oge-commonly-flags).
 - **Pictures and figures:** only text is measured, so a figure that runs into
   a margin is not found. Look at each figure page.
 - **Scanned pages:** a page that is a picture of text has no text to measure,
@@ -339,6 +346,5 @@ limited to 5 MB per selection; split larger libraries before checking.
 
 </details>
 
-Reviewing someone else's thesis? See the
-[reviewer checklist](reviewer-checklist.md). If a result looks wrong for your PDF, [ask for help](help.md#ask-for-help)
+If a result looks wrong for your PDF, [ask for help](help.md#ask-for-help)
 and say which point and page; never send your thesis file unless you choose to.

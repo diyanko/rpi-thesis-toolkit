@@ -109,7 +109,8 @@ $body$
 </main>
 $else$
 $if(journey)$
-$-- Journey pages: where this page sits on the way through a thesis.
+$-- Journey pages on narrow screens: where this page sits on the way through a
+$-- thesis (site.css hides it where the sidebar shows the same stops).
 <nav class="journey-strip" aria-label="Your thesis, in five stops">
   <ol role="list">
 $for(journey)$
@@ -125,7 +126,7 @@ $-- pages (and a stop's tools) of the group this page is in.
   <nav class="guide-sidebar" aria-label="Guide">
     <ol class="guide-groups" role="list">
 $for(navgroups)$
-      <li><a class="guide-group" href="$it.href$"$if(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
+      <li><a class="guide-group" href="$it.href$"$if(it.page)$ aria-current="page"$elseif(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
 $if(it.pages)$
         <ol class="guide-nav" role="list">
 $for(it.pages)$
@@ -150,7 +151,7 @@ $endfor$
     <nav aria-label="Guide pages">
       <ol class="guide-groups" role="list">
 $for(navgroups)$
-        <li><a class="guide-group" href="$it.href$"$if(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
+        <li><a class="guide-group" href="$it.href$"$if(it.page)$ aria-current="page"$elseif(it.current)$ aria-current="true"$endif$>$if(it.number)$<span class="guide-num">$it.number$</span>$endif$<span class="nav-text">$it.label$</span></a>
 $if(it.pages)$
           <ol class="guide-nav" role="list">
 $for(it.pages)$
@@ -177,18 +178,15 @@ $-- Wide screens: "On this page" beside the text. Narrower: the box the build pu
     <p class="guide-sidebar-title">On this page</p>
     <ol role="list">
 $for(toc)$
-      <li$if(it.sub)$ class="toc-sub"$endif$><a href="$it.href$">$it.label$</a></li>
+      <li><a href="$it.href$">$it.label$</a></li>
 $endfor$
     </ol>
   </nav>
 $endif$
   <main class="guide-content" id="main">
-$if(crumb)$
-    <nav class="crumbs" aria-label="Breadcrumb"><ol role="list"><li><a href="$crumb.href$">$crumb.label$</a></li><li aria-current="page">$crumb.page$</li></ol></nav>
-$endif$
 $body$
 $if(page_feedback)$
-    <p class="page-feedback">Something wrong or unclear on this page? <a href="$page_feedback$">Send a note</a>, no account needed.$if(page_issue)$ With a GitHub account, <a href="$page_issue$">open an issue</a> or <a href="$page_edit$">suggest an edit</a> right in your browser.$endif$</p>
+    <p class="page-feedback">Something wrong or unclear here? <a href="$page_feedback$">Send a note</a>, no account needed$if(page_edit)$, or <a href="$page_edit$">suggest an edit</a> on GitHub$endif$.</p>
 $endif$
 $-- Long pages (those with "On this page") end with a way back up.
 $if(toc)$

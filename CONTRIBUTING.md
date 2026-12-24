@@ -18,8 +18,8 @@ everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 The buttons above open a short form on GitHub (a free account), where the
 answer stays public for the next student who searches. Fill in only what you
-know, and leave out private research and personal details. The "open an
-issue" link at the end of every guide page fills in the page for you.
+know, and leave out private research and personal details. The "Send a note"
+link at the end of every guide page opens a form that needs no account.
 
 ### Suggest an edit
 

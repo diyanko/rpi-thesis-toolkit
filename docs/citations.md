@@ -74,14 +74,14 @@ free and open source. They save hours, but OGE does not require them.
    `rpi-submission` in `appendices/additional-material.tex`.
 
 A key in **bold**? Compile again, then check its spelling
-([why](how-it-works.md#bold-citation-keys-and-question-marks)). The style
+([why](help.md#bold-citation-keys-and-question-marks)). The style
 chosen inside Zotero does not affect your PDF.
 
 ### Where Zotero keeps your library
 
 **Keep the Zotero data folder out of OneDrive, Dropbox, iCloud, and Google
 Drive**; they can corrupt it ([Zotero: syncing](https://www.zotero.org/support/sync)).
-Use Zotero sync plus a [computer backup](going-further.md#back-up-your-work).
+Use Zotero sync plus a [computer backup](update-your-thesis.md#back-up-your-work).
 `references.bib` itself is fine in a synced folder.
 
 <details id="set-it-and-forget-it"><summary>Optional: a new computer, groups, Overleaf, and your own entries</summary>
@@ -236,7 +236,7 @@ styles needs no other change. Check what your style prints. Papers that use `nat
 ### Print a full reference in the text
 
 [Chapter attributions](writing.md#chapters-based-on-published-papers) and
-[reproduced figure captions](writing.md#reproduced-figures-and-permissions)
+[reproduced figure captions](figures-tables-equations.md#reproduced-figures-and-permissions)
 need the whole reference, which `\fullcite{key}` prints. Tested with
 pdfLaTeX and Biber on articles, books, and web pages, by people and
 organizations; check your own entries.

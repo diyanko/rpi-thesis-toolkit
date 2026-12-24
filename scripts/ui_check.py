@@ -386,15 +386,15 @@ function hardShadow(value) {
   });
 }
 // Guide-column blocks meant to be narrower than the reading width.
-const COLUMN_SHORT = ".crumbs, .page-feedback, .journey-map";   // the stacked journey map keeps its drawing's width
+const COLUMN_SHORT = ".page-feedback, .journey-map";   // the stacked journey map keeps its drawing's width
 // Cards laid out side by side whose rows must not stretch one card with empty space.
-const ROW_CARDS = ".task-card, .side-card";
+const ROW_CARDS = ".task-card";
 // Components that must look the same wherever they appear (measured at one width).
 const STYLE_WIDTH = 1280;
 const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
   ".tool-privacy", ".tool-results", ".tool-hint", ".tool-label", ".tool-switch", ".tool select",
   ".tool :is(input[type=text], textarea.settings-grow)", ".tool textarea:not(.tool-drop, .settings-grow)", ".tool textarea.tool-drop", ".tool-output", ".tag",
-  ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".journey-strip a:not([aria-current])", ".crumbs", ".guide-group:not([aria-current])", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
+  ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".journey-strip a:not([aria-current])", ".guide-group:not([aria-current])", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
 // Measured on each; height is left out because boxes for text are sized to their purpose.
 const LOOK = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "fontSize", "fontWeight",
   "borderTopWidth", "borderTopStyle", "lineHeight"];
@@ -583,7 +583,10 @@ def search_quality(chrome: str, url: str) -> list[str]:
           return [...document.querySelectorAll(".search-list-item")].map(li => [
             li.querySelector(".search-list-comment").textContent, li.querySelectorAll(".search-list-where a").length]);
         })()""")
+        plain = browser.evaluate('document.querySelector(".search-list-items").matches("[role=list]")')
     misses = []
+    if not plain:
+        misses.append("OGE comments to-do list: its cards show list numbers, which phones cut off; give the list role=\"list\"")
     if len(todo) != 5 or not all(links for _, links in todo) or any(text.startswith(("Dear", "Thank")) for text, _ in todo):
         misses.append(f"OGE comments to-do list: expected 5 comments with links from its example, got {todo}")
     for case, got in zip(cases, found):

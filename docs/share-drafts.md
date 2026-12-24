@@ -24,9 +24,9 @@ Comments from OGE or your advisor, in a message rather than on the draft?
 Paste them here. Each becomes a line of a to-do list with the part of this
 guide that helps, to tick off as you go and download as a checklist.
 
-<p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="submission.md#what-oge-commonly-flags">what OGE commonly flags</a>, or find it from the <a href="help.md">Help</a> page.</p>
+<p class="tool-nojs" data-search-list-nojs>The to-do list needs JavaScript, which is off or not available in this browser. Match each comment to <a href="before-you-submit.md#what-oge-commonly-flags">what OGE commonly flags</a>, or find it from the <a href="help.md">Help</a> page.</p>
 
-<div class="tool search-list" data-search-list hidden><label class="tool-label" for="their-comments">Their comments</label><textarea id="their-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
+<div class="tool search-list" data-search-list hidden><label class="tool-label" for="their-comments">Their comments</label><textarea id="their-comments" rows="8" spellcheck="false" placeholder="Paste the comments, one per line or as a numbered list."></textarea><p class="tool-actions"><button type="button" class="button button-secondary" data-search-list-run data-icon="check">Make my to-do list</button> <button type="button" class="button button-secondary" data-search-list-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="search-list-results"></div></div>
 
 ## What to send, and what comes back
 
@@ -44,7 +44,7 @@ version of each file is kept beside it, ending in `.bak`. In other browsers,
 and for Overleaf, you download the changed chapters and put them in place
 of the old ones.
 
-## Your advisor wants Word
+<details id="your-advisor-wants-word"><summary>Your advisor wants Word</summary>
 
 The Word copy has your text, headings, numbers, tables, figures, equations,
 citations, and references. Its layout is plain on purpose: margins and page
@@ -58,7 +58,9 @@ numbers stay the PDF's job, so ask for comments on the words.
 - **Never turn the Word file into your thesis.** It is a copy; the `.tex`
   files stay the master.
 
-## Your advisor reads a PDF
+</details>
+
+<details id="your-advisor-reads-a-pdf"><summary>Your advisor reads a PDF</summary>
 
 Send a PDF with the date in its name, such as `thesis-2027-02-10.pdf`. The
 comments they type on it come back as a list, each with its chapter and line,
@@ -75,7 +77,9 @@ read.
 On Overleaf, invite them as **viewers** instead;
 [viewers are not limited on any plan](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features).
 
-## Show what changed between drafts
+</details>
+
+<details id="show-what-changed-between-drafts"><summary>Show what changed between drafts</summary>
 
 1. Make a Word copy each time you send a draft, and keep it.
 2. For the next draft, make a new copy. In Word, open **Review → Compare**
@@ -83,18 +87,22 @@ On Overleaf, invite them as **viewers** instead;
 3. Send the result: it shows every addition and deletion. If they prefer a
    PDF, save it as one from Word.
 
-## Co-authors and lab-mates
+</details>
+
+<details id="co-authors-and-lab-mates"><summary>Co-authors and lab-mates</summary>
 
 - **They send edits:** share a chapter as above, and bring their file back.
 - **You both edit often:** share **one** project, in Overleaf or a
-  [private GitHub repository](going-further.md#use-a-private-github-repository),
+  [private GitHub repository](update-your-thesis.md#use-a-private-github-repository),
   and agree who edits which chapter. Overleaf's free plan has room for one
   other editor
   ([Overleaf's plans](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).
 - **They use Word:** they can still
   [share sources](citations.md#if-co-authors-use-word) with you.
 
-## Share with your committee
+</details>
+
+<details id="share-with-your-committee"><summary>Share with your committee</summary>
 
 - Ask each member how they like to read a draft (on paper, a PDF, or a link)
   and how much time they want before a meeting or defense; your department
@@ -103,3 +111,5 @@ On Overleaf, invite them as **viewers** instead;
   last one they saw (a [comparison](#show-what-changed-between-drafts) helps).
 - Before you send the final version, run [Check your thesis](check-your-thesis.md)
   and the [before you submit](before-you-submit.md) checklist.
+
+</details>

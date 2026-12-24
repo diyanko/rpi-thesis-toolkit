@@ -37,7 +37,7 @@ description: Fill in your title page details and download the starter with them 
 </div>
 
 <p class="tool-nojs" data-settings-nojs>The form needs JavaScript, which is off or not available in this browser.
-You can still edit <code>metadata.tex</code> using the settings table below.
+You can still edit <code>metadata.tex</code> using <a href="#all-thesis-settings">the list of settings</a> below.
 Keep text inside braces, for example <code>title = {Your thesis title},</code>.</p>
 
 ## After you download or copy
@@ -59,32 +59,60 @@ Overleaf. Your title page is already filled in; you still add the seal.
    whether the names are right; use the
    [before you submit](before-you-submit.md) checklist.
 
-## Settings reference
-
-Names and choices are case-sensitive. These are the same settings listed in
-[Going further](going-further.md#all-thesis-settings).
-
-{{settings-table}}
-
-After the settings block come the committee lines, one per member, with
-at least one `[Chair]` or `[Co-Chair]`; the builder writes them, and
-[committee members](going-further.md#committee-members-and-other-commands)
-has the details.
-
 ## Add the seal
 
-Download the seal from RPI using
-[Add the RPI seal](get-started.md#add-the-rpi-seal-one-minute), then put it in
-your project's `assets` folder. The seal is not included in the toolkit.
+1. Download it from RPI ([how](get-started.md#add-the-rpi-seal-one-minute)). It
+   is not included in the toolkit.
+2. Put it in your project's `assets` folder and keep its filename.
+3. If the name is not `rpi-seal.jpg`, choose **Use the seal's filename** in the
+   form. It copies only the name into `seal-file`, for example
+   `assets/RPI seal (1).jpeg`; the image is not read, uploaded, or moved.
 
-The usual name is `rpi-seal.jpg` (or `rpi-seal.png` for a PNG). If your file
-has a different name or extension, keep it: choose **Use the seal's filename** in the
-form, or drop the file on it. It fills in the location, for example
-`assets/RPI seal (1).jpeg`. This only copies the filename; it does not upload
-or move the image. Copy the updated settings block, then compile again.
+Until LaTeX finds the file, the title page shows a box naming what is missing.
+Renaming `.png` to `.jpg` does not convert it.
 
-Without JavaScript, set `seal-file` in `metadata.tex` to the file's actual
-location, for example `seal-file = {assets/RPI seal (1).jpeg},`. Keep the
-extension that came with the image; changing `.png` to `.jpg` does not
-convert it. Until the file is in that location, the title page shows a box
-naming the missing file.
+<details id="all-thesis-settings"><summary>All thesis settings</summary>
+
+Settings go inside `\thesissetup{...}` in `metadata.tex`. Names and choices
+are case-sensitive: `degree = doctoral` works, `Doctoral` stops the compile
+with a message naming it.
+
+| Key | Values | Notes |
+| --- | --- | --- |
+| `title` | text, required | Type it in normal capitalization; the title page prints capitals. Math needs [one extra step](settings-builder.md#math-in-the-title) |
+| `author` | text, required | Your full name |
+| `degree` | `doctoral` (starter), `masters`, `engineering-doctorate`; required | Doctor of Philosophy, Master of Science, Doctor of Engineering |
+| `degree-name` | text (default: from `degree`) | Overrides the degree name shown; put it **after** `degree` |
+| `department` | text, required | Full name, e.g. `Department of Physics, Applied Physics and Astronomy` |
+| `graduation-month` | `May`, `August`, `December`; required | When you graduate, not when you submit |
+| `graduation-year` | four digits, required | For example `2027` |
+| `seal-file` | file path (default: `assets/rpi-seal.jpg`) | Download the seal from RPI ([add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)). If missing, `assets/rpi-seal.png` is tried, then a placeholder box with a warning |
+| `copyright-page` | `true`, `false` (default) | Adds the optional copyright page (ii); read that part of the current OGE manual before choosing |
+| `list-of-tables` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a table caption (appendices included); `true` always prints it, `false` never |
+| `list-of-figures` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a figure caption (appendices included); `true` always prints it, `false` never |
+| `citation-style` | `ieee` (starter), `numeric`, `apa`, `chicago`, `acs`, `mla`, `custom` | The style your advisor or field expects ([choose a style](citations.md#change-the-citation-style)). `custom`: you load biblatex or natbib yourself in `preamble.tex` |
+| `separate-citation-brackets` | `true` (default), `false` | In numbered styles, each number in its own brackets, [1], [2], as OGE asks; `false` keeps the style's own [1, 2] |
+
+</details>
+
+<details id="math-in-the-title"><summary>Math in the title</summary>
+
+Write math in the title as `\texorpdfstring{$\alpha$}{alpha}`. The
+first part is printed; the second is the plain text the PDF's title property
+shows (PDF readers and library catalogs read that).
+
+</details>
+
+<details id="committee-members"><summary>Committee members</summary>
+
+List committee members outside `\thesissetup`, one per line, in order:
+
+- `\committeemember[Chair]{Name}` or `\committeemember[Co-Chair]{Name}`: at
+  least one is required.
+- `\committeemember{Name}` for everyone else. Text in the optional brackets
+  prints after the name, following a comma.
+
+There is no fixed committee size. Check the title page with long titles,
+department names, or large committees.
+
+</details>

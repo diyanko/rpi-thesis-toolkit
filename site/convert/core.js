@@ -127,7 +127,7 @@
     left: ["", "", "", ""],   // a Word file's parts that the starter makes itself; written in convert()
     picture: ["1 picture was not copied; a % line in the LaTeX marks where it was. Save it in figures/ and add a figure there.",
               "{n} pictures were not copied; a % line in the LaTeX marks where each was. Save each one in figures/ and add a figure there.",
-              "writing", "add-a-figure"],
+              "figures-tables-equations", "add-a-figure"],
     numbers: ["1 heading number typed in the title, such as \"2.1\" or \"Chapter 2:\", was removed: LaTeX numbers headings itself. Check the heading's level.",
               "{n} heading numbers typed in the titles, such as \"2.1\" or \"Chapter 2:\", were removed: LaTeX numbers headings itself. Check each heading's level.",
               "writing", "paragraphs-and-headings"],
@@ -139,9 +139,9 @@
                   "bring-your-draft", "from-markdown"],
     equation: ["1 equation from Word was not converted; it is marked [equation]. Write it again in LaTeX.",
                "{n} equations from Word were not converted; each is marked [equation]. Write each one again in LaTeX.",
-               "writing", "equations"],
+               "figures-tables-equations", "equations"],
     figcaption: ["1 figure needs a caption: replace \"Your full caption, ending with a period.\"",
-                 "{n} figures need a caption: replace \"Your full caption, ending with a period.\"", "writing", "add-a-figure"],
+                 "{n} figures need a caption: replace \"Your full caption, ending with a period.\"", "figures-tables-equations", "add-a-figure"],
     refs: ["1 mention of a figure or table, such as \"Figure 1\", now takes its number from the caption (\\ref), because LaTeX numbers them itself. Check that it is about your own figure.",
            "{n} mentions of figures and tables, such as \"Figure 1\", now take their numbers from the captions (\\ref), because LaTeX numbers them itself. Check that each is about your own figure or table.",
            "writing", "cross-references"],
@@ -150,7 +150,7 @@
                    "writing", "cross-references"],
     "display-math": ["1 display equation went into a numbered equation environment. Check it and its label.",
                      "{n} display equations went into numbered equation environments. Check each one and its label.",
-                     "writing", "equations"],
+                     "figures-tables-equations", "equations"],
     citation: ["Citation keys such as [@key] were kept as text. Change each one to \\autocite{key}, with the key from references.bib.",
                "Citation keys such as [@key] were kept as text. Change each one to \\autocite{key}, with the key from references.bib.",
                "writing", "cite-a-source"],
@@ -161,12 +161,12 @@
     link: ["1 link was kept as text only: only web and e-mail addresses become links.",
            "{n} links were kept as text only: only web and e-mail addresses become links.", "", ""],
     caption: ["1 table needs a caption: replace \"Your full caption, ending with a period.\"",
-              "{n} tables need a caption: replace \"Your full caption, ending with a period.\"", "writing", "edit-a-table"],
+              "{n} tables need a caption: replace \"Your full caption, ending with a period.\"", "figures-tables-equations", "edit-a-table"],
     merged: ["1 table had merged cells, which were split into separate cells. Check it; a heading over two columns uses \\multicolumn.",
              "{n} tables had merged cells, which were split into separate cells. Check them; a heading over two columns uses \\multicolumn.",
-             "writing", "edit-a-table"],
+             "figures-tables-equations", "edit-a-table"],
     wide: ["1 table has more than six columns and may be too wide for the page.",
-           "{n} tables have more than six columns and may be too wide for the page.", "writing", "too-wide-for-the-page"],
+           "{n} tables have more than six columns and may be too wide for the page.", "figures-tables-equations", "too-wide-for-the-page"],
     big: ["1 table was cut to " + MAX_ROWS + " rows and " + MAX_COLS + " columns.",
           "{n} tables were cut to " + MAX_ROWS + " rows and " + MAX_COLS + " columns.", "", ""],
     chapters: ["", "{n} headings became \\chapter. Keep one chapter per file: split the result, one file for each chapter.", "writing", "chapters"],
@@ -176,7 +176,7 @@
              "Lists were nested more than four levels deep; the deeper items moved up to the fourth level.", "", ""],
     code: ["1 code block went into a verbatim environment, which prints it exactly as written.",
            "{n} code blocks went into verbatim environments, which print them exactly as written.", "", ""],
-    odd: ["", "", "writing", "find-a-symbols-command"],
+    odd: ["", "", "figures-tables-equations", "find-a-symbols-command"],
     cut: ["The pasted text was too long; only the first " + LIMIT + " characters were read.",
           "The pasted text was too long; only the first " + LIMIT + " characters were read.", "", ""],
     plain: ["The formatting was too large to read, so only the plain text was converted: headings, bold, italics, lists, and tables were not kept. Paste a smaller part to keep them.",
@@ -945,7 +945,7 @@
         if (picture.file) notes.add("picture");   // in a list: LaTeX's figures cannot go there
         var alt = String(picture.file ? "figures/" + picture.file : picture.alt || "").replace(/[\s\u0000-\u001f]+/g, " ").trim().slice(0, 120);
         out.push(indent + "% A picture was here" + (alt ? " (\"" + alt + "\")" : "") +
-          (picture.file ? ". Add its figure after the list" : ". Save it in figures/ and add a figure") + ": see the guide, Writing basics, \"Add a figure\".");
+          (picture.file ? ". Add its figure after the list" : ". Save it in figures/ and add a figure") + ": see the guide, \"Add a figure\".");
         at("picture", out.length - 1);
       });
     }

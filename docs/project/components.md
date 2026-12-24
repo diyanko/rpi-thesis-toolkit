@@ -50,7 +50,7 @@ not the one spot where it showed up.
   sits above them. `ui_check.py` fails when they do not.
 - **Only what you press lifts.** Buttons, cards that are links, and fields
   cast a hard offset shadow (`--lift`, `--lift-btn`; one pixel more on
-  hover). Boxes that only hold text (In short, side cards, results) sit flat;
+  hover). Boxes that only hold text (In short, results) sit flat;
   `ui_check.py` fails one that casts a shadow. A control at a container's
   edge leaves room for its shadow.
 - **A calm type scale.** `h1` to `h4` step down evenly from the base rules;
@@ -58,8 +58,7 @@ not the one spot where it showed up.
   size except a card title. Use `##` for sections and `###` for parts of one;
   a bold line labels a list or prompt, never a section.
 - **Cards in a row match.** A task card's name fits one line and its blurb
-  two (`.task-blurb` reserves two lines); Help and Learn more hold the same
-  number of links with short hints. `ui_check.py` fails a row whose cards
+  two (`.task-blurb` reserves two lines). `ui_check.py` fails a row whose cards
   differ by half a line (`ROW_CARDS`).
 - **One reading width.** The guide column is `--measure` wide (68ch of body
   text); every block in it spans that width or is centered in it, so text,
@@ -90,12 +89,35 @@ not the one spot where it showed up.
 - **One current pill.** The current page, or the part of the site it is in,
   is bold text on sage with hand-drawn corners in the header, the journey
   strip and the sidebar; the footer marks it with a wavy underline instead.
+- **Say where the reader is once.** On a wide screen that is the sidebar; on a
+  phone, the strip. No breadcrumb, no second list of the same links.
+- **Quiet by default.** Filled color is for the one main button, the current
+  place, and callouts (a light tint, one or two per page). Inline code and
+  glossary terms stay close to the text. Detail few readers need folds away.
 - **Printed pages follow the same rules.** Posters, the handout, and the
   system card reuse these fonts, colors, drawings and icons; their own
   rules are in `outreach/README.md`, Design rules.
 - **No color media queries inside images.** Themed drawings come as fixed
   light and dark copies, chosen by the page; only reduced motion is left to
   the reader's system setting.
+
+## The mark
+
+Two braces around a red dot: `site/logo.svg` is the original, and every other
+place carries an exact copy (`scripts/tests/test_site_css.py` compares them).
+
+- **One per view.** The header has it, so page content, tools, and drawings do
+  not repeat it. A page without the header may show it once.
+- **Always whole.** Do not separate, stretch, rotate, outline, or recolor the
+  parts, and put nothing between the braces but the dot. It may be drawn once,
+  when a video opens: the dot first, then the braces. On a dark ground the
+  braces are light; inside a QR code they are white, with a heavier line, on a
+  plain disc.
+- **Room around it:** at least the width of its dot, and never under 16 px.
+- **With the name** wherever someone may not know it yet, and never beside
+  RPI's name or seal as if RPI issued it.
+- **The red dot alone means "you are here"** (a video's progress line). It is
+  not a bullet or a decoration. Braces alone are LaTeX code, not the logo.
 
 ## Headings and text
 
@@ -245,7 +267,10 @@ An example prompt in ordinary sentences. Prompts wrap like text instead of scrol
 
 ![Placeholder diagram: your files stay the same while the class file is swapped, and recompiling updates the formatting.](../diagrams/class-swap.svg)
 
-*In words:* a caption paragraph right after a picture reads as its caption.
+*In words:* a paragraph right after a picture that starts this way becomes its caption; the website drops the first two words.
+
+With a mouse, the whole diagram opens a larger copy and "View larger" shows on
+hover or focus; on touch screens the link sits below it.
 
 A crop of the sample PDF (made by `build_site.py --previews`; absent otherwise). Its caption is the alt text's first clause, and on phones it scrolls sideways:
 
@@ -355,25 +380,24 @@ Text after a horizontal rule.
 
 ## Navigation
 
-**Breadcrumb** (`.crumbs`), above the title of every guide page: the page's
-group, then the page.
-
-<nav class="crumbs" aria-label="Breadcrumb example"><ol role="list"><li><a href="../writing.md">Write</a></li><li aria-current="page">Writing basics</li></ol></nav>
-
 **Journey strip** (`.journey-strip`), above the stop pages and the tools of a
-stop: the five stops, the current one (`aria-current="step"`) in sage. One
-compact row at every width.
+stop on phones and tablets, where the sidebar is folded: the five stops, the
+current one (`aria-current="step"`) in sage, in one compact row.
 
 <nav class="journey-strip" aria-label="Journey strip example"><ol role="list"><li><a href="../get-started.md"><span class="journey-num">1</span><span class="journey-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="journey-num">2</span><span class="journey-name">Write</span></a></li><li><a href="../citations.md"><span class="journey-num">3</span><span class="journey-name">Cite</span></a></li><li><a href="../before-you-submit.md"><span class="journey-num">4</span><span class="journey-name">Check</span></a></li><li><a href="../submission.md"><span class="journey-num">5</span><span class="journey-name">Submit</span></a></li></ol></nav>
 
 **Sidebar.** Every group by name, the stops numbered; the group of the page
-lists its pages, and a stop also its tools. On phones the same list sits in
+lists its pages, and a stop also its tools. Each tool is in one stop; the
+Toolbox is one page that shows them all. On phones the same list sits in
 the "Guide pages" disclosure.
 
-**Task cards** (`.task-card`, home page): a doodle from `site/doodles.html`,
-the task, one line, and what opens. The whole card is the link.
+**On this page.** The page's main (`##`) sections only, from five of them up;
+folded parts and `###` headings are reached from their section.
 
-<ul class="task-grid" role="list"><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Add a <span class="nw">reference</span></span><span class="task-blurb">One short line about the task.</span><span class="task-kind">Guide</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">One short line about the task.</span><span class="task-kind">Tool, in your browser</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Check before <span class="nw">submitting</span></span><span class="task-blurb">A longer line about the task, which wraps onto a second line.</span><span class="task-kind">Guide</span></a></li></ul>
+**Task cards** (`.task-card`, home page): a doodle from `site/doodles.html`,
+the task, and one line. The whole card is the link.
+
+<ul class="task-grid" role="list"><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Add a <span class="nw">reference</span></span><span class="task-blurb">One short line about the task.</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">One short line about the task.</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Check before <span class="nw">submitting</span></span><span class="task-blurb">A longer line about the task, which wraps onto a second line.</span></a></li></ul>
 
 **Journey map** (`.journey-map`, home page): a decorative drawing
 (`site/art/home-journey.svg`, stacked on phones) with the stops' names laid
@@ -414,6 +438,9 @@ doodle from the home page before the title. The classes live in section 12 of `s
    use instead (a table or checklist further down the page). The note waits
    a moment before showing, so a slow load does not flash it. The site check
    fails a page whose hidden `.tool` has no such note.
+7. **Below the tool:** what to do with the result first, then what the tool
+   covers in a few lines. Full lists of checks, settings, and limits are folded.
+   No "On this page" list and no previous or next: a tool is a side trip.
 
 A list of changes or comments (Share drafts) uses the to-do card of
 `search.js`: `.search-list-items` with one `.search-list-item` each,
@@ -439,7 +466,7 @@ the settings schema), so a change is usually one row.
 <p class="tool-actions"><button type="button" class="button">Check</button> <button type="button" class="button button-secondary">Clear</button></p>
 <p class="tool-status">1 point to review. Nothing was uploaded.</p>
 <div class="tool-results tool-card"><h3>Results</h3><h4>May print wrong (1)</h4><ul><li><strong>example — date or year:</strong> Check the source and add its publication date if available. <a href="../citations.md#check-the-output-yourself">Citations guide</a></li></ul></div>
-<ul class="feedback-list" role="list"><li class="feedback-item"><div class="feedback-head"><p class="feedback-where">chapters/01-introduction.tex, line 2</p><label class="tool-done"><input type="checkbox" checked>Use it</label></div><p class="feedback-text">This thesis explains why they <del>matters</del><ins>matter</ins>, and how…</p></li><li class="feedback-item is-off"><div class="feedback-head"><p class="feedback-where">chapters/01-introduction.tex, line 3</p><label class="tool-done"><input type="checkbox">Use it</label></div><p class="feedback-text">Results are <del>very</del> promising.</p></li></ul>
+<ul class="search-list-items" role="list"><li class="search-list-item"><div class="search-list-head"><p>chapters/01-introduction.tex, line 2</p><label class="tool-done"><input type="checkbox" checked>Use it</label></div><p class="feedback-text">This thesis explains why they <del>matters</del><ins>matter</ins>, and how…</p></li><li class="search-list-item is-done"><div class="search-list-head"><p>chapters/01-introduction.tex, line 3</p><label class="tool-done"><input type="checkbox">Use it</label></div><p class="feedback-text">Results are <del>very</del> promising.</p></li></ul>
 <p class="tool-label" id="gallery-tool-output">Output to copy</p>
 <pre class="tool-output" aria-labelledby="gallery-tool-output"><span class="tok-cmd">\thesissetup</span><span class="tok-brace">{</span>
   title = <span class="tok-brace">{</span>Your thesis title<span class="tok-brace">}</span>, <span class="tok-com">% a comment</span>

@@ -150,7 +150,7 @@ OVERLEAF_README = """\
 3. Put your details in metadata.tex, then write in chapters/.
 
 The full guide: {guide_url}
-To update the formatting later, follow the guide's "Update your thesis"
+To update the formatting later, follow the guide's "Back up, move, and update"
 page. Before version 1.0, anything may change, and the changelog says what
 to do.
 This is an unofficial, community-made starter. Check the current requirements

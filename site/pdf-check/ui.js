@@ -50,6 +50,7 @@
   }
   var requirements = pageLink("requirements");
   var updating = pageLink("update-your-thesis");
+  if (updating) updating += "#update-the-formatting";
 
   // Without these the checker stays hidden and the page's explanation stays.
   // pdf.js needs Promise.withResolvers (Safari 17.4, Firefox 121, Chrome 119).

@@ -28,10 +28,12 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   outside `build/`, are leftovers: delete them.
 - **Pages:** guide groups and order are `NAV` in `scripts/build_site.py`: the
   five journey stops (Set up, Write, Cite, Check, Submit), then Toolbox, Help,
-  Learn more, and For advisors and OGE. The header (`HEADER`), sidebar, breadcrumb, journey strip,
+  and Learn more. A tool sits in the stop where it helps; a page with a script in
+  `PAGE_SCRIPTS` is a tool, listed apart in the sidebar, in the footer, and as a
+  card on the Toolbox page (add that card by hand). The header (`HEADER`), sidebar, journey strip (narrow screens),
   previous/next links and footer follow it; the guide list in `README.md`
   follows it by hand. The home page (`site/index.html`) links pages from its
-  task cards, journey map, and Help and Learn more cards by hand; its icons
+  task cards, journey map, and the lines around them by hand; its icons
   come from `site/doodles.html`, its "What's new" line from `CHANGELOG.md`.
 - **Help** arrives through the issue forms in `.github/ISSUE_TEMPLATE/` and
   one no-sign-in form, whose URL lives only in the "Ask for help" section of
@@ -130,7 +132,7 @@ Before 1.0, anything may change (settings, files, pages, addresses), with no
 aliases, and the change log says what to do. Renamed guide pages forward
 from their old address (`MOVED` in `build_site.py`), so printed links keep
 working. The guide's
-"Update your thesis" page and the README that
+"Back up, move, and update" page and the README that
 `scripts/package.py` writes into both ZIPs say the same.
 
 From 1.0, students update by replacing `rpi-thesis.cls` alone, often in the
@@ -322,7 +324,8 @@ CI pins its tools so a build does not change by itself.
   [PyPI](https://pypi.org/project/pypdf/#files)).
 - **Actions:** the latest major version of each `actions/...` step.
 - **Helper websites:** the `helpers` list in `sources.json` (named in
-  "Helpers for common tasks" in `docs/writing.md`). Each must load without
+  "Other free tools that help" in `docs/tools.md`, with the steps in
+  `docs/figures-tables-equations.md`). Each must load without
   sign-in, match the guide's menu names and the draw.io privacy note, and
   compile the guide's snippets; update `last_reviewed`. Replace a tool that
   changed rather than adding alternatives. Mathcha's TikZ export is not

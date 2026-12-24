@@ -14,11 +14,11 @@ description: Move a thesis or dissertation draft from Word, Google Docs, Markdow
 
 Where do you start?
 
-- **Word or Google Docs:** [From Word or Google Docs](#from-word-or-google-docs)
-- **Markdown:** [From Markdown](#from-markdown)
-- **A LaTeX paper (IEEE, ACM, Elsevier):** [From a LaTeX paper](#from-a-latex-paper-ieee-acm-elsevier)
-- **RPI's official LaTeX template:** [From RPI's official LaTeX template](#from-rpis-official-latex-template)
-- **Your own LaTeX thesis project:** [Use just the class](#already-have-a-latex-thesis-use-just-the-class)
+- [Word or Google Docs](#from-word-or-google-docs)
+- [Markdown](#from-markdown)
+- [A LaTeX paper (IEEE, ACM, Elsevier)](#from-a-latex-paper-ieee-acm-elsevier)
+- [RPI's official LaTeX template](#from-rpis-official-latex-template)
+- [Your own LaTeX thesis](#already-have-a-latex-thesis-use-just-the-class)
 
 ## What goes where
 
@@ -70,10 +70,10 @@ Your original file stays unchanged.
 | `**bold**`, `*italics*` | `\textbf{bold}`, `\emph{italics}` | [Commands](writing.md#the-10-commands-youll-actually-use) |
 | `[@key]` | `\autocite{key}` (key from `references.bib`) | [Cite a source](writing.md#cite-a-source) |
 | `@key` as part of a sentence | `\textcite{key}` | [Cite a source](writing.md#cite-a-source) |
-| `$x$` in a sentence | `$x$`, unchanged | [Equations](writing.md#equations) |
-| `$$ ... $$` | An `equation` with a `\label` | [Equations](writing.md#equations) |
-| A table with bars | The template's `table`, caption above | [Edit a table](writing.md#edit-a-table) |
-| `![caption](picture.png)` | The template's `figure`, image in `figures/` | [Add a figure](writing.md#add-a-figure) |
+| `$x$` in a sentence | `$x$`, unchanged | [Equations](figures-tables-equations.md#equations) |
+| `$$ ... $$` | An `equation` with a `\label` | [Equations](figures-tables-equations.md#equations) |
+| A table with bars | The template's `table`, caption above | [Edit a table](figures-tables-equations.md#edit-a-table) |
+| `![caption](picture.png)` | The template's `figure`, image in `figures/` | [Add a figure](figures-tables-equations.md#add-a-figure) |
 | "see Figure 3" | `Figure~\ref{fig:my-plot}` | [Cross-references](writing.md#cross-references) |
 | `- item` lines | `itemize` with one `\item` per line | |
 
@@ -102,7 +102,7 @@ Text, equations, figures, labels, and `\cite` keys usually carry over.
 5. Add `\include{chapters/your-chapter-file}` to `main.tex`
    ([chapters](writing.md#chapters)), compile, then add the
    [chapter attribution](writing.md#chapters-based-on-published-papers) and
-   any [permission statements](writing.md#reproduced-figures-and-permissions).
+   any [permission statements](figures-tables-equations.md#reproduced-figures-and-permissions).
 
 Paper used `\citep` or `\citet`? Change them to `\autocite` and `\textcite`,
 or load biblatex yourself with `natbib=true`
@@ -129,7 +129,7 @@ over. Copy each old chapter into its own file in `chapters/`, include it from
 | `\titlepage`, `\tableofcontents`, `\listoftables`, `\listoffigures` | Delete; `main.tex` makes them |
 | `\specialhead{ABSTRACT}` | `\frontchapter{ABSTRACT}` (already in `frontmatter/abstract.tex`) |
 | `thebibliography` with `\bibitem{key}` | One entry per source in `references.bib`, same keys |
-| `\caption[short]{long}` | `\caption{long}` only ([why](writing.md#use-one-full-caption-not-a-short-one)) |
+| `\caption[short]{long}` | `\caption{long}` only ([why](figures-tables-equations.md#use-one-full-caption-not-a-short-one)) |
 | ALL-CAPS chapter titles | Keep them |
 | `rpi_seal.png` | Leave it: OGE returns theses with older seals, so [download the current seal](get-started.md#add-the-rpi-seal-one-minute) |
 
@@ -149,7 +149,7 @@ Keep your own project and take only the formatting: one file,
    go after the `\documentclass` line; delete any margin, spacing, or
    title-page code of your own, since the class handles it.
 3. Compile, and compare with the
-   [settings list](going-further.md#all-thesis-settings) if something is
+   [settings list](settings-builder.md#all-thesis-settings) if something is
    missing.
 
 ```latex

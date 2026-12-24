@@ -12,29 +12,16 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 
 </div>
 
-Your progress:
-
-- [ ] [Get the files](#step-2-get-the-files)
-- [ ] [Install LaTeX and VS Code, or open Overleaf](#step-3a-on-your-computer)
-- [ ] [See your first PDF](#step-4-check-your-first-pdf)
-- [ ] [Put your name on it](#step-5-make-it-yours)
-
 ## Step 1: Choose your route
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Set it up once and it works until you submit: free, no compile time limit, works offline, and your files stay with you, ready for backups, Git, and AI assistants. One double-click, then 10 to 20 minutes of waiting; no Terminal.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
-<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, ready in minutes, and real-time co-editing. The free plan limits compile time, history, and collaborators (compared below). Your files live on Overleaf's servers.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Free, no time limits, and it works offline. One double-click, then 10 to 20 minutes of waiting.</p></div><p class="help-action"><a class="button" href="#step-2-get-the-files">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, and easy to edit together. The free plan limits compile time, history, and collaborators.</p></div><p class="help-action"><a class="button button-secondary" href="#step-3b-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
-Not sure? Choose your computer: set it up once, then no limits until
-you submit. You can switch later with the same files.
-
-- **New to LaTeX?** That is expected: follow the steps as written.
-  [If you know Word](from-word.md) shows what to type for what you already do.
-- **Have a draft?** Do these steps first, then [bring your draft](bring-your-draft.md).
-- **Used LaTeX before?** Download the starter in Step 2 and compile
-  `main.tex` with pdfLaTeX and Biber, or
-  [use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
+Not sure? Choose your computer. You can switch later with the same files.
+Already have a LaTeX thesis?
+[Use just the class](bring-your-draft.md#already-have-a-latex-thesis-use-just-the-class).
 
 <details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
 
@@ -56,7 +43,7 @@ https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 for the rest of your degree. Overleaf needs no install and is easier to
 share, but it sets the limits, and has
 [shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
-twice since 2023. You can [move to your computer later](going-further.md#use-your-computer-and-overleaf)
+twice since 2023. You can [move to your computer later](update-your-thesis.md#use-your-computer-and-overleaf)
 with the same files.
 
 
@@ -82,7 +69,7 @@ upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
 
 With the same files, engine, packages, and fonts, both make the same PDF.
 It is your choice, not an OGE requirement, and you can
-[switch later](going-further.md#use-your-computer-and-overleaf).
+[switch later](update-your-thesis.md#use-your-computer-and-overleaf).
 
 **Questions before you install**
 
@@ -92,10 +79,10 @@ It is your choice, not an OGE requirement, and you can
 - **How much space?** About 1.5 GB with the editor, or half a GB without. No administrator password.
 - **My advisor or coauthors use Overleaf.** Send them the PDF to comment on,
   or keep a copy on Overleaf for them and
-  [move the files](going-further.md#use-your-computer-and-overleaf) when
+  [move the files](update-your-thesis.md#use-your-computer-and-overleaf) when
   they are done. Edit in one place at a time.
 - **Can I start on Overleaf and move later?** Yes, any time
-  ([how to move](going-further.md#overleaf-to-your-computer)); your writing
+  ([how to move](update-your-thesis.md#overleaf-to-your-computer)); your writing
   stays the same.
 
 
@@ -114,25 +101,19 @@ page's computer card opens this step. -->
 
 <p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-starter-v0.14.0.zip">Download the starter (ZIP)</a></p>
 
-The ZIP (one compressed file holding a folder) has the thesis files, a setup
-file for your computer, and `AGENTS.md`, rules for an AI
-assistant if you use one. No account needed. To get it with your title page
-already filled in, download it from the
-[Settings builder](settings-builder.md) instead.
+No account needed. Want your title page filled in already? Download it from
+the [Settings builder](settings-builder.md) instead.
 
-- **Your computer:** unzip it and move the folder with `main.tex` somewhere
-  normal, such as `Documents`. On Windows, right-click → **Extract All**
-  (double-clicking only previews). In OneDrive, iCloud Drive, or Dropbox,
-  set the folder to "Always keep on this device"
-  ([why](going-further.md#back-up-your-work)).
-- **Overleaf:** keep the ZIP as it is. (Safari unzipped it? Right-click the
-  folder → **Compress**.)
+- **Your computer:** unzip it (on Windows, right-click → **Extract All**) and
+  move the folder somewhere normal, such as `Documents`. In OneDrive, iCloud
+  Drive, or Dropbox, set it to "Always keep on this device"
+  ([why](update-your-thesis.md#back-up-your-work)).
+- **Overleaf:** nothing to download; go to [Step 3b](#step-3b-on-overleaf).
 
 ## Step 3a: On your computer
 
-One file sets up everything: **LaTeX**, the programs that make the PDF, and
-**VS Code**, an editor that shows the PDF beside your text and updates it as
-you type. Both are free, and it needs no administrator password.
+One file sets up LaTeX and VS Code, a free editor that shows the PDF beside
+your text. It needs no administrator password.
 
 1. **Open the setup file** in the starter folder from Step 2. It lists what
    it will install and asks once before it starts. Prefer
@@ -164,23 +145,21 @@ you type. Both are free, and it needs no administrator password.
    </div>
    </div>
 
-2. **Wait 10 to 20 minutes**, depending on your connection. The
-   download is about 200 MB for LaTeX, plus VS Code. Keep the window open.
+2. **Wait 10 to 20 minutes** with the window open. LaTeX is a download of
+   about 200 MB, plus VS Code.
 3. **Trust the folder.** VS Code opens with `main.tex` and asks whether you
    trust the authors of the files: choose **Yes, I trust the authors**. No
    question, but a **Restricted Mode** bar at the top? Choose
    **Manage → Trust**. Until then, VS Code keeps LaTeX off.
 4. **See your PDF:** click **View LaTeX PDF file**, the icon with a
    magnifying glass at the top right. The PDF opens beside your text.
-5. **Try it:** change a word in `main.tex` or a chapter and save (Ctrl+S, or
-   Cmd+S on macOS). The PDF updates a moment later. Ctrl+click (Cmd+click)
-   in the PDF jumps to that line.
+5. **Try it:** change a word in a chapter and save (Ctrl+S, or Cmd+S on
+   macOS). The PDF updates a moment later.
 
 > [!TIP]
-> **Keep that file.** Open it again whenever LaTeX says a file ending in
-> `.sty` is not found: it finds the package that has it and installs it. It
-> also moves you to the new TeX Live, which comes out each spring, when you
-> need a package from it, and offers the newest `rpi-thesis.cls`.
+> **Keep the setup file.** Open it again when LaTeX says a file ending in
+> `.sty` is not found, or to get the newest `rpi-thesis.cls`: it installs what
+> is missing.
 
 Something stopped? The window says what, and opening the file again picks up
 where it left off. If the compile failed, **View → Problems** in VS Code
@@ -287,8 +266,6 @@ editor steps cover VS Code and Overleaf; for others, use their own help.
 
 </details>
 
-Then go to [Step 4](#step-4-check-your-first-pdf).
-
 <details id="let-an-ai-assistant-set-it-up"><summary>Optional: let an AI assistant set up everything</summary>
 
 An **AI assistant that can edit files and run programs on your computer**
@@ -323,6 +300,7 @@ the folder; it tells assistants which files they may change.
    [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-overleaf-v0.14.0.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
+   Safari unzipped it? Right-click the folder → **Compress**.
    <!-- Checked 14 Oct 2026: Overleaf's "open from a ZIP link" created a
    project from GitHub's ZIP with main.tex at the top level and as the main
    document; recheck the release-ZIP link after each release. -->
@@ -335,10 +313,10 @@ the folder; it tells assistants which files they may change.
 Compile failed? The logs icon beside **Recompile** lists the errors; paste
 the first into [Check your thesis](check-your-thesis.md). Timed out? The free
 plan has a short compile time limit, and large photos are the usual cause.
-For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-computer).
+For a lasting fix, [move to your computer](update-your-thesis.md#overleaf-to-your-computer).
 <!-- TODO(verify): Overleaf's tooltip for the logs icon was not rechecked in the current editor; docs.overleaf.com (Dec 2026) calls it the error-log icon next to Recompile. -->
 
-### Where things are in Overleaf
+<details id="where-things-are-in-overleaf"><summary>Where things are in Overleaf</summary>
 
 ![A sketch of the Overleaf editor with seven numbered spots: Upload at the top of the file list; Recompile above the PDF; the logs icon and the download icon beside it; History at the top right; Settings, the gear at the bottom left; and the File menu at the top left.](diagrams/overleaf-map.svg)
 
@@ -353,7 +331,7 @@ For a lasting fix, [move to your computer](going-further.md#overleaf-to-your-com
 6. **Settings**, the gear at the bottom left: main document, compiler, and
    TeX Live version.
 7. **File** menu: **Download → Download as source (.zip)** saves the whole
-   project, your [backup](going-further.md#back-up-your-work).
+   project, your [backup](update-your-thesis.md#back-up-your-work).
 
 Overleaf changes its layout from time to time; its own
 [editor guide](https://docs.overleaf.com/getting-started/how-do-i-use-overleaf/redesigned-overleaf-editor)
@@ -361,6 +339,8 @@ has the current names.
 <!-- Checked 14 Oct 2026: the unchanged sample compiled on a free Overleaf
 account with the default settings (TeX Live 2026, 12 pages). Large figures
 are the usual cause of timeouts later. -->
+
+</details>
 
 <details><summary>What has been tested</summary>
 
@@ -381,7 +361,7 @@ how it went through the [help and feedback form](help.md#ask-for-help).
 You should see a title page reading "YOUR THESIS TITLE" with a seal
 placeholder, the contents, and three short chapters. Any problem now comes
 from the installation, not your edits. Can't find the PDF? See
-[where the PDF ends up](how-it-works.md#where-the-pdf-ends-up).
+[where the PDF ends up](help.md#where-the-pdf-ends-up).
 
 <p data-sample-pdf>Compare yours with the whole <a data-sample-pdf></a>, made from the starter as it comes.</p>
 
@@ -414,18 +394,14 @@ Below the settings, list **every** approved committee member, one per line, with
 ```
 
 Save and check the title page. For an `&` in your title, type `\&`.
-Different degree name? See [`degree-name`](going-further.md#all-thesis-settings).
-
-Each setting, and where it appears:
 
 ![How metadata.tex fills the title page: numbered lines in metadata.tex (left) match places on a simplified title page (right). 1, title: the title in capitals at the top. 2, author: your name. 3, degree: doctoral gives DOCTOR OF PHILOSOPHY, masters gives MASTER OF SCIENCE, engineering-doctorate gives DOCTOR OF ENGINEERING. 4, each \committeemember line: one name under "Approved by", with ", Chair" after the chair. 5, department: the department name, above Rensselaer Polytechnic Institute, Troy, New York. 6, graduation month and year: the bracketed date at the bottom, such as [May 2027]. A dashed circle marks the seal's place.](diagrams/metadata-to-title-page.svg)
 
 *In words:* each setting fills one place on the title page; the class adds
 the fixed wording and the seal.
 
-{{settings-table:title,author,degree,department,graduation-month,graduation-year,copyright-page,list-of-tables,list-of-figures}}
-
-The copyright page is optional ({{cite:copyright-page}}).
+The copyright page is optional ({{cite:copyright-page}}). It and every other
+setting are listed under [all thesis settings](settings-builder.md#all-thesis-settings).
 
 <!-- TODO(verify): re-read the current manual §1.2, printed p. 3, before describing any connection between the optional copyright page and copyright registration. -->
 
@@ -437,13 +413,11 @@ The copyright page is optional ({{cite:copyright-page}}).
 2. **Cite:** [try the sample citation](citations.md#try-the-sample-citation).
 3. **Back up** off your computer: a cloud-synced folder or a **private**
    GitHub repository; on Overleaf, download the source ZIP now and then
-   ([backups](going-further.md#back-up-your-work)).
+   ([backups](update-your-thesis.md#back-up-your-work)).
 
-Stuck? [Check your thesis](check-your-thesis.md), or an AI chat for technical
-help only ([how to ask well](going-further.md#use-ai-for-technical-help)).
-
-**Next:** have a draft? [Bring one small section in](bring-your-draft.md).
-Starting fresh? Go to [writing basics](writing.md).
+**Next:** [bring your draft](bring-your-draft.md), or start fresh with
+[writing basics](writing.md). Coming from Word?
+[If you know Word](from-word.md) shows what to type for what you already do.
 
 <details><summary>Optional: undergraduate theses, posters, proposals, and qualifying exams</summary>
 

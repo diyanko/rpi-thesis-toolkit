@@ -4,7 +4,7 @@ What changed in each version, newest first. Versions before 1.0 are betas:
 settings, files, and pages may still change. A version that **changes your
 PDF** says where: after updating `rpi-thesis.cls`, recompile and compare
 those pages. Before updating, read
-[update your thesis](docs/update-your-thesis.md); your version is on the
+[update the formatting](docs/update-your-thesis.md#update-the-formatting); your version is on the
 `\ProvidesClass` line of `rpi-thesis.cls`.
 
 ## 0.14 (beta)
@@ -37,6 +37,13 @@ updates the class, and nothing needs the Terminal.
   Old links still work.
 - **One Help page:** [Help](docs/help.md) now holds the answers by task, the
   error messages, and how to ask a person. Old links still work.
+- **A calmer guide:** shorter pages, each thing in one place.
+  [Figures, tables, and equations](docs/figures-tables-equations.md) have
+  their own page, with the recipes for theorems, algorithms, and code.
+  [Back up, move, and update](docs/update-your-thesis.md) covers your files,
+  [Before you submit](docs/before-you-submit.md) has the one list of what OGE
+  commonly flags, and the settings are on the
+  [Settings builder](docs/settings-builder.md).
 - **A small starter:** the ZIP has 25 files, not over 300, and
   `START-HERE.html` has the four steps. The guide and the cheat sheet are on
   the website, which still works without internet after your first visit.

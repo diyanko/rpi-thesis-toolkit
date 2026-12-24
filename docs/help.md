@@ -38,7 +38,7 @@ Open a group, and follow the link to the answer.
 - [Change the title, my name, degree, or committee](get-started.md#put-your-name-on-it)
 - [Fill in my title page settings with a form](settings-builder.md)
 - [Update to the newest formatting file (`rpi-thesis.cls`)](update-your-thesis.md)
-- [Find my PDF](how-it-works.md#where-the-pdf-ends-up)
+- [Find my PDF](#where-the-pdf-ends-up)
 
 </details>
 
@@ -54,24 +54,24 @@ Open a group, and follow the link to the answer.
 - [Refer to a chapter, figure, or equation by number](writing.md#cross-references)
 - [Quote a source, short or long](writing.md#quote-a-source)
 - [Credit a chapter based on my published paper](writing.md#chapters-based-on-published-papers)
-- [Compile only one chapter](going-further.md#compile-selected-chapters)
+- [Compile only one chapter](writing.md#compile-selected-chapters)
 - [Use the format for a proposal or qualifying exam](going-further.md#write-a-proposal-or-qualifying-exam)
 
 </details>
 
 <details><summary>Figures, tables, and equations</summary>
 
-- [Add a figure: a plot, photo, map, or drawing](writing.md#add-a-figure)
-- [Add a table of numbers or words](writing.md#edit-a-table)
-- [Use a figure from someone else's paper](writing.md#reproduced-figures-and-permissions)
-- [Number an equation](writing.md#equations)
-- [Turn a spreadsheet, equation, or sketch into LaTeX with a helper](writing.md#helpers-for-common-tasks)
-- [Export a chart or convert an image](writing.md#export-a-chart-or-convert-an-image)
-- [Show source code in my thesis](going-further.md#add-code-to-an-appendix)
-- [Show a figure in parts (a), (b)](going-further.md#show-a-figure-in-parts-a-b)
-- [Add theorems and proofs](going-further.md#add-theorems-and-proofs)
-- [Add an algorithm](going-further.md#add-an-algorithm)
-- [Add a list of symbols or abbreviations](going-further.md#add-a-list-of-symbols-or-abbreviations)
+- [Add a figure: a plot, photo, map, or drawing](figures-tables-equations.md#add-a-figure)
+- [Add a table of numbers or words](figures-tables-equations.md#edit-a-table)
+- [Use a figure from someone else's paper](figures-tables-equations.md#reproduced-figures-and-permissions)
+- [Number an equation](figures-tables-equations.md#equations)
+- [Turn a spreadsheet, equation, or sketch into LaTeX with a helper](tools.md#other-free-tools-that-help)
+- [Export a chart or convert an image](figures-tables-equations.md#export-a-chart-or-convert-an-image)
+- [Show source code in my thesis](figures-tables-equations.md#add-code-to-an-appendix)
+- [Show a figure in parts (a), (b)](figures-tables-equations.md#show-a-figure-in-parts-a-b)
+- [Add theorems and proofs](figures-tables-equations.md#add-theorems-and-proofs)
+- [Add an algorithm](figures-tables-equations.md#add-an-algorithm)
+- [Add a list of symbols or abbreviations](figures-tables-equations.md#add-a-list-of-symbols-or-abbreviations)
 
 </details>
 
@@ -83,7 +83,7 @@ Open a group, and follow the link to the answer.
 - [Add a web source with an access date](citations.md#web-sources-need-an-access-date)
 - [Change the citation style](citations.md#change-the-citation-style)
 - [Check my references for common problems](check-your-thesis.md)
-- [Fix a bold citation key or ??](how-it-works.md#bold-citation-keys-and-question-marks)
+- [Fix a bold citation key or ??](#bold-citation-keys-and-question-marks)
 
 </details>
 
@@ -95,8 +95,8 @@ Open a group, and follow the link to the answer.
 - [Get help converting Markdown, LaTeX, Word, or image files](going-further.md#ask-for-a-file-conversion)
 - [Show the changes between drafts](share-drafts.md#show-what-changed-between-drafts)
 - [Work with co-authors or lab-mates](share-drafts.md#co-authors-and-lab-mates)
-- [Move between Overleaf and my computer](going-further.md#use-your-computer-and-overleaf)
-- [Back up my thesis](going-further.md#back-up-your-work)
+- [Move between Overleaf and my computer](update-your-thesis.md#use-your-computer-and-overleaf)
+- [Back up my thesis](update-your-thesis.md#back-up-your-work)
 
 </details>
 
@@ -105,6 +105,7 @@ Open a group, and follow the link to the answer.
 - [See the steps to graduation](submission.md#the-path-to-graduation)
 - [Run a final check of my PDF](before-you-submit.md)
 - [Check my PDF's page size, margins, page numbers, and contents](check-your-thesis.md)
+- [Turn OGE's comments into a to-do list](submission.md#if-oge-asks-for-changes)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
 
@@ -184,19 +185,37 @@ changes your writing.
   <!-- TODO(verify): menu names in current TeXShop, TeXstudio, and TeXworks were not checked, so none are named here. -->
 - **In a terminal (optional):** [build commands](going-further.md#build-commands).
 
-<details><summary>Optional: switch the engine for characters pdfLaTeX cannot handle</summary>
+<details id="choose-a-compile-engine"><summary>Optional: switch the engine for characters pdfLaTeX cannot handle</summary>
 
-- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX
-  ([Overleaf: selecting a compiler](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)).
-- **VS Code:** Command Palette → **LaTeX Workshop: Build with recipe** →
-  **RPI Thesis Toolkit: LuaLaTeX + Biber (Unicode)**.
-  Saving keeps that choice until you close VS Code; pick it again after you
-  reopen it.
-  <!-- TODO(verify): read from LaTeX Workshop 10.19 source (the last recipe is remembered in memory only); not hand-tested in VS Code. -->
+The starter uses pdfLaTeX. Switch to LuaLaTeX only for characters pdfLaTeX
+can't handle, then check them and the page breaks: its font, TeX Gyre Termes,
+differs slightly from pdfLaTeX's New TX. Other writing systems are untested.
 
-Then check the whole PDF ([compile engines](going-further.md#choose-a-compile-engine)).
+- **Overleaf:** **Settings** (the gear icon) → **Compiler** → LuaLaTeX.
+- **VS Code:** Command Palette (Ctrl+Shift+P, or Cmd+Shift+P) → **LaTeX
+  Workshop: Build with recipe** → **RPI Thesis Toolkit: LuaLaTeX + Biber
+  (Unicode)**. Pick it again after you reopen VS Code.
+- **Build helper:** `python3 scripts/build.py --engine lualatex`.
 
 </details>
+
+## Bold citation keys and question marks
+
+A key in **bold**, **??** instead of a number, or an empty contents page
+means "not filled in yet": each pass reads the notes from the one before.
+Compile again; if it stays, see
+[the messages about citations](#citations-and-references).
+
+## Where the PDF ends up
+
+| How you compile | Your PDF |
+| --- | --- |
+| VS Code (with the starter's settings) | The tab beside your text; the file is `build/main.pdf` |
+| Overleaf | The preview pane; use its download button for a copy |
+| Another editor, TeXShop, TeXworks, or TeXstudio | Usually `main.pdf`, next to `main.tex` |
+| Optional [build commands](going-further.md#build-commands) in a terminal | `build/main.pdf` (build helper) or `main.pdf` (`latexmk`) |
+
+Switched methods? Open the PDF from the method you just used, not an old copy.
 
 ## Common messages
 

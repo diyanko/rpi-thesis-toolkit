@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, validate, validate_search
-from build_site import FORM_PREFILL, MONO_RULE, issue_link, Site, css_without_comments, keep_short_code, prefilled, share_button, write_llms
+from build_site import FORM_PREFILL, MONO_RULE, Site, captions, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
 
 
@@ -193,6 +193,8 @@ class HeadingOutline(unittest.TestCase):
         html = Site.card_headings(card + "<h2>Section</h2>" + card + "<h3>Part</h3>" + card)
         self.assertEqual(re.findall(r"<h(\d)>", html), ["2", "2", "3", "3", "4"])
         self.assertEqual(self.skips("<h1>T</h1>" + html), [])
+        kicked = Site.card_headings('<div class="help-text"><p class="kicker">Check</p><h3>Card</h3></div>')
+        self.assertEqual(kicked, '<div class="help-text"><p class="kicker">Check</p><h2>Card</h2></div>')
 
 
 class ExampleLinks(unittest.TestCase):
@@ -234,16 +236,22 @@ class SearchText(unittest.TestCase):
 
 
 class OnThisPage(unittest.TestCase):
-    def test_named_folded_parts_are_listed_under_their_section(self):
-        body = ('<h1>T</h1><h2 id="a">Alpha</h2><details id="checks"><summary>Optional: every check</summary></details>'
-                '<details id="example-x"><summary>An example</summary></details>'
-                '<h2 id="b">Beta</h2><details class="tip" id="by-hand"><summary>If it does not run</summary></details>'
-                '<h2 id="c">Gamma</h2>')
+    def test_lists_the_main_sections_only(self):
+        sections = "".join(f'<h2 id="s{n}">Part {n}</h2><h3 id="t{n}">Detail</h3>' for n in range(5))
+        body = '<h1>T</h1>' + sections + '<details id="checks"><summary>Every check</summary></details>'
         _, toc = Site.page_top(body)
-        self.assertEqual([(e["href"], e["label"], e["sub"]) for e in toc],
-                         [("#a", "Alpha", False), ("#checks", "Every check", True), ("#b", "Beta", False),
-                          ("#by-hand", "If it does not run", True), ("#c", "Gamma", False)])
-        self.assertEqual(Site.page_top('<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5)[1], [])   # one section: no list
+        self.assertEqual(toc, [{"href": f"#s{n}", "label": f"Part {n}"} for n in range(5)])
+        short = '<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5
+        self.assertEqual(Site.page_top(short), (short, []))   # few sections: no list
+
+
+class Captions(unittest.TestCase):
+    def test_a_picture_said_in_words_becomes_its_caption(self):
+        self.assertEqual(captions("<p><em>In words:</em> a key goes in.</p>"), '<p class="caption">A key goes in.</p>')
+        self.assertEqual(captions("<p><em>In words:</em> <code>a.tex</code> is.</p>"), '<p class="caption"><code>a.tex</code> is.</p>')
+        self.assertEqual(captions("<figcaption><em>In words:</em> swap.</figcaption>"), "<figcaption>Swap.</figcaption>")
+        self.assertEqual(captions("<p><em>Emphasis</em> first.</p>"), "<p><em>Emphasis</em> first.</p>")
+
 
 
 class ManualChecked(unittest.TestCase):
@@ -280,12 +288,11 @@ class ServedFiles(unittest.TestCase):
 
     def test_issue_links_open_a_form_and_fill_only_its_fields(self):
         repo = "https://github.com/o/r"
-        good = issue_link(repo, "suggestion.yml", "Suggestion: Writing", page="https://x/docs/writing.html")
-        self.assertEqual(issue_link_problems(f'<a href="{escape(good, quote=True)}">'), [])
-        missing = issue_link(repo, "nope.yml", "x")
-        self.assertIn("names no form", " ".join(issue_link_problems(f'<a href="{missing}">')))
-        unknown = issue_link(repo, "suggestion.yml", "x", chapter="2")
-        self.assertIn("does not have", " ".join(issue_link_problems(f'<a href="{unknown}">')))
+        def problems(query):
+            return " ".join(issue_link_problems(f'<a href="{repo}/issues/new?{query}">'))
+        self.assertEqual(problems("template=suggestion.yml&amp;title=Suggestion%3A%20Writing&amp;page=https%3A%2F%2Fx"), "")
+        self.assertIn("names no form", problems("template=nope.yml&amp;title=x"))
+        self.assertIn("does not have", problems("template=suggestion.yml&amp;title=x&amp;chapter=2"))
 
 
 class ShareSite(unittest.TestCase):

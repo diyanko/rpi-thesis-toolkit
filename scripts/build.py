@@ -289,7 +289,7 @@ def layout_warnings(log_text):
             found.append(
                 f"{place}line{'s' if '-' in lines else ''} {lines}: something is {float(wide[1]):.1f}pt too wide and runs into"
                 " the right margin (Overfull \\hbox). Nothing may extend into the margins: make"
-                " the table, equation, image, or URL narrower (Writing basics, Too wide for the"
+                " the table, equation, image, or URL narrower (the guide, Too wide for the"
                 " page?)."
             )
         elif re.match(r"Overfull \\vbox \(.*too high\) has occurred while \\output is active", line):
@@ -611,18 +611,18 @@ def source_hints(root, tex, text, theorems=()):
     hints += [
         f"{where}, line {n}: {message} For a multi-line equation, the number goes across from"
         " its middle (manual 2.7, p. 27): use one equation with split inside, as in"
-        " chapters/02-research.tex; see " + guide(root, "writing") + " (Equations)."
+        " chapters/02-research.tex; see " + guide(root, "figures-tables-equations") + " (Equations)."
         for n, message in equation_number_lines(text)]
     hints += [
         f"{where}, line {n}: this longtable repeats its caption on every page. Keep \\caption"
         " in the first heading (before \\endfirsthead) and repeat only the column headings"
-        " (before \\endhead); see " + guide(root, "writing") + " (Tables longer than a page)."
+        " (before \\endhead); see " + guide(root, "figures-tables-equations") + " (If a table is longer than a page)."
         for n in longtable_caption_lines(text)]
     hints += [
         f"{where}, line {n}: this table is shrunk with {what}, so its text may print under"
         " 10 pt (manual 2.1, p. 16). Keep the table's text size: wrap text in p{...} columns,"
         " shorten headings, split the table, or turn the page with sidewaystable; see "
-        + guide(root, "writing") + " (Too wide for the page?)."
+        + guide(root, "figures-tables-equations") + " (Too wide for the page?)."
         for n, what in scaled_table_lines(text)]
     lines = unnumbered_display_lines(text, theorems)
     if lines:
@@ -659,8 +659,8 @@ def presubmission_hints(root, output, sources=None, warnings=()):
         hints.append(
             "Some table and figure captions end with a period and others do not. "
             + captions[1] + ". Use one style for all captions: in sentence case, every caption"
-            " ends with a period (manual 2.4, p. 18). See " + guide(root, "writing")
-            + " (One caption style)."
+            " ends with a period (manual 2.4, p. 18). See "
+            + guide(root, "figures-tables-equations") + " (One caption style)."
         )
     if "Missing character:" in log_text:
         messages = re.findall(r"Missing character:([^!]*)(?:!|$)", log_text)
@@ -812,8 +812,8 @@ SECTIONS = {
     "tools-and-installs": "Tools and installs",
     "rare": "Rare messages",
 }
-SETTINGS = ("going-further", "all-thesis-settings", "All thesis settings")
-EXTRAS = ("going-further", "recipes-for-common-extras", "Recipes for common extras")
+SETTINGS = ("settings-builder", "all-thesis-settings", "All thesis settings")
+EXTRAS = ("figures-tables-equations", "theorems-algorithms-code-and-symbols", "Theorems, algorithms, code, and symbols")
 # Commands LaTeX does not know until a package is loaded: (package, commands,
 # fix, guide). Each becomes a known problem, matched when the l. line of an
 # "Undefined control sequence" error ends with one of the commands.
@@ -886,7 +886,7 @@ KNOWN_PROBLEMS = [
         "message": "You have requested ... version ... of document class rpi-thesis",
         "means": "Your rpi-thesis.cls is older than the rest of your starter files.",
         "fix": "Copy rpi-thesis.cls from the newest starter into your thesis folder, replacing the old one.",
-        "guide": ("update-your-thesis", "before-you-update", "Update your thesis"),
+        "guide": ("update-your-thesis", "update-the-formatting", "Update the formatting"),
     },
     {
         "id": "unknown-setting", "section": "setup-and-files",
@@ -1081,7 +1081,7 @@ KNOWN_PROBLEMS = [
                " needs its entry from a real record, not a similar key.",
         "editor": "VS Code with the starter's settings runs the bibliography step for you; in"
                   " other editors run it yourself (Get started, Other editors).",
-        "guide": ("how-it-works", "bold-citation-keys-and-question-marks",
+        "guide": ("help", "bold-citation-keys-and-question-marks",
                   "Bold citation keys and question marks"),
     },
     {
@@ -1146,7 +1146,7 @@ KNOWN_PROBLEMS = [
         "means": "A table row has more & than the table has columns.",
         "fix": "Count the column letters in \\begin{tabular}{...}, such as lcr for three columns: each row has"
                " one & fewer than that. Add a column letter or remove an &.",
-        "guide": ("writing", "edit-a-table", "Edit a table"),
+        "guide": ("figures-tables-equations", "edit-a-table", "Edit a table"),
     },
     {
         "id": "missing-number", "section": "layout-and-the-pdf",
@@ -1164,7 +1164,7 @@ KNOWN_PROBLEMS = [
                  " something that cannot hold one, such as a minipage, a box, or a footnote.",
         "fix": "Spread the figures through the text, or put \\clearpage after a run of them. Move a figure or"
                " table out of a minipage, box, or footnote.",
-        "guide": ("writing", "add-a-figure", "Add a figure"),
+        "guide": ("figures-tables-equations", "add-a-figure", "Add a figure"),
     },
     {
         "id": "not-outer-par", "section": "layout-and-the-pdf",
@@ -1172,7 +1172,7 @@ KNOWN_PROBLEMS = [
         "message": "Not in outer par mode",
         "means": "A figure or table environment is inside another figure, table, box, or minipage.",
         "fix": "Take the inner figure or table out. For pictures side by side in one figure, use subfigures.",
-        "guide": ("writing", "add-a-figure", "Add a figure"),
+        "guide": ("figures-tables-equations", "add-a-figure", "Add a figure"),
     },
     {
         "id": "no-line-to-end", "section": "layout-and-the-pdf",
@@ -1205,7 +1205,7 @@ KNOWN_PROBLEMS = [
         "message": "Double superscript, or Double subscript",
         "means": "Two ^ or two _ follow each other in math, such as x^2^3 or a_i_j.",
         "fix": "Group them with braces: x^{23}, a_{ij}, or {x^2}^3.",
-        "guide": ("writing", "equations", "Equations"),
+        "guide": ("figures-tables-equations", "equations", "Equations"),
     },
     {
         "id": "math-delimiter", "section": "layout-and-the-pdf",
@@ -1213,7 +1213,7 @@ KNOWN_PROBLEMS = [
         "message": "Display math should end with $$, or Bad math environment delimiter",
         "means": "Math opened one way is closed another, such as \\[ ... $$, or one end is missing.",
         "fix": "Write displayed math as \\[ ... \\] or in an equation environment, with matching ends; avoid $$.",
-        "guide": ("writing", "equations", "Equations"),
+        "guide": ("figures-tables-equations", "equations", "Equations"),
     },
     {
         "id": "missing-item", "section": "layout-and-the-pdf",
@@ -1229,7 +1229,7 @@ KNOWN_PROBLEMS = [
         "means": "A \\caption is not inside a figure or table environment.",
         "fix": "Put the picture or table and its \\caption inside \\begin{figure} ... \\end{figure} or"
                " \\begin{table} ... \\end{table}.",
-        "guide": ("writing", "add-a-figure", "Add a figure"),
+        "guide": ("figures-tables-equations", "add-a-figure", "Add a figure"),
     },
     {
         "id": "graphics-format", "section": "setup-and-files",
@@ -1238,7 +1238,7 @@ KNOWN_PROBLEMS = [
         "means": "The picture is in a format pdfLaTeX cannot place, such as SVG, TIFF, or WebP, or an EPS"
                  " file it could not convert.",
         "fix": "Export the picture as PDF (drawings and plots) or PNG or JPG (photos), and use that file.",
-        "guide": ("writing", "add-a-figure", "Add a figure"),
+        "guide": ("figures-tables-equations", "add-a-figure", "Add a figure"),
     },
     {
         "id": "utf8", "section": "setup-and-files",
@@ -1277,7 +1277,7 @@ KNOWN_PROBLEMS = [
         "means": "The font or compile engine has no shape for that character.",
         "fix": "Use a LaTeX accent command, such as \\'e for an e with an acute accent, or"
                " try another compile engine.",
-        "guide": ("going-further", "choose-a-compile-engine", "Choose a compile engine"),
+        "guide": ("help", "choose-a-compile-engine", "Choose a compile engine"),
     },
     {
         "id": "old-ieee-style", "section": "tools-and-installs",
@@ -1320,7 +1320,7 @@ KNOWN_PROBLEMS = [
                  " message names the fewer. All captions use one style: in sentence case,"
                  " every caption ends with a period (manual 2.4, p. 18).",
         "fix": "Add or remove the final period in the captions it names, then compile again.",
-        "guide": ("writing", "one-caption-style", "One caption style"),
+        "guide": ("figures-tables-equations", "one-caption-style", "One caption style"),
     },
     {
         "id": "overfull-hbox", "section": "layout-and-the-pdf",
@@ -1328,7 +1328,7 @@ KNOWN_PROBLEMS = [
         "message": "Overfull \\hbox",
         "means": "Something is wider than the text area: a long URL, table, equation, or image.",
         "fix": "Find it in the PDF and resize or break it.",
-        "guide": ("writing", "too-wide-for-the-page", "Too wide for the page?"),
+        "guide": ("figures-tables-equations", "too-wide-for-the-page", "Too wide for the page?"),
     },
     {
         # build.py reports the ones a figure or table causes (layout_warnings).
@@ -1347,7 +1347,7 @@ KNOWN_PROBLEMS = [
         "means": "This is normal: LaTeX places figures and tables where they fit.",
         "fix": "Use [htbp] after \\begin{figure} and write Figure~\\ref{...} in the text,"
                " not \"below\".",
-        "guide": ("writing", "add-a-figure", "Add a figure"),
+        "guide": ("figures-tables-equations", "add-a-figure", "Add a figure"),
     },
     {
         "id": "stale-pdf", "section": "layout-and-the-pdf",
@@ -1356,7 +1356,7 @@ KNOWN_PROBLEMS = [
                  " earlier compile is in the way.",
         "fix": "Save every file and check that you are viewing the new PDF. Still stale?"
                " Do a clean recompile.",
-        "guide": ("how-it-works", "where-the-pdf-ends-up", "Where the PDF ends up"),
+        "guide": ("help", "where-the-pdf-ends-up", "Where the PDF ends up"),
     },
     {
         "id": "presubmission-hints", "section": "layout-and-the-pdf",
@@ -1485,7 +1485,7 @@ KNOWN_PROBLEMS = [
         "fix": "Replace that character with a LaTeX command (for example $\\geq$ for the"
                " greater-than-or-equal sign), or compile with LuaLaTeX and check the PDF: its font"
                " must have the character.",
-        "guide": ("going-further", "choose-a-compile-engine", "Going further, Choose a compile engine"),
+        "guide": ("help", "choose-a-compile-engine", "Choose a compile engine"),
     },
     {
         "id": "font-missing", "section": "tools-and-installs", "pattern": r'The font "[^"]*" cannot be found', "when": "failed",
