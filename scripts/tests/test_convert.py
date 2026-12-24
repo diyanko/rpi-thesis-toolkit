@@ -612,7 +612,7 @@ class Convert(unittest.TestCase):
         result = self.word(self.WORD)
         files = {f["path"]: f["latex"] for f in result["files"]}
         self.assertEqual(list(files), ["frontmatter/abstract.tex", "chapters/introduction.tex", "chapters/methods.tex",
-                                       "chapters/methods-2.tex", "appendices/data.tex"])
+                                       "chapters/methods-2.tex", "appendices/data.tex", "left-out.tex"])
         self.assertEqual(files["frontmatter/abstract.tex"], "% !TEX root = ../main.tex\n\\frontchapter{ABSTRACT}\n\nRivers \\& streams.\n")
         first = files["chapters/introduction.tex"]
         self.assertTrue(first.startswith("% !TEX root = ../main.tex\n\\chapter{INTRODUCTION}\n\\label{chap:introduction}\n"), first)
@@ -627,6 +627,8 @@ class Convert(unittest.TestCase):
         self.assertIn(r"\section{Sites}", files["chapters/methods.tex"])
         self.assertIn(r"\label{chap:methods-2}", files["chapters/methods-2.tex"])
         self.assertNotIn("Smith", result["latex"])
+        self.assertIn("A title page\n\n\\section{TABLE OF CONTENTS}", files["left-out.tex"])   # nothing is lost
+        self.assertIn("[1] J. Smith.", files["left-out.tex"])
         notes = self.notes(result)
         self.assertIn("what comes before the first heading; TABLE OF CONTENTS; REFERENCES.", notes["left"])
         self.assertNotIn("chapters", notes)
@@ -641,8 +643,12 @@ class Convert(unittest.TestCase):
         result = self.word("<p><strong>CHAPTER 1</strong></p><p>Text.</p>")
         self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex"])
         self.assertIn("Heading 1", self.notes(result)["unstyled"])
-        result = self.word("<p>First words.</p><h1>Sites</h1><p>Text.</p><h1>References</h1><p>[1]</p>", chapter=False)
-        self.assertEqual(result["latex"], "First words.\n\n\\section{Sites}\n\nText.\n")
+        draft = "<p>First words.</p><h1>Sites</h1><p>Text.</p><h1>References</h1><p>One</p>"
+        self.assertEqual(self.word(draft, chapter=False)["latex"], "First words.\n\n\\section{Sites}\n\nText.\n\n\\section{References}\n\nOne\n")
+        # Only the reference list has a heading style: the text above it is the draft, not a title page.
+        result = self.word("<p>All my words.</p><h1>References</h1><p>One</p>")
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex", "left-out.tex"])
+        self.assertIn("All my words.", result["files"][0]["latex"])
         # The same picture address in pasted text is not a file of theirs.
         self.assertNotIn("includegraphics", self.convert('<p><img src="media/image1.png"></p>')["latex"])
 

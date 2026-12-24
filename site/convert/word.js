@@ -21,7 +21,7 @@ export async function readWord(bytes, progress) {
 export function thesisZip(result, pictures) {
   const files = {};
   for (const file of result.files) files[file.path] = file.latex;
-  for (const [, name] of result.latex.matchAll(/^(?: {2}\\includegraphics\[.*?\]|% .*)\{?figures\/([\w.-]+)/gm)) {
+  for (const [, name] of result.files.map(file => file.latex).join("\n").matchAll(/^(?: {2}\\includegraphics\[.*?\]|% .*)\{?figures\/([\w.-]+)/gm)) {
     if (pictures[name]) files["figures/" + name] = pictures[name];
   }
   return zip(files);

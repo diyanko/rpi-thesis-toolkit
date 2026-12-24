@@ -186,7 +186,7 @@
       var n = count[id], spec = NOTES[id], text;
       if (id === "left") {
         var refs = /references|bibliography|cited/i.test(n);
-        if (n) out.push({ id: id, text: "Left out, because the starter makes it or keeps it elsewhere: " + n + "." +
+        if (n) out.push({ id: id, text: "Left out, because the starter makes it or keeps it elsewhere: " + n + ". The ZIP has all of it in left-out.tex, to check." +
                             (refs ? " Your sources go in references.bib: paste the list into Check your references." : ""),
                           page: refs ? "check-references" : "", anchor: "paste-a-reference-list", places: [] });
         return;
@@ -1122,12 +1122,16 @@
 
   // The parts of a whole Word file that the starter makes itself, or keeps
   // elsewhere, by the title of their top heading. What comes before the first
-  // heading is the title page.
+  // chapter is the title page. left gets the titles, and left.blocks the text.
   var MADE = /^(?:table of contents|contents|(?:list of )?(?:tables|figures)|references|bibliography|works cited|literature cited)$/i;
-  function leaveOut(blocks, left, chapter, notes) {
+  function leaveOut(blocks, left, notes) {
     var heads = blocks.filter(function (b) { return b.type === "heading"; });
     if (!heads.length) { notes.add("unstyled"); return blocks; }
-    var top = Math.min.apply(null, heads.map(function (b) { return b.level; })), skip = false, started = false;
+    var top = Math.min.apply(null, heads.map(function (b) { return b.level; })), skip = false;
+    function made(b) { return MADE.test(plain(b.children).replace(/\s+/g, " ").trim().replace(HEADING_NUMBER, "")); }
+    // With no chapter of its own, the text above the reference list is the draft.
+    var started = !heads.some(function (b) { return b.level === top && !made(b); });
+    left.blocks = [];
     return blocks.filter(function (b, k) {
       if (b.type === "heading" && b.level === top) {
         var title = plain(b.children).replace(/\s+/g, " ").trim(), next = blocks[k + 1];
@@ -1136,14 +1140,15 @@
           next.children.unshift(txt(title.replace(/[.:]$/, "") + ": "));
           return false;
         }
-        title = title.replace(HEADING_NUMBER, "");
         started = true;
-        skip = MADE.test(title);
+        skip = made(b);
         if (skip) left.push(title);
-      } else if (!started && chapter) {
+      } else if (!started) {
         if (!left.length) left.push("what comes before the first heading");
+        left.blocks.push(b);
         return false;
       }
+      if (skip) left.blocks.push(b);
       return !skip;
     });
   }
@@ -1171,8 +1176,12 @@
       read = { source: md ? "markdown" : "text", blocks: attachCaptions(readMarkdown(text, notes, md)) };
     }
     var left = [];
-    var result = write(options.word ? leaveOut(read.blocks, left, options.chapter, notes) : read.blocks, options, notes);
-    if (left.length) notes.count.left = left.join("; ");
+    var result = write(options.word && options.chapter ? leaveOut(read.blocks, left, notes) : read.blocks, options, notes);
+    if (left.length) {
+      notes.count.left = left.join("; ");
+      result.files.push({ path: "left-out.tex", latex: "% Left out of the chapters: " + notes.count.left.replace(/\s+/g, " ") + ".\n" +
+        "% Nothing uses this file. Take what you still need from it, then delete it.\n\n" + write(left.blocks, { chapter: false }, new Notes()).latex });
+    }
     return {
       files: options.word ? result.files : [],
       latex: result.latex,

@@ -58,7 +58,8 @@ whole draft: the text, footnotes, and tables as above, and also
   marks a picture in another format; save it from Word as PNG.
 - **Left out:** the title page, contents, and lists, which the starter makes,
   and your reference list, which goes in `references.bib`: paste it into
-  [Check your references](check-references.md).
+  [Check your references](check-references.md). All of it is in
+  `left-out.tex`, so you can check that nothing is missing.
 
 **Download ZIP** gives you all of it, and the page shows the lines for
 `main.tex`. The first time, the page loads its Word reader, about 17 MB; it
