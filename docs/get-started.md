@@ -234,7 +234,7 @@ waiting.
 5. **Compile:** open `main.tex` and type anything, or save (Ctrl+S, or
    Cmd+S on macOS). The first compile can take a minute.
 6. **See the PDF:** click **View LaTeX PDF file** (top right of the editor).
-   It refreshes a moment after you stop typing; Ctrl+click (Cmd+click) in the PDF jumps
+   It refreshes a few seconds after you stop typing; Ctrl+click (Cmd+click) in the PDF jumps
    to that line. Text too small? Ctrl+= (Cmd+= on macOS) makes everything
    larger; Ctrl+- (Cmd+-) makes it smaller.
 
