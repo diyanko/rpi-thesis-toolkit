@@ -2,8 +2,8 @@
 
 `cheatsheet.tex` is a one-page, printable reference for the thesis starter:
 which file does what, and short copyable snippets for writing, citing,
-cross-references, figures, tables, equations, published chapters, and
-compiling. It is landscape US letter, and it stays readable when printed in
+cross-references, figures, tables, equations, published chapters, compiling,
+and checking before you submit. It is landscape US letter, and it stays readable when printed in
 black and white.
 
 It is a stand-alone document, not part of your thesis or dissertation, and

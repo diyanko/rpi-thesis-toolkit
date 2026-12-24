@@ -21,39 +21,48 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.png|webp, og-image.png,
                                               # sitemap.xml, robots.txt, llms.txt, build.txt and the named scripts below
-# Online only: "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every online
+# "commit=<SHA>" and "release=<RELEASE_TAG>", one per line. Every
 # page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
-# The "Check your PDF" page (docs/check-pdf.md) reads a student's PDF in the
-# browser: ui.js (the page), core.js (the checks), and Mozilla's pdf.js, kept
+# The "Check your thesis" page (docs/check-your-thesis.md) reads a student's
+# files in the browser: ui.js (the page), core.js (the PDF checks), source.js
+# (everything else, with explain/ for errors and bibcheck/ for references), and Mozilla's pdf.js, kept
 # unchanged with its license. core.js lists every rule and measurement id it
 # uses in RULE_IDS and MEASURE_IDS (checker_ids); each must be a row of
 # docs/project/requirements.md, whose rules and measurements the page carries
 # as JSON (rules.embed()). core.js says how to update pdf.js; its PDFJS_VERSION
-# must match the vendored files. The offline guide leaves all of these out
-# (browsers such as Chrome refuse to start the reader from a file: page) and
-# its check-pdf page links the website's checker instead.
-PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/pdfjs/LICENSE",
+# must match the vendored files.
+PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/source.js", "pdf-check/pdfjs/LICENSE",
              "pdf-check/pdfjs/pdf.min.mjs", "pdf-check/pdfjs/pdf.worker.min.mjs"]
 # The "Convert to LaTeX" page (docs/convert-to-latex.md) converts pasted
-# text to LaTeX in the browser: ui.js (the page) and core.js (the readers and
-# the LaTeX writer). Both run in the offline guide too.
-CONVERT = ["convert/ui.js", "convert/core.js"]
-BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
-# The "Explain my error" page (docs/explain-my-error.md): ui.js and core.js
-# (finding the first error). They run in the offline guide too.
-EXPLAIN = ["explain/ui.js", "explain/core.js"]
+# text to LaTeX in the browser: ui.js (the page), core.js (the readers and
+# the LaTeX writer), and word.js (a whole Word file, read by Pandoc).
+CONVERT = ["convert/ui.js", "convert/core.js", "convert/word.js"]
+# Pandoc in the browser, for any page: pandoc.js and worker.js, and pandoc/:
+# browser_wasi_shim, unchanged, which runs Pandoc's own WebAssembly build.
+# PANDOC_WASM is that build: 62 MB unpacked, too big for Git, so
+# build_site.py fetches it (see pandoc_wasm there).
+PANDOC = ["feedback/pandoc.js", "feedback/worker.js"] + [
+    f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
+                                           "strace.js", "wasi.js", "wasi_defs.js")]
+PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"
+# The Get feedback page (docs/get-feedback.md): ui.js (the page), core.js
+# (finding their changes in the chapters), and copy.js (the Word copy).
+SHARE_DRAFTS = ["feedback/ui.js", "feedback/core.js", "feedback/copy.js"]
+BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js"]
+EXPLAIN = ["explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/data.js", "folder.js"}
+                *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "zip.js", "settings/data.js", "folder.js", *SHARE_DRAFTS, *PANDOC, PANDOC_WASM}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
-# from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. The offline
-# guide never holds it; package.py puts it at the ZIP root, beside guide/, as
-# OFFLINE_CHEATSHEET, and the offline guide links there.
+# from cheatsheet/cheatsheet.tex with --previews or --cheatsheet.
 CHEATSHEET_PDF = "downloads/rpi-thesis-cheatsheet.pdf"
 # The newest class file, at a permanent address: students update by replacing
 # their copy with this one (docs/going-further.md). Only the website carries it;
 # --publish keeps it equal to the released class.
 CLASS_DOWNLOAD = "downloads/rpi-thesis.cls"
+# The one archive: the starter ZIP, which the Title page builder fills in. A page
+# can't read the release's copy, on another site.
+STARTER_DOWNLOAD = "downloads/rpi-thesis-starter.zip"
 FORBIDDEN_FOLDERS = {".git", "_local", "reference", "assets", "build"}
 
 
@@ -303,11 +312,9 @@ def page_weight(page):
     return total
 
 
-def validate(destination, beside=(), search=()):
+def validate(destination, search=()):
     """Check links and anchors offline, and that nothing private or binary is staged.
-    `beside` names files the caller puts next to the website folder (the offline
-    cheat sheet); links to them are allowed. Returns (errors, warnings, page count); missing
-    diagrams/ files are only warnings."""
+    Returns (errors, warnings, page count); missing diagrams/ files are only warnings."""
     errors, warnings, parsed = [], [], {}
     root = destination.resolve()
 
@@ -330,7 +337,7 @@ def validate(destination, beside=(), search=()):
         for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', html):
             if link.startswith("https://docs.google.com/forms/") and "usp=pp_url" not in link:
                 errors.append(f"{page.relative_to(root).as_posix()}: the feedback link does not choose the form's first "
-                              "answer; give the full .../viewform address in docs/troubleshooting.md")
+                              "answer; give the full .../viewform address in docs/help.md")
     # Generated search links need the same anchor checks as page links.
     for entry in search:
         address = urlsplit(entry["href"])
@@ -367,8 +374,6 @@ def validate(destination, beside=(), search=()):
                 continue
             folder = root if address.path.startswith("/") else page.parent
             target = (folder / unquote(address.path).lstrip("/")).resolve() if address.path else page
-            if target.parent == root.parent and target.name in beside:
-                continue
             if not target.is_relative_to(root):
                 errors.append(f"{name}: link leaves the website: {link}")
                 continue
@@ -428,7 +433,7 @@ def validate(destination, beside=(), search=()):
             errors.append(f"Private or source folder in the website: {relative}")
         elif path.is_dir() or suffix in ALLOWED or (top == "guide" and suffix == ".md"):   # plain copies for AI assistants
             pass
-        elif relative.as_posix() in {"og-image.png", "apple-touch-icon.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, "previews/sample-thesis.pdf",
+        elif relative.as_posix() in {"og-image.png", "apple-touch-icon.png", CHEATSHEET_PDF, CLASS_DOWNLOAD, STARTER_DOWNLOAD, "previews/sample-thesis.pdf",
                                      "sitemap.xml", "robots.txt", "llms.txt",
                                      BUILD_FILE} | SITE_SCRIPTS:
             pass

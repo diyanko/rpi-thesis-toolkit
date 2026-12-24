@@ -72,7 +72,9 @@
     if (!event.isTrusted || event.defaultPrevented || (event.type === "auxclick" && event.button !== 1)) return;
     var anchor = event.target.closest && event.target.closest("a[href]");
     if (!anchor) return;
-    var kind = asset(anchor.href);
+    count(asset(anchor.href));
+  }
+  function count(kind) {
     if (!kind) return;
     var body = /^\d+\.\d+\.\d+$/.test(kind.version || "") ? {asset: kind.asset, version: kind.version} : {asset: kind.asset};
     try {
@@ -90,4 +92,6 @@
   }
   document.addEventListener("click", record);
   document.addEventListener("auxclick", record);
+  // The Title page builder's filled-in starter is made in the page, so no link is clicked.
+  document.addEventListener("rpi:starter", function () { count({asset: "starter", version: release}); });
 }());

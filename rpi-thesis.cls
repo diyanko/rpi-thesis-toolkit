@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/23 v0.13.0 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/24 v0.14.0 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -74,7 +74,7 @@
       "2AB5-"2ABA,"2AC5,"2AC6,"2ACB,"2ACC}]}{%
     \ClassWarningNoLine{rpi-thesis}{STIX Two Math font not found. Some math
       symbols may be blank. Update your full TeX Live installation and
-      recompile, then check your equations. See Fixing problems in the guide}}
+      recompile, then check your equations. See Help in the guide}}
 \fi
 
 % ---------------------------------------------------------------------------
@@ -680,12 +680,12 @@
   {\ClassError{rpi-thesis}{Could not set up appendices: \string\chapter\space
     was changed}{A line above \string\documentclass\space in main.tex, or an
     outdated LaTeX installation, changed \string\chapter. Remove lines added
-    above \string\documentclass, or update TeX Live. See Fixing problems in
-    the guide.}}
+    above \string\documentclass, or update TeX Live. See Help in the
+    guide.}}
 
 % ---------------------------------------------------------------------------
 % 10. Your thesis settings: \thesissetup{...} and \committeemember in
-%     metadata.tex. Every key is in the guide: Going further, "All thesis settings".
+%     metadata.tex. Every key is in the guide: Title page builder, "All thesis settings".
 %     Rules: title-page, degree-wording, graduation-date
 % ---------------------------------------------------------------------------
 \ExplSyntaxOn
@@ -767,9 +767,9 @@
     unknown .code:n =
       { \ClassError{rpi-thesis}{Unknown~setting~
           "\l_keys_key_str"~in~metadata.tex.~Check~its~spelling~against~
-          the~guide:~Going~further,~"All~thesis~settings"}
+          the~guide:~Settings~builder,~"All~thesis~settings"}
           {Check~its~spelling~in~the~thesissetup~braces~of~metadata.tex.~
-           Every~setting~is~listed~in~the~guide:~Going~further,~
+           Every~setting~is~listed~in~the~guide:~Settings~builder,~
            "All~thesis~settings".} },
   }
 \cs_new_protected:Npn \rpi_list_unknown:
@@ -1094,7 +1094,7 @@
 \RequirePackage[hidelinks,unicode]{hyperref}
 % Title, author, and language for screen readers and library catalogs, and
 % the class version (shown as "Creator"). Math in a title needs
-% \texorpdfstring (see "Math in the title" in the guide's Going further page).
+% \texorpdfstring (see "Math in the title" in the guide's Title page builder page).
 \ExplSyntaxOn
 \AtBeginDocument
   {

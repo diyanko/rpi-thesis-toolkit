@@ -49,7 +49,6 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # importing the other scripts must not leave __pycache__
 from common import ROOT, class_version, find_chrome, missing
 from previews import missing_tools as missing_preview_tools
-from site_checks import validate
 LOGS = ROOT / "build" / "verify"
 PY = sys.executable
 ENV = dict(os.environ, SOURCE_DATE_EPOCH="1767225600", TZ="UTC", LC_ALL="C.UTF-8",
@@ -58,7 +57,7 @@ ENV = dict(os.environ, SOURCE_DATE_EPOCH="1767225600", TZ="UTC", LC_ALL="C.UTF-8
 EDITOR = ["latexmk", "-pdf", "-no-shell-escape", "-synctex=1", "-interaction=nonstopmode",
           "-halt-on-error", "-file-line-error", "-outdir=build", "main.tex"]
 MISSING_INPUT = re.compile(r"No file .+\.(tex|bib)|File .[^ ]+. not found|Package biblatex Warning: File")
-TEX = ("latexmk", "pdflatex", "lualatex", "xelatex", "biber")
+TEX = ("latexmk", "pdflatex", "lualatex", "biber")
 # Release mode and CI fail on a missing tool instead of skipping (main sets it).
 STRICT = {"on": False}
 
@@ -138,7 +137,7 @@ def hygiene():
         path = ROOT / name
         if path.suffix.lower() in {".png", ".jpg", ".pdf", ".woff2", ".zip", ".webp"} or not path.is_file():
             continue
-        if name.startswith("site/pdf-check/pdfjs/"):  # vendored pdf.js, unchanged from its release
+        if name.startswith(("site/pdf-check/pdfjs/", "site/feedback/pandoc/")):  # vendored, unchanged from their releases
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -209,13 +208,8 @@ def current_zips(root=ROOT):
 
 
 def package_blocked():
-    """Why the ZIPs cannot be made here (they hold the rendered guide, the
-    compiled cheat sheet, and the sample pictures), or None."""
-    reason = unavailable("pandoc", "pdflatex", "biber")
-    if reason or STRICT["on"]:
-        return reason
-    gaps = missing_preview_tools()
-    return ", ".join(gaps) + " not installed" if gaps else None
+    """Why the ZIPs cannot be made here, or None: Pandoc reads their links."""
+    return unavailable("pandoc")
 
 
 def package():
@@ -267,15 +261,8 @@ def archives():
             if missing:
                 (LOGS / "archives.log").write_text("\n".join(log), encoding="utf-8")
                 return False, f"{kind} ZIP builds without a file main.tex asks for"
-        errors, warnings, pages = validate(Path(work) / "starter" / "guide",
-                                           beside=("rpi-thesis-cheatsheet.pdf",))
-        if errors or warnings:
-            log += errors + warnings
-            (LOGS / "archives.log").write_text("\n".join(log), encoding="utf-8")
-            return False, f"offline guide: {(errors + warnings)[0]}"
     (LOGS / "archives.log").write_text("\n".join(log), encoding="utf-8")
-    return True, (f"{zips['starter'].name} and {zips['overleaf'].name} compile fresh;"
-                  f" offline guide {pages} pages clean")
+    return True, (f"{zips['starter'].name} and {zips['overleaf'].name} compile fresh")
 
 
 def reproducible():

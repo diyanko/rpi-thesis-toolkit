@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" width="280" height="96" role="img" aria-labelledby="t d">
-  <title id="t">Check your PDF</title>
-  <desc id="d">Check your PDF: measures every page and lists what looks right and what to look at.</desc>
+  <title id="t">Check your thesis</title>
+  <desc id="d">Check your thesis: measures every page and lists what looks right and what to look at.</desc>
   <style>
     svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue: #24518c; --terra-w: #f6dfcd; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {

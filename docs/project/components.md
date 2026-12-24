@@ -16,26 +16,60 @@ When a new component appears in the guide, add one example of it here.
 Fix a visual bug by fixing the rule it breaks, here and in `site/site.css`,
 not the one spot where it showed up.
 
-- **One control height.** Buttons, switches and menu rows use
-  `--control-h` (44 px); tool fields and primary tool buttons use
-  `--control-h-lg` (48 px); small buttons that sit beside text (Copy,
+- **One control height.** Buttons, fields, switches and menu rows use
+  `--control-h` (44 px at the usual text size); small buttons that sit beside text (Copy,
   Share, Previous and Next) use `--control-h-sm` (36 px), since a 44 px
   box there looks bulky. Borders and padding fit inside that height
-  (`box-sizing: border-box`, one line of text at `line-height: 1.4`).
-- **One spacing scale.** Gaps, padding and the space between blocks use
-  `--space-1` to `--space-6`, `--space-block` (inside a section) and
-  `--space-section` (between sections). The last two shrink on phones by
-  themselves, so a page needs no phone-only margins.
+  (`box-sizing: border-box`, one line of text at `line-height: 1.4`). Tick
+  boxes and radio buttons are all `--tick` (22 px).
+- **Button weight says what matters.** Red with a dark shadow is the one main
+  action; paper with an ink edge and a soft shadow is another action;
+  `.paper-button`, small and grey-edged, is a helper (Copy, Clear, Back to
+  top, the header's Search). A page's red button is never outweighed by its
+  neighbors.
+- **One spacing scale.** Gaps, padding and margins use `--space-1` (4 px) to
+  `--space-7` (48 px); section 2 of `site/site.css` says what each step is
+  for. `--space-box` is the padding inside a box, `--space-block` the gap
+  above and below one, `--space-section` the gap between sections; they
+  shrink on phones by themselves, so a page needs no phone-only margins. A
+  box takes the same margin above and below, so any two boxes in a row sit
+  one gap apart. `test_site_css.py` fails any other number.
+- **Two kinds of box.** A box that holds text (In short, a callout, a card, a
+  drop zone, a group of fields) has `--space-4` above and below and
+  `--space-box` at the sides, so text in neighboring boxes starts on one
+  line. A compact row in a list (a point to check, a change, an error) has
+  `--space-3` and `--space-4`.
+- **One edge.** Every box, fold, table and code block has the same
+  `--line-strong` edge; `--line` is only for lines inside one. What a box holds
+  adds no margin at its top or bottom: the box's padding is the only space.
+- **Everything grows with the text.** Type, spacing, controls and icons are in
+  rem, and the named widths are in em: a reader who sets larger text in the
+  browser gets the layout of a smaller screen, never squeezed columns. Only
+  hairlines, corners and shadows are in px.
+- **Space separates, lines divide.** Sections are set apart by space alone.
+  A thin solid line divides rows of one list; a dashed box is a place to drop
+  or paste something, a finished to-do, or a note such as "Unofficial".
+- **Corners and line heights** come from `--radius`, `--radius-sm`, the
+  `--sketch` shapes, and a short list (`test_site_css.py`).
+- **One axis on the home page.** The message, the drawing, the map and the
+  lines under it are centered; guide and tool pages are left-aligned.
 - **One type scale.** Text that is not a heading uses `--text-xs` to
   `--text-2xl`; `test_site_css.py` fails any other size.
 - **Named widths.** Media queries use only the widths listed in section 2
-  of `site/site.css` (480, 600, 860, 1000, 1100, 1180, 1440);
+  of `site/site.css` (480, 600, 720, 860, 1100, 1180, 1440 px, written in em);
   `test_site_css.py` fails any other.
 - **Actions stack on phones.** A `.hero-actions` row stacks into buttons of
-  one width, the primary on top, below 600 px; an action row's button keeps
-  its own width under its text. Pages set no phone-only button widths.
+  one width, the primary on top, below 600 px, and an action row's button
+  fills its card. Pages set no phone-only button widths.
+- **Room is used, not left over.** A page that is a tool or a set of cards
+  (`.page-wide`: the tools, the Tools page, the requirements map) takes the
+  whole main column, and action rows stand two by two there. On a tablet a
+  stage card lists its tasks in two columns, the form and its sketch stay
+  side by side from 40rem of the tool's own width, and the header is one row
+  from 720 px. Text keeps `--measure` on every screen; above 2560 px the type
+  grows instead of the lines.
 - **Link lists are rows.** A bullet list whose every item is one link
-  (the Help page) becomes `.link-list`: an arrow, no bullet, a dashed line
+  (the Help page) becomes `.link-list`: an arrow, no bullet, a thin line
   between rows, each row a full touch target (`link_lists` in
   `scripts/build_site.py`).
 - **Phone visitors can send a page on.** The home page, Get started and the
@@ -49,24 +83,33 @@ not the one spot where it showed up.
   rows (CSS subgrid), so their boxes start and end on the same lines whatever
   sits above them. `ui_check.py` fails when they do not.
 - **Only what you press lifts.** Buttons, cards that are links, and fields
-  cast a hard offset shadow (`--lift`, `--lift-btn`; one pixel more on
-  hover). Boxes that only hold text (In short, side cards, results) sit flat;
+  cast a hard offset shadow (`--lift`, `--lift-btn`). Boxes that only hold text (In short, results) sit flat;
   `ui_check.py` fails one that casts a shadow. A control at a container's
   edge leaves room for its shadow.
+- **One press.** Everything you press answers the same way: it rises one
+  pixel under the pointer or the keyboard, white ones warm to butter, and it
+  sits flat while pressed. A new pressable joins the list in "One press" in
+  `site/site.css`; it never writes its own shadow, movement, or transition
+  (`test_site_css.py` fails one that does). Touch screens skip the hover,
+  which would stick after a tap.
+- **Three speeds.** `--move` answers the pointer, `--grow` opens or fills,
+  `--draw` draws a line once. Nothing invents its own (`test_site_css.py`).
 - **A calm type scale.** `h1` to `h4` step down evenly from the base rules;
   headings carry no decoration, and a component never sets its own heading
-  size except a card title. Use `##` for sections and `###` for parts of one;
+  size except a card title. In results, `h2` is a section, `h3` has
+  the size of a card title, and `h4` is bold body text. Use `##` for sections and `###` for parts of one;
   a bold line labels a list or prompt, never a section.
-- **Cards in a row match.** A task card's name fits one line and its blurb
-  two (`.task-blurb` reserves two lines); Help and Learn more hold the same
-  number of links with short hints. `ui_check.py` fails a row whose cards
+- **Cards in a row match.** The home page's three doors say about the same
+  amount. `ui_check.py` fails a row whose cards
   differ by half a line (`ROW_CARDS`).
 - **One reading width.** The guide column is `--measure` wide (68ch of body
   text); every block in it spans that width or is centered in it, so text,
-  boxes, tables, code and drawings share both edges. On a tool page the tool
-  and tables use the whole column and the text keeps `--measure`, so lines
-  stay about 70 characters. `ui_check.py` fails a block that ends anywhere
+  boxes, tables, code and drawings share both edges. On a wide page every box
+  (In short, the tool, tables, folds) uses the whole column and sentences keep
+  `--measure`, so edges line up and lines stay about 70 characters. `ui_check.py` fails a block that ends anywhere
   else.
+- **One frame on tablets.** Without the sidebar, the header, the page and the
+  footer are all as wide as the reading column, so they share both edges.
 - **One button column.** Action-row buttons share a minimum width, so their
   left edges line up down the page; `ui_check.py` fails a ragged column.
 - **One outline per drawing.** Hover and focus over a drawing light a wash
@@ -78,7 +121,7 @@ not the one spot where it showed up.
   reduced motion shows a still frame that makes sense alone. `ui_check.py`
   fails a concept loop without Pause or a caption, and its screenshots use
   reduced motion.
-- **Every tool can show an example.** Next to Clear, "Show an example" fills
+- **Every tool can show an example.** "Show an example" fills
   the tool with a small made-up input and runs it, so a first visit shows a
   real result. Results start at `h2` under the page title. Each example has a
   test in `scripts/tests/`.
@@ -88,14 +131,38 @@ not the one spot where it showed up.
 - **In short labels fit one line.** Keep them to a word or two
   ("You need:"); `ui_check.py` fails a label that wraps.
 - **One current pill.** The current page, or the part of the site it is in,
-  is bold text on sage with hand-drawn corners in the header, the journey
-  strip and the sidebar; the footer marks it with a wavy underline instead.
+  is bold text on sage with hand-drawn corners in the header and the sidebar.
+  The stage strip fills its number instead, and the footer draws a wavy
+  underline.
+- **Say where the reader is once.** On a wide screen that is the sidebar; on a
+  phone, the strip. No breadcrumb, no second list of the same links.
+- **Quiet by default.** Filled color is for the one main button, the current
+  place, and callouts (a light tint, one or two per page). Inline code and
+  glossary terms stay close to the text. Detail few readers need folds away.
 - **Printed pages follow the same rules.** Posters, the handout, and the
   system card reuse these fonts, colors, drawings and icons; their own
   rules are in `outreach/README.md`, Design rules.
 - **No color media queries inside images.** Themed drawings come as fixed
   light and dark copies, chosen by the page; only reduced motion is left to
   the reader's system setting.
+
+## The mark
+
+Two braces around a red dot: `site/logo.svg` is the original, and every other
+place carries an exact copy (`scripts/tests/test_site_css.py` compares them).
+
+- **One per view.** The header has it, so page content, tools, and drawings do
+  not repeat it. A page without the header may show it once.
+- **Always whole.** Do not separate, stretch, rotate, outline, or recolor the
+  parts, and put nothing between the braces but the dot. It may be drawn once,
+  when a video opens: the dot first, then the braces. On a dark ground the
+  braces are light; inside a QR code they are white, with a heavier line, on a
+  plain disc.
+- **Room around it:** at least the width of its dot, and never under 16 px.
+- **With the name** wherever someone may not know it yet, and never beside
+  RPI's name or seal as if RPI issued it.
+- **The red dot alone means "you are here"** (a video's progress line). It is
+  not a bullet or a decoration. Braces alone are LaTeX code, not the logo.
 
 ## Headings and text
 
@@ -145,7 +212,7 @@ A list that starts at 9, to check two-digit numbers:
 10. The tenth step, long enough to wrap onto a second line so the wrapped
     text lines up under the first line.
 
-A checklist (the boxes can be ticked; progress.js keeps the ticks in this browser only and marks the journey stop done). With every box ticked, an
+A checklist (the boxes can be ticked; progress.js keeps the ticks in this browser only and marks the stage done). With every box ticked, an
 All done stamp appears at its corner:
 
 - [ ] An unticked item.
@@ -245,7 +312,10 @@ An example prompt in ordinary sentences. Prompts wrap like text instead of scrol
 
 ![Placeholder diagram: your files stay the same while the class file is swapped, and recompiling updates the formatting.](../diagrams/class-swap.svg)
 
-*In words:* a caption paragraph right after a picture reads as its caption.
+*In words:* a paragraph right after a picture that starts this way becomes its caption; the website drops the first two words.
+
+With a mouse, the whole diagram opens a larger copy and "View larger" shows on
+hover or focus; on touch screens the link sits below it.
 
 A crop of the sample PDF (made by `build_site.py --previews`; absent otherwise). Its caption is the alt text's first clause, and on phones it scrolls sideways:
 
@@ -333,10 +403,10 @@ hand-drawn edge and shadow, with a check on the chosen side.
 per way of doing something, its title and one line on the left and one
 button on the right; stacked on phones. The Contribute page uses it.
 
-**Header.** Three links, Guide, Toolbox and Help (`HEADER` in
+**Header.** Three links, Guide, Tools and Help (`HEADER` in
 `scripts/build_site.py`). The current page, or a page in that part of the
 site (`aria-current="true"`), wears the sage pill: the same bold text on
-sage, with hand-drawn corners, as the current stop in the journey strip and
+sage, with hand-drawn corners, as the current stage in the stage strip and
 the current page in the sidebar. No menus: everything works
 without JavaScript.
 
@@ -355,48 +425,56 @@ Text after a horizontal rule.
 
 ## Navigation
 
-**Breadcrumb** (`.crumbs`), above the title of every guide page: the page's
-group, then the page.
+**Stage strip** (`.stage-strip`), above a stage's pages and tools on phones
+and tablets, where the sidebar is folded: the three stages, the current one
+(`aria-current="step"`) in sage, in one compact row.
 
-<nav class="crumbs" aria-label="Breadcrumb example"><ol role="list"><li><a href="../writing.md">Write</a></li><li aria-current="page">Writing basics</li></ol></nav>
+<nav class="stage-strip" aria-label="Stage strip example"><ol role="list"><li><a href="../get-started.md"><span class="stage-num">1</span><span class="stage-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="stage-num">2</span><span class="stage-name">Write</span></a></li><li><a href="../submission.md#check-it-yourself-first"><span class="stage-num">3</span><span class="stage-name">Check and submit</span></a></li></ol></nav>
 
-**Journey strip** (`.journey-strip`), above the stop pages and the tools of a
-stop: the five stops, the current one (`aria-current="step"`) in sage. One
-compact row at every width.
-
-<nav class="journey-strip" aria-label="Journey strip example"><ol role="list"><li><a href="../get-started.md"><span class="journey-num">1</span><span class="journey-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="journey-num">2</span><span class="journey-name">Write</span></a></li><li><a href="../citations.md"><span class="journey-num">3</span><span class="journey-name">Cite</span></a></li><li><a href="../before-you-submit.md"><span class="journey-num">4</span><span class="journey-name">Check</span></a></li><li><a href="../submission.md"><span class="journey-num">5</span><span class="journey-name">Submit</span></a></li></ol></nav>
-
-**Sidebar.** Every group by name, the stops numbered; the group of the page
-lists its pages, and a stop also its tools. On phones the same list sits in
+**Sidebar.** Every group by name, the stages numbered; the group of the page
+lists its pages, and a stage also its tools. Each tool is in one stage; the
+Tools is one page that shows them all. On phones the same list sits in
 the "Guide pages" disclosure.
 
-**Task cards** (`.task-card`, home page): a doodle from `site/doodles.html`,
-the task, one line, and what opens. The whole card is the link.
+**On this page.** The page's main (`##`) sections only, from five of them up;
+folded parts and `###` headings are reached from their section.
 
-<ul class="task-grid" role="list"><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Add a <span class="nw">reference</span></span><span class="task-blurb">One short line about the task.</span><span class="task-kind">Guide</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Fix an <span class="nw">error</span></span><span class="task-blurb">One short line about the task.</span><span class="task-kind">Tool, in your browser</span></a></li><li><a class="task-card" href="../citations.md"><svg class="doodle tk-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="dd"><path class="w-terra" d="M28.3 42C24.7 42.3 20.2 40.9 17.2 39C14.2 37.2 11.3 33.9 10.4 30.7C9.4 27.6 9.9 23.2 11.5 20.4C13.2 17.6 17 15.1 20.3 13.9C23.6 12.7 27.9 12.5 31.4 13.2C34.9 13.9 39.4 15.7 41.5 18.3C43.5 20.8 44 25.3 43.6 28.4C43.1 31.6 41.1 35.2 38.6 37.5C36.1 39.7 31.9 41.8 28.3 42Z"/><path d="M17.6 24.6C17.7 26.9 15.9 28.6 13.8 28.5C11.7 28.4 10.2 26.7 10.3 24.6C10.4 22.5 12.1 21 14.2 21.1C16.3 21.2 17.7 22.6 17.6 25.2C17.5 28.9 15.6 31.6 12.4 33.4"/><path d="M31.6 24.6C31.7 26.9 29.9 28.6 27.8 28.5C25.7 28.4 24.2 26.7 24.3 24.6C24.4 22.5 26.1 21 28.2 21.1C30.3 21.2 31.7 22.6 31.6 25.2C31.5 28.9 29.6 31.6 26.4 33.4"/><path class="ln" d="M11 39.1C16 38.8 26 39.2 37 38.8"/><path class="ln" d="M11 43.9C15 43.7 21 44.1 27 43.8"/><path class="ln" d="M35 22.9C37 22.8 39 23 41 22.8"/><path class="ln" d="M35 28.1C37 28 39 28.2 41 28"/></g></svg><span class="task-name">Check before <span class="nw">submitting</span></span><span class="task-blurb">A longer line about the task, which wraps onto a second line.</span><span class="task-kind">Guide</span></a></li></ul>
+**Doors** (`.door-map`, home page): one card per answer to "Where are you with
+your thesis?" under a drawn road (`python3 scripts/drawings.py road`): the
+answer, what you get, one button, and a short note. The words are `DOORS` in
+`scripts/build_site.py`; the doors are equal, so all have the main button, and
+the only one on the page.
 
-**Journey map** (`.journey-map`, home page): a decorative drawing
-(`site/art/home-journey.svg`, stacked on phones) with the stops' names laid
-over it as links. `python3 scripts/drawings.py journey` draws both and writes
-the names' positions into `site/site.css`.
+<ul class="door-map" role="list"><li class="card door-card"><h3>An answer</h3><p>What you get, in two short sentences. Nothing technical.</p><p class="door-action"><a class="button" href="../get-started.md">Do this</a> <span class="door-note">A short note</span></p></li><li class="card door-card"><h3>Another</h3><p>What you get, in two short sentences. Nothing technical.</p><p class="door-action"><a class="button" href="../bring-your-draft.md">Do this</a> <span class="door-note">A short note</span></p></li></ul>
 
-<div class="journey-map"><picture><source media="(max-width: 600px)" srcset="../../site/art/home-journey-stack.svg" width="360" height="560"><img src="../../site/art/home-journey.svg" width="1040" height="156" alt=""></picture><ol class="journey-stops" role="list"><li><a href="../get-started.md"><span class="journey-stop-name">Set up</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../writing.md"><span class="journey-stop-name">Write</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../citations.md"><span class="journey-stop-name">Cite</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../before-you-submit.md"><span class="journey-stop-name">Check</span> <span class="journey-stop-hint">a short hint</span></a></li><li><a href="../submission.md"><span class="journey-stop-name">Submit</span> <span class="journey-stop-hint">a short hint</span></a></li></ol></div>
+**How LaTeX works** (`.how-latex`, home page): the same drawing twice, in plain
+words and as LaTeX, and a switch that swaps them without JavaScript. Keep both
+drawings the same size, with the same rows, so nothing jumps.
+
+**Task grid** (`.task-grid`, home page): the later moments, each one link in a
+student's words with a hint. `TASKS` in `scripts/build_site.py`; keep eight, so
+the rows stay full.
+
+<ul class="card task-grid" role="list"><li><a href="../citations.md"><span class="task">A task</span> <span class="task-hint">A few words</span></a></li><li><a href="../citations.md"><span class="task">Another task</span> <span class="task-hint">A few words</span></a></li></ul>
 
 ## Tool pages
 
-Every tool (Settings builder, Convert to LaTeX, Check your references,
-Explain my error, Check your PDF) follows one pattern, so a new tool reuses
+Every tool (Title page builder, Convert to LaTeX, Get feedback, Check your thesis)
+follows one pattern, so a new tool reuses
 it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 `scripts/build_site.py`) keep the same frame as every page, drop the
 right-hand rail so the tool uses the whole main column, and show the tool's
 doodle from the home page before the title. The classes live in section 12 of `site/site.css`.
 
-1. **In short:** the [In short](#in-short) box under the title: what to paste or choose, what comes back, and any caveat.
+1. **Opening:** one or two plain sentences under the title: when you want it,
+   what you give it, and what comes back. No In short box.
 2. **Privacy:** `<p class="tool-privacy"><strong>Nothing is uploaded.</strong> ...</p>`,
    one sentence on what stays in the browser: a quiet line with a drawn check.
 3. **Steps** (optional): three short numbered steps.
 4. **Tool:** `<div class="tool NAME" data-NAME hidden>`; the script removes
-   `hidden`. Inside: labels above fields; `.tool-drop` on the main paste area
+   `hidden`. Inside: `.tool-open` first (a drop zone that holds the ways to
+   start as one row of buttons, and one line about dropping); labels above
+   fields; `.tool-drop` on the main paste area
    or drop zone; `.tool-file` for a file drop zone (a label around a
    `.tool-file-button`, with a visually hidden native input after it and a
    `.tool-file-names` line); `.tool-output` on read-only output (a `<pre>`
@@ -407,13 +485,22 @@ doodle from the home page before the title. The classes live in section 12 of `s
    panel) for results.
 5. **Preview** (optional): a live picture of the result beside the form on
    wide screens and under it otherwise, captioned as a sketch, never as the
-   real output; the Settings builder's title page (`.settings-preview`) is
+   real output; the Title page builder's title page (`.settings-preview`) is
    the example. It uses the page's tokens, so it follows light and dark.
 6. **No JavaScript:** `<p class="tool-nojs" data-NAME-nojs>`: "The X needs
    JavaScript, which is off or not available in this browser", then what to
    use instead (a table or checklist further down the page). The note waits
    a moment before showing, so a slow load does not flash it. The site check
    fails a page whose hidden `.tool` has no such note.
+7. **Below the tool:** what to do with the result first, then what the tool
+   covers in a few lines. Full lists of checks, settings, and limits are folded.
+   No "On this page" list and no previous or next: a tool is a side trip.
+
+A list of changes or comments (Get feedback) uses the to-do card of
+`search.js`: `.search-list-items` with one `.search-list-item` each,
+`.search-list-head` (the place on the left, the tick on the right), and
+`.feedback-text` with `<del>` and `<ins>`, so color is never the only sign.
+An item left out gets `.is-done`.
 
 Wording: each result says what is wrong, why it matters in one clause, and
 the fix, with a guide link. Every tool has a short message for empty input,
@@ -433,6 +520,7 @@ the settings schema), so a change is usually one row.
 <p class="tool-actions"><button type="button" class="button">Check</button> <button type="button" class="button button-secondary">Clear</button></p>
 <p class="tool-status">1 point to review. Nothing was uploaded.</p>
 <div class="tool-results tool-card"><h3>Results</h3><h4>May print wrong (1)</h4><ul><li><strong>example — date or year:</strong> Check the source and add its publication date if available. <a href="../citations.md#check-the-output-yourself">Citations guide</a></li></ul></div>
+<ul class="search-list-items" role="list"><li class="search-list-item"><div class="search-list-head"><p>chapters/01-introduction.tex, line 2</p><label class="tool-done"><input type="checkbox" checked>Use it</label></div><p class="feedback-text">This thesis explains why they <del>matters</del><ins>matter</ins>, and how…</p></li><li class="search-list-item is-done"><div class="search-list-head"><p>chapters/01-introduction.tex, line 3</p><label class="tool-done"><input type="checkbox">Use it</label></div><p class="feedback-text">Results are <del>very</del> promising.</p></li></ul>
 <p class="tool-label" id="gallery-tool-output">Output to copy</p>
 <pre class="tool-output" aria-labelledby="gallery-tool-output"><span class="tok-cmd">\thesissetup</span><span class="tok-brace">{</span>
   title = <span class="tok-brace">{</span>Your thesis title<span class="tok-brace">}</span>, <span class="tok-com">% a comment</span>
@@ -447,8 +535,8 @@ the settings schema), so a change is usually one row.
 Every tool moves through the same four states, set by `ToolState.set` in
 `site/tools-highlight.js` (each `ui.js` falls back to plain status text
 without it). The status line is a `<div class="tool-status" role="status"
-aria-live="polite">` under the actions; it keeps one line of room when empty,
-so nothing jumps.
+aria-live="polite">` under the actions; it takes no room while empty,
+so a tool at rest leaves no hole on the page.
 
 1. **Empty:** placeholders say what to paste in one short line ("Paste
    references.bib here."); output shows its `data-empty` line; buttons that
@@ -469,14 +557,14 @@ so nothing jumps.
    tick.
    A clean result says what was checked, never that OGE will accept it.
 
-Start over is always the last button in the tool's actions row: "Clear" on
-the text tools, "Check another PDF" on Check your PDF. A drop zone turns blue
-and dashed while a file is over it (`ToolState.dropZone`), on every tool.
+Start over is a quiet button: "Clear" above the text it empties, or the last
+button in the row, "Check something else" on Check your thesis. A drop zone
+turns blue while a file is over it (`ToolState.dropZone`), on every tool.
 
 <div class="tool">
 <p class="tool-actions"><button type="button" class="button" data-busy aria-disabled="true">Check references</button> <button type="button" class="button button-secondary">Clear</button></p>
 <div class="tool-status" data-state="working">Reading page 12 of 140…</div>
-<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../submission.md#final-pdf-checklist">Final PDF checklist</a>.</p></div></div>
+<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../submission.md#check-it-yourself-first">Before you submit</a>.</p></div></div>
 <div class="tool-status" data-state="done">3 points to review in 42 entries. Nothing was uploaded.</div>
 <p class="tool-actions"><button type="button" class="button" disabled>Copy settings</button> <button type="button" class="button button-secondary">Clear</button></p>
 <label class="tool-drop tool-file is-over" for="gallery-over"><span class="tool-file-button">Choose files</span> <span class="tool-file-or">or drop them here (a file is over this zone)</span></label><input class="visually-hidden" id="gallery-over" type="file">

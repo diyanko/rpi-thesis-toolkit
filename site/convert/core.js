@@ -7,6 +7,9 @@
 //       html is the clipboard's text/html (may be ""), text its text/plain.
 //       Each note has places: [{from, to}], the lines of the LaTeX (counted
 //       from 0) it is about, so the page can show where.
+//       With {chapter: true, word: true}, html is Pandoc's reading of a whole
+//       Word file (word.js), and the result also has files: [{path, latex}],
+//       one for each chapter, and left: the titles of the parts left out.
 //   preview(latex) -> {blocks}: the converter's own LaTeX read back into a
 //       small tree (headings with their numbers, paragraphs, lists, tables,
 //       quotes, code, equations, picture markers), each with its lines, for
@@ -61,11 +64,13 @@
     "⇒": "\\Rightarrow", "⇔": "\\Leftrightarrow", "∑": "\\sum", "∏": "\\prod", "√": "\\surd",
     "∂": "\\partial", "∇": "\\nabla", "∈": "\\in", "∉": "\\notin", "⊂": "\\subset", "⊆": "\\subseteq",
     "∪": "\\cup", "∩": "\\cap", "∀": "\\forall", "∃": "\\exists", "∅": "\\emptyset", "∝": "\\propto",
-    "∼": "\\sim", "≡": "\\equiv", "⋅": "\\cdot", "∘": "\\circ", "′": "^{\\prime}", "″": "^{\\prime\\prime}"
+    "∼": "\\sim", "≡": "\\equiv", "⋅": "\\cdot", "∘": "\\circ", "′": "^{\\prime}", "″": "^{\\prime\\prime}",
+    "ℎ": "h", "●": "\\bullet", "○": "\\bigcirc", "\u2713": "\\checkmark"
   };
   var TEXT = { "\u00a0": "~", "\u2013": "--", "\u2014": "---", "\u2026": "\\dots{}", "\u2010": "-", "\u2011": "-",
                "\u2009": "\\,", "\u202f": "\\,", "\u2002": " ", "\u2003": " ", "\u2004": " ", "\u2005": " ",
-               "\u2006": " ", "\u2007": " ", "\u2008": " ", "\t": " " };
+               "\u2006": " ", "\u2007": " ", "\u2008": " ", "\t": " ",
+               "\u02da": "\u00b0", "\u2015": "---", "\u2500": "--" };   // a ring typed for a degree sign; drawn lines
   // Dropped: soft hyphens, zero-width and direction marks, control characters.
   var DROP = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u00ad\u200b-\u200f\u2028\u2029\u2060\ufeff]/;
   // Printed by the starter's fonts as they are (Latin letters with accents,
@@ -74,6 +79,24 @@
   // that every character in this range prints without a missing-glyph warning.
   var KEEP = /[\u0020-\u007e\u00a1-\u017f\u2018\u2019\u201a\u201c\u201d\u201e\u2020\u2021\u2022\u2030\u2122]/;
 
+  // Small numbers typed as characters, such as the 2 of CO₂ or the -1 of s⁻¹,
+  // and fractions such as ⅙. ¹²³ print as they are, unless another one follows.
+  var SMALL = /([\u2080-\u208b]+)|(?![\u00b2\u00b3\u00b9]+(?![\u00b2\u00b3\u00b9\u2070-\u207f]))([\u00b2\u00b3\u00b9\u2070\u2074-\u207b\u207f]+)|[\u2150-\u215e]/y;
+  function small(text, at) {   // {length, latex}, or null
+    SMALL.lastIndex = at;
+    var m = SMALL.exec(text);
+    if (!m) return null;
+    var plain = m[0].normalize("NFKD").replace(/\u2212/g, "-"), parts = plain.split("\u2044"), low = !!m[1];
+    return { length: m[0].length, latex: parts.length > 1 ? "\\ensuremath{^{" + parts[0] + "}/_{" + parts[1] + "}}"
+      : /[-+]/.test(plain) ? "\\ensuremath{" + (low ? "_{" : "^{") + plain + "}}" : (low ? "\\textsubscript{" : "\\textsuperscript{") + plain + "}" };
+  }
+  // Math's own slanted and bold letters, 𝑆 and 𝐱, as an equation editor types them.
+  function mathLetter(c) {
+    var code = c.codePointAt(0), letter = c.normalize("NFKD");
+    if (code >= 0x1d400 && code <= 0x1d433) return "\\mathbf{" + letter + "}";
+    if (code >= 0x1d434 && code <= 0x1d467) return letter;
+    return code >= 0x1d6e2 && code <= 0x1d71b && MATH[letter] || "";
+  }
   // escapeText(text, state): prose. state counts escaped characters and
   // collects characters that may not print.
   function escapeText(text, state) {
@@ -82,6 +105,12 @@
       var c = text.charAt(i);
       var code = text.charCodeAt(i);
       if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) c = text.substr(i++, 2);
+      var run = code > 0xb1 && c.length === 1 && small(text, i), letter = c.length > 1 && mathLetter(c);
+      if (run || letter) {
+        out += run ? run.latex : "\\ensuremath{" + letter + "}";
+        if (run) i += run.length - 1;
+        continue;
+      }
       if (SPECIAL[c]) { out += SPECIAL[c]; if (state) state.escaped++; }
       else if (TEXT[c] !== undefined) out += TEXT[c];
       else if (MATH[c]) out += "\\ensuremath{" + MATH[c] + "}";
@@ -119,12 +148,21 @@
   // id -> [text for one, text for several ({n} is the number), guide page,
   // section]; ui.js turns page and section into a link.
   var NOTES = {
+    unstyled: ["No chapter titles were found, so everything is in one file. In Word, give each chapter title the style Heading 1 and each section title Heading 2, save, and choose the file again.",
+               "", "", ""],
+    lookalike: ["1 line looks like a title but has no heading style, so it stayed as text, inside the chapter before it. In Word, give it the style Heading 1 for a chapter or Heading 2 for a section, save, and choose the file again.",
+                "{n} lines look like titles but have no heading style, so they stayed as text, inside the chapter before them. In Word, give each one the style Heading 1 for a chapter or Heading 2 for a section, save, and choose the file again.", "", ""],
+    left: ["", "", "", ""],   // a Word file's parts that the starter makes itself; written in convert()
+    lost: ["", "", "figures-tables-equations", "add-a-figure"],   // pictures of a Word file that Pandoc skipped
     picture: ["1 picture was not copied; a % line in the LaTeX marks where it was. Save it in figures/ and add a figure there.",
               "{n} pictures were not copied; a % line in the LaTeX marks where each was. Save each one in figures/ and add a figure there.",
-              "writing", "add-a-figure"],
+              "figures-tables-equations", "add-a-figure"],
     numbers: ["1 heading number typed in the title, such as \"2.1\" or \"Chapter 2:\", was removed: LaTeX numbers headings itself. Check the heading's level.",
               "{n} heading numbers typed in the titles, such as \"2.1\" or \"Chapter 2:\", were removed: LaTeX numbers headings itself. Check each heading's level.",
               "writing", "paragraphs-and-headings"],
+    drawn: ["1 chart or diagram made in Word was left out. In Word, right-click it, save it as a picture (PNG) in figures/, and add a figure where it belongs.",
+            "{n} charts or diagrams made in Word were left out. In Word, right-click each one, save it as a picture (PNG) in figures/, and add a figure where it belongs.",
+            "figures-tables-equations", "add-a-figure"],
     footnote: ["1 footnote was not converted. Its marker stays as plain text, such as [1], and its text is at the end. Move the text into \\footnote{...} at the marker.",
                "{n} footnotes were not converted. Each marker stays as plain text, such as [1], and the footnote text is at the end. Move each one into \\footnote{...} at its marker.",
                "bring-your-draft", "from-word-or-google-docs"],
@@ -133,26 +171,40 @@
                   "bring-your-draft", "from-markdown"],
     equation: ["1 equation from Word was not converted; it is marked [equation]. Write it again in LaTeX.",
                "{n} equations from Word were not converted; each is marked [equation]. Write each one again in LaTeX.",
-               "writing", "equations"],
+               "figures-tables-equations", "equations"],
+    figcaption: ["1 figure needs a caption: replace \"Your full caption, ending with a period.\"",
+                 "{n} figures need a caption: replace \"Your full caption, ending with a period.\"", "figures-tables-equations", "add-a-figure"],
+    shared: ["1 figure holds several pictures, because they stood together with one caption. Check that they belong together.",
+             "{n} figures hold several pictures each, because they stood together with one caption. Check that they belong together.",
+             "figures-tables-equations", "add-a-figure"],
+    refs: ["1 mention of a figure or table, such as \"Figure 1\", now takes its number from the caption (\\ref), because LaTeX numbers them itself. Check that it is about your own figure.",
+           "{n} mentions of figures and tables, such as \"Figure 1\", now take their numbers from the captions (\\ref), because LaTeX numbers them itself. Check that each is about your own figure or table.",
+           "writing", "cross-references"],
+    "typed-refs": ["1 mention of a figure or table keeps its typed number: no caption here has that number, or several do. LaTeX numbers figures itself, so write \\ref{...} with the label.",
+                   "{n} mentions of figures or tables keep their typed numbers: no caption here has that number, or several do. LaTeX numbers figures itself, so write \\ref{...} with the label.",
+                   "writing", "cross-references"],
+    "typed-eqs": ["1 line mentions an equation by its typed number. LaTeX numbers equations itself, so write Equation~\\eqref{...} with the equation's label.",
+                  "{n} lines mention equations by their typed numbers. LaTeX numbers equations itself, so write Equation~\\eqref{...} with each equation's label.",
+                  "writing", "cross-references"],
     "display-math": ["1 display equation went into a numbered equation environment. Check it and its label.",
                      "{n} display equations went into numbered equation environments. Check each one and its label.",
-                     "writing", "equations"],
+                     "figures-tables-equations", "equations"],
     citation: ["Citation keys such as [@key] were kept as text. Change each one to \\autocite{key}, with the key from references.bib.",
                "Citation keys such as [@key] were kept as text. Change each one to \\autocite{key}, with the key from references.bib.",
                "writing", "cite-a-source"],
-    "cite-text": ["Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your references, and write \\autocite{key} instead.",
-                  "Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your references, and write \\autocite{key} instead.",
+    "cite-text": ["Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your thesis, and write \\autocite{key} instead.",
+                  "Citations typed as text, such as (Smith, 2020) or [12, 13], were kept as text. Add each source to references.bib, check the file with Check your thesis, and write \\autocite{key} instead.",
                   "writing", "cite-a-source"],
     comment: ["1 comment was left out.", "{n} comments were left out.", "", ""],
     link: ["1 link was kept as text only: only web and e-mail addresses become links.",
            "{n} links were kept as text only: only web and e-mail addresses become links.", "", ""],
     caption: ["1 table needs a caption: replace \"Your full caption, ending with a period.\"",
-              "{n} tables need a caption: replace \"Your full caption, ending with a period.\"", "writing", "edit-a-table"],
+              "{n} tables need a caption: replace \"Your full caption, ending with a period.\"", "figures-tables-equations", "edit-a-table"],
     merged: ["1 table had merged cells, which were split into separate cells. Check it; a heading over two columns uses \\multicolumn.",
              "{n} tables had merged cells, which were split into separate cells. Check them; a heading over two columns uses \\multicolumn.",
-             "writing", "edit-a-table"],
+             "figures-tables-equations", "edit-a-table"],
     wide: ["1 table has more than six columns and may be too wide for the page.",
-           "{n} tables have more than six columns and may be too wide for the page.", "writing", "too-wide-for-the-page"],
+           "{n} tables have more than six columns and may be too wide for the page.", "figures-tables-equations", "too-wide-for-the-page"],
     big: ["1 table was cut to " + MAX_ROWS + " rows and " + MAX_COLS + " columns.",
           "{n} tables were cut to " + MAX_ROWS + " rows and " + MAX_COLS + " columns.", "", ""],
     chapters: ["", "{n} headings became \\chapter. Keep one chapter per file: split the result, one file for each chapter.", "writing", "chapters"],
@@ -162,12 +214,13 @@
              "Lists were nested more than four levels deep; the deeper items moved up to the fourth level.", "", ""],
     code: ["1 code block went into a verbatim environment, which prints it exactly as written.",
            "{n} code blocks went into verbatim environments, which print them exactly as written.", "", ""],
-    odd: ["", "", "writing", "find-a-symbols-command"],
+    odd: ["", "", "figures-tables-equations", "find-a-symbols-command"],
     cut: ["The pasted text was too long; only the first " + LIMIT + " characters were read.",
           "The pasted text was too long; only the first " + LIMIT + " characters were read.", "", ""],
     plain: ["The formatting was too large to read, so only the plain text was converted: headings, bold, italics, lists, and tables were not kept. Paste a smaller part to keep them.",
             "The formatting was too large to read, so only the plain text was converted: headings, bold, italics, lists, and tables were not kept. Paste a smaller part to keep them.", "", ""]
   };
+  var NO_CAPTION = "Your full caption, ending with a period.";
   function Notes() { this.count = {}; this.odd = []; }
   Notes.prototype.add = function (id, n) { this.count[id] = (this.count[id] || 0) + (n === undefined ? 1 : n); };
   Notes.prototype.list = function (places) {
@@ -175,7 +228,19 @@
     places = places || {};
     Object.keys(NOTES).forEach(function (id) {
       var n = count[id], spec = NOTES[id], text;
-      if (id === "odd") {
+      if (id === "left") {
+        var refs = /references|bibliography|cited/i.test(n);
+        if (n) out.push({ id: id, text: "Left out, because the starter makes it or keeps it elsewhere: " + n + ". The ZIP has all of it in left-out.tex, to check." +
+                            (refs ? " Your sources go in references.bib: paste the list into Check your thesis." : ""),
+                          page: refs ? "check-your-thesis" : "", anchor: "paste", places: [] });
+        return;
+      }
+      if (id === "lost") {
+        if (!n) return;
+        text = (n.length === 1 ? "1 picture is" : n.length + " pictures are") + " missing from the text, because Word has " + (n.length === 1 ? "it" : "them") +
+          " in a group or a drawing: " + n.slice(0, 20).join(", ") + (n.length > 20 ? " and " + (n.length - 20) + " more" : "") + ". " +
+          (this.zip ? (n.length === 1 ? "It is" : "They are") + " in figures/ in the ZIP: add a figure where each belongs." : "Save each one from Word as PNG in figures/, and add a figure there.");
+      } else if (id === "odd") {
         if (!odd.length) return;
         text = "These characters may not print with the starter's fonts, and may stop the compile: " + odd.slice(0, 20).join(" ") +
           (odd.length > 20 ? " and " + (odd.length - 20) + " more" : "") +
@@ -186,7 +251,7 @@
         text = (n === 1 ? spec[0] : spec[1]).replace("{n}", String(n));
       }
       out.push({ id: id, text: text, page: spec[2], anchor: spec[3], places: places[id] || [] });
-    });
+    }, this);
     return out;
   };
 
@@ -196,6 +261,26 @@
     return nodes.map(function (n) {
       return n.type === "text" ? n.text : n.type === "math" || n.type === "code" ? n.text : n.children ? plain(n.children) : "";
     }).join("");
+  }
+  // The words of a title without its footnotes.
+  function unnoted(nodes) {
+    return nodes.filter(function (n) { return n.type !== "footnote"; }).map(function (n) {
+      return n.children ? { type: n.type, href: n.href, note: n.note, children: unnoted(n.children) } : n;
+    });
+  }
+  function footnotes(nodes) {
+    return nodes.reduce(function (all, n) { return all.concat(n.type === "footnote" ? n : n.children ? footnotes(n.children) : []); }, []);
+  }
+  // A caption is kept as text: a footnote's words follow it, and an equation
+  // stays between two marks, which captionTex() reads.
+  var SUM = "\u0003";
+  function spoken(nodes) {
+    return nodes.map(function (n) { return n.type === "math" ? txt(SUM + n.text + SUM) : n.type === "footnote" ? txt(" " + plain(n.children)) : n.children ? { type: n.type, children: spoken(n.children) } : n; });
+  }
+  // An equation's own text. "l\ " keeps no lone backslash at its end.
+  function formula(text) {
+    text = text.trim().replace(/^\\[(\[]|\\[)\]]$/g, "").trim();
+    return /\\*$/.exec(text)[0].length % 2 ? text.slice(0, -1).trim() : text;
   }
   function hasContent(nodes) {
     return nodes.some(function (n) {
@@ -210,6 +295,11 @@
   // parentheses, "(Smith, 2020)", "(Smith and Lee 2019a)", "(Smith et al., 2020)",
   // or numbers in brackets, "[12]", "[12, 13]", "[3-5]".
   var CITE_TEXT = /\((?:see\s+)?[A-Z][A-Za-z'\u2019\-]+(?:\s+et\s+al\.?|\s+(?:and|\\&)\s+[A-Z][A-Za-z'\u2019\-]+)?,?\s+(?:19|20)[0-9]{2}[a-z]?[);,]|(?:^|[^{])\[[0-9]{1,3}(?:\s*(?:,|--?|\u2013)\s*[0-9]{1,3})*\]/;
+  // "Figure 1", "Fig. 2.1", "Tables 1 and 2" in a line of the LaTeX: the word, its
+  // plural s, the space, and the number or, after a plural, numbers.
+  var MENTION = /\b((?:fig(?:ure)?|table)(s?)\.?)([\s~]*)((?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*(?:(?:,\s*(?:and\s+)?|\s*(?:and|to|\\&|--|\u2013)\s*)(?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*(?![0-9]))*)(?=[a-h]?(?![A-Za-z0-9]))/gi;
+  // After it: the figure is another work's, "in Smith (2020)", "of [5]".
+  var ELSEWHERE = /^[a-h]?(?:\([a-h]\))?,?\s+(?:of|in|from|by)\s+(?:\[|\(|\\|ref\b|their\b|the (?:original|supp)|(?!(?:Chapter|Section|Appendix)\b)[A-Z])/;
   // A heading number typed in the title: "2.1 ", "3. ", "A.2 ", "Chapter 2: ",
   // "Appendix B. ". A plain year ("2020 in review") is not one.
   var HEADING_NUMBER = /^\s*(?:(?:chapter|appendix|section|part)\s+(?:[0-9]{1,2}(?:\.[0-9]{1,3})*|[A-Z]|[IVXL]{1,5})\b\s*[:.\-\u2013\u2014]?|[0-9]{1,2}(?:\.[0-9]{1,3})*\.?|[A-Z]\.[0-9]{1,3}(?:\.[0-9]{1,3})*\.?)(?:\s+(?=\S)|\s*$)/i;
@@ -270,7 +360,9 @@
       .replace(VOID, "")
       .replace(/<(img|v:shape|image|picture)\b[^>]*>/gi, function (tag) {
         var alt = /\salt\s*=\s*("[^"]*"|'[^']*')/i.exec(tag);
-        return "<x-picture" + (alt ? " data-alt=" + alt[1] : "") + "></x-picture>";
+        // A picture word.js takes out of the Word file: its name only, never loaded.
+        var file = /\ssrc\s*=\s*"(?:[^"]*\/)?media\/([\w.-]+\.(?:png|jpe?g|pdf))"/i.exec(tag);
+        return "<x-picture" + (alt ? " data-alt=" + alt[1] : "") + (file ? ' data-file="' + file[1] + '"' : "") + "></x-picture>";
       })
       .replace(/<\/(picture|v:shape)>/gi, "")
       .replace(/<[a-z][^>]*>/gi, function (tag) {
@@ -289,7 +381,7 @@
     return "html";
   }
 
-  function readHtml(html, notes) {
+  function readHtml(html, notes, word) {
     var source = detect(html);
     var doc = new DOMParser().parseFromString(cleanHtml(html), "text/html");
     var body = doc.body;
@@ -322,7 +414,15 @@
       if (node.nodeType === 3) return node.nodeValue ? wrap([txt(node.nodeValue)], m) : [];
       if (node.nodeType !== 1 || hidden(node)) return [];
       var tag = node.tagName.toLowerCase(), s = style(node), cls = node.getAttribute("class") || "";
-      if (tag === "x-picture") { notes.add("picture"); return [{ type: "picture", alt: node.getAttribute("data-alt") || "" }]; }
+      if (tag === "x-picture") {
+        var file = word && node.getAttribute("data-file") || "";
+        if (!file) notes.add("picture");
+        return [{ type: "picture", alt: node.getAttribute("data-alt") || "", file: file }];
+      }
+      if (word && tag === "span" && /^math (inline|display)$/.test(cls)) {   // Pandoc's reading of a Word equation
+        var math = formula(node.textContent);
+        return math ? [{ type: "math", display: cls === "math display", text: math }] : [txt(" ")];
+      }
       if (tag === "x-equation" || /cambria math/.test(s)) return [{ type: "equation" }];
       if (tag === "br") return [txt(" ")];
       if (tag === "o:p" && !/[^\s\u00a0]/.test(node.textContent)) return [];
@@ -330,7 +430,7 @@
       if (/MsoCommentReference/i.test(cls) || /mso-comment-reference/.test(s) ||
           (tag === "a" && /^#_msocom_/i.test(node.getAttribute("href") || ""))) return [];  // counted with the comment list
       var href = tag === "a" ? node.getAttribute("href") || "" : "";
-      if (tag === "a" && /^#(_ftn|_edn|ftnt|cmnt)/i.test(href)) {
+      if (tag === "a" && /^#(_ftn|_edn|ftnt|cmnt|fn\d)/i.test(href)) {
         if (/^#cmnt/i.test(href)) { notes.add("comment"); return []; }
         var text = footnotes && footnotes[href.slice(1).toLowerCase()];
         if (text) return [{ type: "footnote", children: text }];
@@ -362,9 +462,9 @@
     function readFootnotes(root) {
       var found = {};
       Array.prototype.forEach.call(root.querySelectorAll("a[href]"), function (back) {
-        var m = /^#(_ftnref|ftnt_ref)(\d+)$/i.exec(back.getAttribute("href") || "");
+        var m = /^#(_ftnref|ftnt_ref|fnref)(\d+)$/i.exec(back.getAttribute("href") || "");
         if (!m) return;
-        var box = back.closest("[style*='mso-element:footnote' i]:not([style*='footnote-list' i])") || back.closest("p, li, div") || back.parentNode;
+        var box = back.closest("[style*='mso-element:footnote' i]:not([style*='footnote-list' i])") || back.closest(/^fn/i.test(m[1]) ? "li" : "p, li, div") || back.parentNode;
         back.parentNode.removeChild(back);
         var parts = [];
         Array.prototype.forEach.call(box.querySelectorAll("p").length ? box.querySelectorAll("p") : [box], function (p) {
@@ -372,7 +472,7 @@
           parts = parts.concat(inlineOf(p));
         });
         if (box.parentNode) box.parentNode.removeChild(box);
-        found[(m[1].toLowerCase() === "_ftnref" ? "_ftn" : "ftnt") + m[2]] = parts;
+        found[m[1].toLowerCase().replace(/_?ref$/, "") + m[2]] = parts;
       });
       return found;
     }
@@ -443,10 +543,33 @@
           }
         });
       });
+      var laidOut = word && equations(rows.filter(Boolean));
+      if (laidOut) return laidOut;
+      // Pictures laid out in a table: a line of pictures, whose caption is near.
+      var cells = rows.filter(Boolean).reduce(function (all, row) { return all.concat(row.filter(hasContent)); }, []);
+      if (word && cells.length && cells.every(function (cell) { return pictures({ type: "para", children: cell }); })) {
+        var under = table.querySelector("caption"), line = { type: "para", children: [].concat.apply([], cells) };
+        return under && under.closest("table") === table ? [line, { type: "para", caption: true, children: inlineOf(under) }] : line;
+      }
       if (merged) notes.add("merged");
       var block = tableBlock(rows.filter(Boolean));
       block.merged = merged;
+      var title = table.querySelector("caption");
+      if (title && title.closest("table") === table) named(block, plain(spoken(inlineOf(title))).replace(/\s+/g, " "), "table", true);
       return block;
+    }
+    // Equations laid out in a table, one in each row beside its number.
+    function equations(rows) {
+      var found = [], own = rows.every(function (row) {
+        var cells = row.filter(hasContent), math = cells.filter(function (cell) {
+          var pieces = cell.filter(function (n) { return n.type !== "text" || /[^\s\u00a0.,;]/.test(n.text); });
+          return pieces.length === 1 && pieces[0].type === "math" && found.push({ type: "math", text: pieces[0].text });
+        });
+        return !cells.length || math.length === 1 && cells.length < 3 && cells.every(function (cell) {
+          return cell === math[0] || (rows.length < 2 || /\(.*\)/.test(plain(cell))) && /^\s*\(?(?:eq(?:uation|n)?\.?\s*)?\(?(?:[A-Z][.\-]?)?\d+(?:[.\-]\d+)*[a-z]?\)?\s*$/i.test(plain(cell));
+        });
+      });
+      return own && found.length ? found : null;
     }
     function captionOf(el) {
       return /MsoCaption/i.test(el.getAttribute("class") || "") ? true : false;
@@ -470,7 +593,9 @@
         if (tag === "p" && node.querySelector("a[href^='#cmnt_ref']")) { flush(); return; }  // a Google Docs comment
         if (h) {
           flush();
-          blocks.push({ type: "heading", level: +h[1], children: inlineOf(node) });
+          var title = inlineOf(node);   // an empty line, or a picture, in a heading style is no title
+          if (/\S/.test(plain(title).replace(/\u00a0/g, " ")) || title.some(function (n) { return n.type === "equation"; })) blocks.push({ type: "heading", level: +h[1], children: title });
+          else if (hasContent(title)) blocks.push({ type: "para", children: title });
         } else if (tag === "p" || (tag === "div" && !node.querySelector("p,div,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,pre"))) {
           flush();
           var item = wordItem(node);
@@ -478,8 +603,9 @@
           if (item) blocks.push({ type: "item", group: item.group, level: item.level, ordered: item.ordered, children: item.children });
           else if (/MsoTitle\b/i.test(cls)) blocks.push({ type: "heading", level: 1, children: inlineOf(node) });
           else {
-            var kids = inlineOf(node);
-            if (hasContent(kids)) blocks.push({ type: "para", children: kids, caption: captionOf(node) });
+            var kids = inlineOf(node), only = kids.filter(function (n) { return n.type !== "text" || /\S/.test(n.text); });
+            if (only.length === 1 && only[0].display) blocks.push({ type: "math", text: only[0].text });
+            else if (hasContent(kids)) blocks.push({ type: "para", children: kids, caption: captionOf(node) });
           }
         } else if (tag === "ul" || tag === "ol") {
           flush();
@@ -488,7 +614,7 @@
           flat.forEach(function (i) { blocks.push({ type: "item", level: i.level, ordered: i.ordered, children: i.children }); });
         } else if (tag === "table") {
           flush();
-          blocks.push(readTable(node));
+          blocks = blocks.concat(readTable(node));
         } else if (tag === "blockquote") {
           flush();
           var start = blocks.length;
@@ -500,6 +626,9 @@
           blocks.push({ type: "code", text: node.textContent.replace(/\n$/, "") });
         } else if (tag === "hr") {
           flush();
+        } else if (tag === "figcaption") {
+          flush();
+          blocks.push({ type: "para", children: inlineOf(node), caption: true });
         } else if (/^(div|section|article|main|body|center|header|footer|aside|nav|form|fieldset|figure|dl|google-sheets-html-origin)$/.test(tag) ||
                    (/^(b|span|font)$/.test(tag) && node.querySelector("p,h1,h2,h3,h4,h5,h6,ul,ol,table,div"))) {
           // A container (Google Docs wraps the whole paste in <b id="docs-internal-guid...">).
@@ -535,22 +664,66 @@
     return out;
   }
   // A caption paragraph ("Table 2: Sites", "Table: Sites", or Word's Caption
-  // style) right before or after a table becomes its caption. The colon,
-  // period, or dash is needed, so "Table 3 shows ..." stays a paragraph.
-  var CAPTION = /^\s*table(?:\s+[0-9A-Z]+(?:[.\-][0-9A-Z]+)*)?\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
+  // style) right before or after a table becomes its caption. A colon, period,
+  // dash, or capital letter must follow the number, so "Table 3 shows ..."
+  // stays a paragraph.
+  var CAPTION = /^\s*table(?:\s+([0-9A-Z]+(?:[.\-][0-9A-Z]+)*))?\s*(?::(?=\w)|[:.\-\u2013\u2014](?=\s|$))\s*/i;
+  var FIGURE = /^\s*fig(?:ure|\.)?\s*([0-9A-Z]+(?:[.\-][0-9A-Z]+)*)\s*(?::(?=\w)|[:.\-\u2013\u2014](?=\s|$))\s*/i;
+  var NUMBERED = /^\s*(?:fig(?:ure|\.)?|table)\s*((?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*)(?:\s+|$)/i;
+  // Gives a figure or table its caption, and the number the draft had there.
+  // sure: the text is known to be a caption. Returns whether it is one.
+  function named(onto, text, kind, sure) {
+    var m = (kind === "figure" ? FIGURE : CAPTION).exec(text) || NUMBERED.exec(text);
+    if (m && !sure && !/[:.\-\u2013\u2014]\s*$/.test(m[0]) && !/^[A-Z]/.test(text.slice(m[0].length))) m = null;
+    if (!m && (!sure || !/\p{L}{2}/u.test(text))) return false;   // "(d)" is a label in a picture
+    onto.caption = text.slice(m ? m[0].length : 0).trim();
+    onto.number = m && m[1] ? m[1].toUpperCase() : "";
+    return true;
+  }
+  // The pictures of a paragraph that holds nothing else, when their files are known.
+  function pictures(b) {
+    var rest = b && b.type === "para" ? b.children.filter(function (n) { return n.type !== "text" || /[^\s\u00a0]/.test(n.text); }) : [];
+    return rest.length && rest.every(function (n) { return n.type === "picture" && n.file; }) ? rest : null;
+  }
+  // Captions sit on one side in a draft: under its figures and above its tables,
+  // unless more of them have one on the other side. Only that side is read, so a
+  // caption never goes to the neighbor of its own figure.
   function attachCaptions(blocks) {
-    for (var i = 0; i < blocks.length; i++) {
-      if (blocks[i].type !== "table" || blocks[i].caption) continue;
-      [i - 1, i + 1].some(function (j) {
-        var b = blocks[j];
-        if (!b || b.type !== "para" || b.used) return false;
-        var text = plain(b.children);
-        if (!(b.caption || CAPTION.test(text)) || text.length > 300) return false;
-        blocks[i].caption = text.replace(CAPTION, "").trim();
-        b.used = true;
-        return true;
+    ["figure", "table"].forEach(function (kind) {
+      var found = [], sides = { "-1": 0, 1: 0 }, usual = kind === "figure" ? 1 : -1;
+      function is(b, what) { return !!b && (what === "table" ? b.type === "table" : !!pictures(b)); }
+      function caption(at, side) {   // of the figure or table whose edge on this side is at
+        var b = blocks[at + side], text = b && b.type === "para" && !pictures(b) ? plain(spoken(b.children)).replace(/\s+/g, " ") : "";
+        if (!text || text.length > (kind === "figure" ? 2000 : 300)) return null;
+        var other = kind === "figure" ? "table" : "figure";
+        if (new RegExp("^\\s*" + other.slice(0, 3), "i").test(text) && is(blocks[at + 2 * side], other)) return null;
+        var read = {};
+        return named(read, text, kind, b.caption) ? read : null;
+      }
+      for (var i = 0; i < blocks.length; i++) {
+        if (!is(blocks[i], kind)) continue;
+        var one = { "-1": i };
+        while (kind === "figure" && pictures(blocks[i + 1])) i++;   // pictures in a row share a caption
+        one[1] = i;
+        found.push(one);
+        [-1, 1].forEach(function (side) { if (caption(one[side], side)) sides[side]++; });
+      }
+      var side = sides[-usual] > sides[usual] ? -usual : usual;
+      found.forEach(function (one) {
+        var onto = blocks[one[-1]], read = onto.caption ? null : caption(one[side], side);
+        if (!read) return;
+        if (kind === "figure") {
+          var all = [];
+          blocks.slice(one[-1], one[1] + 1).forEach(function (b, k) { all = all.concat(pictures(b)); b.used = k > 0; });
+          onto.children = [all[0]];
+          onto = all[0];
+          onto.files = all.map(function (n) { return n.file; });
+        }
+        onto.caption = read.caption;
+        onto.number = read.number;
+        blocks[one[side] + side].used = true;
       });
-    }
+    });
     return blocks.filter(function (b) { return !b.used; });
   }
   // Empty rows and columns are dropped first, so the limits count only what
@@ -769,7 +942,9 @@
     var chapter = !!options.chapter;
     var out = [];
     var labels = {};
-    var counts = { tab: 0, eq: 0 };
+    var counts = { tab: 0, eq: 0, fig: 0 };
+    var numbers = {};   // "figure 1": the labels of the captions that had this number in the draft
+    var files = [];   // of a Word file: {path, at}, where each chapter starts in out
     // Where each note applies: note id -> [[first, last] entry of out].
     var where = {};
     function at(id, from, to) { (where[id] = where[id] || []).push([from, to === undefined ? from : to]); }
@@ -781,7 +956,7 @@
     })(blocks);
     var top = levels.length ? Math.min.apply(null, levels) : 1;
     var firstHeading = blocks.filter(function (b) { return b.type === "heading"; })[0];
-    var base = slug(firstHeading && plain(firstHeading.children), chapter ? "new-chapter" : "pasted");
+    var base = slug(firstHeading && plain(unnoted(firstHeading.children)), chapter ? "new-chapter" : "pasted");
     var kind = chapter ? "chapter" : (blocks.length && blocks.every(function (b) { return b.type === "table"; }) ? "table" : "body");
 
     function label(prefix, text) {
@@ -789,6 +964,31 @@
       if (labels[name]) { var n = 2; while (labels[name + "-" + n]) n++; name += "-" + n; }
       labels[name] = true;
       return name;
+    }
+    function captionLabel(prefix, kind, onto, text) {
+      var name = label(prefix, text);
+      if (onto.number) (numbers[kind + " " + onto.number] = numbers[kind + " " + onto.number] || []).push(name);
+      return name;
+    }
+    // "Figure 1" in the text follows the caption that had this number, once all
+    // captions are known. One about another work, "Figure 2 of [5]", is not touched.
+    function mentions(entry, k) {
+      if (/^\s*(?:%|\\(?:chapter|frontchapter|(?:sub)*section|label|includegraphics)\b)/.test(entry) || /^\\begin\{verbatim\}/.test(out[k - 1] || "")) return;
+      out[k] = entry.replace(MENTION, function (all, word, plural, space, list, offset) {
+        var rest = entry.slice(offset + all.length), before = entry.slice(0, offset);
+        if (ELSEWHERE.test(rest) || /\\(?:url|href|texttt)\{[^{}]*$/.test(before) || /(?:\][,;]?|(?:19|20)[0-9]{2}[a-z]?,|et al\.,?|\[[0-9]{1,3},)\s*$/.test(before)) return all;
+        var kind = /^f/i.test(word) ? "figure" : "table", missing = false;
+        if (!plural) list = /^(?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*/i.exec(list)[0];
+        var linked = list.replace(/(?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*/gi, function (number) {
+          var found = numbers[kind + " " + number.toUpperCase()] || [];
+          if (found.length !== 1) missing = true;
+          return "\\ref{" + found[0] + "}";
+        });
+        var id = missing ? "typed-refs" : "refs";
+        notes.add(id);
+        at(id, k);
+        return missing ? all : word + "~" + linked + all.slice((word + space + list).length);
+      });
     }
     function inlines(nodes, ctx) {
       return nodes.map(function (n) { return piece(n, ctx); }).join("");
@@ -811,7 +1011,7 @@
           return t.split(ctx.link ? /(?!)/ : BARE_URL).map(function (part, k) {
             return k % 2 ? piece({ type: "link", href: part, children: [txt(part)] }, ctx) : escapeText(part, state).replace(/\s+/g, " ");
           }).join("");
-        case "footnote": return "\\footnote{" + inlines(n.children, ctx).trim() + "}";
+        case "footnote": return "\\footnote{" + inlines(n.children, { pictures: ctx.pictures, found: ctx.found }).trim() + "}";
         case "equation": return EQ;
         case "strong": return ctx.heading ? inlines(n.children, ctx) : wrapCmd("\\textbf", inlines(n.children, ctx));
         case "em": return wrapCmd("\\emph", inlines(n.children, ctx));
@@ -821,7 +1021,7 @@
         case "sub": return wrapCmd("\\textsubscript", inlines(n.children, ctx));
         case "code": return "\\texttt{" + escapeText(n.text, state).replace(/\s+/g, " ") + "}";
         case "math": return "$" + n.text + "$";
-        case "picture": ctx.pictures.push(n.alt); return " ";
+        case "picture": ctx.pictures.push(n); return " ";
         case "link":
           ctx.link = true;
           var text = inlines(n.children, ctx).trim();
@@ -851,15 +1051,42 @@
       });
       return text.trim();
     }
+    function captionTex(text) {
+      return text.split(SUM).map(function (part, k) { return k % 2 ? "$" + part + "$" : escapeText(part, state); }).join("").replace(/\s+/g, " ").trim();
+    }
     // "[" at the start of an \item or a table row would be read as an option.
     function guard(text) { return text.charAt(0) === "[" ? "{[}" + text.slice(1) : text; }
     function pictureLines(pictures, indent) {
-      pictures.forEach(function (alt) {
-        alt = String(alt || "").replace(/[\s\u0000-\u001f]+/g, " ").trim().slice(0, 120);
+      pictures.forEach(function (picture) {
+        if (picture.file && !indent) return figure(picture);
+        if (picture.file) notes.add("picture");   // in a list: LaTeX's figures cannot go there
+        var alt = String(picture.file ? "figures/" + picture.file : picture.alt || "").replace(/[\s\u0000-\u001f]+/g, " ").trim().slice(0, 120);
         out.push(indent + "% A picture was here" + (alt ? " (\"" + alt + "\")" : "") +
-          ". Save it in figures/ and add a figure: see the guide, Writing basics, \"Add a figure\".");
+          (picture.file ? ". Add its figure after the list" : ". Save it in figures/ and add a figure") + ": see the guide, \"Add a figure\".");
         at("picture", out.length - 1);
       });
+    }
+    function figure(picture) {
+      var caption = picture.caption ? captionTex(picture.caption) : "";
+      if (out.length && out[out.length - 1] !== "") out.push("");
+      if (!caption) { notes.add("figcaption"); at("figcaption", out.length + 3); }
+      counts.fig++;
+      out.push("\\begin{figure}[htbp]", "  \\centering");
+      if (picture.files && picture.files.length > 1) { notes.add("shared"); at("shared", out.length, out.length + picture.files.length); }
+      (picture.files || [picture.file]).forEach(function (file, k, all) {   // several: two to a row
+        out.push("  \\includegraphics[width=" + (all.length > 1 ? "0.48" : "0.8") + "\\linewidth]{figures/" + file + "}");
+      });
+      out.push("  \\caption{" + (caption || NO_CAPTION) + "}", "  \\label{" + captionLabel("fig", "figure", picture, picture.caption || here() + "-" + counts.fig) + "}", "\\end{figure}", "");
+    }
+    // The name that labels without a caption start with: the file they are in.
+    function here() { return files.length ? files[files.length - 1].path.replace(/.*\//, "") : base; }
+    // Which file a chapter of a Word file goes into.
+    function fileFor(title) {
+      if (/^abstract$/i.test(title)) return "frontmatter/abstract";
+      if (/^acknowledge?ments?$/i.test(title)) return "frontmatter/acknowledgments";
+      var path = (/^appendi(x|ces)\b/i.test(title) ? "appendices/" : "chapters/") + slug(title.replace(HEADING_NUMBER, "") || title, "chapter"), n = 2, name = path;
+      while (files.some(function (f) { return f.path === name; })) name = path + "-" + n++;
+      return name;
     }
     function heading(b) {
       var depth = b.level - top;
@@ -867,16 +1094,24 @@
       var deep = depth >= commands.length;
       if (deep) { notes.add("deep"); depth = commands.length - 1; }
       var ctx = { heading: true, upper: chapter && depth === 0, pictures: [] };
-      var numbered = unnumber(b.children);
+      var path = options.word && chapter && depth === 0 ? fileFor(plain(unnoted(b.children)).trim()) : "";
+      var numbered = unnumber(b.children), front = /^front/.test(path);
+      // A footnote stays out of the contents, where it would stop the compile.
+      var bare = unnoted(b.children), noted = footnotes(b.children), escaped = state.escaped;
+      var short = noted.length ? line(bare, { heading: true, upper: ctx.upper }) : "";
+      state.escaped = escaped;
       if (numbered) notes.add("numbers");
       var text = line(b.children, ctx) || (depth === 0 && chapter ? "TITLE" : "Heading");
       if (out.length && out[out.length - 1] !== "" && !/^% !TEX/.test(out[out.length - 1])) out.push("");
-      out.push("\\" + commands[depth] + "{" + text + "}");
+      if (path) files.push({ path: path, at: out.length });
+      if (/[\[\]]/.test(short)) short = "{" + short + "}";
+      out.push("\\" + (front ? "frontchapter" : commands[depth]) + (short && !front ? "[" + short + "]" : "") + "{" + (short && front ? short : text) + "}");
       place(ctx, out.length - 1);
       if (deep) at("deep", out.length - 1);
       if (numbered) at("numbers", out.length - 1);
-      if (chapter && depth === 0 && chapters > 1) at("chapters", out.length - 1);
-      if (chapter && depth === 0) out.push("\\label{" + label("chap", plain(b.children)) + "}");
+      if (chapter && depth === 0 && chapters > 1 && !options.word) at("chapters", out.length - 1);
+      if (chapter && depth === 0 && !front) out.push("\\label{" + label("chap", plain(bare)) + "}");
+      if (short && front) out.push("", line(noted));   // \frontchapter has no place for a footnote
       out.push("");
       pictureLines(ctx.pictures, "");
     }
@@ -913,14 +1148,14 @@
       var share = longCols ? Math.max(0.15, Math.round((0.85 - 0.1 * (cols - longCols)) / longCols * 100) / 100) : 0;
       numeric.forEach(function (k) { spec += k === "p" ? "p{" + share + "\\linewidth}" : k; });
       counts.tab++;
-      var caption = b.caption ? escapeText(b.caption, state).replace(/\s+/g, " ").trim() : "";
+      var caption = b.caption ? captionTex(b.caption) : "";
       if (!caption) notes.add("caption");
       if (out.length && out[out.length - 1] !== "") out.push("");
       var start = out.length;
       if (!caption) at("caption", start + 2);
       out.push("\\begin{table}[htbp]", "  \\centering",
-               "  \\caption{" + (caption || "Your full caption, ending with a period.") + "}",
-               "  \\label{" + label("tab", b.caption || rows[0].map(plain).join(" ") || base + "-" + counts.tab) + "}",
+               "  \\caption{" + (caption || NO_CAPTION) + "}",
+               "  \\label{" + captionLabel("tab", "table", b, b.caption || rows[0].map(plain).join(" ") || here() + "-" + counts.tab) + "}",
                "  \\begin{tabular}{" + spec + "}", "    \\toprule");
       rows.forEach(function (row, r) {
         var ctx = { pictures: pictures };
@@ -942,6 +1177,7 @@
         var ctx = { pictures: [] };
         var text = line(b.children, ctx);
         if (text) { out.push(indent + text, ""); place(ctx, out.length - 2); }
+        if (b.lookalike) { notes.add("lookalike"); at("lookalike", out.length - 2); }
         pictureLines(ctx.pictures, indent);
         if (ctx.pictures.length && out[out.length - 1] !== "") out.push("");
         return;
@@ -964,7 +1200,7 @@
         counts.eq++;
         at("display-math", out.length, out.length + 3);
         out.push("\\begin{equation}", "  " + b.text.replace(/\n/g, "\n  "),
-                 "  \\label{" + label("eq", base + "-" + counts.eq) + "}", "\\end{equation}", "");
+                 "  \\label{" + label("eq", here() + "-" + counts.eq) + "}", "\\end{equation}", "");
       }
     }
 
@@ -977,9 +1213,10 @@
         labels["chap:" + base] = true;
       }
       chapters = blocks.filter(function (b) { return b.type === "heading" && b.level === top; }).length;
-      if (chapters > 1) notes.add("chapters", chapters);
+      if (chapters > 1 && !options.word) notes.add("chapters", chapters);
     }
     blocks.forEach(function (b) { block(b, ""); });
+    out.forEach(mentions);
     while (out.length && out[out.length - 1] === "") out.pop();
     // The lines of the result, at most one blank line in a row; first[k] and
     // last[k] are the lines of out[k].
@@ -993,7 +1230,7 @@
       first[k] = Math.min(first[k], lines.length - 1);
       last[k] = lines.length - 1;
     });
-    var places = {}, citeLines = 0;
+    var places = {}, citeLines = 0, eqLines = 0;
     function put(id, from, to) { (places[id] = places[id] || []).push({ from: from, to: to }); }
     Object.keys(where).forEach(function (id) {
       where[id].forEach(function (r) { put(id, first[r[0]], last[r[1]]); });
@@ -1003,7 +1240,8 @@
       if (/^\s*%/.test(l)) return;
       if (l.indexOf("[@") >= 0) put("citation", n, n);
       if (l.indexOf("[\\textasciicircum{}") >= 0) put("footnote_md", n, n);
-      if (CITE_TEXT.test(l) && !/^\s*\\(chapter|section|subsection|subsubsection|caption|label)\{/.test(l)) { put("cite-text", n, n); citeLines++; }
+      if (CITE_TEXT.test(l) && !/^\s*\\(chapter|section|subsection|subsubsection|caption|label)[\[{]/.test(l)) { put("cite-text", n, n); citeLines++; }
+      if (counts.eq && /\b(?:eqs?\.|eqns?\.?|equations?)[\s~]*\(?(?:[A-Z][.\-]?)?[0-9]/i.test(l) && !/^\s*\\label\{/.test(l)) { put("typed-eqs", n, n); eqLines++; }
       if (notes.odd.some(function (c) { return l.indexOf(c) >= 0; })) put("odd", n, n);
     });
     Object.keys(places).forEach(function (id) {   // in order, each once
@@ -1012,13 +1250,33 @@
       }).slice(0, MAX_PLACES);
     });
     if (citeLines) notes.add("cite-text", citeLines);
+    if (eqLines) notes.add("typed-eqs", eqLines);
     var latex = lines.join("\n");
-    return { latex: latex ? latex + "\n" : "", escaped: state.escaped, kind: kind, base: base, places: places };
+    files = files.length ? files : [{ path: "chapters/" + base, at: 0 }];
+    return { files: files.map(function (f, k) {
+      var own = lines.slice(first[f.at], files[k + 1] ? first[files[k + 1].at] : lines.length).join("\n").trim();
+      return { path: f.path + ".tex", latex: (/^% !TEX/.test(own) ? "" : "% !TEX root = ../main.tex\n") + own + "\n" };
+    }), latex: latex ? latex + "\n" : "", escaped: state.escaped, kind: kind, base: base, places: places };
   }
 
   // ---------- Next steps --------------------------------------------------------
-  function steps(result, chapter) {
-    var file = result.base;
+  // Each step is its text, or {text, code} with lines to copy.
+  function steps(result, options) {
+    var file = result.base, chapter = options.chapter;
+    if (options.word && chapter) {
+      var include = function (folder) {
+        return result.files.filter(function (f) { return f.path.indexOf(folder) === 0; })
+          .map(function (f) { return "\\include{" + f.path.replace(/\.tex$/, "") + "}"; }).join("\n");
+      };
+      var appendices = include("appendices/"), chapters = include("chapters/");
+      return [
+        "Press Download ZIP, unzip it, and copy its folders into your thesis folder. On Overleaf, upload the files into the folders of the same names.",
+        chapters && { text: "In main.tex, put these lines in place of the starter's \\include{chapters/...} lines:", code: chapters },
+        appendices && { text: "After \\appendix in main.tex, put these in place of \\include{appendices/additional-material}:", code: appendices },
+        !appendices && "No appendix came with your draft. If you have none, delete the \\appendix line in main.tex, and the \\include line below it.",
+        "Compile, and read the PDF next to your Word file."
+      ].filter(Boolean);
+    }
     if (chapter) {
       return [
         "Save it as chapters/" + file + ".tex (Download .tex gives it that name; rename it to match your chapter order, such as 04-" + file + ".tex).",
@@ -1041,6 +1299,48 @@
     ];
   }
 
+  // A chapter or section title typed as text: "Chapter 3: Methods", or a short
+  // line all in bold that does not end like a sentence.
+  function titleLike(nodes) {
+    var text = plain(nodes).replace(/\s+/g, " ").trim();
+    if (!text || text.length > 100 || /[.,:;?!]$/.test(text) || !/[A-Za-z]/.test(text) || /^(?:figure|fig|table)\b/i.test(text)) return false;
+    return /^(?:chapter|appendix) (?:[0-9]{1,2}|[A-Z]|[IVX]{1,4})(?: ?[:.\u2013\u2014-] ?.*)?$/i.test(text) ||
+      nodes.every(function (n) { return n.type === "strong" || (n.type === "text" && !/\S/.test(n.text)); });
+  }
+  // The parts of a whole Word file that the starter makes itself, or keeps
+  // elsewhere, by the title of their top heading. What comes before the first
+  // chapter is the title page. left gets the titles, and left.blocks the text.
+  var MADE = /^(?:table of contents|contents|(?:(?:list|table) of )?(?:tables|figures)|references|bibliography|works cited|literature cited)$/i;
+  function leaveOut(blocks, left, notes) {
+    var heads = blocks.filter(function (b) { return b.type === "heading"; });
+    if (!heads.length) { notes.add("unstyled"); return blocks; }
+    var top = Math.min.apply(null, heads.map(function (b) { return b.level; })), skip = false;
+    function made(b) { return MADE.test(plain(b.children).replace(/\s+/g, " ").trim().replace(HEADING_NUMBER, "")); }
+    // With no chapter of its own, the text above the reference list is the draft.
+    var started = !heads.some(function (b) { return b.level === top && !made(b); });
+    left.blocks = [];
+    blocks.forEach(function (b) { b.lookalike = b.type === "para" && titleLike(b.children); });
+    return blocks.filter(function (b, k) {
+      if (b.type === "heading" && b.level === top) {
+        var title = plain(b.children).replace(/\s+/g, " ").trim(), next = blocks[k + 1];
+        // "CHAPTER 1" on a line of its own, with the title in the next heading.
+        if (/^(?:chapter|appendix)\s+[0-9A-Z]+[.:]?$/i.test(title) && next && next.type === "heading" && next.level === top) {
+          next.children.unshift(txt(title.replace(/[.:]$/, "") + ": "));
+          return false;
+        }
+        started = true;
+        skip = made(b);
+        if (skip) left.push(title);
+      } else if (!started) {
+        if (!left.length) left.push("what comes before the first heading");
+        left.blocks.push(b);
+        return false;
+      }
+      if (skip) left.blocks.push(b);
+      return !skip;
+    });
+  }
+
   // ---------- The whole conversion -------------------------------------------------
   var NAMES = { word: "Word", gdocs: "Google Docs", sheets: "Google Sheets cells", excel: "Excel cells", html: "rich text",
                 markdown: "Markdown", text: "plain text", tsv: "spreadsheet cells" };
@@ -1050,9 +1350,14 @@
     var html = String(input && input.html || ""), text = String(input && input.text || "");
     if (html.length > LIMIT) { html = ""; notes.add("plain"); }
     if (text.length > LIMIT) { text = text.slice(0, LIMIT); notes.add("cut"); }
+    if (options.comments) notes.add("comment", options.comments);
+    if (options.drawn) notes.add("drawn", options.drawn);
+    var lost = options.lost || [];
+    if (lost.length) notes.count.lost = lost;
+    notes.zip = options.word && options.chapter;
     var read = null;
     if (/<[a-z][\s\S]*>/i.test(html)) {
-      read = readHtml(html, notes);
+      read = readHtml(html, notes, !!options.word);
       if (!read.blocks.length) { read = null; notes = new Notes(); }
     }
     if (!read) {
@@ -1063,16 +1368,24 @@
       var md = looksLikeMarkdown(text);
       read = { source: md ? "markdown" : "text", blocks: attachCaptions(readMarkdown(text, notes, md)) };
     }
-    var result = write(read.blocks, options, notes);
+    var left = [];
+    var result = write(options.word && options.chapter ? leaveOut(read.blocks, left, notes) : read.blocks, options, notes);
+    if (left.length) {
+      notes.count.left = left.join("; ");
+      result.files.push({ path: "left-out.tex", latex: "% Left out of the chapters: " + notes.count.left.replace(/\s+/g, " ") + ".\n" +
+        "% Nothing uses this file. Take what you still need from it, then delete it.\n\n" + write(left.blocks, { chapter: false }, new Notes()).latex });
+    }
     return {
+      files: options.word ? result.files : [],
+      lost: lost,
       latex: result.latex,
       source: read.source,
-      sourceName: NAMES[read.source],
+      sourceName: options.word ? "a Word file" : NAMES[read.source],
       kind: result.kind,
       escaped: result.escaped,
       filename: result.base + ".tex",
       notes: result.latex ? notes.list(result.places) : [],
-      steps: result.latex ? steps(result, !!options.chapter) : []
+      steps: result.latex ? steps(result, options) : []
     };
   }
 
@@ -1084,8 +1397,8 @@
   var UNESCAPE = { "%": "%", "&": "&", "_": "_", "#": "#", "$": "$", "{": "{", "}": "}", ",": " ", " ": " " };
   var WORDS = { textbackslash: "\\", textasciitilde: "~", textasciicircum: "^", dots: "…" };
   var WRAPS = { textbf: "strong", emph: "em", textsuperscript: "sup", textsubscript: "sub" };
-  var NO_CAPTION = "Your full caption, ending with a period.";
 
+  var captions = {};   // label -> number, "N.1", in the text preview() shows
   function readTex(s) {
     var out = [], i = 0, buf = "";
     function push(node) { if (buf) { out.push({ t: "text", text: buf }); buf = ""; } if (node) out.push(node); }
@@ -1122,7 +1435,8 @@
           else if (name === "href" && arg) {
             var href = group().replace(/\\([%#])/g, "$1");
             push({ t: "link", href: href, children: s.charAt(i) === "{" ? readTex(group()) : [] });
-          } else buf += "\\" + name;
+          } else if (name === "ref" && arg) buf += captions[group()] || "N.n";
+          else buf += "\\" + name;
         } else {
           var next = s.charAt(i + 1);
           buf += UNESCAPE[next] !== undefined ? UNESCAPE[next] : next;
@@ -1141,6 +1455,9 @@
     }
     push();
     return out;
+  }
+  function plainTex(nodes) {
+    return nodes.map(function (n) { return n.text || (n.children ? plainTex(n.children) : ""); }).join("");
   }
   function pictureAlt(line) {
     var m = /^% A picture was here(?: \("(.*)"\))?\./.exec(line);
@@ -1164,8 +1481,13 @@
   function preview(latex) {
     var lines = String(latex || "").split("\n"), i = 0;
     if (lines[lines.length - 1] === "") lines.pop();
-    var counts = [0, 0, 0, 0], tables = 0, equations = 0;
-    var LEVELS = { chapter: 0, section: 1, subsection: 2, subsubsection: 3 };
+    var counts = [0, 0, 0, 0], tables = 0, equations = 0, count = {};
+    captions = {};
+    lines.forEach(function (l) {
+      var m = /^  \\label\{((fig|tab):[^}]*)\}$/.exec(l);
+      if (m) captions[m[1]] = "N." + (count[m[2]] = (count[m[2]] || 0) + 1);
+    });
+    var LEVELS = { chapter: 0, frontchapter: 0, section: 1, subsection: 2, subsubsection: 3 };
 
     function list(env) {
       var node = { type: "list", ordered: env === "enumerate", items: [], from: i };
@@ -1220,13 +1542,25 @@
         if (picture) { para = null; out.push({ type: "picture", alt: picture.alt, from: i, to: i }); i++; continue; }
         if (l.charAt(0) === "%" || l === "\\centering") { i++; continue; }
         if (/^\\label\{[^}]*\}$/.test(l)) { if (out.length) out[out.length - 1].to = i; i++; continue; }
-        if ((m = /^\\(chapter|section|subsection|subsubsection)\{(.*)\}$/.exec(l))) {
+        if (/^\\begin\{figure\}/.test(l)) {
+          para = null;
+          var figure = { type: "picture", alt: "", from: i };
+          while (i < lines.length && lines[i].trim() !== "\\end{figure}") {
+            if ((m = /^\s*\\includegraphics(?:\[[^\]]*\])?\{(.*)\}$/.exec(lines[i]))) figure.file = m[1];
+            if ((m = /^\s*\\caption\{(.*)\}$/.exec(lines[i]))) figure.alt = plainTex(readTex(m[1]));
+            i++;
+          }
+          figure.to = Math.min(i++, lines.length - 1);
+          out.push(figure);
+          continue;
+        }
+        if ((m = /^\\(chapter|frontchapter|section|subsection|subsubsection)(?:\[(?:\{.*?\}|[^\]]*)\])?\{(.*)\}$/.exec(l))) {
           para = null;
           var level = LEVELS[m[1]];
           counts[level]++;
           for (var k = level + 1; k < 4; k++) counts[k] = 0;
           if (level === 0) tables = equations = 0;
-          var number = level === 0 ? "N." : "N." + counts.slice(1, level + 1).join(".");
+          var number = m[1] === "frontchapter" ? "" : level === 0 ? "N." : "N." + counts.slice(1, level + 1).join(".");
           out.push({ type: "heading", level: level, number: number, children: readTex(m[2]), from: i, to: i });
           i++; continue;
         }

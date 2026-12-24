@@ -16,7 +16,7 @@
 
 % The toolkit version this sheet matches (scripts/bump.py updates it) and
 % the website; in the PDF, links are live but print as plain text.
-\newcommand{\sheetversion}{0.13.0}
+\newcommand{\sheetversion}{0.14.0}
 \newcommand{\site}{https://diyanko.github.io/rpi-thesis-toolkit}
 
 % Palette: ink for text, three muted accents that stay dark in grayscale.
@@ -161,7 +161,7 @@
 \begin{fg}{1}{Your files}{what each one is for}
 \begin{tabular}{@{}>{\ttfamily\color{inkblue}}l@{\hspace{6pt}}l@{}}
 \row{main.tex}{The file you compile. Lists the parts in order.}
-\row{metadata.tex}{Title page details and citation style.}
+\row{metadata.tex}{Title page and style, or use the \link{\site/guide/settings-builder.html}{\textbf{Title page builder}}.}
 \row{frontmatter/}{Abstract and acknowledgment.}
 \row{chapters/}{One \file{.tex} file per chapter.}
 \row{appendices/}{Extra material, after the references.}
@@ -303,13 +303,10 @@ Inline maths uses dollar signs: $x = 2$.
   y = mx + b.
   \label{eq:line}
 \end{equation}
-\begin{equation}
-  \begin{split}
-    (a + b)^2 &= (a + b)(a + b) \\
-              &= a^2 + 2ab + b^2.
-  \end{split}
-  \label{eq:square}
-\end{equation}
+\begin{equation} \begin{split}  % two lines, one number
+  (a + b)^2 &= (a + b)(a + b) \\
+            &= a^2 + 2ab + b^2.
+\end{split} \end{equation}
 \end{snip}
 \note{Not \code{equation*} or \code{\textbackslash[\,\textbackslash]}: only
 displays inside a lemma, theorem, proof or algorithm may go unnumbered.}
@@ -327,8 +324,7 @@ displays inside a lemma, theorem, proof or algorithm may go unnumbered.}
 \end{snip}
 \note{\textbf{Copy the exact OGE wording} for your article's status
 (published, accepted or submitted). Co-authored? Also list it on the
-Declaration of Co-Contribution. Sole author of a published paper: attribution
-only. Sole-authored but submitted or under review? Unclear; check OGE's checklist or ask OGE.}
+Declaration of Co-Contribution. Sole author? See the \link{\site/guide/writing.html\#chapters-based-on-published-papers}{guide}.}
 \end{fg}
 \gap
 % ============================ 9. COMPILE
@@ -354,23 +350,27 @@ only. Sole-authored but submitted or under review? Unclear; check OGE's checklis
 \raggedright
 \note{One click runs it all: \textbf{Recompile} on Overleaf, Build in your
 editor, or \code{python3 scripts/build.py} (Windows: \code{py}).}
-\note{Read the \textbf{first} error, with its file and line number; later
-errors are often side effects.}
+\note{Read the \textbf{first} error; later ones are often side effects.}
 \end{fg}
 \gap
-% ============================ 10. STUCK
-\begin{fg}{10}{When stuck}{errors are normal}
+% ============================ 10. CHECK
+\begin{fg}{10}{Before you submit}{nothing is uploaded}
+\note{\link{\site/guide/check-your-thesis.html}{\textbf{Check your thesis}}: margins, page numbers, headings, spacing, and common problems in \file{references.bib}.}
+\note{OGE sent comments? Make them a \link{\site/guide/submission.html\#if-oge-asks-for-changes}{\textbf{to-do list}}.}
+\end{fg}
+\gap
+% ============================ 11. STUCK
+\begin{fg}{11}{When stuck}{errors are normal}
 \renewcommand{\arraystretch}{1.08}%
 \begin{tabular}{@{}>{\raggedright}p{.31\linewidth}@{\hspace{6pt}}>{\raggedright\arraybackslash}p{.65\linewidth}@{}}
 \code{Missing \$ inserted} & An unescaped \code{\_}, or maths outside \code{\$...\$}.\\
 A key in \textbf{bold} & Run Biber: compile again; check the key.\\
 \textbf{??} for a number & Compile again; check the label's spelling.\\
 \code{Runaway argument} & A missing \code{\}} near your last edit.\\
-\code{Overfull \textbackslash hbox} & Something runs into the margin; make it narrower.\\
+\code{Overfull \textbackslash hbox} & Too wide for the margin; make it narrower.\\
 \end{tabular}
-\note{Undo your last change and compile after every small edit. More help:
-paste the error into \link{\site/guide/explain-my-error.html}{\textbf{Explain my error}} on the toolkit's website, or see
-the guide's \link{\site/guide/troubleshooting.html}{\textbf{Fixing problems}} page (offline: \file{START-HERE.html}).}
+\note{Undo your last change. Paste the error into \link{\site/guide/check-your-thesis.html}{\textbf{Check your thesis}}, or see
+\link{\site/guide/help.html}{\textbf{Help}}.}
 \end{fg}
 \end{minipage}
 

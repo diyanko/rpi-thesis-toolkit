@@ -35,7 +35,7 @@ What it does:
     is not affected). Images are compared by inflated PNG data, so a changed
     compression level does not count as a change.
   * --pdf-result runs no sweep: it drops a PDF (default build/main.pdf) on
-    the built "Check your PDF" page (guide/check-pdf.html) and saves the
+    the built "Check your thesis" page (guide/check-your-thesis.html) and saves the
     result at 390 and 1280 px in light and dark, the end of the result, and
     the printout as a PDF, to _local/shots/pdf-check-<timestamp>/.
 
@@ -225,7 +225,7 @@ function details(win, doc, add) {
   for (const col of doc.querySelectorAll(".guide-content")) {
     const cr = col.getBoundingClientRect(), cs = win.getComputedStyle(col);
     const left = cr.left + parseFloat(cs.paddingLeft), right = cr.right - parseFloat(cs.paddingRight);
-    const measure = col.closest(".page-tool") ? parseFloat(cs.getPropertyValue("--measure")) || 0 : 0;
+    const measure = col.closest(".page-wide") ? parseFloat(cs.getPropertyValue("--measure")) || 0 : 0;
     for (const el of col.children) {
       if (el.matches(COLUMN_SHORT)) continue;
       const ecs = win.getComputedStyle(el), r = el.getBoundingClientRect();
@@ -236,9 +236,9 @@ function details(win, doc, add) {
       if (Math.abs(gapR) > 1 && Math.abs(gapL - gapR) > 1) note("block ends " + Math.round(gapR) + " px short of the reading column: " + describe(el));
     }
   }
-  // Action rows: the buttons form one column, so their left edges line up across the page.
+  // Action rows: a button sits at the same place in every card, so buttons line up down the page.
   const actions = Array.from(doc.querySelectorAll(".action-rows .help-action")).filter((a) => shown(a, win.getComputedStyle(a)));
-  const lefts = actions.map((a) => a.getBoundingClientRect().left);
+  const lefts = actions.map((a) => a.getBoundingClientRect().left - a.parentElement.getBoundingClientRect().left);
   if (actions.length > 1 && Math.max(...lefts) - Math.min(...lefts) > 1) {
     note("action buttons do not share a column: " + actions.map(describe).join(" / "));
   }
@@ -386,15 +386,15 @@ function hardShadow(value) {
   });
 }
 // Guide-column blocks meant to be narrower than the reading width.
-const COLUMN_SHORT = ".crumbs, .page-feedback, .journey-map";   // the stacked journey map keeps its drawing's width
+const COLUMN_SHORT = ".page-feedback";
 // Cards laid out side by side whose rows must not stretch one card with empty space.
-const ROW_CARDS = ".task-card, .side-card";
+const ROW_CARDS = ".door-card";
 // Components that must look the same wherever they appear (measured at one width).
 const STYLE_WIDTH = 1280;
 const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
   ".tool-privacy", ".tool-results", ".tool-hint", ".tool-label", ".tool-switch", ".tool select",
   ".tool :is(input[type=text], textarea.settings-grow)", ".tool textarea:not(.tool-drop, .settings-grow)", ".tool textarea.tool-drop", ".tool-output", ".tag",
-  ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".journey-strip a:not([aria-current])", ".crumbs", ".guide-group:not([aria-current])", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
+  ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".stage-strip a:not([aria-current])", ".guide-group:not([aria-current])", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
 // Measured on each; height is left out because boxes for text are sized to their purpose.
 const LOOK = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "fontSize", "fontWeight",
   "borderTopWidth", "borderTopStyle", "lineHeight"];
@@ -574,7 +574,7 @@ def search_quality(chrome: str, url: str) -> list[str]:
     with Chrome(chrome) as browser:
         browser.open(f"{url}/index.html")
         found = browser.evaluate(SEARCH_RUN % json.dumps(cases))
-        # "If OGE asks for changes": its example becomes five comments, each
+        # "If OGE asks for changes" on Submit your thesis: its example becomes five comments, each
         # with a link, and the greeting and sign-off are left out.
         browser.open(f"{url}/guide/submission.html")
         todo = browser.evaluate("""(async () => {
@@ -583,7 +583,10 @@ def search_quality(chrome: str, url: str) -> list[str]:
           return [...document.querySelectorAll(".search-list-item")].map(li => [
             li.querySelector(".search-list-comment").textContent, li.querySelectorAll(".search-list-where a").length]);
         })()""")
+        plain = browser.evaluate('document.querySelector(".search-list-items").matches("[role=list]")')
     misses = []
+    if not plain:
+        misses.append("OGE comments to-do list: its cards show list numbers, which phones cut off; give the list role=\"list\"")
     if len(todo) != 5 or not all(links for _, links in todo) or any(text.startswith(("Dear", "Thank")) for text, _ in todo):
         misses.append(f"OGE comments to-do list: expected 5 comments with links from its example, got {todo}")
     for case, got in zip(cases, found):
@@ -667,9 +670,9 @@ DROP = """(async function () {
 
 
 def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
-    """Screenshots of the Check your PDF page with a result, and its printout."""
-    if not (site / "guide" / "check-pdf.html").is_file():
-        raise SystemExit("ui_check.py --pdf-result: guide/check-pdf.html not found; run build_site.py first.")
+    """Screenshots of the Check your thesis page with a result, and its printout."""
+    if not (site / "guide" / "check-your-thesis.html").is_file():
+        raise SystemExit("ui_check.py --pdf-result: guide/check-your-thesis.html not found; run build_site.py first.")
     dest = SHOTS / ("pdf-check-" + time.strftime("%Y%m%d-%H%M%S"))
     dest.mkdir(parents=True, exist_ok=True)
     with LocalServer(site, routes(site, {}, pdf)) as server, Chrome(chrome) as browser:
@@ -677,7 +680,7 @@ def pdf_result_shots(chrome: str, site: Path, pdf: Path) -> Path:
             for dark in (False, True):
                 browser.viewport(width, 1000, mobile=width < 600)
                 browser.scheme(dark)
-                browser.open(server.url + "/guide/check-pdf.html")
+                browser.open(server.url + "/guide/check-your-thesis.html")
                 browser.evaluate(DROP % json.dumps(pdf.name))
                 time.sleep(0.3)
                 name = f"check-pdf-result-{width}-{'dark' if dark else 'light'}"
@@ -750,7 +753,7 @@ def main() -> int:
                     help="only pages whose path matches (glob or substring)")
     ap.add_argument("--quick", action="store_true", help="only widths 390 and 1280")
     ap.add_argument("--pdf-result", nargs="?", const="build/main.pdf", metavar="PDF",
-                    help="only screenshots of the Check your PDF page with this PDF's result "
+                    help="only screenshots of the Check your thesis page with this PDF's result "
                          "(default build/main.pdf)")
     args = ap.parse_args()
     if args.baseline:

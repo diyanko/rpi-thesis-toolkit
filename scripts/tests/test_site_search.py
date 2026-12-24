@@ -7,9 +7,11 @@ import sys
 import tempfile
 import unittest
 
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, validate, validate_search
-from build_site import FORM_PREFILL, MONO_RULE, issue_link, Site, css_without_comments, keep_short_code, prefilled, share_button, write_llms
+import build_site
+from build_site import FORM_PREFILL, MONO_RULE, Site, captions, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
 
 
@@ -128,6 +130,24 @@ class SearchDiscovery(unittest.TestCase):
         self.assertIn("python3 scripts/build.py", text)
 
 
+class SiteMap(unittest.TestCase):
+    """NAV, DOORS, TASKS, and PAGE_SCRIPTS name every page once; what is written by hand must follow them."""
+
+    def test_toolbox_shows_every_tool(self):
+        cards = re.findall(r'<h3>([^<]+)</h3>.*?href="([\w-]+)\.md"',
+                           (ROOT / "docs/tools.md").read_text(encoding="utf-8"))
+        labels = dict(build_site.GUIDE)
+        self.assertEqual(sorted(cards), sorted((labels[page], page) for page in build_site.TOOLS))
+
+    def test_each_page_is_in_one_group_and_the_home_page_links_real_pages(self):
+        pages = [page for page, _ in build_site.GUIDE]
+        self.assertEqual(len(pages), len(set(pages)))
+        self.assertEqual(sorted(pages), sorted(path.stem for path in (ROOT / "docs").glob("*.md")))
+        self.assertEqual(build_site.STAGES, [group for group, _ in build_site.NAV][:len(build_site.STAGES)])
+        for target in [door[0] for door in build_site.DOORS] + [target for _, target, _ in build_site.TASKS]:
+            self.assertIn(target.partition("#")[0], pages)
+
+
 class PageGuards(unittest.TestCase):
     def test_viewer_script_repeated_attributes_and_diagram_paper(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -193,17 +213,19 @@ class HeadingOutline(unittest.TestCase):
         html = Site.card_headings(card + "<h2>Section</h2>" + card + "<h3>Part</h3>" + card)
         self.assertEqual(re.findall(r"<h(\d)>", html), ["2", "2", "3", "3", "4"])
         self.assertEqual(self.skips("<h1>T</h1>" + html), [])
+        kicked = Site.card_headings('<div class="help-text"><p class="kicker">Check</p><h3>Card</h3></div>')
+        self.assertEqual(kicked, '<div class="help-text"><p class="kicker">Check</p><h2>Card</h2></div>')
 
 
 class ExampleLinks(unittest.TestCase):
     def test_every_see_an_example_link_runs_one(self):
-        # "or see an example" on the Toolbox opens a tool at #example; the
+        # "or see an example" on the Tools page opens a tool at #example; the
         # page needs the button with that id and the script that clicks it.
         root = Path(__file__).resolve().parents[2]
         tools = re.findall(r'href="([a-z-]+)\.md#example"', (root / "docs/tools.md").read_text(encoding="utf-8"))
-        self.assertEqual(len(tools), 5)
-        scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-references": "bibcheck",
-                   "explain-my-error": "explain", "check-pdf": "pdf-check"}
+        self.assertEqual(len(tools), 3)   # Get feedback is a page of the Write stage, not on Tools
+        scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-your-thesis": "pdf-check",
+                   "get-feedback": "feedback"}
         for tool in tools:
             with self.subTest(tool=tool):
                 self.assertRegex((root / f"docs/{tool}.md").read_text(encoding="utf-8"), r'<button[^>]*id="example"')
@@ -234,16 +256,22 @@ class SearchText(unittest.TestCase):
 
 
 class OnThisPage(unittest.TestCase):
-    def test_named_folded_parts_are_listed_under_their_section(self):
-        body = ('<h1>T</h1><h2 id="a">Alpha</h2><details id="checks"><summary>Optional: every check</summary></details>'
-                '<details id="example-x"><summary>An example</summary></details>'
-                '<h2 id="b">Beta</h2><details class="tip" id="by-hand"><summary>If it does not run</summary></details>'
-                '<h2 id="c">Gamma</h2>')
+    def test_lists_the_main_sections_only(self):
+        sections = "".join(f'<h2 id="s{n}">Part {n}</h2><h3 id="t{n}">Detail</h3>' for n in range(5))
+        body = '<h1>T</h1>' + sections + '<details id="checks"><summary>Every check</summary></details>'
         _, toc = Site.page_top(body)
-        self.assertEqual([(e["href"], e["label"], e["sub"]) for e in toc],
-                         [("#a", "Alpha", False), ("#checks", "Every check", True), ("#b", "Beta", False),
-                          ("#by-hand", "If it does not run", True), ("#c", "Gamma", False)])
-        self.assertEqual(Site.page_top('<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5)[1], [])   # one section: no list
+        self.assertEqual(toc, [{"href": f"#s{n}", "label": f"Part {n}"} for n in range(5)])
+        short = '<h1>T</h1><h2 id="a">A</h2>' + '<details id="d"><summary>D</summary></details>' * 5
+        self.assertEqual(Site.page_top(short), (short, []))   # few sections: no list
+
+
+class Captions(unittest.TestCase):
+    def test_a_picture_said_in_words_becomes_its_caption(self):
+        self.assertEqual(captions("<p><em>In words:</em> a key goes in.</p>"), '<p class="caption">A key goes in.</p>')
+        self.assertEqual(captions("<p><em>In words:</em> <code>a.tex</code> is.</p>"), '<p class="caption"><code>a.tex</code> is.</p>')
+        self.assertEqual(captions("<figcaption><em>In words:</em> swap.</figcaption>"), "<figcaption>Swap.</figcaption>")
+        self.assertEqual(captions("<p><em>Emphasis</em> first.</p>"), "<p><em>Emphasis</em> first.</p>")
+
 
 
 class ManualChecked(unittest.TestCase):
@@ -270,7 +298,7 @@ class ServedFiles(unittest.TestCase):
         self.assertEqual(prefilled(form, "help"), form + "?usp=pp_url&" + entry + "=I%20need%20help%20or%20something%20isn%27t%20working")
         self.assertTrue(prefilled(form, "feedback").endswith("=I%20have%20feedback%20or%20an%20idea"))
         self.assertEqual(prefilled("https://forms.gle/abc", "help"), "https://forms.gle/abc")   # would drop it anyway
-        self.assertTrue(prefilled(form, "feedback", "Check your PDF").endswith("&entry.335479543=Check%20your%20PDF"))
+        self.assertTrue(prefilled(form, "feedback", "Check your thesis").endswith("&entry.335479543=Check%20your%20thesis"))
         with tempfile.TemporaryDirectory() as folder:
             page = Path(folder) / "a.html"
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + form + '">Send a note</a></p>')
@@ -280,25 +308,24 @@ class ServedFiles(unittest.TestCase):
 
     def test_issue_links_open_a_form_and_fill_only_its_fields(self):
         repo = "https://github.com/o/r"
-        good = issue_link(repo, "suggestion.yml", "Suggestion: Writing", page="https://x/docs/writing.html")
-        self.assertEqual(issue_link_problems(f'<a href="{escape(good, quote=True)}">'), [])
-        missing = issue_link(repo, "nope.yml", "x")
-        self.assertIn("names no form", " ".join(issue_link_problems(f'<a href="{missing}">')))
-        unknown = issue_link(repo, "suggestion.yml", "x", chapter="2")
-        self.assertIn("does not have", " ".join(issue_link_problems(f'<a href="{unknown}">')))
+        def problems(query):
+            return " ".join(issue_link_problems(f'<a href="{repo}/issues/new?{query}">'))
+        self.assertEqual(problems("template=suggestion.yml&amp;title=Suggestion%3A%20Writing&amp;page=https%3A%2F%2Fx"), "")
+        self.assertIn("names no form", problems("template=nope.yml&amp;title=x"))
+        self.assertIn("does not have", problems("template=suggestion.yml&amp;title=x&amp;chapter=2"))
 
 
 class ShareSite(unittest.TestCase):
-    def test_copy_button_online_plain_address_offline(self):
+    def test_copy_button_or_the_plain_address_without_a_site(self):
         button = share_button("https://example.org/toolkit/")
         self.assertIn('data-share="https://example.org/toolkit/"', button)
         self.assertIn('href="mailto:', button)   # without JavaScript, an e-mail link
         self.assertIn('class="share-status" role="status"', button)
         site = Site.__new__(Site)
-        site.site_url, site.offline = "https://example.org/toolkit", False
+        site.site_url = "https://example.org/toolkit"
         self.assertIn("data-share=", site.share_button())
-        site.offline = True
-        self.assertEqual(site.share_button(), "<https://example.org/toolkit/>")
+        site.site_url = ""
+        self.assertTrue(site.share_button().startswith("<https://"))
         page = (Path(__file__).resolve().parents[2] / "docs/reviewer-checklist.md").read_text(encoding="utf-8")
         self.assertIn("{{share-site}}", page)
 

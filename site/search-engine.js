@@ -83,25 +83,25 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^((microsoft )?word( users?| equivalents?| phrasebook| styles?)?|(if )?know word|track(ed)? changes?|page breaks?|new page|footnotes?|bullet(ed)?( points?| lists?)?|numbered lists?)$/, ["Word to LaTeX, side by side"]],
     [/^(jargon|terms?|definitions?|define|meaning|vocabulary|latex (terms|words|jargon|vocabulary))$/, ["Words in this guide"]],
     [/^(paste|convert|converter|word to latex|docs to latex|google docs to latex|markdown to latex|excel to latex|table to latex|bring (my|your) work in)$/, ["What it converts", "Put it in your thesis"]],
-    [/^(apa|ieee|mla|chicago)( style)?$/, ["Change the citation style", "Print a full reference in the text"]],
+    [/^(apa|ieee|mla|chicago)( style)?$/, ["Change the citation style", "Print a full reference in the text, for an attribution or a caption"]],
     [/^(title page|committee|committee chair|graduation( month| year| date)?|masters( degree)?|doctoral( degree)?|engineering doctorate)$/, ["Put your name on it", "All thesis settings"]],
     [/^copyright( page)?$/, ["All thesis settings", "Put your name on it"]],
     [/^(overleaf (menu|buttons?|layout|interface|toolbar|upload|logs?|history|settings|download( pdf)?)|(upload|logs?|history|download pdf|recompile)( button)? (in )?overleaf)$/, ["Where things are in Overleaf"]],
-    [/^((re)?name (the |my )?pdf|pdf (file )?name|file ?name|output (file|name)|main pdf)$/, ["Name your PDF"]],
-    // The five tools: short searches for a tool's job open the tool first.
-    [/^(settings|settings builder|settings form|metadata( tex)?|title page settings|thesis settings)$/, ["Settings builder", "All thesis settings", "Put your name on it"]],
-    [/^(bib|bib file|references bib|(references?|bib|bibliography|citations?) (check|checker)|check (references?|bib|bibliography|citations?))$/, ["Check your references", "Citations and references"]],
-    [/^(error|errors|error message|explain|explain error|compile error|latex error|log|log file|main log)$/, ["Explain my error", "Read an error message"]],
-    [/^(pdf (check|checker)|check pdf|check final pdf)$/, ["Check your PDF", "Final PDF checklist"]],
+    [/^((re)?name (the |my )?pdf|pdf (file )?name|file ?name|output (file|name)|main pdf)$/, ["The path to graduation"]],
+    // The tools: short searches for a tool's job open the tool first.
+    [/^(settings|settings builder|title page (builder|form)|settings form|metadata( tex)?|title page settings|thesis settings)$/, ["Title page builder", "All thesis settings", "Put your name on it"]],
+    [/^(bib|bib file|references bib|(references?|bib|bibliography|citations?) (check|checker)|check (references?|bib|bibliography|citations?))$/, ["Check your thesis", "Citations and references"]],
+    [/^(error|errors|error message|explain|explain error|compile error|latex error|log|log file|main log)$/, ["Check your thesis", "Read an error message"]],
+    [/^(pdf (check|checker)|check (your |my )?(pdf|thesis)|check final pdf)$/, ["Check your thesis", "Step 3: Look at what no tool can"]],
     [/^(list )?(abbreviations?|acronyms?|glossary|glossaries|nomenclature|symbols? list)$/, ["Add a list of symbols or abbreviations"]],
     [/^((landscape|sideways|rotate|rotated|rotating)( (page|pages|table|tables|figure|figures))?|(rotate|turn) (table|figure|page)( sideways)?)$/, ["Too wide for the page?"]],
     [/^(page (number|numbers|numbering)( roman| arabic| roman numerals| position| placement)?|pagination|roman( numerals?)?)$/,
-      ["Your words and your formatting are separate", "What OGE commonly flags", "Final PDF checklist"]],
+      ["Your words and your formatting are separate", "What OGE commonly flags", "Step 3: Look at what no tool can"]],
     [/^(font size|font sizes|10pt|11pt|12pt|class options?)$/, ["Where customizations belong", "Your words and your formatting are separate"]],
     [/^(hyperlinks?|hyperref|link colou?rs?)$/, ["Where customizations belong"]],
     [/^signatures?( page| pages| form| forms)?$/, ["The path to graduation", "Official resources"]],
     [/^(mendeley|endnote|jabref|reference manager)( export)?$/, ["If you can't use Zotero: paste an entry by hand", "Step 2: Collect and cite sources with Zotero"]],
-    [/^(bibliography|references|reference list|bib|refs) (missing|empty)$/, ["The reference list is empty", "Citation `...' undefined, or Reference `...' undefined, or ?? or a bold citation key in the PDF"], "troubleshooting"],
+    [/^(bibliography|references|reference list|bib|refs) (missing|empty)$/, ["The reference list is empty", "Citation `...' undefined, or Reference `...' undefined, or ?? or a bold citation key in the PDF"], "help"],
     [/^(abstract|acknowledg[em]+ents?|front matter)$/, ["What each file does", "Leave out optional parts"]],
     [/^appendi(x|ces)$/, ["What each file does", "Leave out optional parts"]],
     [/^(main tex|file structure|files)$/, ["What each file does"]],
@@ -109,38 +109,41 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(cls|rpi thesis cls|class file)$/, ["What each file does", "Your words and your formatting are separate"]],
     [/^(refs|bibliography|references)$/, ["Citations and references", "Step 2: Collect and cite sources with Zotero"], "citations"],
     [/^biber$/, ['What "compiling" does', "Bold citation keys and question marks"]],
-    [/^biber error$/, ["Citations and references", "Clean recompile"], "troubleshooting"],
-    [/^(tex live|mac|windows|linux)( install| setup)?$/, ["Step 3a: On your computer"]],
-    [/^overleaf( install| setup)?$/, ["Step 3b: On Overleaf"]],
-    [/^vs code( install| setup)?$/, ["Step 3a: On your computer", "Clean recompile"]],
+    [/^biber error$/, ["Citations and references", "Clean recompile"], "help"],
+    [/^(tex live|mac|windows|linux)( install| setup)?$/, ["Step 2: On your computer"]],
+    [/^overleaf( install| setup)?$/, ["Step 2: On Overleaf"]],
+    [/^vs code( install| setup)?$/, ["Step 2: On your computer", "Clean recompile"]],
     [/^(symbol|symbols)$/, ["Find a symbol's command", "Add a list of symbols or abbreviations"]],
     [/^(contents|table contents|list figures|list tables)$/, ["All thesis settings", 'What "compiling" does']],
-    [/^(margins|font|fonts|double spacing|line spacing)$/, ["Your words and your formatting are separate", "Final PDF checklist"]],
+    [/^(margins?( requirements?| rules?| sizes?)?|font|fonts|double spacing|line spacing)$/, ["What the class sets", "Step 3: Look at what no tool can", "Your words and your formatting are separate"]],
+    [/\bdepartment\b/, ["Put your name on it", "All thesis settings"]],
+    [/\bbold\b.*\b(contents|lists?)\b|\b(contents|lists?)\b.*\bbold\b/, ["What OGE commonly flags", "What the class sets"]],
     [/^(update template|update class|upgrade)$/, ["Before you update"]],
     [/^(eps|svg|tiff?|bmp|heic|webp)( file| files| image| images| figure| figures)?$/, ["Export a chart or convert an image", "Add a figure"]],
     [/^(deadline|submission deadline|forms|requirements)$/, ["Official resources", "The path to graduation"]],
-    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Quick answers"]],
-    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Quick answers"]],
+    [/^(official|unofficial|endorsed|approved|affiliated|legit|legitimate)$/, ["Official resources", "Help"]],
+    [/^(stuck|lost|confused|help|contact|support|questions?|someone|human|person)( me)?$/, ["Ask for help", "Help"]],
     [/^(compile|compiling|compiled|compilation) (mean|means|meaning)$|^compilation$/, ['What "compiling" does']],
     [/^(dedication|epigraph|preface|foreword|vita|biography)( page)?$/, ["Leave out optional parts", "What each file does"]],
     // What OGE looks at, and why a PDF came back.
-    [/\boge\b.*\b(flag|flags|flagged|check|checks|checking|look|looks|review|reviews|want|wants)\b|\b(flag|flags|flagged)\b.*\boge\b/, ["What OGE commonly flags", "Final PDF checklist"]],
+    [/\boge\b.*\b(flag|flags|flagged|check|checks|checking|look|looks|review|reviews|want|wants)\b|\b(flag|flags|flagged)\b.*\boge\b/, ["What OGE commonly flags", "Step 3: Look at what no tool can"]],
     // Where to write: moving between Overleaf and a computer, or choosing.
     [/\b(move|moving|switch|switching|migrate|transfer|take)\b.*\boverleaf\b.*\b(computer|laptop|local|locally|desktop|offline|mac|windows)\b/, ["Overleaf to your computer"]],
     [/\b(move|moving|switch|switching|migrate|transfer|upload)\b.*\b(computer|laptop|local|desktop|mac|windows)\b.*\boverleaf\b/, ["Your computer to Overleaf"]],
-    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Your computer or Overleaf?", "Help me choose: the two routes side by side"]],
+    [/\boverleaf\b.*\b(local|locally|computer|laptop|desktop|offline)\b|\b(local|locally|computer|laptop|desktop|offline)\b.*\boverleaf\b/, ["Help me choose: the two routes side by side"]],
     [/\boverleaf\b.*\b(slow|slowly|timed out|forever|lag|laggy|stuck)\b|\b(slow|timed out|laggy)\b.*\boverleaf\b/, ["Overleaf says the compile timed out", "Compile selected chapters"]],
     // Everyday formatting someone would do with a button in Word.
     [/^(?!.*\b(contents|list|lists|captions?|headings?|citation|citations)\b).*\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
     [/\b(grouped citations|numbered citation)\b/, ["One reference in each pair of brackets", "Change the citation style"]],
-    [/\btables?\b.*\b(one page|single page|fit on|fits on|split|splits|broken across)\b/, ["Tables longer than a page"]],
+    [/\btables?\b.*\b(one page|single page|fit on|fits on|split|splits|broken across)\b/, ["If a table is longer than a page"]],
+    [/\bcaptions?\b.*\bmatch\b/, ["Use one full caption, not a short one"]],
     [/\blists? (tables|figures)\b.*\b(empty|missing|blank|remove|delete|drop)\b|\b(empty|blank|remove|delete|drop)\b.*\blists? (tables|figures)\b/, ["Lists of tables and figures", "All thesis settings"]],
     // What changed between drafts, before "send it to my advisor".
-    [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Show what changed between drafts"]],
+    [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Send a Word copy"]],
     // Working with other people: advisors, committees, co-authors.
-    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Your advisor reads a PDF", "Show what changed between drafts"]],
+    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Send a PDF", "Send a Word copy"]],
     [/\b(collaborat\w*|co ?authors?|lab ?mates?|coauthors?|together|same project|invite)\b/, ["Co-authors and lab-mates", "If co-authors use Word"]],
-    [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["Your advisor wants Word"]],
+    [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["Send a Word copy"]],
     [/\b(cite|citing|reference|referencing) (a )?(website|web ?page|url|online source|link)\b|\b(urldate|access date|accessed)\b/, ["Web sources need an access date"]],
     [/\b(chatgpt|chat gpt|claude|copilot|gemini|ai|llm|chatbot|assistant)\b/, ["Use AI for technical help", "Prompts to copy"]],
     [/\b(slow|faster|speed( up)?|long time)\b.*\b(compile|build)\b|\b(compile|build)\b.*\b(slow|faster|long time)\b|\bincludeonly\b/, ["Compile selected chapters", "Overleaf says the compile timed out"]]
@@ -186,7 +189,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     all.forEach(function (token) { vocabulary.set(token, (vocabulary.get(token) || 0) + 1); });
     return {source: entry, fields: fields, title: normalize(entry.title), text: normalize(entry.text), tasks: normalize(entry.tasks || ""),
       signatures: (entry.signatures || []).map(normalize),
-      // The pattern "Explain my error" uses for this message (KNOWN_PROBLEMS).
+      // The pattern "Check your thesis" uses for this message (KNOWN_PROBLEMS).
       pattern: entry.pattern ? new RegExp(entry.pattern, "i") : null,
       length: fields[4].size};
   });
@@ -232,7 +235,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     var tokens = Array.from(new Set(words(phrase).filter(function (word) { return !stop.has(word) && !/^\d+$/.test(word); }))).slice(0, 32);
     if (!tokens.length) tokens = words(phrase).filter(function (word) { return ["latex", "thesis", "dissertation", "rpi"].includes(word); });
     var inserted = selected.match(/\bmissing\s+(\S+)\s+inserted\b/i);
-    // Messages whose Explain my error pattern is in the text, most specific first.
+    // Messages whose known-problem pattern is in the text, most specific first.
     var known = entries.filter(function (entry) { return entry.pattern && entry.pattern.test(full || query); });
     // In a whole log, the rows about its first error come first (its next
     // lines included, for the command that was undefined); then the rest.
@@ -296,7 +299,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     }
     // A pasted entry or draft: its words are not a question, so offer the
     // sections about that tool (the tool link itself comes first).
-    var pasted = request.bib ? ["Check your references", "If you can't use Zotero: paste an entry by hand"]
+    var pasted = request.bib ? ["Check your thesis", "If you can't use Zotero: paste an entry by hand"]
       : request.prose ? ["What it converts", "From Word or Google Docs"] : null;
     if (pasted) {
       var about = pasted.map(function (title) { return entries.find(function (entry) { return entry.source.title === title; }); })
@@ -381,7 +384,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       });
       if (routePosition >= 0) { score += 90 - routePosition * 15; coverage = 1; matched++; }
       var knownPosition = request.known.indexOf(entry);
-      // Explain my error's own pattern decides, in its order (most specific first).
+      // Check your thesis's own pattern decides, in its order (most specific first).
       if (knownPosition >= 0) { score = 1000 - knownPosition * 10; coverage = 1; matched++; }
       var logAnswer = routePosition >= 0 && routeTitles[routePosition].exact || knownPosition >= 0;
       if (!matched || !(coverage >= 0.55)) return null;
@@ -403,9 +406,9 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
         .map(function (entry) { return {entry: entry.source, score: 0}; });
       results.unknownError = true;
     } else if (!results.length) {
-      // Nothing matched: offer the task index and the troubleshooting page.
-      results = ["Quick answers", "Fixing problems"].map(function (page) {
-        return entries.find(function (entry) { return entry.source.title === page && entry.source.page === page; });
+      // Nothing matched: offer the task index, and a person.
+      results = ["Find your task", "Ask for help"].map(function (title) {
+        return entries.find(function (entry) { return entry.source.title === title; });
       }).filter(Boolean).map(function (entry) { return {entry: entry.source, score: 0}; });
       results.none = true;
     }
@@ -486,12 +489,12 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
       if (results.none) status.textContent = "No matching sections. Try fewer or different words, or start from one of these pages.";
       else if (results.unknownError) status.textContent = "This exact error is not covered in the guide. These sections explain how to read it and get help.";
       else if (results.policy) status.textContent = "For institutional policy, check the current official resources.";
-      else if (results.bib) status.textContent = "This looks like a reference entry. Check your references reads it for you.";
+      else if (results.bib) status.textContent = "This looks like a reference entry. Check your thesis reads it for you.";
       else if (results.prose) status.textContent = "This looks like pasted writing. Convert to LaTeX turns it into LaTeX for you.";
       else if (results.related) status.textContent = "Related sections found for part of your question. Try fewer words to narrow the search.";
       // Pasted material: offer the tool that reads all of it first.
-      var use = results.log ? ["Explain my error", "Explain this error", "your message"]
-        : results.bib ? ["Check your references", "Check this reference", "your entry"]
+      var use = results.log ? ["Check your thesis", "Explain this error", "your message"]
+        : results.bib ? ["Check your thesis", "Check this reference", "your entry"]
         : results.prose ? ["Convert to LaTeX", "Convert this to LaTeX", "your text"] : null;
       var page = use && entries.find(function (entry) { return entry.source.title === use[0] && entry.source.page === use[0]; });
       if (page && !location.pathname.endsWith(page.source.href.split("#")[0])) {

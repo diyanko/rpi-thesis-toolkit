@@ -9,7 +9,10 @@ Google-Docs-like paste, spreadsheet cells (HTML and tab-separated, with
 quoted tabs), Markdown, and a whole Markdown chapter. Each case checks that
 the words arrive and the markup is right, not only that it compiles; each
 note must point at the lines it is about, and the preview must read the
-LaTeX back with its numbers, captions, and characters. The page part is
+LaTeX back with its numbers, captions, and characters. A whole Word file is
+read as Pandoc writes it, and once from a real .docx with Pandoc in the
+browser, which needs the pandoc command and its browser build (fetched once by
+build_site.py). The page part is
 tested with a real paste event, including one full of things that would load
 or run: nothing may reach the server and nothing may run. The LaTeX / Preview
 switch and "Show where" are tested by keyboard. Finally the converted
@@ -17,6 +20,7 @@ fixtures go into one chapter of a temporary copy of the starter, which must
 compile with latexmk. Skipped without Chrome; the compile is skipped without
 TeX Live. Standard library only.
 """
+import base64
 import io
 import json
 from pathlib import Path
@@ -26,8 +30,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/
+import build_site  # noqa: E402
 from chrome import Chrome, LocalServer  # noqa: E402
 from common import ROOT, find_chrome  # noqa: E402
 
@@ -62,6 +68,8 @@ def dynamic(path, query):
         return HARNESS.encode(), "text/html; charset=utf-8"
     if path == "/__convert_ui__.html":
         return (UI_HARNESS % widget_markup()).encode(), "text/html; charset=utf-8"
+    if path == "/feedback/pandoc/pandoc.wasm.gz":
+        return build_site.pandoc_wasm().read_bytes(), "application/gzip"
     if path.startswith("/__probe__/"):
         return b"", "text/plain"
     return None
@@ -221,7 +229,7 @@ class Convert(unittest.TestCase):
         self.assertNotIn(r"a\_b", latex)
         self.assertEqual(self.places(result, "cite-text"), ["Prior work (Smith et al., 2020) and [12, 13] agree."])
         self.assertIn("\\autocite", self.notes(result)["cite-text"])
-        self.assertIn("Check your references", self.notes(result)["cite-text"])
+        self.assertIn("Check your thesis", self.notes(result)["cite-text"])
         # An address with % or # becomes \href, and a link's own text is not linked twice.
         self.assertIn(r"\href{https://example.org/a\%20b}{https://example.org/a\%20b}", self.convert(text="Go to https://example.org/a%20b now.")["latex"])
         linked = self.convert(html='<p><a href="https://example.org/x">see https://example.org/x here</a></p>')["latex"]
@@ -580,6 +588,265 @@ class Convert(unittest.TestCase):
         self.assertEqual(self.browser.evaluate(preview + ".querySelector('.convert-heading').textContent"), "N.1Field Study")
         self.assertEqual(REQUESTS, [])
 
+    # What Pandoc makes of a Word draft with a title page, contents, and references.
+    WORD = """<p>A title page</p>
+<h1 id="abstract">ABSTRACT</h1><p>Rivers &amp; streams.</p>
+<h1>TABLE OF CONTENTS</h1><p>1. Introduction 1</p>
+<h1>CHAPTER 1<br />INTRODUCTION</h1>
+<p>Here <span class="math inline">\\(x_{1} + \\alpha\\)</span>, noted.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p><span class="math display">\\[E = m c^{2}\\]</span></p>
+<p><img src="media/image1.png" style="width:2in" /></p><p>Figure 1.1: Flow at 5%.</p>
+<p><img src="media/image2.emf" /></p>
+<figure><img src="media/image3.jpg" alt="b" /><figcaption aria-hidden="true">Figure 1.2. A map.</figcaption></figure>
+<table><caption>Table 1.1: Visits.</caption><thead><tr><th>Site</th><th>Visits</th></tr></thead><tbody><tr><td>A</td><td>12</td></tr></tbody></table>
+<ul><li><p>one <img src="media/image4.png" /></p></li></ul>
+<h1>CHAPTER 2</h1><h1>METHODS</h1><h2>2.1 Sites</h2><p>Text.</p><h1>METHODS</h1><p>Again.</p>
+<h1>REFERENCES</h1><p>[1] J. Smith.</p>
+<h1>APPENDIX A: DATA</h1><p>More.</p>
+<section class="footnotes" role="doc-endnotes"><hr /><ol><li id="fn1"><p>A note.</p><p>In two parts.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li></ol></section>"""
+
+    def word(self, html, chapter=True):
+        return self.browser.evaluate("ConvertCore.convert({html: %s}, {word: true, chapter: %s})" % (json.dumps(html), json.dumps(chapter)))
+
+    def test_word_file_becomes_one_file_for_each_chapter(self):
+        result = self.word(self.WORD)
+        files = {f["path"]: f["latex"] for f in result["files"]}
+        self.assertEqual(list(files), ["frontmatter/abstract.tex", "chapters/introduction.tex", "chapters/methods.tex",
+                                       "chapters/methods-2.tex", "appendices/data.tex", "left-out.tex"])
+        self.assertEqual(files["frontmatter/abstract.tex"], "% !TEX root = ../main.tex\n\\frontchapter{ABSTRACT}\n\nRivers \\& streams.\n")
+        first = files["chapters/introduction.tex"]
+        self.assertTrue(first.startswith("% !TEX root = ../main.tex\n\\chapter{INTRODUCTION}\n\\label{chap:introduction}\n"), first)
+        self.assertIn(r"Here $x_{1} + \alpha$, noted.\footnote{A note. In two parts.}", " ".join(first.split()))
+        self.assertIn("\\begin{equation}\n  E = m c^{2}\n  \\label{eq:introduction-1}\n\\end{equation}", first)
+        self.assertIn("\\includegraphics[width=0.8\\linewidth]{figures/image1.png}\n  \\caption{Flow at 5\\%.}\n  \\label{fig:flow-at-5}", first)
+        self.assertIn("{figures/image3.jpg}\n  \\caption{A map.}", first)
+        self.assertNotIn("image2.emf", first)          # LaTeX cannot show it: a % line marks the place
+        self.assertEqual(first.count("% A picture was here"), 2)
+        self.assertIn('  % A picture was here ("figures/image4.png"). Add its figure after the list', first)
+        self.assertIn(r"\caption{Visits.}", first)
+        self.assertIn(r"\section{Sites}", files["chapters/methods.tex"])
+        self.assertIn(r"\label{chap:methods-2}", files["chapters/methods-2.tex"])
+        self.assertNotIn("Smith", result["latex"])
+        self.assertIn("A title page\n\n\\section{TABLE OF CONTENTS}", files["left-out.tex"])   # nothing is lost
+        self.assertIn("[1] J. Smith.", files["left-out.tex"])
+        notes = self.notes(result)
+        self.assertIn("what comes before the first heading; TABLE OF CONTENTS; REFERENCES.", notes["left"])
+        self.assertNotIn("chapters", notes)
+        lines = [step["code"] for step in result["steps"] if isinstance(step, dict)]
+        self.assertEqual(lines, ["\\include{chapters/introduction}\n\\include{chapters/methods}\n\\include{chapters/methods-2}",
+                                 "\\include{appendices/data}"])
+        shown = self.preview(result["latex"])
+        self.assertEqual([b["file"] for b in shown if b.get("file")], ["figures/image1.png", "figures/image3.jpg"])
+        self.assertEqual([b["number"] for b in shown if b["type"] == "heading" and b["level"] == 0], ["", "N.", "N.", "N.", "N."])
+
+    def test_mentions_of_figures_and_tables_follow_their_captions(self):
+        figure = '<figure><img src="media/%s.png" /><figcaption>%s</figcaption></figure>'
+        html = ("<h1>ONE</h1><p>%s</p>" + figure % ("a", "Figure 1 Map of <em>sites</em>") + figure % ("b", "Figure 2. Flow") +
+                "<p><img src='media/c.png' /></p><p>Figure 3 Yields by year</p><p>Figure 3 shows more.</p>"
+                "<h1>TWO</h1><table><caption>Table 1 Visits</caption><tr><td>x</td><td>y</td></tr></table>"
+                + (figure % ("d", "Figure 4: One")) + (figure % ("e", "Figure 4: Other")))
+        html = html.replace('src=\'media/c.png\'', 'src="media/c.png"')
+        one, two, three, tab = (r"\ref{fig:map-of-sites}", r"\ref{fig:flow}", r"\ref{fig:yields-by-year}", r"\ref{tab:visits}")
+        for typed, wanted, note in (
+            ("See Figure 1.", f"See Figure~{one}.", "refs"),
+            ("See Fig. 2a, and fig.\u00a03(b).", f"See Fig.~{two}a, and fig.~{three}(b).", "refs"),
+            ("(Figures 1, 2, and 3)", f"(Figures~{one}, {two}, and {three})", "refs"),
+            ("Figures 1\u20133 differ", f"Figures~{one}--{three} differ", "refs"),
+            ("<strong>Table 1</strong> lists", "\\textbf{Table~" + tab + "} lists", "refs"),
+            ("Figure 1 in Chapter 1", f"Figure~{one} in Chapter 1", "refs"),
+            ("Figure 1 and 2 people", f"Figure~{one} and 2 people", "refs"),
+            ("Figure 4 and Figure 9", "Figure 4 and Figure 9", "typed-refs"),   # two captions; none
+            ("Figure 1.1 and Table 10", "Figure 1.1 and Table 10", "typed-refs"),
+            ("Figure 1 of [5]", "Figure 1 of [5]", None),   # another work's
+            ("Figure 1 in Smith (2020)", "Figure 1 in Smith (2020)", None),
+            ("(Smith, 2020, Figure 1)", "(Smith, 2020, Figure 1)", None),
+            ("https://a.org/figure1.png", r"\url{https://a.org/figure1.png}", None),
+        ):
+            with self.subTest(typed):
+                result = self.word(html % typed)
+                self.assertIn("\n" + wanted + "\n", result["latex"])
+                self.assertIn(f"Figure~{three} shows more.", result["latex"])
+                own = {key: note for key, note in self.notes(result).items() if key.endswith("refs")}
+                self.assertEqual("typed-refs" in own, note == "typed-refs", own)
+                self.assertTrue(own["refs"].startswith("1 " if note != "refs" else ("2 ", "3 ")), own)
+        self.assertIn(r"\caption{Map of sites}", result["latex"])   # the typed number goes from every caption
+        self.assertNotRegex(result["latex"], r"\\caption\{(Figure|Table)")
+        shown = json.dumps(self.preview(self.word(html % "See Figure 2.")["latex"]))
+        self.assertIn("See Figure\\u00a0N.2.", shown)
+
+    def test_word_titles_that_need_care(self):
+        note = '<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a>'
+        notes = ('<section class="footnotes"><ol><li id="fn1"><p>See a &amp; b.<a href="#fnref1" class="footnote-back">\u21a9</a></p></li></ol></section>')
+        result = self.word(f"<h1>ABSTRACT{note}</h1><p>Text.</p>" + notes)
+        self.assertIn("\\frontchapter{ABSTRACT}\n\n\\footnote{See a \\& b.}\n\nText.", result["files"][0]["latex"])
+        result = self.word(f"<h1></h1><h1>Farms{note}</h1><h2>Who [and] why</h2><h1> </h1><p>Text.</p>" + notes)
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/farms.tex"])
+        self.assertIn("\\chapter[FARMS]{FARMS\\footnote{See a \\& b.}}\n\\label{chap:farms}", result["latex"])
+        shown = [b for b in self.preview(result["latex"]) if b["type"] == "heading"]
+        self.assertEqual([b["level"] for b in shown], [0, 1])
+        self.outputs["titles"] = result["latex"]
+        result = self.word("<h1>ONE</h1><p>Text.</p><h1>Table of Figures</h1><p>Figure 1</p>")
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/one.tex", "left-out.tex"])
+        self.assertTrue(any("No appendix" in step for step in result["steps"] if isinstance(step, str)))
+
+    def test_word_equations_laid_out_in_a_table(self):
+        math = '<span class="math %s">%s</span>'
+        row = "<tr><td>" + math % ("display", r"\[E = m c^{2}\]") + "</td><td>(%s)</td></tr>"
+        result = self.word("<h1>ONE</h1><p>Where " + math % ("inline", r"\(l\ \)") + " is long.</p><table>" + row % "1.1" + row % "1.2" + "</table>"
+                           "<table><tr><td>" + math % ("inline", r"\(a\)") + "</td><td>5</td></tr><tr><td>" + math % ("inline", r"\(b\)") + "</td><td>6</td></tr></table>")
+        self.assertIn("Where $l$ is long.", result["latex"])
+        self.assertEqual((result["latex"].count("\\begin{equation}\n  E = m c^{2}\n"), result["latex"].count("\\begin{table}")), (2, 1))
+        self.outputs["equations"] = result["latex"]
+        result = self.word("<h1>ONE</h1><p>See Equation 3 and" + math % ("inline", r"\(\ \)") + "Eq. (1.1).</p><p>" + math % ("display", r"\[x\]") + "</p>")
+        self.assertIn("See Equation 3 and Eq. (1.1).", result["latex"])
+        self.assertTrue(self.notes(result)["typed-eqs"].startswith("1 line mentions"))
+
+    def test_pictures_that_share_a_caption(self):
+        def picture(name):
+            return f'<p><img src="media/{name}.png" /></p>'
+        figures = {}
+        for name, html in (("below", picture("a") + picture("b") + "<p>Figure 1: Both.</p>" + picture("c")),
+                           ("above", "<p>Figure 1: Both.</p>" + picture("a") + picture("b") + "<p>Words.</p>" + picture("c")),
+                           ("one line", '<p><img src="media/a.png" /><img src="media/b.png" /></p><p>Figure 1: Both.</p>' + picture("c"))):
+            latex = self.word("<h1>ONE</h1><p>Text.</p>" + html)["latex"]
+            figures[name] = [(re.findall(r"figures/(\w)\.png", f), re.search(r"caption\{(.*?)\}", f)[1]) for f in latex.split("\\begin{figure}")[1:]]
+        for name, found in figures.items():
+            self.assertEqual(found, [(["a", "b"], "Both."), (["c"], "Your full caption, ending with a period.")], name)
+
+    def test_a_caption_stays_with_its_own_figure(self):
+        def draft(*parts):
+            html = "".join(f'<p><img src="media/{p}.png" /></p>' if len(p) == 1 else f"<p>{p}</p>" for p in parts)
+            result = self.word("<h1>ONE</h1><p>Text.</p>" + html)
+            return result["latex"], [(re.findall(r"figures/(\w)\.png", f), re.search(r"caption\{(.*?)\}", f)[1]) for f in result["latex"].split("\\begin{figure}")[1:]]
+        none = "Your full caption, ending with a period."
+        one, two = "Figure 1.1: One.", "Figure 1.2: Two."
+        self.assertEqual(draft(one, "a", two, "b")[1], [(["a"], "One."), (["b"], "Two.")])
+        self.assertEqual(draft("a", one, "b", two)[1], [(["a"], "One."), (["b"], "Two.")])
+        # Something stands between a figure and its caption: the next figure does not take it.
+        latex, found = draft("a", one, "Text.", "b", two, "Text.", "c", "Path of the print", "Figure 1.3: Three.", "d", "e")
+        self.assertEqual(found, [(["a"], "One."), (["b"], "Two."), (["c"], none), (["d"], none), (["e"], none)])
+        self.assertIn("\nFigure 1.3: Three.\n", latex)
+        # A table's caption between a picture and the table is the table's.
+        table = '<p class="MsoCaption">Table 1. Visits</p><table><tr><td>x</td><td>y</td></tr></table>'
+        latex = self.word('<h1>ONE</h1><p>Text.</p><p><img src="media/a.png" /></p>' + table)["latex"]
+        self.assertIn("figures/a.png}\n  \\caption{" + none, latex)
+        self.assertIn("\\begin{table}[htbp]\n  \\centering\n  \\caption{Visits}", latex)
+
+    def test_captions_that_need_care(self):
+        picture = '<img src="media/%s.png" />'
+        latex = self.word("<h1>ONE</h1><table><tr><td>" + picture % "a" + "</td><td>" + picture % "b" + "</td></tr></table>"
+                          '<p>Figure 3.4:A) The <span class="math inline">\\(\\mu_{opt}\\)</span> of 5%.</p><p>Text.</p>'
+                          "<p>" + picture % "c" + '</p><p class="MsoCaption">(d)</p>')["latex"]
+        self.assertNotIn("tabular", latex)
+        self.assertIn("{figures/a.png}\n  \\includegraphics[width=0.48\\linewidth]{figures/b.png}\n  \\caption{A) The $\\mu_{opt}$ of 5\\%.}", latex)
+        self.assertIn("\\label{fig:a-the-mu-opt-of-5}", latex)
+        self.assertIn("\n(d)\n", latex)
+        # The caption that Word gave to the table itself.
+        latex = self.word("<h1>ONE</h1><table><caption>Figure 1.1: Two rovers.</caption><tr><td>" + picture % "a" + "</td><td>" + picture % "b" + "</td></tr></table>")["latex"]
+        self.assertIn("{figures/b.png}\n  \\caption{Two rovers.}", latex)
+
+    def test_a_footnote_in_a_caption(self):
+        html = ('<h1>ONE</h1><figure><img src="media/a.png" /><figcaption>Figure 1: Map.<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a></figcaption></figure>'
+                '<section class="footnotes"><ol><li id="fn1"><p>Drawn by hand.<a href="#fnref1" class="footnote-back">x</a></p></li></ol></section>')
+        self.assertIn("\\caption{Map. Drawn by hand.}", self.word(html)["latex"])
+
+    def test_characters_the_fonts_do_not_have(self):
+        result = self.convert("<p>5 \u02daC, CO\u2082, s\u207b\u00b9, m\u00b2, 10\u00b2\u2070, 1\u2159, \U0001d446, \U0001d431, \U0001d6e5, C\u2500C, \u2713</p>")
+        self.assertIn(r"5 °C, CO\textsubscript{2}, s\ensuremath{^{-1}}, m², 10\textsuperscript{20}, 1\ensuremath{^{1}/_{6}}, "
+                      r"\ensuremath{S}, \ensuremath{\mathbf{x}}, \ensuremath{\Delta}, C--C, \ensuremath{\checkmark}", result["latex"])
+        self.assertNotIn("odd", self.notes(result))
+        self.outputs["characters"] = result["latex"]
+
+    def test_word_file_without_heading_styles_or_as_part_of_a_chapter(self):
+        result = self.word("<p><strong>CHAPTER 1</strong></p><p>Text.</p>")
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex"])
+        self.assertIn("Heading 1", self.notes(result)["unstyled"])
+        draft = "<p>First words.</p><h1>Sites</h1><p>Text.</p><h1>References</h1><p>One</p>"
+        self.assertEqual(self.word(draft, chapter=False)["latex"], "First words.\n\n\\section{Sites}\n\nText.\n\n\\section{References}\n\nOne\n")
+        # Only the reference list has a heading style: the text above it is the draft, not a title page.
+        result = self.word("<p>All my words.</p><h1>References</h1><p>One</p>")
+        self.assertEqual([f["path"] for f in result["files"]], ["chapters/new-chapter.tex", "left-out.tex"])
+        self.assertIn("All my words.", result["files"][0]["latex"])
+        # Titles typed as text, among chapters with a heading style: named, and pointed at.
+        result = self.word("<h1>ONE</h1><p>Words.</p><p><strong>Chapter 2: </strong><strong>Methods</strong></p><p><strong>Study area</strong></p>"
+                           "<p>Chapter 3</p><p>Chapter 4 is short</p><p><strong>Note.</strong> Bold first.</p><p><strong>All of it is bold.</strong></p>")
+        self.assertTrue(self.notes(result)["lookalike"].startswith("3 lines look like titles"), self.notes(result))
+        places = next(note["places"] for note in result["notes"] if note["id"] == "lookalike")
+        self.assertEqual([result["latex"].split("\n")[p["from"]] for p in places], [r"\textbf{Chapter 2:} \textbf{Methods}", r"\textbf{Study area}", "Chapter 3"])
+        # The same picture address in pasted text is not a file of theirs.
+        self.assertNotIn("includegraphics", self.convert('<p><img src="media/image1.png"></p>')["latex"])
+
+    @unittest.skipUnless(shutil.which("pandoc"), "no pandoc")
+    def test_ui_reads_a_word_file(self):
+        try:
+            build_site.pandoc_wasm()
+        except OSError as error:
+            self.skipTest(f"Pandoc's browser build could not be fetched: {error}")
+        with tempfile.TemporaryDirectory(prefix="test_convert_") as tmp:
+            shutil.copyfile(ROOT / "site/apple-touch-icon.png", Path(tmp) / "plot.png")
+            subprocess.run(["pandoc", "--from=markdown", "-o", "draft.docx"], cwd=tmp, check=True, encoding="utf-8",
+                           input="---\ntitle: Rivers & rain\nauthor: A Student\n---\n\n# INTRODUCTION\n\nBudget: 5% & $x^2$, see Figure 1.[^1]\n\n[^1]: Noted.\n\n"
+                                 "![Figure NUMBER: Flow.](plot.png)\n\n# METHODS\n\n[Why?]{.comment-start id=\"0\" author=\"Prof\"}Words[]{.comment-end id=\"0\"}.\n")
+            # The caption's number as Word's Insert Caption writes it.
+            made = io.BytesIO()
+            with zipfile.ZipFile(Path(tmp) / "draft.docx") as old, zipfile.ZipFile(made, "w", zipfile.ZIP_DEFLATED) as new:
+                for name in old.namelist():
+                    data = old.read(name)
+                    if name == "word/document.xml":
+                        text = data.decode("utf-8")
+                        self.assertIn(">Figure NUMBER: Flow.<", text)
+                        data = text.replace(">Figure NUMBER: Flow.", '>Figure </w:t></w:r><w:fldSimple w:instr=" SEQ Figure \\* ARABIC "><w:r><w:t>1</w:t></w:r>'
+                                            "</w:fldSimple><w:r><w:t>: Flow.")
+                        # A picture in a group, which Pandoc skips.
+                        group = ('<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wpg"><w:drawing>'
+                                 '<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+                                 '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">'
+                                 '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId99"/>'
+                                 '</pic:blipFill></pic:pic></wpg:wgp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>')
+                        chart = group[:group.index("<a:graphicData")] + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"/>' + group[group.index("</a:graphic>"):]
+                        group += chart
+                        end = data.rindex("<w:sectPr" if "<w:sectPr" in data else "</w:body>")
+                        data = (data[:end] + group + data[end:]).encode("utf-8")
+                    if name == "word/_rels/document.xml.rels":
+                        data = data.replace(b"</Relationships>", b'<Relationship Id="rId99" Target="media/grouped.png" '
+                                            b'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"/></Relationships>')
+                    new.writestr(name, data)
+                new.writestr("word/media/grouped.png", (Path(tmp) / "plot.png").read_bytes())
+            draft = made.getvalue()
+            picture = (Path(tmp) / "plot.png").read_bytes()
+        self.ui()
+        found = self.browser.evaluate("""(async function (text) {
+          const $ = s => document.querySelector(s), data = new DataTransfer();
+          const bytes = Uint8Array.from(atob(text), c => c.charCodeAt(0));
+          data.items.add(new File([bytes], 'My draft.docx'));
+          $('.convert-file').files = data.files;
+          $('.convert-file').dispatchEvent(new Event('change'));
+          for (let k = 0; k < 600 && $('.convert-output').textContent === '' && !$('.tool-error, .convert-status[data-state=error]'); k++) await new Promise(r => setTimeout(r, 100));
+          let saved = null;
+          URL.createObjectURL = blob => { saved = blob; return 'data:,'; };
+          HTMLAnchorElement.prototype.click = function () { this.remove(); };
+          $('.convert-download').click();
+          const zip = saved ? new Uint8Array(await saved.arrayBuffer()) : [];
+          return {status: $('.convert-status').textContent, label: $('.convert-download').textContent, results: $('.convert-results').textContent,
+                  zip: btoa(Array.from(zip, b => String.fromCharCode(b)).join(''))};
+        })(%s)""" % json.dumps(base64.b64encode(draft).decode()))
+        self.assertEqual(found["label"], "Download ZIP", found["status"])
+        self.assertIn("\\include{chapters/introduction}\n\\include{chapters/methods}", found["results"])
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(found["zip"]))) as made:
+            self.assertIsNone(made.testzip())
+            pictures = [n for n in made.namelist() if n.startswith("figures/")]
+            self.assertEqual(sorted(made.namelist()), sorted(["chapters/introduction.tex", "chapters/methods.tex", "left-out.tex", *pictures]))
+            self.assertIn("figures/grouped.png", pictures)
+            pictures.remove("figures/grouped.png")
+            self.assertEqual([made.read(n) for n in pictures], [picture])
+            text = made.read("chapters/introduction.tex").decode("utf-8")
+            self.assertIn("Budget: 5\\% \\& $x^{2}$, see Figure~\\ref{fig:flow}.\\footnote{Noted.}", text)
+            self.assertIn("{" + pictures[0] + "}\n  \\caption{Flow.}", text)
+            self.assertIn("Rivers \\& rain\n\nA Student", made.read("left-out.tex").decode("utf-8"))
+        self.assertIn("1 comment was left out.", found["results"])
+        self.assertIn("1 picture is missing from the text, because Word has it in a group or a drawing: grouped.png. It is in figures/ in the ZIP", found["results"])
+        self.assertIn("1 chart or diagram made in Word was left out.", found["results"])
+
     def test_ui_late_file_read_is_ignored(self):
         self.ui()
         # A dropped file whose read finishes only after Clear is pressed.
@@ -602,6 +869,11 @@ class Convert(unittest.TestCase):
           window.finish();
           return new Promise(r => setTimeout(() => r(true), 300)); })()""")
         self.assertIn(r"\section{Late}", self.browser.evaluate("document.querySelector('.convert-output').textContent"))
+        # Part of a chapter, or a new one: asked with a result, and gone with it.
+        asked = "document.querySelector('.convert-options').hidden"
+        self.assertFalse(self.browser.evaluate(asked))
+        self.browser.evaluate("document.querySelector('.convert-clear').click(); true")
+        self.assertTrue(self.browser.evaluate(asked))
 
 
 @unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
@@ -610,13 +882,14 @@ class Typeset(unittest.TestCase):  # named to run after Convert
     """The converted fixtures, together in one chapter, compile in the starter."""
 
     def test_combined_output_compiles(self):
-        missing = {"word-chapter", "word", "gdocs", "sheets", "tsv", "markdown", "chapter"} - set(Convert.outputs)
+        missing = {"titles", "equations", "characters", "word-chapter", "word", "gdocs", "sheets", "tsv", "markdown", "chapter"} - set(Convert.outputs)
         if missing:  # this class runs after Convert; on its own, convert here
             suite = unittest.TestSuite(Convert(name) for name in (
                 "test_word_paste", "test_google_docs_paste", "test_spreadsheet_cells",
-                "test_tab_separated_cells_with_quotes", "test_markdown", "test_notes_point_at_their_lines"))
+                "test_tab_separated_cells_with_quotes", "test_markdown", "test_notes_point_at_their_lines", "test_word_titles_that_need_care",
+                "test_word_equations_laid_out_in_a_table", "test_characters_the_fonts_do_not_have"))
             self.assertTrue(unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful())
-        chapter = "\n".join(Convert.outputs[k] for k in ("word-chapter", "gdocs", "sheets", "tsv", "markdown", "chapter"))
+        chapter = "\n".join(Convert.outputs[k] for k in ("word-chapter", "gdocs", "sheets", "tsv", "markdown", "chapter", "titles", "equations", "characters"))
         with tempfile.TemporaryDirectory(prefix="test_convert_") as tmp:
             folder = Path(tmp)
             for name in STARTER:

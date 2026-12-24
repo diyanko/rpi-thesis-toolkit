@@ -42,7 +42,7 @@
     const link = (text, href) => { const a = document.createElement("a"); a.textContent = text; a.href = href; return a; };
     const HINTS = {
       title: () => ["In normal capitalization; the title page prints capitals. Math in a title: edit the copied block (",
-                    link("example", "going-further.html#math-in-the-title"), ")."],
+                    link("example", "settings-builder.html#math-in-the-title"), ")."],
       "degree-name": () => ["Only if your degree's name is not in the menu."],
       "graduation-month": () => ["The month you graduate, not the month you submit."],
       "list-of-tables": () => ["auto: only if your thesis has a table. true: always. false: never."],
@@ -65,9 +65,18 @@
     }
     const isYesNo = spec => Boolean(spec.choices) && spec.choices.length === 2 &&
       spec.choices.includes("true") && spec.choices.includes("false");
+    // What every student fills in; the rest has good defaults and sits in one fold,
+    // open when a loaded file changes any of it (fill).
+    const FIRST = ["title", "author", "degree", "department", "graduation-month", "graduation-year", "citation-style"];
+    const more = element("details", "", null);
+    more.className = "settings-more";
+    element("summary", "More choices", more);
+    const extra = element("div", "", more);
+    extra.className = "settings-fields";
     for (const [key, spec] of Object.entries(schema.keys)) {
+      const home = FIRST.includes(key) ? fields : extra;
       if (isYesNo(spec)) {  // a yes/no setting: a native checkbox drawn as a switch, all in one row
-        const row = fields.querySelector(".settings-switches") || element("div", "", fields);
+        const row = home.querySelector(".settings-switches") || element("div", "", home);
         row.className = "settings-switches";
         const label = element("label", "", row);
         label.className = "tool-switch";
@@ -81,7 +90,7 @@
         controls.set(key, control);
         continue;
       }
-      const container = element("div", "", fields);
+      const container = element("div", "", home);
       const label = element("label", labels[key] || key, container);
       label.htmlFor = `setting-${key}`;
       // Long text grows with what you type (title, department); Enter adds no line break.
@@ -150,8 +159,9 @@
         if (window.ToolState && window.ToolState.dropZone) window.ToolState.dropZone(pick, event => useName(event.dataTransfer.files));
       }
     }
+    fields.append(more);
     // The title page sketch: the class's \maketitle lines and gaps, scaled to the box
-    // (site.css, "Settings builder"). Plain text only; the PDF is the real check.
+    // (site.css, "Title page builder"). Plain text only; the PDF is the real check.
     const preview = root.querySelector("[data-settings-preview]");
     const sheet = preview ? element("div", "", null) : null;
     const full = preview ? element("p", "", null) : null;
@@ -224,7 +234,7 @@
       const name = element("input", "", row);
       name.type = "text";
       name.className = "m-name";
-      name.placeholder = number === 1 ? "For example, Ada Lovelace" : "";
+      name.placeholder = number === 1 ? "e.g. Ada Lovelace" : "";
       name.setAttribute("aria-label", `Full name, committee member ${number}`);
       name.dataset.memberName = "";
       const choice = element("select", "", row);
@@ -292,7 +302,7 @@
       if (window.ToolsHighlight) window.ToolsHighlight.render(output, block);  // colored; Copy uses the plain text
       else output.textContent = block;
       copy.disabled = Boolean(result.errors.length);
-      for (const each of root.querySelectorAll("[data-settings-download], [data-settings-save]")) each.disabled = copy.disabled;
+      for (const each of root.querySelectorAll("[data-settings-starter], [data-settings-download], [data-settings-save]")) each.disabled = copy.disabled;
       // A year that is typed but not four digits is marked on its field, in words in the list too.
       const year = controls.get("graduation-year");
       if (year.value && !/^[0-9]{4}$/.test(year.value)) year.setAttribute("aria-invalid", "true");
@@ -300,7 +310,7 @@
       status.setAttribute("data-state", result.errors.length ? "" : "done");
       status.textContent = result.errors.length
         ? "Still to fill in or fix:"
-        : "Looks fine: your block is ready to copy.";
+        : "Looks fine: ready to download or copy.";
     }
     root.querySelector("[data-settings-add]").addEventListener("click", () => addMember().focus());
     // The sketch can be hidden; the form then uses the whole width.
@@ -336,6 +346,8 @@
         if (control.type === "checkbox") control.checked = value === "true";
         else control.value = value;
       }
+      if ([...Object.entries(found.settings), ...Object.entries(kept)].some(([key, value]) =>
+        controls.has(key) && !FIRST.includes(key) && value !== (schema.keys[key].default ?? schema.keys[key].starter ?? ""))) more.open = true;
       // The committee always comes from the file: with no lines there, one empty chair row.
       members.querySelectorAll(".settings-member").forEach(row => row.remove());
       for (const member of found.committee) {
@@ -373,17 +385,38 @@
       const zone = root.querySelector(".settings-load");
       if (window.ToolState && window.ToolState.dropZone) window.ToolState.dropZone(zone, event => readFile(event.dataTransfer.files));
     }
+    const give = (parts, type, name) => {
+      const url = URL.createObjectURL(new Blob(parts, {type}));
+      const link = element("a", "", document.body);
+      link.href = url;
+      link.download = name;
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    // A new thesis: the starter ZIP, with this metadata.tex in it.
+    const starter = root.querySelector("[data-settings-starter]");
+    if (starter) starter.addEventListener("click", async () => {
+      if (!block) return;
+      const text = metadataFile(block);
+      status.textContent = "Getting the starter…";
+      try {
+        const [{replaceInZip}, response] = await Promise.all([
+          import(new URL("../zip.js", base).href), fetch(new URL("../downloads/rpi-thesis-starter.zip", base))]);
+        if (!response.ok) throw new Error(response.status);
+        give(replaceInZip(new Uint8Array(await response.arrayBuffer()), "metadata.tex", text), "application/zip", "rpi-thesis-starter.zip");
+        document.dispatchEvent(new CustomEvent("rpi:starter"));
+        status.replaceChildren("Downloaded your starter. Next: ", link("set up your computer", "get-started.html#step-2-on-your-computer"),
+                               ", or ", link("use Overleaf", "get-started.html#step-2-on-overleaf"), ".");
+      } catch {
+        status.textContent = "The starter could not be loaded. Check your internet connection and try again.";
+      }
+    });
     // Download a whole metadata.tex with the current block.
     const download = root.querySelector("[data-settings-download]");
     if (download) download.addEventListener("click", () => {
       if (!block) return;
-      const url = URL.createObjectURL(new Blob([metadataFile(block)], {type: "text/plain"}));
-      const link = element("a", "", document.body);
-      link.href = url;
-      link.download = "metadata.tex";
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      give([metadataFile(block)], "text/plain", "metadata.tex");
       status.textContent = "Downloaded metadata.tex. Put it in your thesis folder in place of the old one.";
     });
     // Chrome and Edge on a computer: save straight into the thesis folder
@@ -453,7 +486,7 @@
       }
     });
     addMember(schema.chairRoles[0]);
-    // "See an example" on the Toolbox page; after the starting row, so the example replaces it.
+    // "See an example" on the Tools page; after the starting row, so the example replaces it.
     if (example && location.hash === "#example") example.click();
     root.hidden = false;
     document.querySelector("[data-settings-nojs]").hidden = true;

@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""Make the student starter ZIP in dist/: thesis files plus the offline guide.
+"""Make the student starter ZIP in dist/: thesis files and setup files.
 
     python3 scripts/package.py
 
-Needs Pandoc (the guide is rendered by build_site.py). Nothing is uploaded.
-A release needs a current cheat sheet and current sample-thesis pictures: run
-build_site.py --previews (needs TeX) first. The guide must be complete (every page
-and picture); for a quick local test that tolerates gaps, add --dev.
+Needs Pandoc (to read the links in shipped Markdown). Nothing is uploaded.
+The guide is not in the ZIP: START-HERE.html has the four steps and opens it on
+the website, which works offline after a visit.
 """
-import argparse
 from pathlib import Path
 import json
 import posixpath
 import re
+import stat
 import subprocess
-import tempfile
 from urllib.parse import quote, unquote, urlsplit
 import zipfile
 
 from build import active_sources
-from build_site import OFFLINE_CHEATSHEET, build_site
 from common import ROOT, class_version, site_config
 
 # Everything a student needs, and nothing for maintainers (not the repository's
@@ -44,32 +41,24 @@ FILES = [
     "latexmkrc",
     ".vscode/settings.json",
     ".vscode/extensions.json",
-    "LICENSE.md",
 ]
 # Student files whose source in the repository has another name: ZIP name ->
 # source. The rules for AI assistants live in starter/ so they never collide
-# with the repository's own AGENTS.md and CLAUDE.md (for maintainers); the
-# Codespaces setup lives there so the repository itself has none.
+# with the repository's own AGENTS.md (for maintainers).
 STARTER_FILES = {
     "AGENTS.md": "starter/AGENTS.md",
-    "CLAUDE.md": "starter/CLAUDE.md",
-    ".devcontainer/devcontainer.json": "starter/.devcontainer/devcontainer.json",
     # Double-click setup: installs LaTeX, VS Code and LaTeX Workshop, asking first,
     # then makes the PDF. One script for Mac and Linux, and one package list.
     "Set up my Mac.command": "starter/setup/set-up-mac-linux.sh",
     "Set up my Linux PC.sh": "starter/setup/set-up-mac-linux.sh",
     "Set up my Windows PC.cmd": "starter/setup/set-up-windows.cmd",
     "scripts/latex-packages.txt": "starter/setup/latex-packages.txt",
+    "scripts/LICENSE.md": "LICENSE.md",   # here, so the folder shows what a student uses
 }
 NOT_FOR_STUDENTS = (
     "starter/", "docs/", "site/", "_local/", "build/", "dist/",
     "assets/rpi-seal",
 )
-# The printable cheat sheet, once build_site.py --previews or --cheatsheet has
-# compiled it.
-# It is the only PDF allowed in the ZIP.
-CHEATSHEET = "dist/site/downloads/rpi-thesis-cheatsheet.pdf"
-CHEATSHEET_NAME = OFFLINE_CHEATSHEET  # beside guide/; the offline guide links to it
 STUDENT_GITIGNORE = """\
 # Files LaTeX makes while compiling. They are rebuilt every time.
 /build/
@@ -95,42 +84,41 @@ __pycache__/
 # repository you may delete this line to keep the seal with your project.
 /assets/rpi-seal.*
 """
-# The repository README links to docs/ Markdown, which the ZIP leaves out.
-STUDENT_README = """\
-# RPI Thesis Toolkit: starter files
-
-1. Open START-HERE.html in a web browser. The guide works offline.
-2. Open the setup file for your computer (Set up my Mac, Windows PC, or
-   Linux PC). It installs LaTeX and VS Code, asking first, and makes the
-   sample PDF, with a seal placeholder. Open it again any time LaTeX says a
-   package (.sty file) is not found.
-3. Add the RPI seal: see assets/README.md.
-4. Put your details in metadata.tex, then write in chapters/.
-
-Formatting lives in rpi-thesis.cls. To update the formatting later, follow
-the guide's "Update your thesis" page. Before version 1.0, anything may
-change, and the changelog says what to do.
-
-Using an AI assistant that can edit files? AGENTS.md (and CLAUDE.md, which
-points to it) tells it which files it may change and how to check its work.
-
-This is an unofficial, community-made starter. It does not include RPI's
-seal or original template. Check the current requirements of RPI's Office of
-Graduate Education (OGE) before you submit.
-"""
-CHEATSHEET_NOTE = """
-For a one-page printable reference, open rpi-thesis-cheatsheet.pdf.
-"""
+# The one file to read first. It needs no internet; the guide it links does.
 START_HERE = """\
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=guide/index.html">
-<title>Start here · RPI Thesis Toolkit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here: RPI Thesis Toolkit</title>
+<style>
+body {{ max-width: 34em; margin: 3em auto; padding: 0 1em; font: 18px/1.6 Georgia, serif; }}
+li {{ margin: 0.6em 0; }}
+small {{ color: #555; }}
+</style>
 </head>
 <body>
-<p><a href="guide/index.html">Open the RPI Thesis Toolkit guide</a> (it works offline).</p>
+<h1>Start here</h1>
+<p>This folder is a complete sample thesis. Set up your computer once, then replace the sample words
+with yours.</p>
+<ol>
+<li><strong>Set up</strong> (once, about 10 minutes, mostly waiting): in this folder, double-click
+<strong>Set up my Windows PC</strong> or <strong>Set up my Mac</strong>, or right-click
+<strong>Set up my Linux PC</strong> and choose Run as a Program. It says what it will install and asks
+first. Then it makes your PDF and opens your thesis.
+<a href="{url}#step-2-on-your-computer">A warning, or not sure? See each step</a>.</li>
+<li><strong>Fill in</strong> your name and title in <code>metadata.tex</code>, and
+<a href="{url}#add-the-rpi-seal-one-minute">add the RPI seal</a>.</li>
+<li><strong>Write</strong> in the <code>chapters</code> folder. The PDF follows as you write.</li>
+<li><strong>Check</strong> the whole folder before you send or submit it:
+<a href="{check}">Check your thesis</a>.</li>
+</ol>
+<p>The other files work in the background; leave them as they are. Prefer to work in your browser?
+<a href="{url}#step-2-on-overleaf">Use Overleaf</a> instead.</p>
+<p><a href="{url}"><strong>Open the guide</strong></a></p>
+<p><small>An unofficial, community-made starter. Check the current requirements of RPI's Office of
+Graduate Education (OGE) before you submit.</small></p>
 </body>
 </html>
 """
@@ -145,15 +133,15 @@ ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 def add_text(archive, name, text, mode=0o644):
     info = zipfile.ZipInfo(name, date_time=ZIP_DATE)
     info.compress_type = zipfile.ZIP_DEFLATED
-    info.external_attr = mode << 16
+    info.external_attr = (stat.S_IFREG | mode) << 16   # a regular file, or macOS's ditto drops "executable"
     archive.writestr(info, text)
 
 
-def add_file(archive, path, name, shipped=(), version=""):
+def add_file(archive, path, name, shipped=(), version="", links_from=None):
     mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
     data = path.read_bytes()
     if name.endswith(".md") and shipped:
-        data = shipped_markdown(name, data.decode("utf-8"), shipped, version)
+        data = shipped_markdown(links_from or name, data.decode("utf-8"), shipped, version)
     add_text(archive, name, data, mode)
 
 
@@ -168,7 +156,7 @@ OVERLEAF_README = """\
 3. Put your details in metadata.tex, then write in chapters/.
 
 The full guide: {guide_url}
-To update the formatting later, follow the guide's "Update your thesis"
+To update the formatting later, follow the guide's "Back up, move, and update"
 page. Before version 1.0, anything may change, and the changelog says what
 to do.
 This is an unofficial, community-made starter. Check the current requirements
@@ -273,7 +261,7 @@ def shipped_markdown(name, text, shipped, version):
 def check_links(label, archive):
     """Every relative link and image Pandoc reads in the ZIP's Markdown files,
     and every href or url= in its top-level HTML files, must name a file inside
-    the ZIP (the guide checks its own links as it builds). Raw HTML inside
+    the ZIP (the website checks its own links as it builds). Raw HTML inside
     Markdown is not checked."""
     names = set(archive.namelist())
     folders = {posixpath.dirname(n) for n in names}
@@ -294,15 +282,6 @@ def check_links(label, archive):
                 broken.append(f"{name}: {target}")
     if broken:
         raise SystemExit(f"The {label} has links to files it does not contain:\n- " + "\n- ".join(broken))
-
-
-def cheatsheet_state(path):
-    """'missing', 'stale' (older than its TeX sources), or 'fresh'."""
-    if not path.is_file() or path.is_symlink():
-        return "missing"
-    sources = [p for p in (ROOT / "cheatsheet").glob("*.tex") if p.is_file()]
-    newest = max((p.stat().st_mtime for p in sources), default=0)
-    return "stale" if path.stat().st_mtime < newest else "fresh"
 
 
 def document_inputs():
@@ -350,11 +329,10 @@ def package_overleaf(version):
     public_guide = guide_url()
     destination = ROOT / f"dist/rpi-thesis-overleaf-v{version}.zip"
     temp = destination.with_suffix(".tmp")
+    files = [name for name in FILES if not name.startswith(OVERLEAF_SKIP)] + ["LICENSE.md"]
     with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
-        shipped = {name for name in FILES if not name.startswith(OVERLEAF_SKIP)} | {"README.md"}
-        for name in FILES:
-            if not name.startswith(OVERLEAF_SKIP):
-                add_file(archive, ROOT / name, name, shipped, version)
+        for name in files:
+            add_file(archive, ROOT / name, name, {*files, "README.md"}, version)
         add_text(archive, "README.md", OVERLEAF_README.format(guide_url=public_guide))
         names = archive.namelist()
     try:
@@ -368,52 +346,33 @@ def package_overleaf(version):
     return destination
 
 
-def package(dev=False):
+def write_starter(path):
+    """Write the starter ZIP, checked, to `path`: for the release (package) and
+    for the Title page builder's filled-in starter (build_site.py). Returns the
+    names in the ZIP."""
     verify_files()
-    guide_url()  # fail before replacing either archive if Overleaf's guide link is unset
+    start = guide_url() + "guide/get-started.html"  # fails before replacing either archive if unset
     repository_url()  # shipped Markdown links files the ZIP leaves out to the repository
-    verify_archive("starter ZIP", set(FILES))  # before the slow guide build
+    verify_archive("starter ZIP", set(FILES))
     version, _ = class_version()
-    destination = ROOT / f"dist/rpi-thesis-starter-v{version}.zip"
-    destination.parent.mkdir(exist_ok=True)
-    temp = destination.with_suffix(".tmp")
-    cheatsheet = ROOT / CHEATSHEET
-    state = cheatsheet_state(cheatsheet)
-    if state != "fresh" and not dev:
-        raise SystemExit(
-            f"The cheat sheet PDF is {state} ({CHEATSHEET}). Run"
-            " python3 scripts/build_site.py --cheatsheet (needs TeX) to rebuild it,"
-            " or add --dev to package without it for a local test."
-        )
-    with_cheatsheet = state == "fresh"
-    with tempfile.TemporaryDirectory() as folder:
-        guide = build_site(Path(folder) / "guide", offline=True, cheatsheet=with_cheatsheet,
-                           complete=not dev)
-        # The archive replaces the old one only after everything is in place.
-        with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
-            shipped = set(FILES) | set(STARTER_FILES) | {"README.md", "START-HERE.html", CHEATSHEET_NAME}
-            for name in FILES:
-                add_file(archive, ROOT / name, name, shipped, version)
-            for name, source in STARTER_FILES.items():
-                add_file(archive, ROOT / source, name, shipped, version)
-            add_text(archive, ".gitignore", STUDENT_GITIGNORE)
-            readme = STUDENT_README
-            if with_cheatsheet:
-                add_file(archive, cheatsheet, CHEATSHEET_NAME)
-                readme += CHEATSHEET_NOTE
-            add_text(archive, "README.md", readme)
-            add_text(archive, "START-HERE.html", START_HERE)
-            for path in sorted(guide.rglob("*")):
-                if path.is_file():
-                    add_file(archive, path, "guide/" + path.relative_to(guide).as_posix())
-            names = archive.namelist()
+    temp = path.with_suffix(".tmp")
+    # The archive replaces the old one only after everything is in place.
+    with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as archive:
+        shipped = set(FILES) | set(STARTER_FILES) | {"START-HERE.html"}
+        for name in FILES:
+            add_file(archive, ROOT / name, name, shipped, version)
+        for name, source in STARTER_FILES.items():
+            add_file(archive, ROOT / source, name, shipped, version, source if name.startswith("scripts/") else name)
+        add_text(archive, ".gitignore", STUDENT_GITIGNORE)
+        add_text(archive, "START-HERE.html", START_HERE.format(url=start, check=guide_url() + "guide/check-your-thesis.html"))
+        names = archive.namelist()
     leaked = [
         n for n in names
-        if n.startswith(NOT_FOR_STUDENTS) or (n.endswith(".pdf") and n != CHEATSHEET_NAME)
+        if n.startswith(NOT_FOR_STUDENTS) or n.endswith(".pdf")
     ]
     with zipfile.ZipFile(temp) as archive:   # the student rules, never the repository's own
         leaked += [name for name, source in STARTER_FILES.items()
-                   if archive.read(name) != (ROOT / source).read_bytes()]
+                   if name != "scripts/LICENSE.md" and archive.read(name) != (ROOT / source).read_bytes()]
     if leaked:
         temp.unlink()
         raise RuntimeError("Not for the student ZIP: " + ", ".join(leaked))
@@ -424,84 +383,21 @@ def package(dev=False):
     except SystemExit:
         temp.unlink()
         raise
-    temp.replace(destination)
+    temp.replace(path)
+    return names
+
+
+def package():
+    version, _ = class_version()
+    destination = ROOT / f"dist/rpi-thesis-starter-v{version}.zip"
+    destination.parent.mkdir(exist_ok=True)
+    names = write_starter(destination)
     print(f"Local test archive ({len(names)} files): {destination}")
     overleaf = package_overleaf(version)
     print(f"Overleaf archive (thesis files only): {overleaf}")
-    if CHEATSHEET_NAME not in names:
-        print(f"Cheat sheet PDF not included ({state}): run build_site.py --cheatsheet (needs TeX) first.")
     print("No RPI seal or original template included; students download the seal (assets/README.md).")
     return destination
 
 
-# The public template repository (diyanko/rpi-thesis-starter): the same thesis
-# files as the ZIP, without the offline guide or the cheat sheet PDF, so a
-# student can open it in GitHub Codespaces in one click. The release job
-# refreshes it from here (build.yml).
-TEMPLATE_README = """\
-# RPI thesis starter
-
-A LaTeX starter for RPI master's theses and doctoral dissertations, from the
-[RPI Thesis Toolkit]({guide_url}): the guide, browser tools, and every
-other way to start. Unofficial and community-made.
-
-## Start in your browser, nothing to install
-
-1. Choose **Use this template**, then **Open in a codespace**. VS Code with
-   LaTeX opens in your browser; the first start takes a few minutes.
-2. Open `main.tex` and save it: the PDF appears beside it.
-3. Before you stop, keep your work: **Source Control**, then **Publish
-   Branch**, and choose a **private** repository. Unpublished work is
-   deleted after some weeks unused.
-
-GitHub's free plan includes monthly Codespaces hours; students get more with
-the free GitHub Student Developer Pack. Details, and the other ways to start
-(your own computer or Overleaf): [Get started]({guide_url}guide/get-started.html).
-
-## Then
-
-Put your details in `metadata.tex` and write in `chapters/`. Add the RPI seal
-as `assets/README.md` says. Formatting lives in `rpi-thesis.cls`; to update
-it later, follow the guide's [Update your thesis]({guide_url}guide/update-your-thesis.html).
-This repository is refreshed with each toolkit release; your copy changes
-only when you update it.
-
-Check the current requirements of RPI's Office of Graduate Education (OGE)
-before you submit.
-"""
-
-
-def package_template(out):
-    """Write the template repository's files into the folder `out`."""
-    verify_files()
-    version, _ = class_version()
-    out = Path(out)
-    shipped = set(FILES) | set(STARTER_FILES) | {"README.md"}
-    pairs = [(name, ROOT / name) for name in FILES] + [(name, ROOT / src) for name, src in STARTER_FILES.items()]
-    for name, path in pairs:
-        target = out / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        data = path.read_bytes()
-        if name.endswith(".md"):
-            data = shipped_markdown(name, data.decode("utf-8"), shipped, version)
-            data = data.encode("utf-8") if isinstance(data, str) else data
-        target.write_bytes(data)
-        target.chmod(0o755 if path.stat().st_mode & 0o111 else 0o644)
-    (out / ".gitignore").write_text(STUDENT_GITIGNORE, encoding="utf-8")
-    (out / "README.md").write_text(TEMPLATE_README.format(guide_url=guide_url()), encoding="utf-8")
-    return version
-
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument(
-        "--dev", action="store_true",
-        help="allow a missing or stale cheat sheet, missing guide pages, diagrams or pictures; not for releases",
-    )
-    parser.add_argument("--template", metavar="FOLDER",
-                        help="write the template repository's files into FOLDER instead")
-    args = parser.parse_args()
-    if args.template:
-        print(f"Template files for v{package_template(args.template)}: {args.template}")
-    else:
-        package(args.dev)
+    package()

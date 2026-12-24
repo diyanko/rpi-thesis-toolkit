@@ -23,7 +23,7 @@ side twice on US letter landscape, for printing two pamphlets per sheet. It is
 made on the fly, so the handout's words live only in its own file.
 
 A page can show the website's own drawings (`site/art/`, `docs/diagrams/`)
-with `<img src="../site/art/home-journey.svg?print=1">`: the script then serves
+with `<img src="../site/art/home-stages.svg?print=1">`: the script then serves
 the drawing with the website's fonts embedded and its animation off, so it
 prints the same on any computer.
 
@@ -103,10 +103,10 @@ The pages name no versions, dates, deadlines, or staff, and send readers to
 the website for everything else. Recheck them when any of these change:
 
 - **The steps on the back of the handout** and the names of the browser
-  tools they mention (Convert to LaTeX, Explain my error, Check your
-  references, Check your PDF).
+  tools they mention (Title page builder, Convert to LaTeX, Get feedback,
+  Check your thesis).
 - **What the starter sets up**, as listed on the back of the handout and on
   the system card (with its tools, needs, and what it does not do).
 - **The website address** (`site/site.json`) and the QR code `qr-site.svg`.
 - **The feedback form address**, which also lives in the "Ask for help"
-  section of `docs/troubleshooting.md`, and the QR code `qr-feedback.svg`.
+  section of `docs/help.md`, and the QR code `qr-feedback.svg`.

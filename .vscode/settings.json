@@ -17,19 +17,6 @@
       ]
     },
     {
-      "name": "rpi-latexmk-xelatex",
-      "command": "latexmk",
-      "args": [
-        "-xelatex",
-        "-no-shell-escape",
-        "-synctex=1",
-        "-interaction=nonstopmode",
-        "-file-line-error",
-        "-outdir=%OUTDIR%",
-        "%DOC%"
-      ]
-    },
-    {
       "name": "rpi-latexmk-lualatex",
       "command": "latexmk",
       "args": [
@@ -48,12 +35,6 @@
       "name": "RPI Thesis Toolkit: pdfLaTeX + Biber",
       "tools": [
         "rpi-latexmk"
-      ]
-    },
-    {
-      "name": "RPI Thesis Toolkit: XeLaTeX + Biber (Unicode)",
-      "tools": [
-        "rpi-latexmk-xelatex"
       ]
     },
     {
@@ -82,6 +63,7 @@
     "editor.glyphMargin": false
   },
   "editor.minimap.enabled": false,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
   "files.exclude": {
     "**/*.aux": true,
     "**/*.bbl": true,
@@ -95,6 +77,7 @@
     "**/*.synctex.gz": true,
     "**/*.toc": true
   },
+  "cSpell.words": ["Rensselaer", "Lamport", "autocite", "biber", "frontmatter", "keepaspectratio", "labelsep", "lstlisting", "multline", "pdflatex", "singlespacing", "urldate"],
   "files.autoSave": "afterDelay",
-  "files.autoSaveDelay": 1000
+  "files.autoSaveDelay": 3000
 }

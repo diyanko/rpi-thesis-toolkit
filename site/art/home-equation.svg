@@ -99,12 +99,12 @@
   <text class="m mid" x="95" y="100" style="font-size:13px">metadata.tex</text>
   <text class="m mid" x="95" y="118" style="font-size:13px">chapters/ …</text>
   </g>
-  <text class="hand mid hb" x="413" y="256" style="font-size:26px">thesis starter</text>
-  <text class="s mid" x="413" y="281" style="font-size:15px">your thesis files, laid out for RPI</text>
+  <text class="hand mid hb" x="413" y="256" style="font-size:26px">the starter</text>
+  <text class="s mid" x="413" y="281" style="font-size:15px">a folder, set up for RPI</text>
   </g>
   <g class="a a4">
   <path class="ln terra" d="M548 126c8.5-2.3 35.8-12 51-14 15.2-2 24.8 0 40 2 15.2 2 42.5 8.3 51 10" marker-end="url(#at)"/>
-  <text class="hand mid" x="619" y="96" style="font-size:24px">compile</text>
+  <text class="hand mid" x="619" y="96" style="font-size:24px">one click</text>
   <text class="s mid" x="619" y="160" style="font-size:14px">in your editor</text>
   <text class="s mid" x="619" y="177" style="font-size:14px">or on Overleaf</text>
   </g>

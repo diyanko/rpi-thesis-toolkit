@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" width="720" height="500" role="img" aria-labelledby="t d">
   <title id="t">What the class handles on every page</title>
-  <desc id="d">Two sketched thesis pages. Left, a front-matter page titled ABSTRACT: the heading sits at the top margin, centered and bold; the text is double spaced; a dashed line shows 1 inch margins on all sides; the page number, a lowercase roman numeral such as vi, is at the bottom center, 0.75 inch from the bottom edge. Right, a body page that is not a chapter opening: the arabic page number is at the top right, 0.75 inch from the top edge; a bold table caption sits above its table and a bold figure caption below its figure; footnotes at the foot of the page are single spaced. A note says the first page of each chapter has its number at the bottom center, like the front matter. A second note says margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls, so you write the words.</desc>
+  <desc id="d">Two sketched thesis pages. Left, a front-matter page titled ABSTRACT: the heading sits at the top margin, centered and bold; the text is double spaced; a dashed line shows 1 inch margins on all sides; the page number, a lowercase roman numeral such as vi, is at the bottom center, 0.75 inch from the bottom edge. Right, a body page that is not a chapter opening: the arabic page number is at the top right, 0.75 inch from the top edge; a bold table caption sits above its table and a bold figure caption below its figure; footnotes at the foot of the page are single spaced. A note says the first page of each chapter has its number at the bottom center, like the front matter. A second note says margins, page numbers, spacing, and caption style are set once in rpi-thesis.cls, so you write the words. Under each label is the section and page of the manual it comes from.</desc>
   <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --plum: #70466a; --blue: #24518c; --terra-w: #f6dfcd; --sage-w: #e4ecd2; --plum-w: #f1e0ea; --butter-w: #f7e8b3; }
     @media (prefers-color-scheme: dark) {
@@ -25,8 +25,9 @@
     .hp { fill: var(--plum); }
     .mid { text-anchor: middle; }
     .end { text-anchor: end; }
+    .cite { fill: var(--muted); font-size: 12.5px; }
   </style>
-  <rect class="bg" width="720" height="486" rx="18"/>
+  <rect class="bg" width="720" height="500" rx="18"/>
   <text class="hand hp mid" x="213" y="44" style="font-size:17px">a front-matter page</text>
   <text class="hand hp mid" x="515" y="44" style="font-size:17px">a body page</text>
   <path class="w-plum" transform="translate(6 6)" d="M118 66H294l14 14V312.4H118z"/>
@@ -60,9 +61,9 @@
   <text class="hand" x="14" y="111" style="font-size:16px">the top margin</text>
   <path class="ln thin terra" d="M104 96l69-1.1"/>
   <circle class="f-terra" cx="173" cy="94.9" r="2.6"/>
-  <text class="hand" x="14" y="150" style="font-size:16px">double-</text>
-  <text class="hand" x="14" y="169" style="font-size:16px">spaced text</text>
-  <path class="ln thin terra" d="M96 158l84.4-13.1"/>
+  <text class="hand" x="14" y="158" style="font-size:16px">double-</text>
+  <text class="hand" x="14" y="177" style="font-size:16px">spaced text</text>
+  <path class="ln thin terra" d="M96 166l84.4-21.1"/>
   <circle class="f-terra" cx="180.4" cy="144.9" r="2.6"/>
   <text class="hand" x="14" y="222" style="font-size:16px">1 in margins</text>
   <text class="hand" x="14" y="241" style="font-size:16px">on all sides</text>
@@ -90,7 +91,18 @@
   <circle class="f-terra" cx="585.6" cy="278" r="2.6"/>
   <text class="hand mid" x="515" y="344" style="font-size:16px">chapter-opening pages:</text>
   <text class="hand mid" x="515" y="363" style="font-size:16px">at the bottom center</text>
-  <g transform="rotate(-1.2 360 422)">
+  <text class="cite" data-rule="heading-top" x="14" y="128">§2.2</text>
+  <text class="cite" data-rule="double-spacing" x="14" y="194">§2.1 p. 16</text>
+  <text class="cite" data-rule="page-size" x="14" y="258">§2.2 p. 16</text>
+  <text class="cite mid" data-rule="page-number-position" x="213" y="381">§2.2 pp. 16-17</text>
+  <text class="cite" data-rule="captions" x="324" y="156">§§2.4-2.5</text>
+  <text class="cite" data-rule="captions" x="324" y="171">pp. 18-22</text>
+  <text class="cite" data-rule="captions" x="324" y="274">§§2.4-2.5</text>
+  <text class="cite" data-rule="captions" x="324" y="289">pp. 18-22</text>
+  <text class="cite" data-rule="page-number-position" x="620" y="137">§2.2 pp. 16-17</text>
+  <text class="cite" data-rule="single-spacing" x="626" y="313">§2.1 p. 16</text>
+  <text class="cite mid" data-rule="page-number-position" x="515" y="381">§2.2 pp. 16-17</text>
+  <g transform="translate(0 14) rotate(-1.2 360 422)">
   <rect class="w-butter" x="150" y="392" width="420" height="60" rx="3"/>
   <path class="ln thin" d="M448.7 393.1c1.2-.1 2.3-.1 3.5-.2s2.4 0 3.6-.1 2.4 0 3.6 0 2.3-.1 3.5-.2 2.4-.1 3.6-.1 2.4-.1 3.5-.1 2.4-.1 3.6-.1 2.4 0 3.6-.1 2.4-.1 3.5-.2 2.4-.1 3.6-.2 2.4-.1 3.6-.2 2.3-.1 3.5-.1 2.4-.1 3.6-.1 2.4 0 3.6 0 2.3 0 3.5.1 2.4-.1 3.6-.1 2.4 0 3.6 0 2.3 0 3.5 0 2.4 0 3.6 0 2.4 0 3.5 0 2.4-.1 3.6-.1 2.4 0 3.6 0 2.4 0 3.5 0 2.4.1 3.6.1 2.4 0 3.6 0 2.4 0 3.5 0 2.4 0 3.6.1 2.4.1 3.6.1 2.3.1 3.5.2 2.4 0 3.6.1 2.4 0 3.6.1 2.3.1 3.5.2 2.5-.2 3.6.2 2.2 1.1 2.7 2.1.3 2.3.4 3.5 0 2.4.1 3.6 0 2.3.1 3.5 0 2.4 0 3.6.1 2.4.1 3.6.1 2.3.1 3.5.1 2.4.2 3.6.1 2.4.2 3.5.1 2.4.1 3.6 0 2.4 0 3.6 0 2.4 0 3.5 0 2.4 0 3.6.1 2.4.1 3.6 0 2.4 0 3.5.1 2.5-.2 3.6-.3 2.6-1.1 3.3-2.2.6-3.3.8-2.4 0-3.6 0-2.4 0-3.6 0-2.3-.1-3.5-.1-2.4 0-3.6 0-2.4 0-3.5 0-2.4.1-3.6.1-2.4 0-3.6 0-2.4-.1-3.5-.1-2.4 0-3.6-.1-2.4 0-3.6 0-2.4.1-3.5.2-2.4.1-3.6.1-2.4 0-3.6 0-2.3 0-3.5 0-2.4 0-3.6 0-2.4 0-3.6 0-2.3 0-3.5 0-2.4 0-3.6 0-2.4 0-3.6 0-2.3.1-3.5 0-2.4 0-3.6-.1-2.4-.2-3.6-.2-2.3-.1-3.5-.1-2.4 0-3.6 0-2.4 0-3.6 0-2.3-.1-3.5-.1-2.4 0-3.6 0-2.4 0-3.5 0-2.4 0-3.6.1-2.4 0-3.6 0-2.4.1-3.5.1-2.4.1-3.6.1-2.4 0-3.6 0-2.4-.1-3.5-.1-2.4.1-3.6.1-2.4 0-3.6 0-2.4 0-3.5 0-2.4-.1-3.6-.1-2.4-.1-3.6-.1-2.3 0-3.5 0-2.4 0-3.6 0-2.4 0-3.6 0-2.3 0-3.5 0-2.4.1-3.6.1-2.4 0-3.6 0-2.3 0-3.5.1-2.4.1-3.6.1-2.4.2-3.6.3-2.3.2-3.5.2-2.4.2-3.6.2-2.3.1-3.5.1-2.4.1-3.6.1-2.4 0-3.6.1-2.3 0-3.5 0-2.4.1-3.6 0-2.4 0-3.6-.1-2.3-.1-3.5-.2-2.4-.1-3.6-.1-2.4-.2-3.5-.2-2.4-.2-3.6-.3-2.4-.1-3.6-.2-2.3-.2-3.5-.2-2.4-.1-3.6-.1-2.4.1-3.5.1-2.4.1-3.6.2-2.4 0-3.6.1-2.4-.1-3.5-.1-2.4 0-3.6 0-2.4.1-3.6.1-2.3.1-3.5.1-2.4.1-3.6.1-2.4 0-3.6 0-2.3-.1-3.5-.1-2.4-.1-3.6-.1-2.4 0-3.6 0-2.3 0-3.5 0-2.4-.1-3.6-.1-2.4-.2-3.6-.2-2.3-.2-3.5-.2-2.4-.1-3.6-.1-2.4.1-3.5.1-2.4.1-3.6.1-2.4.1-3.6.1-2.4 0-3.5 0-2.4 0-3.6 0-2.4 0-3.6 0-2.3.1-3.5.1-2.4.1-3.6.1-2.4 0-3.6 0-2.3 0-3.5 0-2.4.1-3.6.1-2.4.2-3.6.2-2.3.1-3.5.1-2.4 0-3.6.1-2.4 0-3.6 0-2.3.1-3.5.2-2.4 0-3.6 0-2.4 0-3.5-.1-2.4-.1-3.6-.1-2.4-.1-3.6-.1-2.4-.1-3.5-.1-2.4 0-3.6-.1-2.4-.1-3.6-.1-2.3-.2-3.5-.2-2.4-.2-3.6-.2-2.4 0-3.6 0-2.3 0-3.5.1-2.4 0-3.6 0-2.4 0-3.6-.1-2.3 0-3.5 0-2.4 0-3.6.1-2.4.1-3.5.1-2.4.2-3.6.2-2.4.1-3.6.1-2.4 0-3.5 0-2.6.2-3.6-.2-1.9-1.5-2.3-2.5-.1-2.4-.1-3.6 0-2.3 0-3.5 0-2.4.1-3.6 0-2.4 0-3.6-.1-2.3-.1-3.5 0-2.4.1-3.6 0-2.4 0-3.6.1-2.3.2-3.5 0-2.4 0-3.6-.1-2.4-.1-3.5-.1-2.4-.1-3.6 0-2.4 0-3.6.1-2.4.1-3.5-.1-2.4-.1-3.6-.2-2.4 0-3.6.4-2.5 1.2-3.2 2.2-.6 3.3-.8 2.4 0 3.6 0 2.4 0 3.6 0 2.4 0 3.5 0 2.4 0 3.6 0 2.4 0 3.6 0 2.4 0 3.5.1 2.4 0 3.6.1 2.4 0 3.6 0 2.3.1 3.5.1 2.4 0 3.6 0 2.4-.1 3.6-.1 2.3-.2 3.5-.2 2.4-.1 3.6-.1 2.4 0 3.6-.1 2.3-.1 3.5-.2 2.4-.2 3.6-.3 2.3-.2 3.5-.2 2.4-.1 3.6-.2 2.4 0 3.6-.1 2.3 0 3.5 0 2.4.1 3.6.1 2.4.1 3.6.2 2.3.1 3.5.1 2.4.1 3.6.2 2.3.2 3.5.3 2.4.2 3.6.2 2.4.2 3.5.2 2.4 0 3.6 0 2.4 0 3.6 0 2.4 0 3.5 0 2.4 0 3.6 0 2.4.1 3.6.1 2.4.1 3.5.1 2.4-.1 3.6-.1 2.4-.1 3.6-.1 2.3-.1 3.5-.1 2.4-.1 3.6-.1 2.4-.1 3.6-.1 2.3-.1 3.5-.1 2.4-.1 3.6 0 2.4 0 3.6.1 2.3.1 3.5.1 2.4.1 3.6.1 2.4.1 3.6.1 2.3.2 3.5.2 2.4.1 3.6.2 2.4 0 3.5 0 2.4 0 3.6 0 2.4-.1 3.6-.1 2.4-.1 3.5-.1 2.4 0 3.6 0 2.4-.1 3.6-.1 2.3 0 3.5 0 2.4 0 3.6 0 2.4.1 3.6.1 2.3.1 3.5.1 2.4 0 3.6 0 2.4 0 3.6 0 2.3 0 3.5 0 2.4 0 3.6 0 2.4.1 3.6.1 2.3.1 3.5.2 2.4 0 3.6 0 2.4-.1 3.6-.1 2.3 0 3.5 0 2.4 0 3.6 0 2.4-.1 3.6-.1 2.3-.2 3.5-.2 2.4-.1 3.6-.2 2.4 0 3.5-.1 2.4 0 3.6 0 2.4-.1 3.6-.1 2.3-.1 3.5-.2 2.4-.1 3.6-.1 2.4 0 3.6.1 2.3 0 3.5.1 2.4.1 3.6.1 2.4 0 3.6 0 2.3 0 3.5 0 2.4.1 3.6.1 2.4.2 3.6.2 2.3.1 3.5.1 2.4 0 3.6 0 2.4-.1 3.5-.1 2.4-.1 3.6-.1 2.4-.1 3.6-.1 2.3-.1 3.5-.2"/>
   <rect class="w-terra" x="340" y="385" width="40" height="13" opacity=".9"/>

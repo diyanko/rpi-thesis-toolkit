@@ -108,6 +108,7 @@
       save.setAttribute("data-icon", "download");
       save.addEventListener("click", download);
       var list = out.appendChild(node("ol", "search-list-items"));
+      list.setAttribute("role", "list");   // cards without numbers, which phones cut off at the edge
       made.forEach(function (item) {
         var row = list.appendChild(node("li", "search-list-item"));
         var head = row.appendChild(node("div", "search-list-head"));
@@ -136,7 +137,7 @@
     }
     function download() {
       var today = new Date();
-      var lines = ["# OGE's comments: to-do list", "",
+      var lines = ["# Comments: to-do list", "",
         "Made " + today.getDate() + " " + MONTHS[today.getMonth()] + " " + today.getFullYear() +
         " with the RPI Thesis Toolkit's guide, an unofficial, community-made resource. The links are suggestions; the current manual and OGE decide.", ""];
       made.forEach(function (item) {
@@ -145,12 +146,12 @@
       });
       var link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/markdown;charset=utf-8"}));
-      link.download = "oge-comments-checklist.md";
+      link.download = "comments-checklist.md";
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
-      status.textContent = "Your browser is saving oge-comments-checklist.md, usually to Downloads.";
+      status.textContent = "Your browser is saving comments-checklist.md, usually to Downloads.";
     }
     box.hidden = false;
     area.addEventListener("focus", function () { load(); }, {once: true});

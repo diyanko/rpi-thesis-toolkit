@@ -4,8 +4,98 @@ What changed in each version, newest first. Versions before 1.0 are betas:
 settings, files, and pages may still change. A version that **changes your
 PDF** says where: after updating `rpi-thesis.cls`, recompile and compare
 those pages. Before updating, read
-[update your thesis](docs/update-your-thesis.md); your version is on the
+[update the formatting](docs/update-your-thesis.md#update-the-formatting); your version is on the
 `\ProvidesClass` line of `rpi-thesis.cls`.
+
+## 0.14 (beta)
+
+A smaller, simpler starter: one file sets up your computer, repairs it, and
+updates the class, and nothing needs the Terminal.
+
+### 0.14.0, 24 Dec 2026
+
+**Changes your PDF?** No.
+
+- **One file to set up, repair, and update:** the setup file now also offers
+  the newest `rpi-thesis.cls`. It asks first and keeps your old one.
+- **A friendlier setup window:** it says what it installs and how long that
+  takes, starts with one key, and shows a progress bar for each part. Before
+  it opens VS Code, at your first chapter, it names the clicks left to do
+  there. [Get started](docs/get-started.md) says what each piece is for,
+  and has a map of the VS Code window.
+- **No warning in a new starter:** VS Code marked `references.bib` because of
+  its comment, and could not suggest citation keys from it. The spelling
+  checker now knows the starter's own words.
+- **Your title page, already filled in:** the
+  [Title page builder](docs/settings-builder.md), called Settings builder
+  before, can download the whole starter with your details in it. The form
+  asks only for what everyone needs; the rest is under **More choices**.
+- **Your Word draft, in one go:** choose the whole `.docx` on
+  [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
+  chapter, with its equations, footnotes, tables, and pictures. "See
+  Figure 1" becomes a link to that figure, with the number it has now.
+- **Drafts out, edits back in:** the new [Get feedback](docs/get-feedback.md) page
+  makes a Word copy with track changes on for your advisor, and puts the
+  changes that come back, in Word, a PDF, or a `.tex` file, into your
+  chapters. You see each one first. Comments in an email, such as OGE's,
+  become a to-do list on [Submit your thesis](docs/submission.md#if-oge-asks-for-changes).
+- **One page for every check:** [Check your thesis](docs/check-your-thesis.md)
+  takes over from Check your PDF, Check your references, and Explain my
+  error. Drop your whole thesis folder, an Overleaf ZIP, a PDF, or
+  `references.bib`, or paste an error, and get one list: what to look at,
+  where, and the line to paste. It also makes a corrected `references.bib`.
+  Old links still work.
+- **One Help page:** [Help](docs/help.md) now holds the answers by task, the
+  error messages, and how to ask a person. Old links still work.
+- **One question on the home page:** "Where are you with your thesis?", with
+  a way in for someone starting, someone with a draft, and someone almost
+  done, also in Word. Below it: how LaTeX works, in plain words first with
+  the LaTeX one switch away, and what helps later.
+- **One order for the guide:** three stages, Set up, Write, and Check and
+  submit, with each page and tool in the stage where it helps.
+- **A calmer guide:** shorter pages, each thing in one place.
+  [Figures, tables, and equations](docs/figures-tables-equations.md) have
+  their own page, with the recipes for theorems, algorithms, and code.
+  [Back up, move, and update](docs/update-your-thesis.md) covers your files,
+  [Submit your thesis](docs/submission.md) goes from your own checks to OGE's
+  steps and the changes they ask for, and the settings are on the
+  [Title page builder](docs/settings-builder.md#all-thesis-settings) page.
+- **One look on every page:** the same spacing, widths, and button sizes on
+  the home page, the guide, and the tools. Each tool opens the same way: what
+  it does for you in a sentence, then one box with the ways to start. Tablets
+  and wide screens use their room, and every button answers a tap or the
+  pointer the same way. If you enlarge your browser's text, the pages
+  rearrange instead of squeezing.
+- **A small starter:** the ZIP has 25 files, not over 300, and
+  `START-HERE.html` has the four steps. The guide and the cheat sheet are on
+  the website, which still works without internet after your first visit.
+- **VS Code opens ready to use:** the setup file skips VS Code's Copilot
+  sign-in screen, adds a spell checker, has a new VS Code ask whether you
+  trust the folder (LaTeX stays off until you do), and says which icon shows
+  the PDF beside your text. The PDF now updates three seconds after you stop
+  typing, not one.
+- **Any editor:** answer **e** and the setup file leaves VS Code out: it
+  installs LaTeX, makes your PDF, and says where LaTeX is. On a Mac it now
+  downloads only the VS Code for that Mac, about 230 MB less.
+- **An older LaTeX no longer gets in the way:** when the LaTeX already on a
+  computer doesn't run or lacks a package, the setup file adds its own beside
+  it instead of stopping. On Windows, VS Code then uses the new one, also
+  when a MiKTeX installed for all users comes first.
+- **Any folder name works on Windows:** an `&` in the name of a folder no
+  longer shows an error during setup.
+- **A download server that doesn't answer** no longer stops a repair: the
+  setup file tries another one, and says so when none answers.
+- **Ready for the new TeX Live each spring:** the setup file moves to it by
+  itself when your thesis needs a new package, and keeps the old one if the
+  download fails.
+- **More packages from the start:** 12 that failed to load after setup, such
+  as `tcolorbox`, `algorithm2e`, and `changes`, now work, and about 20 more
+  common ones are included.
+- **Removed:** the GitHub Codespaces setup, and the XeLaTeX recipe in VS Code
+  and `scripts/build.py`. For characters pdfLaTeX can't print, use LuaLaTeX.
+  A thesis you already have keeps working as it is.
+- **Fixed:** `scripts/build.py` no longer overlooks text after a `\%` when it
+  looks for common mistakes.
 
 ## 0.13 (beta)
 
@@ -581,7 +671,7 @@ not change.
   `\subsetneqq`, and `\supsetneqq`. The class now takes just these from
   STIX Two Math, a Times-style math font included in TeX Live and Overleaf.
 - **Check your PDF:** a new optional guide page,
-  [Check your PDF](docs/check-pdf.md), reads your PDF in your browser (it is
+  [Check your PDF](docs/check-your-thesis.md), reads your PDF in your browser (it is
   never uploaded) and reports paper size, page numbering and its position,
   level-1 heading position, side margins, contents entries, and the toolkit
   version, each with the manual section it comes from. It is not an OGE

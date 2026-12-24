@@ -388,7 +388,7 @@ strong { font-weight: 700; }
   margin-bottom: 3pt;
 }
 .qr-label svg { width: 12pt; height: 12pt; overflow: visible; }
-.qr-label .brace { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.qr-label .brace { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .qr-label .dot { fill: var(--rpi-red); }
 .pv .disclaimer { margin-top: 12pt; font-size: 9.5pt; line-height: 1.4; text-align: center; }
 

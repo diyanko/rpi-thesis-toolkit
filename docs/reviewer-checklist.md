@@ -2,31 +2,31 @@
 description: For advisors, committee members, and OGE reviewers. What this unofficial toolkit sets in a thesis or dissertation, and what still needs your eye.
 ---
 
-# Reviewer checklist
+# For advisors and OGE
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **For:** advisors, committee members, and Office of Graduate Education (OGE) reviewers.
-- **You'll:** see what this unofficial, community-made toolkit sets in a thesis or dissertation, and what still needs your eye.
-- **Start with:** [if you advise students](#if-you-advise-students). For a quick first pass on any thesis PDF, use [Check your PDF](check-pdf.md); nothing is uploaded.
+- **It is:** a free LaTeX starter, tools, and guide for RPI theses, made by students. Unofficial: not made or reviewed by RPI or OGE.
+- **To review:** you need nothing installed. Ask the student for a PDF, or for a Word copy.
+- **OGE first:** its current manual and checklists are on the [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
 
 </div>
 
-This is not an OGE checklist: OGE's current manual and checklists on the
-[OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation)
-come first. Each rule below is quoted from the
-[requirements map](project/requirements.md), which ties it to the manual;
-page numbers are the manual's printed pages, **FC** is OGE's Formatting
-Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
+| The starter sets | The checker measures | A person still looks at |
+| --- | --- | --- |
+| Margins, spacing, page numbers, headings, title page, contents, and lists | The same points in any finished PDF, and common problems in the references | Figures, wording, permissions, attributions, and each reference |
+| [What the class sets](#what-the-class-sets) | [Every check, with its section](check-your-thesis.md#all-the-checks) | [The checklist](#what-still-needs-a-human-look) |
+
+Every rule the toolkit follows, with the manual's section and page, is in the
+[requirements map](project/requirements.md). It follows {{manual-checked}}. Found one that is wrong or out of date? Please
+[say so](help.md#ask-for-help).
+
+<p class="tool-actions"><a class="button" href="check-your-thesis.md">Check a PDF</a> <a class="button button-secondary" href="project/requirements.md">See every rule and its source</a></p>
 
 ## If you advise students
 
-- **What it is:** a free LaTeX thesis starter for RPI master's theses and
-  doctoral dissertations, built rule by rule from OGE's manual and
-  checklists, with a plain-language guide and browser tools. Unofficial:
-  not made or reviewed by RPI or OGE.
 - **What students get:** a thesis that compiles from the first day, on
-  Overleaf or their own computer, with the title page, contents, page
+  their own computer or Overleaf, with the title page, contents, page
   numbers, and references laid out by one shared class file. They write
   the chapters; no programming, Git, or paid software is needed.
 - **What stays theirs:** checking the PDF against OGE's current manual,
@@ -39,6 +39,9 @@ Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
 
 ## What the class sets
 
+Page numbers here are the manual's printed pages, **FC** is OGE's Formatting
+Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
+
 The class file (`rpi-thesis.cls`) supplies the layout defaults below; each
 area links to its rows in the requirements map. Content choices, optional
 short titles or captions, extra packages, and class edits can change the
@@ -49,9 +52,10 @@ result. Check the finished PDF as well.
 | [Page](project/requirements.md#page-layout-and-spacing) and [fonts](project/requirements.md#fonts) | {{rule:page-size}}. {{rule:font}}. {{rule:black-text}}. {{rule:double-spacing}}. {{rule:single-spacing}}. | {{cite:page-size,font,black-text,double-spacing,single-spacing}} |
 | [Page numbers](project/requirements.md#page-numbers) | {{rule:front-roman}}. {{rule:body-arabic}}. {{rule:page-number-position}}. | {{cite:front-roman,body-arabic,page-number-position}} |
 | [Title and copyright](project/requirements.md#title-page-and-copyright) | Layout, degree wording, committee list, graduation month; optional copyright page ii | {{cite:title-page,degree-wording,copyright-page}} |
-| [Contents](project/requirements.md#contents-and-lists) and [appendices](project/requirements.md#appendices-and-permissions) | Automatic contents and object lists; aligned numbers; lettered appendices. Short title or caption arguments can make entries differ from the document. | {{cite:contents-entries,contents-match,lists,appendices}} |
+| [Contents](project/requirements.md#contents-and-lists) and [appendices](project/requirements.md#appendices-and-permissions) | Automatic contents and object lists, in plain weight; aligned numbers; lettered appendices. Short title or caption arguments can make entries differ from the document. | {{cite:contents-entries,contents-match,lists,appendices}} |
 | [Order (starter)](project/requirements.md#contents-and-lists) | Set by the starter's `main.tex`, not the class: front-matter order, references before appendices | {{cite:front-matter-order,appendices}} |
 | [Headings](project/requirements.md#headings), [captions](project/requirements.md#captions-tables-and-figures), [attributions](project/requirements.md#chapter-attributions) | Four distinct heading levels; bold captions with a colon, numbered by chapter; `\chapterattribution` sets an unmarked note at the foot of a chapter's first page | {{cite:headings,captions,attribution}} |
+| [Citations](project/requirements.md#citations-and-references) | The chosen `citation-style`, set up as OGE checks it. {{rule:citation-brackets}}. Access dates print when an entry has one. | {{cite:citation-brackets,access-dates}} |
 
 ## What still needs a human look
 

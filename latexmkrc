@@ -11,8 +11,17 @@
 use File::Path qw(make_path);
 use File::Glob qw(bsd_glob);
 
+# A PDF, also when an editor or a terminal runs latexmk without saying so.
+$pdf_mode = 1;
+
+# On Windows, use the programs that came with this latexmk, also when another
+# LaTeX, such as MiKTeX, comes first on the PATH.
+if ($^O eq 'MSWin32' && $0 =~ m{^(.*)[/\\]texmf-dist[/\\]} && -d "$1/bin/windows") {
+    (my $own = "$1/bin/windows") =~ tr{/}{\\};
+    $ENV{PATH} = "$own;$ENV{PATH}";
+}
+
 $pdflatex = 'internal rpi_mirror_dirs pdflatex -interaction=nonstopmode %O %S';
-$xelatex  = 'internal rpi_mirror_dirs xelatex -interaction=nonstopmode %O %S';
 $lualatex = 'internal rpi_mirror_dirs lualatex -interaction=nonstopmode %O %S';
 
 sub rpi_mirror_dirs {

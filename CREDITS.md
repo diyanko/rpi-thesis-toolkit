@@ -56,9 +56,9 @@ The toolkit uses or recommends these free tools; none is bundled in the starter.
   [Biber](https://ctan.org/pkg/biber) and
   [latexmk](https://ctan.org/pkg/latexmk), as distributed in
   [TeX Live](https://tug.org/texlive/)
-- [Pandoc](https://pandoc.org/), which builds this website and the offline guide
+- [Pandoc](https://pandoc.org/), which builds this website
 - [pdf.js](https://github.com/mozilla/pdf.js), by Mozilla and contributors
-  (Apache License 2.0), which the website's optional "Check your PDF" page
+  (Apache License 2.0), which the website's optional "Check your thesis" page
   includes unchanged to read a PDF in your browser
 - [Zotero](https://www.zotero.org/) and
   [Better BibTeX for Zotero](https://retorque.re/zotero-better-bibtex/)
@@ -92,7 +92,7 @@ asks whether its contributor would like to appear in the table above, and
 adds their chosen public name and a short description of the help. You can
 opt in at any time, change how you are named, or ask to be removed: say so
 on an issue, or through the form linked from
-[ask for help](docs/troubleshooting.md#ask-for-help).
+[ask for help](docs/help.md#ask-for-help).
 Anonymous help is welcome. Do not publish an email address, student number, or inferred
 identity, and do not turn issue authors or commit metadata into a list of
 people automatically. Ways to help are in [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -74,14 +74,14 @@ free and open source. They save hours, but OGE does not require them.
    `rpi-submission` in `appendices/additional-material.tex`.
 
 A key in **bold**? Compile again, then check its spelling
-([why](how-it-works.md#bold-citation-keys-and-question-marks)). The style
+([why](help.md#bold-citation-keys-and-question-marks)). The style
 chosen inside Zotero does not affect your PDF.
 
 ### Where Zotero keeps your library
 
 **Keep the Zotero data folder out of OneDrive, Dropbox, iCloud, and Google
 Drive**; they can corrupt it ([Zotero: syncing](https://www.zotero.org/support/sync)).
-Use Zotero sync plus a [computer backup](going-further.md#back-up-your-work).
+Use Zotero sync plus a [computer backup](update-your-thesis.md#back-up-your-work).
 `references.bib` itself is fine in a synced folder.
 
 <details id="set-it-and-forget-it"><summary>Optional: a new computer, groups, Overleaf, and your own entries</summary>
@@ -152,7 +152,7 @@ style normally leaves it out. Add `urldate` with the date you read it:
 
 From Zotero, fill in the item's **Accessed** field and export again; typing
 into an exported file is lost at the next export. Check that the date
-**prints** in your PDF; [Check your references](check-references.md) lists
+**prints** in your PDF; [Check your thesis](check-your-thesis.md) lists
 any `url` without one. DOIs need no access date.
 
 ## Change the citation style
@@ -182,7 +182,20 @@ OGE notes that graduate students rarely use MLA. Whatever the style, the
 class keeps the list single-spaced with one blank line between entries, as
 OGE asks; leave `\bibitemsep` out of `preamble.tex`.
 
-What the class adds for OGE:
+| You want | Type | IEEE | APA |
+| --- | --- | --- | --- |
+| A citation in brackets or parentheses | `\autocite{key}` | [1] | (Lamport, 1994) |
+| Several sources | `\autocite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
+| The author as part of the sentence | `\textcite{key}` | Lamport [1] | Lamport (1994) |
+| A page or section | `\autocite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
+| Whatever the style calls a plain citation | `\cite{key}` | [1] | Lamport, 1994 (no parentheses) |
+| The full reference in the text | `\fullcite{key}` | see below | see below |
+
+`\autocite` leaves the form to the `citation-style` setting, so switching
+styles needs no other change. Check what your style prints. Papers that use `natbib` have `\citep` and
+`\citet` instead ([turn a chapter into a paper](going-further.md#turn-a-chapter-into-a-paper)).
+
+<details id="what-the-class-adds"><summary>What the class adds to each style for OGE</summary>
 
 - **Numbered styles** (`ieee`, `numeric`): several sources print each number
   in its own brackets, [1], [2], [3], as OGE asks, also in captions and
@@ -203,40 +216,12 @@ What the class adds for OGE:
   yourself before `\autocite` instead.
 - **`chicago` and `mla`:** `\fullcite` [prints the whole reference](#print-a-full-reference-in-the-text).
 
-<details><summary>Using another style: <code>custom</code></summary>
-
-Write `citation-style = custom` in `metadata.tex`, then load the style
-yourself in `preamble.tex`, above `\addbibresource{references.bib}`, for
-example:
-
-```tex
-\usepackage[backend=biber,style=nature]{biblatex}
-```
-
-Keep the line out of `preamble.tex` while `citation-style` names a style:
-both together stop with "Option clash for package biblatex". Do not also
-load `natbib` with biblatex. With a numbered style in brackets, the class
-still prints separate brackets.
-
 </details>
 
-| You want | Type | IEEE | APA |
-| --- | --- | --- | --- |
-| A citation in brackets or parentheses | `\autocite{key}` | [1] | (Lamport, 1994) |
-| Several sources | `\autocite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
-| The author as part of the sentence | `\textcite{key}` | Lamport [1] | Lamport (1994) |
-| A page or section | `\autocite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
-| Whatever the style calls a plain citation | `\cite{key}` | [1] | Lamport, 1994 (no parentheses) |
-| The full reference in the text | `\fullcite{key}` | see below | see below |
-
-`\autocite` leaves the form to the `citation-style` setting, so switching
-styles needs no other change. Check what your style prints. Papers that use `natbib` have `\citep` and
-`\citet` instead ([turn a chapter into a paper](going-further.md#turn-a-chapter-into-a-paper)).
-
-### Print a full reference in the text
+<details id="print-a-full-reference-in-the-text"><summary>Print a full reference in the text, for an attribution or a caption</summary>
 
 [Chapter attributions](writing.md#chapters-based-on-published-papers) and
-[reproduced figure captions](writing.md#reproduced-figures-and-permissions)
+[reproduced figure captions](figures-tables-equations.md#reproduced-figures-and-permissions)
 need the whole reference, which `\fullcite{key}` prints. Tested with
 pdfLaTeX and Biber on articles, books, and web pages, by people and
 organizations; check your own entries.
@@ -250,8 +235,7 @@ organizations; check your own entries.
 If it does not print right, type the reference by hand, copied from your
 reference list.
 
-<details><summary>With <code>custom</code> and your own Chicago or MLA line: the setup for <code>\fullcite</code></summary>
-
+**With `custom` and your own Chicago or MLA line.**
 Without this, Chicago author-date can print "id." or a bare year for a
 source cited before, and MLA prints nothing. Put the lines under
 `\addbibresource{references.bib}` in `preamble.tex`. For Chicago
@@ -282,12 +266,29 @@ pages by people and organizations. Not tested: Chicago notes-bibliography,
 
 </details>
 
+<details id="use-another-style"><summary>Use another style, with <code>custom</code></summary>
+
+Write `citation-style = custom` in `metadata.tex`, then load the style
+yourself in `preamble.tex`, above `\addbibresource{references.bib}`, for
+example:
+
+```tex
+\usepackage[backend=biber,style=nature]{biblatex}
+```
+
+Keep the line out of `preamble.tex` while `citation-style` names a style:
+both together stop with "Option clash for package biblatex". Do not also
+load `natbib` with biblatex. With a numbered style in brackets, the class
+still prints separate brackets.
+
+</details>
+
 ## Check the output yourself
 
 Citation managers handle journal articles well but are much less reliable
 for **websites, reports, theses, datasets, software, standards, and archival
 sources**. Compare every reference in the PDF with your style guide.
-[Check your references](check-references.md) catches common key, field,
+[Check your thesis](check-your-thesis.md) catches common key, field,
 name, and date problems first; nothing is uploaded.
 
 ### Numbered styles: check delayed figures and tables
@@ -311,4 +312,4 @@ Not every style numbers in order: SIAM numbers from an alphabetical list
 A Zotero group library lets Word users (with the
 [Word plugin](https://www.zotero.org/support/word_processor_integration)) cite
 the same sources, but citations do not convert between Word and LaTeX. Agree
-on one main copy ([co-authors](share-drafts.md#co-authors-and-lab-mates)).
+on one main copy ([co-authors](get-feedback.md#co-authors-and-lab-mates)).

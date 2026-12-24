@@ -212,6 +212,6 @@ export function readMetadata(source, schema) {
 
 // A whole metadata.tex for download: a short header, then the block.
 export function metadataFile(block) {
-  return "% !TEX root = main.tex\n% Your details for the title page, written by the Settings builder.\n" +
-    "% Every setting: the guide, Going further, \"All thesis settings\".\n" + block;
+  return "% !TEX root = main.tex\n% Your details for the title page, written by the Title page builder.\n" +
+    "% Every setting: the guide, Title page builder, \"All thesis settings\".\n" + block;
 }

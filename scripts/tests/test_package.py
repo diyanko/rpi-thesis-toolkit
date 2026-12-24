@@ -7,8 +7,10 @@ Needs Pandoc, as package.py does.
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -123,6 +125,17 @@ class Check(unittest.TestCase):
 
 
 
+class StartHere(unittest.TestCase):
+    def test_opens_the_guide_on_the_website(self):
+        url = package.guide_url() + "guide/get-started.html"
+        page = package.START_HERE.format(url=url, check="https://check")
+        self.assertIn(f'<a href="{url}">', page)
+        for name in package.STARTER_FILES:   # the names the steps give are the files' own
+            if name.startswith("Set up my"):
+                self.assertIn(f"<strong>{name.rsplit('.', 1)[0]}</strong>", page)
+        self.assertTrue(url.startswith("https://"))
+
+
 class EditorSettings(unittest.TestCase):
     """The starter's VS Code files, which ship in the ZIP."""
     root = Path(__file__).resolve().parents[2]
@@ -130,11 +143,6 @@ class EditorSettings(unittest.TestCase):
     def load(self, name):
         import json
         return json.loads((self.root / name).read_text(encoding="utf-8"))
-
-    def test_codespaces_installs_the_recommended_extensions(self):
-        recommended = self.load(".vscode/extensions.json")["recommendations"]
-        container = self.load("starter/.devcontainer/devcontainer.json")
-        self.assertEqual(container["customizations"]["vscode"]["extensions"], recommended)
 
     def test_tex_files_keep_a_fixed_width_font(self):
         # A proportional font breaks table and equation alignment in the editor.
@@ -154,7 +162,7 @@ class EditorSettings(unittest.TestCase):
 class SetupScripts(unittest.TestCase):
     """The double-click setup files: shipped at the top of the starter ZIP, the
     Mac and Linux one executable, both asking first and reading one package list.
-    .github/workflows/setup-scripts.yml runs them on fresh machines."""
+    .github/workflows/fresh-machines.yml runs them on fresh machines."""
     root = Path(__file__).resolve().parents[2]
     unix = root / "starter/setup/set-up-mac-linux.sh"
     win = root / "starter/setup/set-up-windows.cmd"
@@ -168,9 +176,14 @@ class SetupScripts(unittest.TestCase):
         self.assertIn("James-Yu.latex-workshop", extensions)
         unix_text, win_text = self.unix.read_text(encoding="utf-8"), self.win.read_bytes().decode()
         for text in (unix_text, win_text):
-            self.assertIn("--install-extension James-Yu.latex-workshop", text)
+            self.assertIn("--install-extension", text)
+            for extension in extensions:  # one left out: VS Code covers the thesis with an offer
+                self.assertIn(extension, text)
             self.assertIn("latex-packages.txt", text)
             self.assertNotIn("sudo", text)  # no administrator password
+            self.assertIn(" --skip-welcome ", text)  # not VS Code's Copilot sign-in screen
+            self.assertIn('"security.workspace.trust.startupPrompt": "once"', text)  # ask; never trust by itself
+            self.assertNotIn("disable-workspace-trust", text)
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as z:
             package.add_file(z, self.win, "Set up my Windows PC.cmd")
@@ -181,9 +194,21 @@ class SetupScripts(unittest.TestCase):
             self.assertEqual(shipped.count(b"\r\n"), shipped.count(b"\n"), "cmd files ship with Windows line endings")
             for name in unix_names:
                 self.assertTrue((z.getinfo(name).external_attr >> 16) & 0o111, f"{name} ships executable")
+                self.assertTrue(stat.S_ISREG(z.getinfo(name).external_attr >> 16), "macOS's ditto needs the file type")
+        # cmd runs what follows an & in a folder's name, unless it is in quotes.
+        for line in win_text.splitlines():
+            if not line.startswith("rem "):
+                self.assertNotIn("%FOLDER%", re.sub(r'"[^"]*"', "", line), line)
         # The question comes before the first download.
-        self.assertLess(unix_text.index("Continue? [y/n]"), unix_text.index("curl "))
-        self.assertLess(win_text.index("choice /c YN"), win_text.index("curl.exe "))
+        self.assertLess(unix_text.index("ask yYeEnN"), unix_text.index("curl "))
+        self.assertLess(win_text.index("choice /c YEN"), win_text.index("curl.exe "))
+
+    def test_the_starter_references_open_without_a_warning(self):
+        # VS Code's LaTeX Workshop reads an @ in a comment as an entry, fails on it,
+        # marks the file, and offers no citation keys.
+        for line in (self.root / "references.bib").read_text(encoding="utf-8").splitlines():
+            if line.startswith("%"):
+                self.assertNotIn("@", line)
 
     def test_package_list_names_are_plain_and_unique(self):
         lines = (self.root / "starter/setup/latex-packages.txt").read_text(encoding="ascii").splitlines()
