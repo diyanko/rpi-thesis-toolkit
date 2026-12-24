@@ -39,6 +39,7 @@ if defined HAVE_LATEX echo   LaTeX: already installed
 if not defined HAVE_LATEX echo   LaTeX: will be installed in %TL% (about 200 MB to download)
 if exist "%CODE%" echo   VS Code: already installed
 if not exist "%CODE%" echo   VS Code: will be installed
+echo   In VS Code: LaTeX Workshop and Code Spell Checker, free extensions
 echo.
 echo Then it makes your PDF and opens it.
 echo.
@@ -106,9 +107,9 @@ if errorlevel 1 goto :fail
 start "" /wait "%WORK%\VSCodeUserSetup.exe" /silent /mergetasks=!runcode,addtopath
 if not exist "%CODE%" goto :fail
 :workshop
-call "%CODE%" --list-extensions 2>nul | findstr /i /x "james-yu.latex-workshop" >nul && goto :pdf
-call "%CODE%" --install-extension James-Yu.latex-workshop >nul
-if errorlevel 1 echo The LaTeX Workshop extension did not install. In VS Code, open Extensions, search for LaTeX Workshop, and choose Install.
+rem Both that .vscode/extensions.json recommends, or VS Code covers the thesis with an offer.
+call :extension James-Yu.latex-workshop "LaTeX Workshop"
+call :extension streetsidesoftware.code-spell-checker "Code Spell Checker"
 
 :pdf
 rem VS Code keeps LaTeX off in a folder until you trust it, and no longer asks. On a
@@ -175,10 +176,10 @@ if defined RPI_SETUP_YES exit /b 1
 :open
 if defined RPI_SETUP_YES exit /b 0
 echo Opening VS Code. Two clicks there:
-echo   1. Trust this folder when VS Code asks. No question, but a Restricted Mode bar at
-echo      the top? Choose Manage, then Trust.
-echo   2. View LaTeX PDF, the icon at the top right with a magnifying glass, shows the
-echo      PDF beside your text.
+echo   1. Choose Yes, I trust the authors, when VS Code asks. No question, but a
+echo      Restricted Mode bar at the top? Choose Manage, then Trust.
+echo   2. View LaTeX PDF file, the icon at the top right with a magnifying glass, shows
+echo      the PDF beside your text.
 echo If VS Code was already open, close it and open this folder again.
 call "%CODE%" --skip-welcome "%FOLDER%" main.tex
 rmdir /s /q "%WORK%" >nul 2>&1
@@ -203,6 +204,13 @@ echo Unpacking the installer...
 tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
 if errorlevel 1 exit /b 1
 set "MIRROR=%URL:/install-tl.zip=%"
+exit /b 0
+
+rem Install one VS Code extension unless it is there: its ID, then its name.
+:extension
+call "%CODE%" --list-extensions 2>nul | findstr /i /x "%~1" >nul && exit /b 0
+call "%CODE%" --install-extension %~1 >nul
+if errorlevel 1 echo The %~2 extension did not install. In VS Code, open Extensions, search for %~2, and choose Install.
 exit /b 0
 
 rem MISSING: the first package, class, style, or font the last compile could not

@@ -46,6 +46,7 @@ have_latex && say "  LaTeX: already installed" || say "  LaTeX: will be installe
 if find_code; then say "  VS Code: already installed"
 elif [ -n "$MAC" ]; then say "  VS Code: will be installed"
 else say "  VS Code: not found; this file will open its download page"; fi
+say "  In VS Code: LaTeX Workshop and Code Spell Checker, free extensions"
 say "Then it makes your PDF and opens it."
 if [ -z "$YES" ]; then
   read -r -p "Continue? [y/n] " answer
@@ -114,9 +115,11 @@ if ! find_code && [ -n "$MAC" ]; then
   find_code || stop "VS Code did not install."
 fi
 if [ -n "$CODE" ]; then
-  "$CODE" --list-extensions 2>/dev/null | grep -qi '^james-yu.latex-workshop$' \
-    || "$CODE" --install-extension James-Yu.latex-workshop >/dev/null \
-    || say "The LaTeX Workshop extension did not install. In VS Code, open Extensions, search for LaTeX Workshop, and choose Install."
+  # Both that .vscode/extensions.json recommends, or VS Code covers the thesis with an offer.
+  for extension in James-Yu.latex-workshop streetsidesoftware.code-spell-checker; do
+    "$CODE" --list-extensions 2>/dev/null | grep -qix "$extension" || "$CODE" --install-extension "$extension" >/dev/null \
+      || say "The $extension extension did not install. In VS Code, open Extensions, search for ${extension#*.}, and choose Install."
+  done
   # VS Code keeps LaTeX off in a folder until you trust it, and no longer asks. On a
   # VS Code without settings yet, have it ask once per folder; you still decide.
   if [ -n "$MAC" ]; then settings="$HOME/Library/Application Support/Code/User/settings.json"; else settings="$HOME/.config/Code/User/settings.json"; fi
@@ -165,8 +168,8 @@ fi
 if [ -n "$YES" ]; then exit 0; fi
 if [ -n "$CODE" ]; then
   say "Opening VS Code. Two clicks there:"
-  say "  1. Trust this folder when VS Code asks. No question, but a Restricted Mode bar at the top? Choose Manage, then Trust."
-  say "  2. View LaTeX PDF, the icon at the top right with a magnifying glass, shows the PDF beside your text."
+  say "  1. Choose Yes, I trust the authors, when VS Code asks. No question, but a Restricted Mode bar at the top? Choose Manage, then Trust."
+  say "  2. View LaTeX PDF file, the icon at the top right with a magnifying glass, shows the PDF beside your text."
   say "If VS Code was already open, quit it and open it again."
   "$CODE" --skip-welcome "$FOLDER" main.tex
 else

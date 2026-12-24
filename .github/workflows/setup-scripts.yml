@@ -77,7 +77,11 @@ jobs:
           esac
           command -v latexmk | grep rpi-thesis
           biber --version | head -1
-          if [ -n "$CODE" ]; then "$CODE" --list-extensions | grep -i '^james-yu.latex-workshop$'; fi
+          if [ -n "$CODE" ]; then
+            "$CODE" --list-extensions | tee "$RUNNER_TEMP/extensions"
+            grep -ix 'james-yu.latex-workshop' "$RUNNER_TEMP/extensions"
+            grep -ix 'streetsidesoftware.code-spell-checker' "$RUNNER_TEMP/extensions"
+          fi
           cd "$RUNNER_TEMP/My Thesis"
           test -s build/main.pdf
           (python3 scripts/build.py --fresh || python scripts/build.py --fresh)

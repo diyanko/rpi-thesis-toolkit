@@ -169,7 +169,9 @@ class SetupScripts(unittest.TestCase):
         self.assertIn("James-Yu.latex-workshop", extensions)
         unix_text, win_text = self.unix.read_text(encoding="utf-8"), self.win.read_bytes().decode()
         for text in (unix_text, win_text):
-            self.assertIn("--install-extension James-Yu.latex-workshop", text)
+            self.assertIn("--install-extension", text)
+            for extension in extensions:  # one left out: VS Code covers the thesis with an offer
+                self.assertIn(extension, text)
             self.assertIn("latex-packages.txt", text)
             self.assertNotIn("sudo", text)  # no administrator password
             self.assertIn(" --skip-welcome ", text)  # not VS Code's Copilot sign-in screen

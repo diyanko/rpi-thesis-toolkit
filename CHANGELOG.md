@@ -18,8 +18,9 @@ for you.
 **Changes your PDF?** No.
 
 - **VS Code opens ready to use:** the setup file skips VS Code's Copilot
-  sign-in screen, has a new VS Code ask whether you trust the folder (LaTeX
-  stays off until you do), and says which icon shows the PDF beside your text.
+  sign-in screen, adds a spell checker, has a new VS Code ask whether you
+  trust the folder (LaTeX stays off until you do), and says which icon shows
+  the PDF beside your text.
 - **An older LaTeX no longer gets in the way:** when the LaTeX already on a
   computer doesn't run or lacks a package, the setup file adds its own beside
   it instead of stopping.
