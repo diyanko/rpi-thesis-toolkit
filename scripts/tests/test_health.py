@@ -184,7 +184,7 @@ class LinkRetry(unittest.TestCase):
         def fake_get(url):
             calls.append(url)
             return answers[len(calls) - 1], ""
-        saved, health.get = health.get, fake_get
+        saved, health.get = health.get, lambda url, read=True: fake_get(url)
         try:
             return health.link_status("https://example.org", wait=7, sleep=waits.append), len(calls), waits
         finally:
@@ -197,6 +197,29 @@ class LinkRetry(unittest.TestCase):
     def test_working_or_blocked_link_is_not_retried(self):
         self.assertEqual(self.status([200]), (200, 1, []))
         self.assertEqual(self.status([403]), (403, 1, []))
+
+    def report(self, status):
+        """(exit code, printed report) when the only link in the guide answers with `status`."""
+        saved = health.watch, health.links, health.link_status, health.form_answers
+        health.watch, health.links = lambda update: ([], 0), lambda: ["https://example.org/page"]
+        health.link_status, health.form_answers = lambda url: status, lambda: []
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                code = health.main([])
+        finally:
+            health.watch, health.links, health.link_status, health.form_answers = saved
+        return code, out.getvalue()
+
+    def test_a_slow_site_is_listed_and_only_a_page_that_is_gone_fails(self):
+        for status in (0, 503):
+            code, text = self.report(status)
+            self.assertEqual(code, 0, text)
+            self.assertIn("Did not answer today", text)
+        for status in (404, health.NO_SITE):
+            code, text = self.report(status)
+            self.assertEqual(code, 1, text)
+            self.assertIn("Broken link", text)
 
 
 class FormAnswers(unittest.TestCase):
