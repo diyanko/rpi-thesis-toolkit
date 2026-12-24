@@ -68,7 +68,8 @@ whole draft: the text, footnotes, and tables as above, and also
   line below it, such as "Figure 2.1: The site", as its caption. A `%` line
   marks a picture in another format; save it from Word as PNG. Pictures that
   share one caption go in one figure. Pictures grouped in Word are not in the
-  text: the page names them, and they are in `figures/`.
+  text: the page names them, and they are in `figures/`. A chart or diagram made
+  in Word is left out, and the page says how many; save each one as a picture.
 - **Titles without a heading style** stay as text, and the page points to
   each one. Give it **Heading 1** or **Heading 2** in Word, and choose the
   file again.

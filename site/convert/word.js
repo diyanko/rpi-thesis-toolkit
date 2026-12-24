@@ -3,7 +3,8 @@
 // core.js converts what it read, as it does for pasted text.
 //
 //   readWord(bytes, progress)     -> {html, pictures: {name: Uint8Array}, comments: how many,
-//                                    lost: [names of pictures that Pandoc skipped]}
+//                                    lost: [names of pictures that Pandoc skipped],
+//                                    drawn: how many charts, diagrams, and drawings it skipped}
 //   thesisZip(result, pictures)   -> the parts of a ZIP: result.files, the pictures
 //                                    their \includegraphics lines name, and result.lost
 import { pandoc } from "../feedback/pandoc.js";
@@ -30,8 +31,14 @@ function lostPictures(xml, links, html) {
   for (const [link] of links.matchAll(/<Relationship\b[^>]*>/g)) {
     files[(/\bId="([^"]*)"/.exec(link) || [])[1]] = ((/\bTarget="([^"]*)"/.exec(link) || [])[1] || "").replace(/.*\//, "");
   }
-  const shown = xml.replace(/<mc:Fallback>[^]*?<\/mc:Fallback>/g, "").matchAll(/<(?:a:blip|v:imagedata)\b[^>]*?\br:(?:embed|id)="([^"]*)"/g);
+  const shown = xml.matchAll(/<(?:a:blip|v:imagedata)\b[^>]*?\br:(?:embed|id)="([^"]*)"/g);
   return [...new Set([...shown].map(([, id]) => files[id]))].filter(name => name && !html.includes("media/" + name));
+}
+
+// Charts, SmartArt, and drawings made of shapes hold no picture file.
+function drawings(xml) {
+  return [...xml.matchAll(/<w:drawing\b[^]*?<\/w:drawing>/g)].filter(([drawing]) =>
+    /<a:graphicData\b[^>]*\buri="[^"]*\/(?:diagram|chart|chartex|wordprocessingGroup|wordprocessingCanvas)"/.test(drawing) && !/<a:blip\b/.test(drawing)).length;
 }
 
 export async function readWord(bytes, progress) {
@@ -46,7 +53,8 @@ export async function readWord(bytes, progress) {
                               "input-files": ["draft.docx"], "output-file": "draft.html" },
                             { "draft.docx": bytes, "page.html": new TextEncoder().encode(PAGE) }, progress);
   const html = new TextDecoder().decode(page);
-  return { html, pictures, comments, lost: lostPictures(xml, text(LINKS), html).filter(name => pictures[name]) };
+  const once = xml.replace(/<mc:Fallback>[^]*?<\/mc:Fallback>/g, "");   // the second copy for old versions
+  return { html, pictures, comments, drawn: drawings(once), lost: lostPictures(once, text(LINKS), html).filter(name => pictures[name]) };
 }
 
 export function thesisZip(result, pictures) {

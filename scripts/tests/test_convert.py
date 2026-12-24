@@ -741,6 +741,9 @@ class Convert(unittest.TestCase):
         self.assertIn("{figures/a.png}\n  \\includegraphics[width=0.48\\linewidth]{figures/b.png}\n  \\caption{A) The $\\mu_{opt}$ of 5\\%.}", latex)
         self.assertIn("\\label{fig:a-the-mu-opt-of-5}", latex)
         self.assertIn("\n(d)\n", latex)
+        # The caption that Word gave to the table itself.
+        latex = self.word("<h1>ONE</h1><table><caption>Figure 1.1: Two rovers.</caption><tr><td>" + picture % "a" + "</td><td>" + picture % "b" + "</td></tr></table>")["latex"]
+        self.assertIn("{figures/b.png}\n  \\caption{Two rovers.}", latex)
 
     def test_a_footnote_in_a_caption(self):
         html = ('<h1>ONE</h1><figure><img src="media/a.png" /><figcaption>Figure 1: Map.<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a></figcaption></figure>'
@@ -800,6 +803,8 @@ class Convert(unittest.TestCase):
                                  '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">'
                                  '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId99"/>'
                                  '</pic:blipFill></pic:pic></wpg:wgp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>')
+                        chart = group[:group.index("<a:graphicData")] + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"/>' + group[group.index("</a:graphic>"):]
+                        group += chart
                         end = data.rindex("<w:sectPr" if "<w:sectPr" in data else "</w:body>")
                         data = (data[:end] + group + data[end:]).encode("utf-8")
                     if name == "word/_rels/document.xml.rels":
@@ -840,6 +845,7 @@ class Convert(unittest.TestCase):
             self.assertIn("Rivers \\& rain\n\nA Student", made.read("left-out.tex").decode("utf-8"))
         self.assertIn("1 comment was left out.", found["results"])
         self.assertIn("1 picture is missing from the text, because Word has it in a group or a drawing: grouped.png. It is in figures/ in the ZIP", found["results"])
+        self.assertIn("1 chart or diagram made in Word was left out.", found["results"])
 
     def test_ui_late_file_read_is_ignored(self):
         self.ui()

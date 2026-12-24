@@ -337,7 +337,7 @@
       return;
     }
     try {
-      result = core.convert(pasted || { html: "", text: text }, { chapter: chapter(), word: !!(pasted && pasted.word), comments: pasted && pasted.comments, lost: pasted && pasted.lost });
+      result = core.convert(pasted || { html: "", text: text }, { chapter: chapter(), word: !!(pasted && pasted.word), comments: pasted && pasted.comments, lost: pasted && pasted.lost, drawn: pasted && pasted.drawn });
     } catch (error) {
       result = null;
       show();
@@ -409,7 +409,7 @@
         if (late()) return;
         var text = new DOMParser().parseFromString(draft.html, "text/html").body.textContent.trim();
         input.value = text.slice(0, LIMIT);
-        pasted = { html: draft.html, text: text, shown: input.value, word: draft.pictures, comments: draft.comments, lost: draft.lost, zip: got[1].thesisZip };
+        pasted = { html: draft.html, text: text, shown: input.value, word: draft.pictures, comments: draft.comments, lost: draft.lost, drawn: draft.drawn, zip: got[1].thesisZip };
         run();
       });
     }).catch(function () {

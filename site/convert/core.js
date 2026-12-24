@@ -160,6 +160,9 @@
     numbers: ["1 heading number typed in the title, such as \"2.1\" or \"Chapter 2:\", was removed: LaTeX numbers headings itself. Check the heading's level.",
               "{n} heading numbers typed in the titles, such as \"2.1\" or \"Chapter 2:\", were removed: LaTeX numbers headings itself. Check each heading's level.",
               "writing", "paragraphs-and-headings"],
+    drawn: ["1 chart or diagram made in Word was left out. In Word, right-click it, save it as a picture (PNG) in figures/, and add a figure where it belongs.",
+            "{n} charts or diagrams made in Word were left out. In Word, right-click each one, save it as a picture (PNG) in figures/, and add a figure where it belongs.",
+            "figures-tables-equations", "add-a-figure"],
     footnote: ["1 footnote was not converted. Its marker stays as plain text, such as [1], and its text is at the end. Move the text into \\footnote{...} at the marker.",
                "{n} footnotes were not converted. Each marker stays as plain text, such as [1], and the footnote text is at the end. Move each one into \\footnote{...} at its marker.",
                "bring-your-draft", "from-word-or-google-docs"],
@@ -544,7 +547,10 @@
       if (laidOut) return laidOut;
       // Pictures laid out in a table: a line of pictures, whose caption is near.
       var cells = rows.filter(Boolean).reduce(function (all, row) { return all.concat(row.filter(hasContent)); }, []);
-      if (word && cells.length && cells.every(function (cell) { return pictures({ type: "para", children: cell }); })) return { type: "para", children: [].concat.apply([], cells) };
+      if (word && cells.length && cells.every(function (cell) { return pictures({ type: "para", children: cell }); })) {
+        var under = table.querySelector("caption"), line = { type: "para", children: [].concat.apply([], cells) };
+        return under && under.closest("table") === table ? [line, { type: "para", caption: true, children: inlineOf(under) }] : line;
+      }
       if (merged) notes.add("merged");
       var block = tableBlock(rows.filter(Boolean));
       block.merged = merged;
@@ -1345,6 +1351,7 @@
     if (html.length > LIMIT) { html = ""; notes.add("plain"); }
     if (text.length > LIMIT) { text = text.slice(0, LIMIT); notes.add("cut"); }
     if (options.comments) notes.add("comment", options.comments);
+    if (options.drawn) notes.add("drawn", options.drawn);
     var lost = options.lost || [];
     if (lost.length) notes.count.lost = lost;
     notes.zip = options.word && options.chapter;
