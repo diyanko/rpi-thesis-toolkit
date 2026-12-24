@@ -60,8 +60,15 @@ not the one spot where it showed up.
   of `site/site.css` (480, 600, 720, 860, 1100, 1180, 1440 px, written in em);
   `test_site_css.py` fails any other.
 - **Actions stack on phones.** A `.hero-actions` row stacks into buttons of
-  one width, the primary on top, below 600 px; an action row's button keeps
-  its own width under its text. Pages set no phone-only button widths.
+  one width, the primary on top, below 600 px, and an action row's button
+  fills its card. Pages set no phone-only button widths.
+- **Room is used, not left over.** A page that is a tool or a set of cards
+  (`.page-wide`: the tools, the Toolbox, the requirements map) takes the
+  whole main column, and action rows stand two by two there. On a tablet a
+  stage card lists its tasks in two columns, the form and its sketch stay
+  side by side from 40rem of the tool's own width, and the header is one row
+  from 720 px. Text keeps `--measure` on every screen; above 2560 px the type
+  grows instead of the lines.
 - **Link lists are rows.** A bullet list whose every item is one link
   (the Help page) becomes `.link-list`: an arrow, no bullet, a thin line
   between rows, each row a full touch target (`link_lists` in
@@ -77,10 +84,17 @@ not the one spot where it showed up.
   rows (CSS subgrid), so their boxes start and end on the same lines whatever
   sits above them. `ui_check.py` fails when they do not.
 - **Only what you press lifts.** Buttons, cards that are links, and fields
-  cast a hard offset shadow (`--lift`, `--lift-btn`; one pixel more on
-  hover). Boxes that only hold text (In short, results) sit flat;
+  cast a hard offset shadow (`--lift`, `--lift-btn`). Boxes that only hold text (In short, results) sit flat;
   `ui_check.py` fails one that casts a shadow. A control at a container's
   edge leaves room for its shadow.
+- **One press.** Everything you press answers the same way: it rises one
+  pixel under the pointer or the keyboard, white ones warm to butter, and it
+  sits flat while pressed. A new pressable joins the list in "One press" in
+  `site/site.css`; it never writes its own shadow, movement, or transition
+  (`test_site_css.py` fails one that does). Touch screens skip the hover,
+  which would stick after a tap.
+- **Three speeds.** `--move` answers the pointer, `--grow` opens or fills,
+  `--draw` draws a line once. Nothing invents its own (`test_site_css.py`).
 - **A calm type scale.** `h1` to `h4` step down evenly from the base rules;
   headings carry no decoration, and a component never sets its own heading
   size except a card title. In results, `h2` is a section, `h3` has
@@ -91,7 +105,7 @@ not the one spot where it showed up.
   differ by half a line (`ROW_CARDS`).
 - **One reading width.** The guide column is `--measure` wide (68ch of body
   text); every block in it spans that width or is centered in it, so text,
-  boxes, tables, code and drawings share both edges. On a tool page every box
+  boxes, tables, code and drawings share both edges. On a wide page every box
   (In short, the tool, tables, folds) uses the whole column and sentences keep
   `--measure`, so edges line up and lines stay about 70 characters. `ui_check.py` fails a block that ends anywhere
   else.

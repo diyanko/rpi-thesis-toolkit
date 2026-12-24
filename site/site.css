@@ -184,8 +184,13 @@
   --lift-up: 3px 3px 0 var(--line-strong);
   --lift-btn: 2px 2px 0 var(--btn-shadow);
   --lift-btn-up: 3px 3px 0 var(--btn-shadow);
+  /* Speed: three, by what moves. Nothing invents its own (test_site_css.py). */
+  --move: .15s ease;       /* an answer to the pointer: lift, color, an arrow, a knob */
+  --grow: .25s ease-out;   /* something opens, fills or appears */
+  --draw: .8s ease-out;    /* a line draws itself, once */
+  --rise: translate(-1px, -1px); --sink: translate(2px, 2px);   /* how a pressable moves; still under reduced motion */
   --sticky-gap: 24px;   /* a sticky column's gap to the top and bottom of the screen */
-  --page-max: 1200px;
+  --page-max: 75rem;
   --gutter: clamp(16px, 4vw, 40px);
 
   /* Spacing: one scale for gaps, padding and the space between blocks. A
@@ -501,9 +506,8 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   width: var(--control-h); height: var(--control-h); padding: var(--space-2);
   color: var(--ink); background: var(--card);
   border: 1.5px solid var(--control-edge);   /* as .paper-button: the page's own buttons come first */
-  border-radius: var(--sketch); box-shadow: var(--lift); cursor: pointer;
+  border-radius: var(--sketch); cursor: pointer;
 }
-.appearance-toggle:hover { color: var(--ink); background: var(--paper-2); }
 .theme-icon { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .appearance-toggle .theme-icon { display: none; }
 .appearance[data-mode="system"] .theme-icon-system,
@@ -612,15 +616,9 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   color: var(--on-red);
   border: 2px solid var(--btn-edge);
   border-radius: var(--sketch);
-  box-shadow: var(--lift-btn);
-  transition: transform .12s ease, box-shadow .12s ease;
 }
-.button:is(:hover, :focus-visible) { transform: translate(-1px, -1px); box-shadow: var(--lift-btn-up); }
-.button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--btn-shadow); }
 .button:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: var(--sketch); }
-.button-secondary { background: var(--card); color: var(--ink); border-color: var(--btn-edge-2); box-shadow: var(--lift); }   /* a soft shadow: only the primary casts a dark one */
-.button-secondary:is(:hover, :focus-visible) { box-shadow: var(--lift-up); }
-.button-secondary:is(:hover, :focus-visible) { background: var(--butter-wash); }   /* a warm wash: never the page color */
+.button-secondary { background: var(--card); color: var(--ink); border-color: var(--btn-edge-2); }   /* a soft shadow: only the primary casts a dark one */
 .button > span { display: inline; }
 .button svg {
   width: 20px; height: 20px; flex: none;
@@ -633,9 +631,25 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   color: var(--muted);
   background: var(--paper-2);
   border-color: var(--line-strong);
-  box-shadow: none;
-  transform: none;
 }
+
+/* One press for everything you press. At rest it casts --rest; under the
+   pointer or the keyboard it rises (--raised) and white ones warm to butter;
+   pressed, it sits flat on the page. A new pressable joins the lists below
+   and never writes its own shadow or movement (test_site_css.py). Touch
+   screens skip the hover, which would stick after a tap, and keep the press. */
+:is(.button, .paper-button, .search-open, .appearance-toggle, .tool-file-button, .pager-prev, .pager-next, .benefit-card) {
+  --rest: var(--lift); --raised: var(--lift-up); --warm: var(--butter-wash);
+  box-shadow: var(--rest); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--move), box-shadow var(--move), background-color var(--move), border-color var(--move);
+}
+:is(.button:not(.button-secondary), .tool-file-button.is-primary) { --rest: var(--lift-btn); --raised: var(--lift-btn-up); --warm: var(--rpi-red); }   /* only the main button casts a dark shadow */
+:is(.button, .paper-button, .search-open, .appearance-toggle, .pager-prev, .pager-next, .benefit-card):focus-visible { transform: var(--rise); box-shadow: var(--raised); }
+@media (hover: hover) {
+  :is(.button, .paper-button, .search-open, .appearance-toggle, .pager-prev, .pager-next, .benefit-card):hover, :is(.tool-file, .tool-pick):hover .tool-file-button { transform: var(--rise); box-shadow: var(--raised); background-color: var(--warm); }
+}
+:is(.button, .paper-button, .search-open, .appearance-toggle, .pager-prev, .pager-next, .benefit-card):active, :is(.tool-file, .tool-pick):active .tool-file-button { transform: var(--sink); box-shadow: none; }
+:is(.button, .tool-file-button):is(:disabled, [aria-disabled="true"], [data-busy]) { transform: none; box-shadow: none; background-color: var(--paper-2); }
 
 /* Tertiary: a text link with a little arrow that nudges on hover */
 .text-link {
@@ -649,8 +663,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent);
 }
 .text-link:hover { text-decoration-color: currentColor; }
-.text-link:active { transform: translateY(1px); }
-.text-link .arrow { display: inline-block; margin-left: 0.4em; transition: transform .15s ease; }
+.text-link .arrow { display: inline-block; margin-left: 0.4em; transition: transform var(--move); }
 .text-link:is(:hover, :focus-visible) .arrow { transform: translateX(3px); }
 
 /* Inline doodles, drawn like docs/diagrams/: an ink line (the text color, so
@@ -808,7 +821,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   display: block; width: 100%; height: auto; background: var(--page-paper);
   border: 1.5px solid var(--line-strong); border-radius: 2px;
   box-shadow: var(--lift); transform: rotate(var(--tilt, 0deg));
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: transform var(--move), box-shadow var(--move);
 }
 .sample-page:nth-of-type(4n+1) { --tilt: -2.5deg; }
 .sample-page:nth-of-type(4n+2) { --tilt: 1.5deg; }
@@ -1081,7 +1094,7 @@ body > .stage-strip { display: none; }
   position: relative; display: inline-flex; vertical-align: middle;
   margin-left: 0.35em; padding: var(--space-1); border-radius: var(--radius-sm);
   color: var(--muted); text-decoration: none; opacity: 0;
-  transition: opacity .12s ease;
+  transition: opacity var(--move);
 }
 .heading-link::before { width: 1.125rem; height: 1.125rem; }
 :is(h2, h3):hover > .heading-link, .heading-link:focus-visible, .heading-link.is-copied { opacity: 1; }
@@ -1106,7 +1119,8 @@ body > .stage-strip { display: none; }
   border-radius: var(--radius);
   font-size: 1rem;
 }
-.guide-content .page-toc > summary { margin: 0 calc(-1 * var(--space-2)); padding: var(--space-2); font-weight: 700; }
+.guide-content .page-toc > summary { margin: 0 calc(-1 * var(--space-3)); padding-block: var(--space-2); }
+.guide-content .page-toc > summary::before { top: calc(var(--space-2) + (1.35em - 10px) / 2); }
 .guide-content .page-toc[open] > summary { margin-bottom: var(--space-2); }
 .page-toc ol, .page-toc-wide ol { list-style: none; margin: 0; padding: 0; }
 .guide-content .page-toc ol { padding: 0 0 var(--space-2) var(--space-5); columns: 2 16rem; column-gap: var(--space-6); }
@@ -1168,7 +1182,7 @@ body > .stage-strip { display: none; }
   gap: var(--space-4);
   margin: 0;
 }
-.pager a {   /* card-like buttons: lift on hover, press flat when clicked */
+.pager a {   /* card-like buttons */
   display: block;
   min-height: var(--control-h);
   padding: var(--space-4);
@@ -1176,12 +1190,10 @@ body > .stage-strip { display: none; }
   color: var(--link);
   border: 1.5px solid var(--control-edge);   /* >= 3:1 UI boundary; the soft shadow stays decorative */
   border-radius: var(--sketch);
-  box-shadow: var(--lift);
   font-weight: 700;
   font-size: var(--text-lg);
   line-height: 1.35;
   text-decoration: none;
-  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
 .pager-label {
   display: block;
@@ -1210,7 +1222,7 @@ body > .stage-strip { display: none; }
   display: block; padding: var(--space-2) 0 var(--space-2) 1.5em; text-indent: -1.5em;   /* the arrow hangs; wrapped lines align with the words */
   line-height: 1.35; text-decoration: none;
 }
-.guide-content .link-list a::before { content: "→" / ""; display: inline-block; width: 1.5em; text-indent: 0; color: var(--terra); transition: transform .15s ease; }
+.guide-content .link-list a::before { content: "→" / ""; display: inline-block; width: 1.5em; text-indent: 0; color: var(--terra); transition: transform var(--move); }
 .guide-content .link-list a:hover { text-decoration: underline; }
 .guide-content .link-list a:is(:hover, :focus-visible)::before { transform: translateX(3px); }   /* room for "10." and its space */
 .guide-content li { margin: var(--space-2) 0; }
@@ -1315,7 +1327,7 @@ body > .stage-strip { display: none; }
   figure.diagram > .diagram-open > span {
     padding: 2px var(--space-2); opacity: 0;
     background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch);
-    transition: opacity .12s ease;
+    transition: opacity var(--move);
   }
   figure.diagram > .diagram-open:is(:hover, :focus-visible) > span { opacity: 1; }
 }
@@ -1497,17 +1509,17 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   border-radius: var(--radius);
   font-weight: 700;
   line-height: 1.35;
-  display: flex; align-items: flex-start; gap: var(--space-3);
+  position: relative; padding-left: var(--space-6);   /* room for the chevron; the words, code among them, wrap as one text */
 }
 .guide-content summary::-webkit-details-marker { display: none; }
 .guide-content summary::before {   /* chevron: right when closed, down when open */
   content: "";
-  width: 10px; height: 10px; flex: none;
-  margin: calc((1.35em - 10px) / 2) 0 0 2px;   /* centred on the first line */
+  position: absolute; left: var(--space-3); top: calc(var(--space-4) + (1.35em - 10px) / 2);   /* centered on the first line */
+  width: 10px; height: 10px; margin-left: 2px;
   border-right: 2.5px solid var(--terra);
   border-bottom: 2.5px solid var(--terra);
   transform: rotate(-45deg);
-  transition: transform .15s ease;
+  transition: transform var(--move);
 }
 /* A run of details reads as one list: one box, a rule between the rows. */
 .guide-content details:has(+ details) { margin-bottom: 0; border-bottom-style: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -1595,12 +1607,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   background: var(--card);
   border: 1.5px solid var(--control-edge);
   border-radius: var(--sketch);
-  box-shadow: var(--lift);
   cursor: pointer;
-  transition: transform .12s ease, box-shadow .12s ease;
 }
-.paper-button:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--ink); transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
-.paper-button:active { transform: translate(2px, 2px); box-shadow: none; }
+.paper-button:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--ink); }
 .paper-button:focus-visible { outline-offset: 2px; }
 .paper-button[data-icon]::before { width: 1rem; height: 1rem; }
 .paper-button:empty { width: var(--control-h); padding: 0; }   /* icon only: a square */
@@ -1731,11 +1740,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   display: inline-flex; align-items: center; gap: var(--space-2);
   color: var(--ink); background: var(--card);
   border: 1.5px solid var(--control-edge); border-radius: var(--sketch);   /* as .appearance-toggle */
-  box-shadow: var(--lift);
   font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; min-height: var(--control-h);
   padding: var(--space-2) var(--space-3); text-align: left;
 }
-.search-open:hover { color: var(--ink); background: var(--paper-2); }
 .search-icon { width: 1.1875rem; height: 1.1875rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .search-open[hidden], .guide-search[hidden] { display: none; }
 .search-dialog {
@@ -1828,7 +1835,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
     border-right: 2.5px solid var(--terra);
     border-bottom: 2.5px solid var(--terra);
     transform: rotate(-45deg);
-    transition: transform .15s ease;
+    transition: transform var(--move);
   }
   .guide-topics[open] > summary::before { transform: rotate(45deg); }
   .guide-topics > nav { padding: 0 var(--space-3) var(--space-2); }
@@ -1861,7 +1868,7 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
    support it; the guide prefetches a page when the pointer rests on its link). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: .15s; }
+  ::view-transition-group(root) { animation-duration: .15s; }   /* as --move */
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -1881,30 +1888,30 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
         list draws its tick once
      9. the settings sketch briefly marks the line you are typing */
 @media (prefers-reduced-motion: no-preference) {
-  .home-top .squiggle::after { animation: draw-in .8s .35s ease-out both; }
+  .home-top .squiggle::after { animation: draw-in var(--draw) .35s both; }
 
   /* A card that holds a button stays put: only the button moves. */
-  .help-card { transition: border-color .18s ease; }
+  .help-card { transition: border-color var(--move); }
 
   @supports (interpolate-size: allow-keywords) {
     .guide-content details { interpolate-size: allow-keywords; }
     .guide-content details::details-content {
       block-size: 0;
       overflow-y: clip;
-      transition: block-size .25s ease, content-visibility .25s allow-discrete;
+      transition: block-size var(--grow), content-visibility var(--grow) allow-discrete;
     }
     .guide-content details[open]::details-content { block-size: auto; }
   }
 
-  .tool-results:not(:empty), .tool-error { animation: rise-in .3s ease-out both; }
+  .tool-results:not(:empty), .tool-error { animation: rise-in var(--grow) both; }
   .tool-status[data-state="working"]::before { animation: turn 1.1s linear infinite; }   /* only while working */
-  .tool-switch input::before { transition: left .15s ease, border-color .15s ease; }
+  .tool-switch input::before { transition: left var(--move), border-color var(--move); }
 
 
-  :is(.task-list, .tool) input[type="checkbox"]:checked:not(.tool-switch input) { animation: tick-pop .18s ease-out; }
-  :is(.tool-status, .todo-progress)::after { transition: background-size .25s ease-out; }
-  .todo-progress[data-complete]::before { animation: draw-in .3s ease-out both; }
-  .settings-page .is-changed { animation: ink-dry .3s ease-out; }
+  :is(.task-list, .tool) input[type="checkbox"]:checked:not(.tool-switch input) { animation: tick-pop var(--move); }
+  :is(.tool-status, .todo-progress)::after { transition: background-size var(--grow); }
+  .todo-progress[data-complete]::before { animation: draw-in var(--grow) both; }
+  .settings-page .is-changed { animation: ink-dry var(--grow); }
 
   /* Concept loops: about 7 s, then again; Pause holds the frame. */
   .loop-stage, .loop-stage * { animation-duration: 7s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
@@ -1939,10 +1946,10 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 /* ===== End of optional motion ===== */
 
 @media (prefers-reduced-motion: reduce) {
+  :root { --rise: none; --sink: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .loop :is(.loop-bar, .loop-pause) { display: none; }   /* a still scene needs no Pause, nor its hidden checkbox */
-  .button:is(:hover, :focus-visible, :active), .pager a:is(:hover, :focus-visible, :active),
-  .text-link:active, .text-link:is(:hover, :focus-visible) .arrow { transform: none; }
+  .text-link:is(:hover, :focus-visible) .arrow, .link-list a:is(:hover, :focus-visible)::before { transform: none; }
 }
 
 /* Print: every page prints as a plain black-on-white document (handy for
@@ -2066,12 +2073,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
 /* Picture cards: each shows its drawing small and opens it in the optional
    image viewer (How it works, "Why LaTeX for a thesis"). */
 .benefit-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-block) 0; }
-.guide-content .benefit-card { display: flex; flex-direction: column; min-width: 0; padding: var(--space-4); color: var(--ink); text-decoration: none; border: 1.8px solid var(--ink-soft); border-radius: var(--sketch); background: var(--card); }
+.guide-content .benefit-card { --warm: var(--card); display: flex; flex-direction: column; min-width: 0; padding: var(--space-4); color: var(--ink); text-decoration: none; border: 1.5px solid var(--control-edge); border-radius: var(--sketch); background: var(--card); }
 .benefit-card strong { display: block; color: var(--link); font-size: 1.08em; line-height: 1.35; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .benefit-card span { display: block; margin-top: var(--space-2); line-height: 1.45; }
-.guide-content .benefit-card { box-shadow: var(--lift); transition: transform .12s ease, box-shadow .12s ease; }
-.guide-content .benefit-card:hover { transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
-.guide-content .benefit-card:active { transform: translate(1px, 1px); box-shadow: none; }
 .guide-content .benefit-card:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
 .guide-content img.benefit-thumb { display: block; width: 100%; height: auto; aspect-ratio: 720 / 430; object-fit: contain; object-position: center top; margin: 0 0 var(--space-3); padding: 0; border: 0; background: none; }
 @media (max-width: 37.5em) {
@@ -2189,7 +2193,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   border: 2px solid var(--control-edge);
   border-radius: var(--sketch);
   box-shadow: var(--lift);
-  transition: border-color .12s ease, box-shadow .12s ease;
+  transition: border-color var(--move), box-shadow var(--move);
 }
 .tool :where(input[type="text"], input:not([type]), select, textarea):hover, .guide-search input:hover { border-color: var(--ink); }
 .tool :where(input[type="text"], input:not([type]), select, textarea):focus-visible, .guide-search input:focus-visible {
@@ -2221,7 +2225,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   border-radius: 5px 4px 6px 4px / 4px 6px 4px 5px;
   box-shadow: var(--lift);
   cursor: pointer;
-  transition: border-color .12s ease, background-color .12s ease;
+  transition: border-color var(--move), background-color var(--move);
 }
 .tool input[type="radio"]:not(.tool-switch input) { border-radius: var(--wobble); }
 .tool label:hover > input:is([type="checkbox"], [type="radio"]) { border-color: var(--ink); }
@@ -2248,7 +2252,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   border-radius: 12px 14px 11px 13px / 13px 11px 14px 12px;
   box-shadow: var(--lift);
   cursor: pointer;
-  transition: background-color .15s ease, border-color .15s ease;
+  transition: background-color var(--move), border-color var(--move);
 }
 .tool-switch input::before {   /* the knob */
   content: ""; position: absolute; top: 50%; left: 0.15em;
@@ -2256,7 +2260,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   background: var(--card);
   border: 2px solid var(--control-edge);
   border-radius: var(--wobble);
-  transition: border-color .15s ease;
+  transition: border-color var(--move);
 }
 .tool-switch:hover input, .tool-switch:hover input::before { border-color: var(--ink); }
 .tool-switch input:checked { background: var(--sage); border-color: var(--sage); }
@@ -2281,7 +2285,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   border: 2px dashed var(--control-edge);
   border-radius: var(--sketch);
   box-shadow: none;
-  transition: border-color .12s ease, background-color .12s ease;
+  transition: border-color var(--move), background-color var(--move);
 }
 .tool .tool-drop:hover { border-color: var(--ink); }
 .tool > :first-child, .tool > form > :first-child { margin-top: 0; }
@@ -2299,12 +2303,8 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   font-weight: 700; font-size: 1rem; line-height: 1.2;
   background: var(--card); color: var(--ink);
   border: 2px solid var(--btn-edge-2); border-radius: var(--sketch);
-  box-shadow: var(--lift);
-  transition: transform .12s ease, box-shadow .12s ease;
 }
-.tool-file-button.is-primary { background: var(--rpi-red); color: var(--on-red); border-color: var(--btn-edge); box-shadow: var(--lift-btn); }
-:is(.tool-file, .tool-pick):hover .tool-file-button { transform: translate(-1px, -1px); box-shadow: var(--lift-up); }
-:is(.tool-file, .tool-pick):hover .tool-file-button.is-primary { box-shadow: var(--lift-btn-up); }
+.tool-file-button.is-primary { background: var(--rpi-red); color: var(--on-red); border-color: var(--btn-edge); }
 .tool .tool-file:hover { background: var(--paper-2); }
 :is(.tool-file, .tool-pick):has(+ input:focus-visible) .tool-file-button { outline: var(--focus-ring); outline-offset: 4px; }
 .tool-file-or { color: var(--muted); }
@@ -2368,7 +2368,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .tool-error p { margin: 0; }
 .tool-error .tool-error-title { margin-bottom: 0.2em; font-weight: 700; }
 .button[data-busy], :is(.tool-file, .tool-pick):has(.tool-file-button[data-busy]) { cursor: progress; }
-.tool-file-button[data-busy] { color: var(--muted); background: var(--paper-2); border-color: var(--line-strong); box-shadow: none; transform: none; }
+.tool-file-button[data-busy] { color: var(--muted); background: var(--paper-2); border-color: var(--line-strong); }
 .tool :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--terra); }
 .tool-results { margin: var(--space-5) 0 0; overflow-wrap: anywhere; }
 .tool-results.tool-card, .tool-card {
@@ -2469,7 +2469,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .convert-options[hidden] { display: none; }
 .convert-options { margin: var(--space-4) 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .convert-options legend { padding: 0; margin: 0 0 var(--space-2); font-family: var(--font-body); font-size: inherit; font-weight: 700; }
-.convert-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); }
+.convert-panes { margin-top: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); }
 .convert-pane { min-width: 0; display: flex; flex-direction: column; }
 /* Paired panes share their rows (head, box, buttons), so the boxes line up
    whatever each head holds, in every browser. */

@@ -99,6 +99,8 @@ section and page of OGE's manual it comes from ({{cite:page-size,heading-top,pag
 
 ![Which file changes which part of the PDF. On the left, five project files; on the right, pages of main.pdf. metadata.tex points to the title page, with your title, name, and degree. main.tex points to the contents: it sets the order of the chapters. chapters/ points to a chapter page: these files hold your words. references.bib points to the reference list: it holds your sources. rpi-thesis.cls points to a dashed frame around the whole PDF: it sets the formatting of every page and is normally never edited.](diagrams/file-to-pdf.svg)
 
+<details id="every-file"><summary>Every file and folder, and whether you edit it</summary>
+
 | File or folder | What it is | Do you edit it? |
 | --- | --- | --- |
 | `main.tex` | The file you compile; lists the pieces in order | To add or remove chapters |
@@ -112,6 +114,8 @@ section and page of OGE's manual it comes from ({{cite:page-size,heading-top,pag
 | `rpi-thesis.cls` | The formatting rules | Normally never |
 | `assets/` | Where the RPI seal you download goes | Once, to [add the seal](get-started.md#add-the-rpi-seal-one-minute) |
 | `build/` | Output from the build helper or VS Code | No, it is regenerated |
+
+</details>
 
 ## What "compiling" does
 
@@ -173,7 +177,7 @@ Everything else, from drafting apps and Zotero to
 5. **Look through the whole PDF every so often,** and use the
    [checklist](before-you-submit.md) before you submit.
 
-### Draft where you and your advisor can work comfortably
+<details id="draft-where-you-and-your-advisor-can-work-comfortably"><summary>Where to draft, if you are still choosing</summary>
 
 Use whatever lets you and your advisor read, comment, and revise; you don't
 need a new app. If you are choosing, this guide recommends a Markdown tool
@@ -194,7 +198,9 @@ need to learn it.
 ([from Word](bring-your-draft.md#from-word-or-google-docs),
 [an advisor wants Word](share-drafts.md#your-advisor-wants-word)).
 
-### Reuse your material elsewhere
+</details>
+
+<details id="reuse-your-material-elsewhere"><summary>Reuse your material in papers, slides, and a Word copy</summary>
 
 ![One source, many destinations. Your content files (chapters, figures, and references.bib) sit in the middle. Arrows lead outward to: the thesis PDF, through rpi-thesis.cls; a journal or conference paper, through the venue's class such as IEEEtran or acmart; slides, through Beamer; a Word copy for reviewers, through Pandoc; and a web page. A caption reads "a world of possibilities, not a to-do list".](diagrams/one-source-many-outputs.svg)
 
@@ -205,6 +211,8 @@ options, each needing its own template, cleanup, and requirements check
 Collect real source records early and keep their keys stable: only a key
 such as `lamport1994`, not a typed "(Lamport, 1994)", lets LaTeX build the
 citation ([citations](citations.md#step-2-collect-and-cite-sources-with-zotero)).
+
+</details>
 
 ## Want to learn more LaTeX?
 

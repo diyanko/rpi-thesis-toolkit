@@ -182,7 +182,20 @@ OGE notes that graduate students rarely use MLA. Whatever the style, the
 class keeps the list single-spaced with one blank line between entries, as
 OGE asks; leave `\bibitemsep` out of `preamble.tex`.
 
-What the class adds for OGE:
+| You want | Type | IEEE | APA |
+| --- | --- | --- | --- |
+| A citation in brackets or parentheses | `\autocite{key}` | [1] | (Lamport, 1994) |
+| Several sources | `\autocite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
+| The author as part of the sentence | `\textcite{key}` | Lamport [1] | Lamport (1994) |
+| A page or section | `\autocite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
+| Whatever the style calls a plain citation | `\cite{key}` | [1] | Lamport, 1994 (no parentheses) |
+| The full reference in the text | `\fullcite{key}` | see below | see below |
+
+`\autocite` leaves the form to the `citation-style` setting, so switching
+styles needs no other change. Check what your style prints. Papers that use `natbib` have `\citep` and
+`\citet` instead ([turn a chapter into a paper](going-further.md#turn-a-chapter-into-a-paper)).
+
+<details id="what-the-class-adds"><summary>What the class adds to each style for OGE</summary>
 
 - **Numbered styles** (`ieee`, `numeric`): several sources print each number
   in its own brackets, [1], [2], [3], as OGE asks, also in captions and
@@ -203,37 +216,9 @@ What the class adds for OGE:
   yourself before `\autocite` instead.
 - **`chicago` and `mla`:** `\fullcite` [prints the whole reference](#print-a-full-reference-in-the-text).
 
-<details><summary>Using another style: <code>custom</code></summary>
-
-Write `citation-style = custom` in `metadata.tex`, then load the style
-yourself in `preamble.tex`, above `\addbibresource{references.bib}`, for
-example:
-
-```tex
-\usepackage[backend=biber,style=nature]{biblatex}
-```
-
-Keep the line out of `preamble.tex` while `citation-style` names a style:
-both together stop with "Option clash for package biblatex". Do not also
-load `natbib` with biblatex. With a numbered style in brackets, the class
-still prints separate brackets.
-
 </details>
 
-| You want | Type | IEEE | APA |
-| --- | --- | --- | --- |
-| A citation in brackets or parentheses | `\autocite{key}` | [1] | (Lamport, 1994) |
-| Several sources | `\autocite{key1,key2}` | [1], [2] | (Lamport, 1994; Smith, 2020) |
-| The author as part of the sentence | `\textcite{key}` | Lamport [1] | Lamport (1994) |
-| A page or section | `\autocite[23]{key}` | [1, p. 23] | (Lamport, 1994, p. 23) |
-| Whatever the style calls a plain citation | `\cite{key}` | [1] | Lamport, 1994 (no parentheses) |
-| The full reference in the text | `\fullcite{key}` | see below | see below |
-
-`\autocite` leaves the form to the `citation-style` setting, so switching
-styles needs no other change. Check what your style prints. Papers that use `natbib` have `\citep` and
-`\citet` instead ([turn a chapter into a paper](going-further.md#turn-a-chapter-into-a-paper)).
-
-### Print a full reference in the text
+<details id="print-a-full-reference-in-the-text"><summary>Print a full reference in the text, for an attribution or a caption</summary>
 
 [Chapter attributions](writing.md#chapters-based-on-published-papers) and
 [reproduced figure captions](figures-tables-equations.md#reproduced-figures-and-permissions)
@@ -250,8 +235,7 @@ organizations; check your own entries.
 If it does not print right, type the reference by hand, copied from your
 reference list.
 
-<details><summary>With <code>custom</code> and your own Chicago or MLA line: the setup for <code>\fullcite</code></summary>
-
+**With `custom` and your own Chicago or MLA line.**
 Without this, Chicago author-date can print "id." or a bare year for a
 source cited before, and MLA prints nothing. Put the lines under
 `\addbibresource{references.bib}` in `preamble.tex`. For Chicago
@@ -279,6 +263,23 @@ attribution, including a source already cited, on articles, books, and web
 pages by people and organizations. Not tested: Chicago notes-bibliography,
 `mla-strict`, `mla7`, and thesis, report, and archival entries.
 <!-- TODO(verify): Chicago and MLA overrides were checked on a small fixture with pdfLaTeX and Biber only; entry types beyond article, book, and online, and other biblatex-mla variants, were not tested. -->
+
+</details>
+
+<details id="use-another-style"><summary>Use another style, with <code>custom</code></summary>
+
+Write `citation-style = custom` in `metadata.tex`, then load the style
+yourself in `preamble.tex`, above `\addbibresource{references.bib}`, for
+example:
+
+```tex
+\usepackage[backend=biber,style=nature]{biblatex}
+```
+
+Keep the line out of `preamble.tex` while `citation-style` names a style:
+both together stop with "Option clash for package biblatex". Do not also
+load `natbib` with biblatex. With a numbered style in brackets, the class
+still prints separate brackets.
 
 </details>
 

@@ -122,6 +122,40 @@ class SiteCss(unittest.TestCase):
             if ":hover" in selector or ":focus-within" in selector:
                 self.assertNotIn("transform", block, selector.strip())
 
+    def test_speeds_come_from_the_tokens(self):
+        """--move, --grow or --draw. Beside them: the page cross-fade, a tool's working ring,
+        the wait before a no-script note, and the concept loops (loop-*, 7 s)."""
+        for number, line in enumerate(self.screen().splitlines(), 1):
+            if line.lstrip().startswith(("--", "::view-transition", ".loop-")) or "animation: turn" in line or "tool-nojs-wait" in line:
+                continue
+            for value in re.findall(r"(?:transition|animation)(?:-duration)?: ([^;}]+)", line):
+                self.assertNotRegex(re.sub(r"(var\(--draw\)) \.35s", r"\1", value), r"\d(?:ms|s)\b", f"site.css line {number}: use --move, --grow or --draw")
+
+    def test_only_the_shared_press_moves_a_pressable(self):
+        """What you press shares one lift, hover and press ("One press" in site.css)."""
+        names = r"\.(?:button|paper-button|search-open|appearance-toggle|tool-file-button|pager-prev|pager-next|benefit-card)\b"
+        start, end = CSS.index("/* One press for everything"), CSS.index("/* Tertiary: a text link")
+        self.assertIn("var(--raised)", CSS[start:end])
+        rest = re.sub(r"/\*.*?\*/", "", CSS[:start] + CSS[end:], flags=re.S)
+        for selector, block in re.findall(r"([^{}]+)\{([^{}]*)\}", rest):
+            last = [part.split()[-1] for part in selector.split(",") if part.split()]
+            if any(re.search(names, part) and "::" not in part for part in last):
+                self.assertNotRegex(block, r"(?<![\w-])(?:transform|transition|box-shadow):", f"{selector.strip()}: leave it to the shared press")
+
+    def test_printed_pages_use_the_same_colors(self):
+        """The handout, poster and card (outreach.css) and the cheat sheet name the website's colors."""
+        def tokens(text):
+            return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6})", text))
+        site = tokens(CSS[:CSS.index("--dark-paper")])
+        site.update({name[6:]: value for name, value in list(site.items()) if name.startswith("light-")}, **{"rpi-red": site["light-red"]})
+        shared = tokens((ROOT / "outreach/outreach.css").read_text(encoding="utf-8"))
+        self.assertGreater(len(shared), 12)
+        for name, value in shared.items():
+            self.assertEqual(site.get(name), value, f"outreach.css --{name}: copy it from site.css")
+        sheet = dict(re.findall(r"\\definecolor\{(\w+)\}\{HTML\}\{(\w+)\}", (ROOT / "cheatsheet/cheatsheet.tex").read_text(encoding="utf-8")))
+        for name, token in {"ink": "ink", "terra": "terra", "sage": "sage", "inkblue": "blue", "paper": "paper"}.items():
+            self.assertEqual("#" + sheet[name].lower(), site[token], f"cheatsheet.tex {name}: copy --{token} from site.css")
+
     def test_markdown_copy_for_assistants(self):
         from types import SimpleNamespace
         site = SimpleNamespace(url="https://example.org/t", repo="https://github.com/e/t", pages={

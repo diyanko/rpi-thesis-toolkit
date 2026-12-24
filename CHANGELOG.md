@@ -50,8 +50,10 @@ updates the class, and nothing needs the Terminal.
   [Settings builder](docs/settings-builder.md).
 - **One look on every page:** the same spacing, widths, and button sizes on
   the home page, the guide, and the tools. Each tool opens the same way: one
-  box with the ways to start, and one line about dropping a file. If you
-  enlarge your browser's text, the pages rearrange instead of squeezing.
+  box with the ways to start, and one line about dropping a file. Tablets
+  and wide screens use their room, and every button answers a tap or the
+  pointer the same way. If you enlarge your browser's text, the pages
+  rearrange instead of squeezing.
 - **A small starter:** the ZIP has 25 files, not over 300, and
   `START-HERE.html` has the four steps. The guide and the cheat sheet are on
   the website, which still works without internet after your first visit.

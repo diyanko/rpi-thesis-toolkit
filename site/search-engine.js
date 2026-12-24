@@ -83,7 +83,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^((microsoft )?word( users?| equivalents?| phrasebook| styles?)?|(if )?know word|track(ed)? changes?|page breaks?|new page|footnotes?|bullet(ed)?( points?| lists?)?|numbered lists?)$/, ["Word to LaTeX, side by side"]],
     [/^(jargon|terms?|definitions?|define|meaning|vocabulary|latex (terms|words|jargon|vocabulary))$/, ["Words in this guide"]],
     [/^(paste|convert|converter|word to latex|docs to latex|google docs to latex|markdown to latex|excel to latex|table to latex|bring (my|your) work in)$/, ["What it converts", "Put it in your thesis"]],
-    [/^(apa|ieee|mla|chicago)( style)?$/, ["Change the citation style", "Print a full reference in the text"]],
+    [/^(apa|ieee|mla|chicago)( style)?$/, ["Change the citation style", "Print a full reference in the text, for an attribution or a caption"]],
     [/^(title page|committee|committee chair|graduation( month| year| date)?|masters( degree)?|doctoral( degree)?|engineering doctorate)$/, ["Put your name on it", "All thesis settings"]],
     [/^copyright( page)?$/, ["All thesis settings", "Put your name on it"]],
     [/^(overleaf (menu|buttons?|layout|interface|toolbar|upload|logs?|history|settings|download( pdf)?)|(upload|logs?|history|download pdf|recompile)( button)? (in )?overleaf)$/, ["Where things are in Overleaf"]],

@@ -25,6 +25,7 @@
   var copy = root.querySelector(".convert-copy");
   var download = root.querySelector(".convert-download");
   var picker = root.querySelector(".convert-file");
+  var choose = root.querySelector(".convert-drop .tool-file-button");
   var LIMIT = 2000000, WORD_LIMIT = 200e6;   // characters of text; bytes of a Word file
   // Links from the page text, so they always match the site.
   function pageLink(part) {
@@ -261,6 +262,7 @@
     sketch.textContent = "";
     // Asked with a result, when it matters; a whole Word file has chapters of its own.
     root.querySelector(".convert-options").hidden = !result || !result.latex || !!(pasted && pasted.word);
+    choose.classList.toggle("is-primary", !result || !result.latex);   // one main button: this one, then Copy or Download
     if (!result || !result.latex) {
       renderLatex("");
       source.textContent = "";
@@ -445,9 +447,8 @@
     }
     if (!take(data)) fail("Only text can be converted", "Pictures go in figures/ and are added with a line of LaTeX.", "figures-tables-equations.html#add-a-figure", "Add a figure");
   }
-  if (State.dropZone) State.dropZone(input, dropped);
+  if (State.dropZone) { State.dropZone(input, dropped); State.dropZone(root.querySelector(".convert-drop"), dropped); }
   else input.addEventListener("drop", function (event) { event.preventDefault(); dropped(event); });
-  root.querySelector(".convert-choose").addEventListener("click", function () { picker.click(); });
   picker.addEventListener("change", function () {
     if (picker.files[0]) readFile(picker.files[0]);
     picker.value = "";   // the same file can be chosen again

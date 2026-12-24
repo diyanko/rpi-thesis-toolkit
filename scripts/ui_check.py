@@ -236,9 +236,9 @@ function details(win, doc, add) {
       if (Math.abs(gapR) > 1 && Math.abs(gapL - gapR) > 1) note("block ends " + Math.round(gapR) + " px short of the reading column: " + describe(el));
     }
   }
-  // Action rows: the buttons form one column, so their left edges line up across the page.
+  // Action rows: a button sits at the same place in every card, so buttons line up down the page.
   const actions = Array.from(doc.querySelectorAll(".action-rows .help-action")).filter((a) => shown(a, win.getComputedStyle(a)));
-  const lefts = actions.map((a) => a.getBoundingClientRect().left);
+  const lefts = actions.map((a) => a.getBoundingClientRect().left - a.parentElement.getBoundingClientRect().left);
   if (actions.length > 1 && Math.max(...lefts) - Math.min(...lefts) > 1) {
     note("action buttons do not share a column: " + actions.map(describe).join(" / "));
   }

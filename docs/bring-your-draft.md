@@ -58,9 +58,11 @@ Your original file stays unchanged.
 1. **Copy the text** into a chapter file, below its `\chapter{...}` and
    `\label{...}` lines. A `# Title` line becomes the title in that
    `\chapter{...}`.
-2. **Change the symbols** to commands (table below), and put a backslash
+2. **Change the symbols** to commands ([what each becomes](#markdown-symbols)), and put a backslash
    before `%`, `&`, `_`, `#`, and any `$` that is not math.
 3. **Compile,** and fix the first error before the next section.
+
+<details id="markdown-symbols"><summary>What each Markdown symbol becomes</summary>
 
 | In Markdown | In your chapter file | Example |
 | --- | --- | --- |
@@ -72,9 +74,11 @@ Your original file stays unchanged.
 | `$x$` in a sentence | `$x$`, unchanged | [Equations](figures-tables-equations.md#equations) |
 | `$$ ... $$` | An `equation` with a `\label` | [Equations](figures-tables-equations.md#equations) |
 | A table with bars | The template's `table`, caption above | [Edit a table](figures-tables-equations.md#edit-a-table) |
-| `![caption](picture.png)` | The template's `figure`, image in `figures/` | [Add a figure](figures-tables-equations.md#add-a-figure) |
+| `![caption](a.png)` | The template's `figure`, image in `figures/` | [Add a figure](figures-tables-equations.md#add-a-figure) |
 | "see Figure 3" | `Figure~\ref{fig:my-plot}` | [Cross-references](writing.md#cross-references) |
 | `- item` lines | `itemize` with one `\item` per line | |
+
+</details>
 
 <details><summary>Example: Markdown, the LaTeX, and the finished page</summary>
 
@@ -112,7 +116,9 @@ chapter's labels (`ch3:fig:results`).
 
 Your chapters, figures, tables, equations, labels, and citations mostly carry
 over. Copy each old chapter into its own file in `chapters/`, include it from
-`main.tex`, then update:
+`main.tex`, then change the old commands:
+
+<details id="from-rpi-commands"><summary>What each command of RPI's template becomes</summary>
 
 | RPI's official template | RPI Thesis Toolkit |
 | --- | --- |
@@ -131,6 +137,8 @@ over. Copy each old chapter into its own file in `chapters/`, include it from
 | `\caption[short]{long}` | `\caption{long}` only ([why](figures-tables-equations.md#use-one-full-caption-not-a-short-one)) |
 | ALL-CAPS chapter titles | Keep them |
 | `rpi_seal.png` | Leave it: OGE returns theses with older seals, so [download the current seal](get-started.md#add-the-rpi-seal-one-minute) |
+
+</details>
 
 Already have a `.bib` file? Copy it in as `references.bib` and
 [choose your style](citations.md#change-the-citation-style).
