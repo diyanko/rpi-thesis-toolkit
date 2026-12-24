@@ -2595,17 +2595,23 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   .tool .convert-input, .guide-content .tool .convert-output, .guide-content .tool .convert-preview { height: 15rem; }
 }
 
-/* Share drafts: open the thesis, then two steps side by side; under them one
-   card per change, with what goes struck through and what comes in underlined. */
+/* Share drafts: open the thesis, then two steps side by side; under them the
+   result and its button, then each chapter's changes, with what goes struck through and what comes in underlined. */
 .tool .feedback-open { padding: 18px 20px; }
 .feedback-open .tool-actions { margin: 0 0 0.6rem; }
 .feedback-open p:last-child { margin: 0; }
 .tool .feedback-zip { display: inline; margin: 0; font-weight: 700; color: var(--link); text-decoration: underline; cursor: pointer; }
 .feedback-zip:has(+ input:focus-visible) { outline: var(--focus-ring); outline-offset: 3px; }
-.feedback-steps:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 18px; margin: 1.2rem 0 0; }
+.guide-content .feedback-now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; }
+.feedback-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 18px; margin: 0.8rem 0 0; }
 .feedback-step { padding: 14px 18px 18px; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--sketch); }
 .guide-content .feedback-step h2 { margin: 0 0 0.3rem; padding: 0; border: 0; font-size: var(--text-lg); }
 .guide-content .feedback-step p:not(.tool-actions) { margin: 0 0 0.6rem; }
+.guide-content .feedback-results h2 { margin: 0; padding: 0; border: 0; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.feedback-results h2:focus { outline: none; }   /* moved to by the script, not a control */
+.guide-content .feedback-results h3 { margin: 1.4rem 0 0.2rem; font-size: var(--text-lg); }
+.guide-content .feedback-results h4 { margin: 0.9rem 0 0; font-size: var(--text-md); overflow-wrap: anywhere; }
+.guide-content .feedback-results .search-list-items { margin-top: 0.4rem; }
 .feedback-text del { color: var(--terra); text-decoration-thickness: 2px; }
 .feedback-text ins { margin: 0 0.1em; padding: 0 0.15em; color: var(--sage); background: var(--sage-wash); text-decoration-thickness: 2px; font-weight: 600; white-space: pre-line; }
 .feedback-said { font-weight: 600; white-space: pre-line; }
