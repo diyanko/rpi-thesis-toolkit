@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Tests for the Share drafts tool (site/feedback/).
+
+    python3 scripts/tests/test_feedback.py
+
+Runs the page's code in headless Chrome on a small made-up thesis. Word files
+are written here the way Word writes them: tracked changes, moves, comments,
+footnotes, a paragraph typed with Enter, or no tracking at all. Each case
+compares the chapter the student ends up with, character for character: an
+edit that cannot be placed for certain must be listed, never guessed. The
+Word copy is made with the Pandoc on this computer (the website runs the same
+program in the browser); reading that copy back unedited must find nothing.
+Skipped without Chrome; the copy's cases are skipped without Pandoc.
+"""
+import base64
+import io
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from chrome import Chrome, LocalServer  # noqa: E402
+from common import ROOT, find_chrome  # noqa: E402
+import folder_fixture  # noqa: E402
+
+HARNESS = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>feedback</title><script src="/convert/core.js"></script>
+<script src="/feedback/core.js"></script><script src="/feedback/copy.js"></script></head><body></body></html>"""
+UI_HARNESS = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>feedback ui</title></head><body><main class="guide-content">
+%s</main><script src="/tools-state.js"></script><script src="/feedback/ui.js"></script></body></html>"""
+
+MAIN = r"""\documentclass{rpi-thesis}
+\input{preamble}
+\begin{document}
+\include{chapters/one}
+\include{chapters/two}
+\appendix
+\include{appendices/more}
+\end{document}
+"""
+ONE = r"""\chapter{Growing Things}\label{ch:one}
+% \input{notes}
+Winter crops are often overlooked, and this thesis explains
+why it matters to \emph{small} farms~\autocite{lee2020}. Yields rose by 25\% in ``warm'' plots,
+see \verb|a % b| and Table~\ref{tab:yield}.\footnote{Site B was closed in the winter months.}
+
+The same words appear twice here. The same words appear twice here.
+\begin{equation}
+  y = mx + b \label{eq:line}
+\end{equation}
+Equation~\eqref{eq:line} describes the growth of every plot we measured.
+"""
+TWO = r"""\chapter{Results}
+\section{Yield by site}
+\newcommand{\soil}{sandy loam}
+The \soil{} held water longer than the clay did in most weeks.
+\begin{theorem}[Bounded growth]\label{thm:bound}
+Every plot with finite water has bounded growth over a season.
+\end{theorem}
+Theorem~\ref{thm:bound} and Appendix~\ref{app:more} say more about the limits of water.
+\begin{table}\caption{Yield in each plot.}\label{tab:yield}
+  \begin{tabularx}{\linewidth}{@{}l S[table-format=2.1] X@{}}
+    Control group & 12.5 & Nothing unusual was seen \\
+  \end{tabularx}
+\end{table}
+"""
+THESIS = {"main.tex": MAIN, "preamble.tex": "\\newtheorem{theorem}{Theorem}[chapter]\n", "chapters/one.tex": ONE, "chapters/two.tex": TWO,
+          "appendices/more.tex": "\\chapter{ADDITIONAL MATERIAL}\\label{app:more}\nExtra tables that support the second chapter go here.\n",
+          "references.bib": "@book{lee2020, author={Lee, Ann}, title={Winter Farming}, publisher={Field Press}, address={Troy}, year={2020}}\n"}
+
+NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+BY = 'w:author="Prof. Example" w:date="2027-02-10T10:00:00Z"'
+
+
+def run(text, tag="t"):
+    text = text.replace("&", "&amp;").replace("<", "&lt;")
+    return f'<w:r><w:{tag} xml:space="preserve">{text}</w:{tag}></w:r>'
+
+
+def paragraph(marked, props=""):
+    """Words with {-crossed out-}, {+typed+}, and {*3:words with comment 3*}."""
+    out = ""
+    for part in re.split(r"(\{-.*?-\}|\{\+.*?\+\}|\{\*\d:.*?\*\})", marked):
+        inside = part[2:-2]
+        if part.startswith("{-"):
+            out += f'<w:del w:id="1" {BY}>{run(inside, "delText")}</w:del>'
+        elif part.startswith("{+"):
+            out += f'<w:ins w:id="2" {BY}>{run(inside)}</w:ins>'
+        elif part.startswith("{*"):
+            number = inside[0]
+            out += (f'<w:commentRangeStart w:id="{number}"/>{run(inside[2:])}<w:commentRangeEnd w:id="{number}"/>'
+                    f'<w:r><w:commentReference w:id="{number}"/></w:r>')
+        elif part:
+            out += run(part)
+    return f"<w:p>{props}{out}</w:p>"
+
+
+def word(*paragraphs, comments=(), footnotes=()):
+    """A .docx holding these paragraphs (text for paragraph(), or finished XML)."""
+    def body(items):
+        return "".join(item if item.startswith("<w:p>") else paragraph(item) for item in items)
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as made:
+        made.writestr("word/document.xml", f"<w:document {NS}><w:body>{body(paragraphs)}</w:body></w:document>")
+        if comments:
+            made.writestr("word/comments.xml", f"<w:comments {NS}>" + "".join(
+                f'<w:comment w:id="{number}" {BY}><w:p>{run(text)}</w:p></w:comment>' for number, text in comments) + "</w:comments>")
+        if footnotes:
+            made.writestr("word/footnotes.xml", f'<w:footnotes {NS}><w:footnote w:id="1">{body(footnotes)}</w:footnote></w:footnotes>')
+    return data.getvalue()
+
+
+def base64_of(data):
+    return base64.b64encode(data).decode()
+
+
+TYPED = f'<w:pPr><w:rPr><w:ins w:id="7" {BY}/></w:rPr></w:pPr>'
+FIRST = ("Winter crops are often overlooked, and this thesis explains why it matters to small farms (Lee 2020). "
+         "Yields rose by 25% in \u201cwarm\u201d plots, see a % b and Table 2.1.")
+
+
+def widget():
+    return re.search(r'(?m)^<div class="tool feedback".*$', (ROOT / "docs/share-drafts.md").read_text(encoding="utf-8"))[0]
+
+
+def dynamic(path, query):
+    if path == "/__feedback__.html":
+        return HARNESS.encode(), "text/html; charset=utf-8"
+    if path == "/__feedback_ui__.html":
+        return (UI_HARNESS % widget()).encode(), "text/html; charset=utf-8"
+    return None
+
+
+@unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
+class Feedback(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = LocalServer(ROOT / "site", dynamic)
+        cls.browser = Chrome(find_chrome())
+        cls.browser.open(cls.server.url + "/__feedback__.html")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.server.close()
+
+    def evaluate(self, body, **values):
+        names = "".join(f"const {name} = {json.dumps(value)};" for name, value in values.items())
+        return self.browser.evaluate("(async () => { const C = FeedbackCore, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));"
+                                     + names + body + "})()")
+
+    def read(self, how, thesis=None, **values):
+        """(what was found, {changed file: new text}) for their file, every ready change made."""
+        files = [{"path": path, "text": text} for path, text in (thesis or THESIS).items() if path.endswith(".tex")]
+        found = self.evaluate("const chapters = C.chapters(files), found = " + how + """;
+            found.made = {};
+            chapters.forEach(c => { const now = C.apply(c, found.edits); if (now !== c.source) found.made[c.name] = now; });
+            return found;""", files=files, **values)
+        return found, found["made"]
+
+    def docx(self, *paragraphs, thesis=None, **parts):
+        return self.read("C.fromWord(C.readWord(await C.wordParts(C.unzip(bytes(data)))), chapters)", thesis,
+                         data=base64_of(word(*paragraphs, **parts)))
+
+    # ---------- Tracked changes ----------
+    def test_tracked_changes_land_in_the_source(self):
+        found, made = self.docx(
+            FIRST.replace("explains why", "{-explains why-}{+says how+}").replace("small", "{-small-}{+tiny & old+}")
+                 .replace("rose", "{+sharply +}rose").replace("\u201cwarm\u201d", "{-\u201cwarm\u201d-}{+\u201cheated\u201d+}"),
+            footnotes=["Site B was {-closed-}{+shut+} in the winter months."])
+        self.assertEqual([edit.get("why") for edit in found["edits"]], [None] * 5)
+        self.assertEqual(made, {"chapters/one.tex": ONE.replace("explains\nwhy", "says how").replace("{small}", r"{tiny \& old}")
+                                .replace("rose", "sharply rose").replace("``warm''", "``heated''").replace("closed", "shut")})
+        self.assertEqual({edit["who"] for edit in found["edits"]}, {"Prof. Example"})
+
+    def test_the_right_copy_of_repeated_words(self):
+        _, made = self.docx("The same words appear twice here. The same words appear {-twice-}{+again+} here.")
+        self.assertEqual(made["chapters/one.tex"], ONE.replace("here. The same words appear twice", "here. The same words appear again"))
+
+    def test_headings_captions_and_table_cells(self):
+        _, made = self.docx("2.1 Yield by {-site-}{+place+}", "Table 2.1. Yield in each {-plot-}{+field+}.",
+                            "Nothing {+very +}unusual was seen", "Appendix A. ADDITIONAL {-MATERIAL-}{+TABLES+}")
+        self.assertEqual(made["chapters/two.tex"], TWO.replace("by site}", "by place}").replace("each plot.", "each field.").replace("unusual", "very unusual"))
+        self.assertIn("{ADDITIONAL TABLES}", made["appendices/more.tex"])
+
+    def test_a_typed_paragraph(self):
+        _, made = self.docx(paragraph("The same words appear twice here. The same words appear twice here.", TYPED), "{+A new paragraph, 100% theirs.+}")
+        self.assertEqual(made["chapters/one.tex"], ONE.replace("twice here.\n\\begin", "twice here.\n\nA new paragraph, 100\\% theirs.\n\\begin"))
+
+    def test_what_latex_makes_is_left_to_the_student(self):
+        cases = [FIRST.replace("(Lee 2020)", "{-(Lee 2020)-}{+(Kim 2021)+}"), FIRST.replace("Table 2.1", "Table {-2.1-}{+2.2+}"),
+                 "{-2.1-}{+3+} Yield by site", "Theorem {-2.1-}{+2.2+} (Bounded growth). Every plot with finite water has bounded growth over a season."]
+        for case in cases:
+            found, made = self.docx(case)
+            self.assertEqual((len(found["edits"]), made), (1, {}), case)
+            self.assertTrue(found["edits"][0]["why"], case)
+
+    def test_words_that_are_no_longer_there(self):
+        found, made = self.docx("A sentence the student has {-since deleted-}{+removed+} from every chapter of it.")
+        self.assertEqual((made, found["edits"][0]["why"]), ({}, "place"))
+
+    def test_the_reference_list_is_named(self):
+        found, made = self.docx(paragraph("Lee, Ann. 2020. {-Winter-}{+Summer+} Farming. Troy: Field Press.", '<w:pPr><w:pStyle w:val="Bibliography"/></w:pPr>'))
+        self.assertEqual((made, found["edits"][0]["file"]), ({}, "references.bib"))
+
+    def test_comments_know_their_place(self):
+        found, made = self.docx(FIRST.replace("small farms", "{*3:small farms*}"), comments=[(3, "How small?")])
+        self.assertEqual(made, {})
+        self.assertEqual([(c["file"], c["line"], c["quote"], c["text"], c["who"]) for c in found["comments"]],
+                         [("chapters/one.tex", 4, "small farms", "How small?", "Prof. Example")])
+
+    # ---------- Track changes was off ----------
+    def test_compared_when_nothing_is_tracked(self):
+        found, made = self.docx(FIRST.replace("often overlooked", "rarely discussed"), "A paragraph they added without tracking it.",
+                                "Equation (1.1) describes the growth of every field we measured.")
+        self.assertTrue(found["untracked"])
+        self.assertEqual(made, {"chapters/one.tex": ONE.replace("often overlooked", "rarely discussed").replace("every plot we", "every field we")
+                                .replace("winter months.}\n", "winter months.}\n\nA paragraph they added without tracking it.\n")})
+
+    def test_a_file_from_somewhere_else(self):
+        found, _ = self.docx(*[f"Minutes of meeting number {n}, about budgets, parking permits, and the holiday party" for n in range(6)])
+        self.assertTrue(found["unknown"])
+
+    # ---------- LaTeX and PDF ----------
+    def test_an_edited_chapter(self):
+        theirs = TWO.replace("longer than", "better than").replace("\\end{table}\n", "\\end{table}\nOne more line.\n")
+        found, made = self.read("C.fromTex({name: 'two.tex', source: theirs}, chapters)", theirs=theirs.replace("\n", "\r\n"))
+        self.assertEqual((len(found["edits"]), made), (2, {"chapters/two.tex": theirs}))
+
+    def test_marks_on_a_pdf(self):
+        near = "Winter crops are often overlooked, and this thesis explains why it matters to small"
+        notes = [{"quote": "often overlooked", "context": near, "text": "Replace", "cross": True, "put": "rarely discussed", "page": 1},
+                 {"quote": "this", "context": near, "text": "Crossed out.", "cross": True, "put": "", "page": 1},
+                 {"quote": "small", "context": near, "text": "How small?", "page": 1},
+                 {"quote": "words", "context": "The same words appear twice here. The same words appear twice here.", "text": "Crossed out.", "cross": True, "page": 1}]
+        found, made = self.read("C.fromPdf(notes, chapters)", notes=notes)
+        self.assertEqual(made, {"chapters/one.tex": ONE.replace("often overlooked", "rarely discussed").replace("this thesis", "thesis")})
+        self.assertEqual([(c["text"], c["line"]) for c in found["comments"]], [("How small?", 4), ("Crossed out.", 7)])
+
+    # ---------- The Word copy ----------
+    def prepare(self, only=""):
+        return self.evaluate("return FeedbackCopy.prepare(files, only)", files=[{"path": p, "text": t} for p, t in THESIS.items()], only=only)
+
+    def test_numbers_match_the_thesis(self):
+        text = self.prepare()["tex"]
+        for part in ("{1. Growing Things}", r"\verb|a % b| and Table~2.1.", r"\qquad (1.1)", "Equation~(1.1)", "{2.1 Yield by site}",
+                     "\\textbf{Theorem 2.1 (Bounded growth).} \nEvery plot", "Theorem~2.1 and Appendix~A say", "{Table 2.1. Yield",
+                     r"\begin{tabular}{lll}", "{Appendix A. ADDITIONAL MATERIAL}"):
+            self.assertIn(part, text)
+        self.assertNotIn("notes", text)
+
+    def test_one_chapter_keeps_its_numbers(self):
+        text = self.prepare("chapters/two.tex")["tex"]
+        self.assertIn("{2. Results}", text)
+        self.assertNotIn("Winter crops", text)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "no Pandoc found")
+    def test_an_unedited_copy_changes_nothing(self):
+        ready = self.prepare()
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "in.tex").write_text(ready["tex"], encoding="utf-8")
+            (Path(folder) / "refs.bib").write_text(ready["bib"], encoding="utf-8")
+            subprocess.run(["pandoc", "in.tex", "-o", "out.docx", "--standalone", "--citeproc", "--bibliography=refs.bib"],
+                           cwd=folder, check=True, capture_output=True, timeout=60)
+            data = (Path(folder) / "out.docx").read_bytes()
+        made = base64.b64decode(self.evaluate("""const out = await FeedbackCopy.finish(bytes(data));
+            let s = ""; out.forEach(c => s += String.fromCharCode(c)); return btoa(s);""", data=base64_of(data)))
+        with zipfile.ZipFile(io.BytesIO(made)) as copy:
+            self.assertIsNone(copy.testzip())
+            self.assertIn("<w:trackRevisions/>", copy.read("word/settings.xml").decode())
+        found, changed = self.read("C.fromWord(C.readWord(await C.wordParts(C.unzip(bytes(data)))), chapters)", data=base64_of(made))
+        self.assertEqual((found["edits"], found["comments"], changed), ([], [], {}))
+
+
+@unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")
+class Page(unittest.TestCase):
+    """The page part: open a folder, bring a file back, put the changes in."""
+
+    def test_changes_go_into_the_folder(self):
+        folders = {}
+        for path, text in THESIS.items():
+            place, name = folders, path.split("/")
+            for step in name[:-1]:
+                place = place.setdefault(step, {})
+            place[name[-1]] = text
+        data = word(FIRST.replace("explains", "{-explains-}{+shows+}").replace("often", "{-often-}{+rarely+}"), "2.1 Yield by {-site-}{+place+}")
+        with LocalServer(ROOT / "site", dynamic) as server, Chrome(find_chrome()) as browser:
+            folder_fixture.install(browser)
+            browser.open(server.url + "/__feedback_ui__.html")
+            result = browser.evaluate("""(async () => {
+              const wait = async test => { for (let k = 0; k < 200; k++) { const v = test(); if (v) return v; await new Promise(r => setTimeout(r, 25)); } throw new Error("waited for " + test); };
+              const $ = s => document.querySelector(s), said = () => $(".tool-status").textContent;
+              window.nextFolder = fakeFolder("my-thesis", %s);
+              $("[data-feedback-folder]").click();
+              await wait(() => !$("[data-feedback-steps]").hidden);
+              const parts = [...document.querySelectorAll("#feedback-part option")].map(o => o.textContent);
+              const files = new DataTransfer();
+              files.items.add(new File([Uint8Array.from(atob("%s"), c => c.charCodeAt(0))], "draft.docx"));
+              $("#feedback-file").files = files.files;
+              $("#feedback-file").dispatchEvent(new Event("change"));
+              const boxes = await wait(() => { const b = document.querySelectorAll(".feedback-item input"); return b.length === 3 && b; });
+              boxes[0].click();   // not this one
+              const button = $(".feedback-results .button"), label = button.textContent;
+              button.click();
+              await wait(() => /made/.test(said()));
+              return {parts, label, said: said(), files: window.nextFolder.files};
+            })()""" % (json.dumps(folders), base64_of(data)))
+        self.assertEqual(result["parts"], ["The whole thesis", "Growing Things (chapters/one.tex)", "Results (chapters/two.tex)",
+                                           "ADDITIONAL MATERIAL (appendices/more.tex)"])
+        self.assertEqual(result["label"], "Put 2 changes in my chapters")
+        self.assertEqual(result["files"]["chapters"], {
+            "one.tex": ONE.replace("explains", "shows"), "one.tex.bak": ONE,
+            "two.tex": TWO.replace("by site}", "by place}"), "two.tex.bak": TWO})
+        self.assertIn(".bak", result["said"])
+
+
+if __name__ == "__main__":
+    unittest.main()

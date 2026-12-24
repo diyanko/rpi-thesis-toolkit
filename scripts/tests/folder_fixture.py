@@ -24,6 +24,10 @@ FAKE_FOLDER = r"""
             return {async write(part) { text += part; }, async close() { dir.files[file] = text; }};
           }};
       },
+      async getDirectoryHandle(name) {
+        if (!dir.files[name] || typeof dir.files[name] === "string") throw new DOMException("missing", "NotFoundError");
+        return folder(name, dir.files[name]);
+      },
       async *values() {
         for (const [key, value] of Object.entries(dir.files)) {
           yield typeof value === "string" ? await dir.getFileHandle(key) : folder(key, value);

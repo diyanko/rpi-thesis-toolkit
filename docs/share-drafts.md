@@ -1,94 +1,83 @@
 ---
-description: Send drafts of a thesis or dissertation to an advisor, committee, or co-authors as a PDF or a Word copy, show what changed, and keep one master copy.
+description: Share a thesis draft with an advisor, committee, or co-authors as Word or PDF, and bring their edits and comments back into your LaTeX chapters.
 ---
 
 # Share drafts and get feedback
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** send a dated PDF, get comments back, and make each change in your `.tex` files.
-- **Using Word?** A Word copy works for review, never as the master copy.
-- **You need:** a thesis that compiles ([get started](get-started.md)).
+- **You'll:** send a Word copy or a PDF, then bring the edits back into your chapters.
+- **They:** use what they already use, with nothing to install.
+- **You keep:** one master copy, your `.tex` files.
 
 </div>
 
-Your `.tex` files are the one master copy. Everyone else reads a PDF (or a
-Word copy) of it, and their comments come back to you.
+<p class="tool-privacy"><strong>Nothing is uploaded.</strong> Your browser reads the files on your computer, and your chapters change only when you press the button.</p>
 
-## Your advisor reads a PDF
+<div class="tool feedback" data-feedback hidden><div class="tool-drop feedback-open" data-feedback-open><p class="tool-actions"><button type="button" class="button" data-feedback-folder data-icon="file">Open your thesis folder</button> <button type="button" class="button button-secondary" data-feedback-remembered hidden data-icon="again"></button></p><p class="tool-file-or">or drop the folder here. On Overleaf? <label class="feedback-zip" for="feedback-zip">Choose the project ZIP</label><input class="visually-hidden" id="feedback-zip" type="file" accept=".zip">.</p></div><input id="feedback-folder" type="file" webkitdirectory multiple hidden tabindex="-1"><div class="feedback-steps" data-feedback-steps hidden><section class="feedback-step"><h2>Make a copy to share</h2><p>A Word file with track changes already on.</p><label for="feedback-part">What to share</label><select id="feedback-part"></select><p class="tool-actions"><button type="button" class="button button-secondary" data-feedback-copy data-icon="download">Make a Word copy</button></p></section><section class="feedback-step"><h2>Bring back what they sent</h2><p>Their Word file, commented PDF, or edited chapter.</p><label class="tool-drop tool-file" for="feedback-file"><span class="tool-file-button" data-icon="file">Choose their file</span> <span class="tool-file-or">or drop it here</span></label><input class="visually-hidden" id="feedback-file" type="file" accept=".docx,.pdf,.tex,.zip"></section></div><p class="tool-actions"><button type="button" id="example" class="button button-secondary" data-feedback-example data-icon="eye">Show an example</button></p><div class="tool-status" role="status" aria-live="polite"></div><div class="tool-results feedback-results"></div></div>
 
-![Review loop. You send a dated PDF to your advisor, who marks it up and sends it back. You make each change in your .tex files, recompile, and send the next dated PDF, until the draft is ready.](diagrams/review-loop.svg)
+<p class="tool-nojs" data-feedback-nojs>This tool needs JavaScript, which is off or not available in this browser. You can still send a PDF and make each change in your <code>.tex</code> files by hand.</p>
 
-*In words:* send a PDF → your advisor marks it up → you edit the source →
-recompile → repeat.
+## What to send, and what comes back
 
-1. Send a PDF with the date in its name, e.g. `thesis-2027-02-10.pdf`.
-2. Your advisor comments on paper or in a PDF reader.
-3. Find each spot in your `.tex` files (search a few words, or click in the
-   PDF) and make the change.
-4. Recompile and send the next dated PDF; after big revisions, add a
-   [changes PDF](#show-what-changed-between-drafts).
+| They like | You send | They send back |
+| --- | --- | --- |
+| Word | The Word copy | The same file, with tracked changes and comments |
+| A PDF reader or a tablet | `main.pdf`, from the `build` folder | The PDF with their comments |
+| Overleaf or a text editor | The chapter's `.tex` file | The edited file |
+| Paper, or a meeting | A printed PDF | Notes, which you type in |
 
-On Overleaf, you can instead invite your advisor or committee as
-**viewers**: they always see the latest PDF, and
-[viewers are not limited on any plan](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features).
-Comments come back on the PDF as before.
-Still send a dated PDF at milestones, so everyone knows which version they
-read.
+You see each change before it goes in, and untick any you do not want. In
+Chrome and Edge the changes go straight into your folder, and the earlier
+version of each file is kept beside it, ending in `.bak`. In other browsers,
+and for Overleaf, you download the changed chapters and put them in place
+of the old ones.
 
 ## Your advisor wants Word
 
-A Word copy is for review only: it loses the title page, margins, numbering,
-cross-references, and reference formatting. Ask first whether a commented
-PDF would do.
+The Word copy has your text, headings, numbers, tables, figures, equations,
+citations, and references. Its layout is plain on purpose: margins and page
+numbers stay the PDF's job, so ask for comments on the words.
 
-1. Convert one chapter: on Overleaf, the
-   [Word export](https://docs.overleaf.com/managing-projects-and-files/importing-and-exporting-files);
-   on your computer, Pandoc (below).
-2. Your advisor edits with track changes.
-3. Apply each accepted change to your `.tex` files by hand, then compile.
+- **One chapter at a time** is easier to review, and quicker to come back.
+- **Keep writing meanwhile.** A change to text you have since rewritten is
+  listed for you to make by hand.
+- **Track changes was off?** Bring the file back anyway. Its text is compared
+  with your chapters.
+- **Never turn the Word file into your thesis.** It is a copy; the `.tex`
+  files stay the master.
 
-**Never convert the reviewed Word file back into LaTeX.** Your `.tex` files
-stay the master copy.
+## Your advisor reads a PDF
 
-<details>
-<summary>Optional: make a Word copy with Pandoc</summary>
+Send a PDF with the date in its name, such as `thesis-2027-02-10.pdf`. The
+comments they type on it come back as a list, each with its chapter and line.
+Handwriting is listed by page, since the words in it cannot be read.
 
-[Pandoc](https://pandoc.org/) is a free converter
-([install it](https://pandoc.org/installing.html)). In a terminal in the
-folder containing `main.tex`, create the output folder once:
+**A link that stays current:** keep your thesis folder in
+[RPI's OneDrive](https://dotcio.rpi.edu/services/email-web-conferencing-and-collaboration/file-sharing-onedrive)
+and share `build/main.pdf` as a view-only link. Each compile updates what they
+see. Still send a dated PDF at milestones, so everyone knows which version they
+read.
+<!-- TODO(verify): the OneDrive link keeps working after a compile replaces main.pdf on Windows and macOS; it relies on the file being overwritten, not deleted. -->
 
-```sh
-mkdir build
-```
-
-Then run:
-
-```sh
-pandoc chapters/01-introduction.tex --from=latex --to=docx --citeproc --bibliography=references.bib --resource-path=. --output=build/chapter-review.docx
-```
-
-Untested beyond a simple chapter; it loses custom commands,
-cross-references, and some equations and tables. An AI assistant can adapt
-the command for your system ([AI help](going-further.md#use-ai-for-technical-help)).
-
-</details>
+On Overleaf, invite them as **viewers** instead;
+[viewers are not limited on any plan](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features).
 
 ## Show what changed between drafts
 
-`latexdiff`, which the setup file and full TeX Live include, makes a PDF
-with additions and deletions marked.
+- **Word readers:** make a Word copy of each draft, then use Word's
+  **Review → Compare** on the two.
+- **PDF readers:** `latexdiff` makes a PDF with additions and deletions
+  marked. It runs in a terminal, so it is optional; check the result, since
+  changed equations and tables can come out messy.
 
-1. Keep the version your committee last saw: download a dated source ZIP
-   when you send each draft (Overleaf's free plan keeps only recent
-   [History](https://docs.overleaf.com/writing-and-editing/history-and-versioning)).
-2. Run latexdiff on your computer (below), or follow
-   [Overleaf's latexdiff article](https://www.overleaf.com/learn/latex/Articles/How_to_use_latexdiff_on_Overleaf).
-3. Check the changes PDF before sending it: changed equations, tables, and
-   figures can come out messy.
+Either way, keep a copy of your thesis folder each time you send a draft.
 
 <details>
 <summary>Optional: make a changes PDF with latexdiff</summary>
+
+The setup file and full TeX Live include `latexdiff`. On Overleaf, follow
+[Overleaf's latexdiff article](https://www.overleaf.com/learn/latex/Articles/How_to_use_latexdiff_on_Overleaf).
 
 Extract the old version into a folder named `old` beside your project
 folder, create a `build` folder in your project, and open a terminal there:
@@ -124,14 +113,14 @@ with this starter.
 
 ## Co-authors and lab-mates
 
-1. Share **one** project: your Overleaf project or a
-   [private GitHub repository](going-further.md#use-a-private-github-repository). On
-   Overleaf's free plan, a project has room for one other editor and any
-   number of viewers; track changes need a paid plan
-   ([Overleaf's plans](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).
-2. Agree who edits which chapter.
-3. Prefer comments for suggestions; it is your thesis. Word users can still
-   [share sources](citations.md#if-co-authors-use-word).
+- **They send edits:** share a chapter as above, and bring their file back.
+- **You both edit often:** share **one** project, in Overleaf or a
+  [private GitHub repository](going-further.md#use-a-private-github-repository),
+  and agree who edits which chapter. Overleaf's free plan has room for one
+  other editor
+  ([Overleaf's plans](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)).
+- **They use Word:** they can still
+  [share sources](citations.md#if-co-authors-use-word) with you.
 
 ## Share with your committee
 

@@ -1,4 +1,4 @@
-// Your thesis folder, for the Settings builder and Check your PDF, in browsers
+// Your thesis folder, for the Settings builder, Check your PDF and Share drafts, in browsers
 // that let a page use a folder you pick (Chrome and Edge on a computer:
 // showDirectoryPicker). Elsewhere the tools download and take dropped folders.
 //
@@ -93,6 +93,28 @@ export async function saveMetadata(dir, text) {
   if (before !== null) await write(dir, "metadata.tex.bak", before);
   await write(dir, "metadata.tex", text);
   return before === null ? "new" : "replaced";
+}
+
+// Write changed chapters ({name, before, text}), each earlier version kept
+// beside it as name.bak. false: no permission; "changed": a file is no longer
+// what the page read, so nothing is written.
+export async function saveChapters(dir, chapters) {
+  const options = {mode: "readwrite"};
+  if ((await dir.queryPermission(options)) !== "granted" && (await dir.requestPermission(options)) !== "granted") return false;
+  const places = [];
+  for (const chapter of chapters) {
+    const path = chapter.name.split("/"), name = path.pop();
+    let into = dir;
+    for (const step of path) into = await into.getDirectoryHandle(step);
+    const now = await fileIn(into, name);
+    if (!now || (await now.text()) !== chapter.before) return "changed";
+    places.push({into, name, chapter});
+  }
+  for (const {into, name, chapter} of places) {
+    await write(into, name + ".bak", chapter.before);
+    await write(into, name, chapter.text);
+  }
+  return true;
 }
 
 // Every file in the folder, with its path in it, as a chosen folder gives them

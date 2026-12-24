@@ -21,10 +21,12 @@ build_site(offline=True) to put the same guide into the starter ZIP.
 """
 import argparse
 import contextlib
+import gzip
 import hashlib
 from datetime import date
 from html import escape, unescape
 from html.parser import HTMLParser
+import io
 import json
 import os
 from pathlib import Path
@@ -33,8 +35,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from urllib.parse import quote, unquote, urlencode, urlsplit
+from urllib.request import urlopen
 from xml.etree import ElementTree
 
 import settings
@@ -42,7 +46,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 from common import ROOT, class_version, site_config
 import drawings
-from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PDF_CHECK, BIB_CHECK, SearchSections,
+from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, SHARE_DRAFTS, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SearchSections,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Explain my error"
 
@@ -121,7 +125,7 @@ FORM_PAGE = "entry.335479543"
 # Scripts that only one guide page loads: page -> script.
 PAGE_SCRIPTS = {"check-pdf": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
                  "settings-builder": "settings/ui.js", "check-references": "bibcheck/ui.js",
-                 "explain-my-error": "explain/ui.js"}
+                 "explain-my-error": "explain/ui.js", "share-drafts": "feedback/ui.js"}
 # Pages a phone visitor (a poster's QR code) would rather open on a computer:
 # on a touch phone they show "On a phone?" and a button that shares or copies
 # the page's address (site/share.js; site.css .phone-note). Page -> what to say.
@@ -1007,6 +1011,7 @@ class Site:
         if not offline:  # optional: "Check your PDF" page; online only (see PDF_CHECK)
             self.assets.update({f"site/{name}": name for name in PDF_CHECK})
             self.assets.update({f"site/{name}": name for name in BIB_CHECK})
+            self.assets.update({f"site/{name}": name for name in SHARE_DRAFTS})
             self.assets.update({f"site/settings/{name}.js": f"settings/{name}.js" for name in ("core", "ui")})
             self.assets["site/folder.js"] = "folder.js"   # optional: save to and check a thesis folder (Chrome, Edge)
         self.assets.update({f"site/{name}": name for name in CONVERT})  # "Convert to LaTeX", online and offline
@@ -1475,6 +1480,17 @@ class Site:
                 f'copy of the guide: open <a href="{link}">Settings builder</a> there.')
         return intro.sub(lambda _: note, body, count=1)
 
+    def offline_feedback(self, body, source):
+        """The offline guide has no Share drafts tool: say where it runs."""
+        intro = '<p class="tool-nojs" data-feedback-nojs>This tool needs JavaScript, which is off or not available in this browser.'
+        if not self.site_url or intro not in body:
+            self.errors.append(f"{source}: the offline guide replaces the sentence starting \"This tool needs JavaScript\" with "
+                               "a link to the website; keep it, or update offline_feedback in scripts/build_site.py.")
+            return body
+        link = escape(self.site_url + "/guide/share-drafts.html", quote=True)
+        return body.replace(intro, '<p class="tool-nojs tool-offline" data-feedback-nojs>The tool runs on the toolkit\'s website, '
+                            f'not in this offline copy of the guide: open <a href="{link}">Share drafts</a> there.', 1)
+
     def changelog_page(self, body):
         return changelog_page(body, self.repo)
 
@@ -1583,6 +1599,8 @@ class Site:
                 body = self.offline_bibcheck(body, source)
             if Path(source).stem == "settings-builder" and self.offline:
                 body = self.offline_settings(body, source)
+            if Path(source).stem == "share-drafts" and self.offline:
+                body = self.offline_feedback(body, source)
             if self.offline and self.site_url:  # these tools run only on the website: so do their examples
                 body = re.sub(r'href="((?:settings-builder|check-references|check-pdf)\.html#example)"',
                               lambda m: f'href="{escape(self.site_url, quote=True)}/guide/{m[1]}"', body)
@@ -2246,6 +2264,30 @@ def write_service_worker(destination):
     (destination / "sw.js").write_text(source, encoding="utf-8")
 
 
+# Pandoc for the browser: the pandoc-wasm package, published by the Pandoc
+# organization, from the npm registry. To update: change both lines (the hash is
+# of the .tgz) and run scripts/tests/test_feedback.py.
+PANDOC_NPM = "https://registry.npmjs.org/pandoc-wasm/-/pandoc-wasm-1.2.0.tgz"
+PANDOC_SHA256 = "854727ed0cf00ea47fd611019faa340a9fe730eb3cc786e0faa20b3a22c754c8"
+
+
+def pandoc_wasm():
+    """pandoc.wasm, packed: fetched once, checked, and kept in build/cache/."""
+    kept = ROOT / f"build/cache/pandoc-{PANDOC_SHA256[:12]}.wasm.gz"
+    if not kept.is_file():
+        with urlopen(PANDOC_NPM, timeout=60) as reply:
+            package = reply.read()
+        if hashlib.sha256(package).hexdigest() != PANDOC_SHA256:
+            raise OSError(f"{PANDOC_NPM} is not the file PANDOC_SHA256 names")
+        with tarfile.open(fileobj=io.BytesIO(package)) as archive:
+            wasm = archive.extractfile("package/src/pandoc.wasm").read()
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        part = kept.with_suffix(".part")
+        part.write_bytes(gzip.compress(wasm, 9, mtime=0))
+        part.replace(kept)
+    return kept
+
+
 def build_into(destination, final, offline, previews, cheatsheet, publish, complete=False):
     """Write and check the site in `destination` (the staging folder); `final` is
     where it will end up."""
@@ -2289,6 +2331,10 @@ def build_into(destination, final, offline, previews, cheatsheet, publish, compl
                 target.write_text(svg_appearance(text, theme), encoding="utf-8")
     if not offline:
         (destination / "settings/data.js").write_text(settings.javascript(site.settings), encoding="utf-8")
+        try:
+            shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
+        except OSError as error:   # no internet: everything else still builds
+            (site.errors if publish else site.warnings).append(f"Share drafts cannot make Word copies in this build: {error}")
     if previews:
         site.previews = make_previews(destination)
         if offline:   # the starter ZIP carries the student's own PDF, not ours
