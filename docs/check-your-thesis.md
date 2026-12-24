@@ -6,9 +6,9 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **You'll:** drop your thesis folder, an Overleaf ZIP, or a PDF made with any program; or paste an error message or your references.
-- **You get:** one list of what to fix, with the PDF checked against OGE's *Dissertation and Thesis Manual*.
-- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist, or the [reviewer checklist](reviewer-checklist.md) for someone else's thesis.
+- **You'll:** drop your thesis folder, an Overleaf ZIP, or just the PDF, made with any program; or paste an error message or your references.
+- **You get:** one list of points to look at, each with its fix: the PDF against OGE's *Dissertation and Thesis Manual*, your references, your `.tex` files, and the error that stopped the last compile.
+- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist.
 
 </div>
 
@@ -16,9 +16,9 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 
 <div class="tool pdf-check" data-pdf-check data-version="" hidden><label class="pdf-check-drop tool-drop tool-file" for="pdf-check-file"><span class="tool-file-button is-primary" data-icon="file">Choose a file</span> <span class="tool-file-or">or drop your thesis folder, an Overleaf ZIP, or a PDF here</span></label><input class="visually-hidden" id="pdf-check-file" type="file" accept=".pdf,.zip,.bib,.tex,.bcf,.log" multiple><input id="pdf-check-folder" type="file" webkitdirectory multiple hidden tabindex="-1"><p class="tool-file-names" data-file-names></p><p class="tool-actions pdf-check-actions"><button type="button" class="button button-secondary pdf-check-remembered" hidden data-icon="again"></button> <button type="button" class="button button-secondary pdf-check-folder" hidden data-icon="file">Choose your thesis folder</button> <button type="button" id="example" class="button button-secondary pdf-check-example" hidden data-icon="eye">Show an example</button> <button type="button" class="button button-secondary pdf-check-cancel" hidden data-icon="remove">Cancel the check</button> <button type="button" class="button button-secondary pdf-check-again" hidden data-icon="again">Check something else</button></p><label for="check-text" id="paste">Or paste an error message, or your references</label><textarea id="check-text" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="./chapters/01-introduction.tex:12: Undefined control sequence."></textarea><p class="tool-actions"><button type="button" class="button button-secondary pdf-check-paste" data-icon="search">Check the text</button></p><div class="pdf-check-status tool-status" role="status" aria-live="polite"></div><div class="pdf-check-results tool-results"></div></div>
 
-<p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The check needs JavaScript, which is off or not available in this browser. Look for an error under <a href="help.md#common-messages">Common messages</a>. For the rest, <a href="#what-it-looks-at">what it looks at</a> lists every point to check by hand.</p>
+<p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The check needs JavaScript, which is off or not available in this browser. Look for an error under <a href="help.md#common-messages">Common messages</a>. For the rest, <a href="#about-these-checks">about these checks</a> lists every point to check by hand.</p>
 
-## What you can check
+<details id="what-you-can-check"><summary>Where to find the file or the error: your computer, Overleaf, Word</summary>
 
 | You have | Give the page |
 | --- | --- |
@@ -30,7 +30,7 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 
 <!-- TODO(verify): the Overleaf menu names; checked only from its documentation, not in Overleaf. -->
 
-<details id="where-to-copy-the-error-from"><summary>Where to copy an error from</summary>
+<span id="where-to-copy-the-error-from"></span>**Where to copy an error from**
 
 - **Overleaf:** click the logs icon beside **Recompile**
   ([where it is](get-started.md#where-things-are-in-overleaf)). Copy the
@@ -71,15 +71,20 @@ OGE often returns a thesis for these, and no checker can measure them:
 
 </div>
 
-## Reading the results
+## About these checks
+
+They are measured from the file, not judged by a person, so a clean result
+does not mean OGE will accept the thesis. The PDF checks come from
+{{manual-checked}}, and the [requirements map](project/requirements.md) has
+the details. If OGE's current manual says otherwise, follow it.
+
+<details id="what-each-result-means"><summary>What each result means, and how to take the results with you</summary>
 
 The points to look at come first, one card each, most important first. A card
 says what to do, names the page or the file and line, and shows the line to
 paste where there is one. Tick **Done** when you have fixed or checked it.
 What looks right, style advice, and facts about the files are folded at the
 end.
-
-<details id="what-each-result-means"><summary>What each result means, and how to take the results with you</summary>
 
 Each point gets one result:
 
@@ -108,14 +113,7 @@ long PDF takes a while; **Cancel the check** stops it.
 
 </details>
 
-## What it looks at
-
-The PDF checks come from {{manual-checked}}. Each names the manual section
-and printed page it comes from; the
-[requirements map](project/requirements.md) has the details. If OGE's
-current manual says otherwise, follow it.
-
-<details id="all-the-checks"><summary>Every PDF check, with the manual section it comes from</summary>
+<details id="all-the-checks"><summary>Every check, with the manual section it comes from</summary>
 
 | Point | What the page measures | Manual |
 | --- | --- | --- |
@@ -143,16 +141,16 @@ current manual says otherwise, follow it.
 | Fonts | Information: every font is embedded in the PDF, so it looks the same on any computer. | none |
 | Blank pages | Information: pages with no text and nothing drawn on them. | none |
 | File size | Information: the size of the file. The requirements map lists no size limit. | none |
-| Toolkit version | Information: if the PDF was made with this toolkit, which version made it and, if it is older, which newer versions change how the PDF can look, so you can [update the formatting](update-your-thesis.md) before you submit. | none |
-
-</details>
-
-<!-- TODO(verify): no row of the requirements map makes embedded fonts or a file-size limit an OGE rule; both stay information only until the manual or OGE's submission page says otherwise. -->
+| Toolkit version | Information: if the PDF was made with this toolkit, which version made it and, if it is older, which newer versions change how the PDF can look, so you can [update the formatting](update-your-thesis.md#update-the-formatting) before you submit. | none |
 
 In your `.tex` files it looks for five things that are easy to miss in the
 PDF: text hidden after a % sign, a short caption that differs in the list, an
 equation without a number, a table shrunk to fit, and a quotation that opens
 with the wrong mark.
+
+</details>
+
+<!-- TODO(verify): no row of the requirements map makes embedded fonts or a file-size limit an OGE rule; both stay information only until the manual or OGE's submission page says otherwise. -->
 
 <details id="reference-checks"><summary>The reference checks, also as a list to work through by hand</summary>
 
@@ -210,7 +208,7 @@ with the wrong mark.
 
 </details>
 
-<details id="ieee-references"><summary>If you use IEEE: the extra checks, from the IEEE Reference Guide</summary>
+<details id="ieee-references"><summary>The extra checks for IEEE, from the IEEE Reference Guide</summary>
 
 OGE checks every reference against the official guide of your citation
 style. For IEEE, that is the
@@ -290,7 +288,7 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
 </details>
 
-<details id="styles-and-limits"><summary>The styles it knows, and its limits</summary>
+<details id="styles-and-limits"><summary>The citation styles it knows, and its limits</summary>
 
 With your thesis folder, the style comes from your files. Without them, the
 page checks for IEEE, the starter's style, until you choose **Another style**.
@@ -324,7 +322,7 @@ limited to 5 MB per selection; split larger libraries before checking.
 
 </details>
 
-<details id="what-it-cannot-tell-you"><summary>What it cannot tell you</summary>
+<details id="what-it-cannot-tell-you"><summary>What the checks cannot tell you</summary>
 
 - **Anything a person must judge:** wording, most capitalization, equations,
   the details of each reference, permissions, and chapter attributions. The
@@ -348,5 +346,6 @@ limited to 5 MB per selection; split larger libraries before checking.
 
 </details>
 
-If a result looks wrong for your PDF, [ask for help](help.md#ask-for-help)
+Reviewing someone else's thesis? See the
+[reviewer checklist](reviewer-checklist.md). If a result looks wrong for your PDF, [ask for help](help.md#ask-for-help)
 and say which point and page; never send your thesis file unless you choose to.

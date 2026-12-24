@@ -170,12 +170,25 @@ if not exist "%TL%\bin\windows\tlmgr.bat" goto :ownlatex
 if %TRIES% gtr 25 goto :built
 set "LAST=%MISSING%"
 set "PACKAGE="
+set "SERVERS=0"
+:search
+rem Three tries, each at another download server when one does not answer.
+set "WHY=the server with the LaTeX packages did not answer. Check your internet connection."
 call tlmgr search --global --file "/%MISSING%" > "%WORK%\search.txt" 2> "%WORK%\search.log" < nul
+set "FAILED=%ERRORLEVEL%"
 findstr /i /c:"cross release" "%WORK%\search.log" >nul && goto :newyear
+if "%FAILED%"=="0" goto :searched
+set /a SERVERS+=1
+if %SERVERS% geq 3 goto :fail
+call tlmgr option repository ctan >nul 2>&1 < nul
+goto :search
+:searched
 for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$p=''; foreach($l in Get-Content (Join-Path $env:WORK 'search.txt')){ if($l -match '^(\S.*):$'){$p=$Matches[1]} elseif($l.EndsWith('/'+$env:MISSING)){$p; break} }"`) do set "PACKAGE=%%P"
 if not defined PACKAGE goto :built
 echo Your thesis uses %MISSING%. Installing the LaTeX package %PACKAGE%.
 call tlmgr install "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
+if not errorlevel 1 goto :compile
+call tlmgr --repository ctan install "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
 if not errorlevel 1 goto :compile
 set "WHY=the LaTeX package %PACKAGE% did not install."
 type "%WORK%\package.log"

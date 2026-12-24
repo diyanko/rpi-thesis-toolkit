@@ -159,6 +159,14 @@ missing_file() {  # the first package, class, style, or font the last compile co
   [ -f build/main.log ] || return  # (never a figure or chapter: those are the student's)
   sed -nE "s/.*File \`([^'/]+\.(sty|cls|def|clo|bbx|cbx))' not found.*/\1/p; s/.*Style '([^']+)' not found.*/\1.bbx/p; s/.* Font [^ ]+=([A-Za-z0-9-]+) .*Metric \(TFM\).*/\1.tfm/p" build/main.log | head -1
 }
+find_package() {  # three tries, each at another download server when one does not answer
+  for _ in 1 2 3; do
+    tlmgr search --global --file "/$1" > "$WORK/search" 2> "$WORK/search.log" && return
+    grep -qi "cross release" "$WORK/search.log" && return 1
+    tlmgr option repository ctan >/dev/null 2>&1; sleep 3
+  done
+  stop "the server with the LaTeX packages did not answer. Check your internet connection."
+}
 say "3 of 3: your PDF."
 rm -f build/main.pdf; last=""
 for _ in $(seq 1 25); do
@@ -170,9 +178,8 @@ for _ in $(seq 1 25); do
     install_latex; remember_path; continue
   fi
   last="$file"
-  if ! tlmgr search --global --file "/$file" > "$WORK/search" 2> "$WORK/search.log"; then
+  if ! find_package "$file"; then
     # TeX Live starts a new edition each spring; the old one then takes no more packages.
-    grep -qi "cross release" "$WORK/search.log" || break
     say "TeX Live has a new yearly edition. Replacing the LaTeX this file installed with it."
     rm -rf "$TL.old"; mv "$TL" "$TL.old" || stop "$TL could not be replaced. Close VS Code and open this file again."
     # The old one goes only once the new one is in; if that fails, it comes back.
@@ -182,7 +189,7 @@ for _ in $(seq 1 25); do
   package="$(awk -v f="/$file" '/^[^ \t].*:$/ {p = substr($0, 1, length($0) - 1)} /^[ \t]/ {if (substr($0, length($0) - length(f) + 1) == f) {print p; exit}}' "$WORK/search")"
   [ -n "$package" ] || break
   say "Your thesis uses $file. Installing the LaTeX package $package."
-  tlmgr install "$package" > "$WORK/package.log" 2>&1 || {
+  tlmgr install "$package" > "$WORK/package.log" 2>&1 || tlmgr --repository ctan install "$package" > "$WORK/package.log" 2>&1 || {
     tail -3 "$WORK/package.log"; stop "$package did not install."; }
 done
 if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
