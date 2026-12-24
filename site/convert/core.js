@@ -153,6 +153,7 @@
     lookalike: ["1 line looks like a title but has no heading style, so it stayed as text, inside the chapter before it. In Word, give it the style Heading 1 for a chapter or Heading 2 for a section, save, and choose the file again.",
                 "{n} lines look like titles but have no heading style, so they stayed as text, inside the chapter before them. In Word, give each one the style Heading 1 for a chapter or Heading 2 for a section, save, and choose the file again.", "", ""],
     left: ["", "", "", ""],   // a Word file's parts that the starter makes itself; written in convert()
+    lost: ["", "", "figures-tables-equations", "add-a-figure"],   // pictures of a Word file that Pandoc skipped
     picture: ["1 picture was not copied; a % line in the LaTeX marks where it was. Save it in figures/ and add a figure there.",
               "{n} pictures were not copied; a % line in the LaTeX marks where each was. Save each one in figures/ and add a figure there.",
               "figures-tables-equations", "add-a-figure"],
@@ -231,7 +232,12 @@
                           page: refs ? "check-your-thesis" : "", anchor: "paste", places: [] });
         return;
       }
-      if (id === "odd") {
+      if (id === "lost") {
+        if (!n) return;
+        text = (n.length === 1 ? "1 picture is" : n.length + " pictures are") + " missing from the text, because Word has " + (n.length === 1 ? "it" : "them") +
+          " in a group or a drawing: " + n.slice(0, 20).join(", ") + (n.length > 20 ? " and " + (n.length - 20) + " more" : "") + ". " +
+          (this.zip ? (n.length === 1 ? "It is" : "They are") + " in figures/ in the ZIP: add a figure where each belongs." : "Save each one from Word as PNG in figures/, and add a figure there.");
+      } else if (id === "odd") {
         if (!odd.length) return;
         text = "These characters may not print with the starter's fonts, and may stop the compile: " + odd.slice(0, 20).join(" ") +
           (odd.length > 20 ? " and " + (odd.length - 20) + " more" : "") +
@@ -242,7 +248,7 @@
         text = (n === 1 ? spec[0] : spec[1]).replace("{n}", String(n));
       }
       out.push({ id: id, text: text, page: spec[2], anchor: spec[3], places: places[id] || [] });
-    });
+    }, this);
     return out;
   };
 
@@ -262,9 +268,11 @@
   function footnotes(nodes) {
     return nodes.reduce(function (all, n) { return all.concat(n.type === "footnote" ? n : n.children ? footnotes(n.children) : []); }, []);
   }
-  // A caption is plain text: a footnote's words follow it.
+  // A caption is kept as text: a footnote's words follow it, and an equation
+  // stays between two marks, which captionTex() reads.
+  var SUM = "\u0003";
   function spoken(nodes) {
-    return nodes.map(function (n) { return n.type === "footnote" ? txt(" " + plain(n.children)) : n.children ? { type: n.type, children: spoken(n.children) } : n; });
+    return nodes.map(function (n) { return n.type === "math" ? txt(SUM + n.text + SUM) : n.type === "footnote" ? txt(" " + plain(n.children)) : n.children ? { type: n.type, children: spoken(n.children) } : n; });
   }
   // An equation's own text. "l\ " keeps no lone backslash at its end.
   function formula(text) {
@@ -534,6 +542,9 @@
       });
       var laidOut = word && equations(rows.filter(Boolean));
       if (laidOut) return laidOut;
+      // Pictures laid out in a table: a line of pictures, whose caption is near.
+      var cells = rows.filter(Boolean).reduce(function (all, row) { return all.concat(row.filter(hasContent)); }, []);
+      if (word && cells.length && cells.every(function (cell) { return pictures({ type: "para", children: cell }); })) return { type: "para", children: [].concat.apply([], cells) };
       if (merged) notes.add("merged");
       var block = tableBlock(rows.filter(Boolean));
       block.merged = merged;
@@ -650,15 +661,15 @@
   // style) right before or after a table becomes its caption. A colon, period,
   // dash, or capital letter must follow the number, so "Table 3 shows ..."
   // stays a paragraph.
-  var CAPTION = /^\s*table(?:\s+([0-9A-Z]+(?:[.\-][0-9A-Z]+)*))?\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
-  var FIGURE = /^\s*fig(?:ure|\.)?\s*([0-9A-Z]+(?:[.\-][0-9A-Z]+)*)\s*[:.\-\u2013\u2014](?=\s|$)\s*/i;
+  var CAPTION = /^\s*table(?:\s+([0-9A-Z]+(?:[.\-][0-9A-Z]+)*))?\s*(?::(?=\w)|[:.\-\u2013\u2014](?=\s|$))\s*/i;
+  var FIGURE = /^\s*fig(?:ure|\.)?\s*([0-9A-Z]+(?:[.\-][0-9A-Z]+)*)\s*(?::(?=\w)|[:.\-\u2013\u2014](?=\s|$))\s*/i;
   var NUMBERED = /^\s*(?:fig(?:ure|\.)?|table)\s*((?:[A-Z][.\-]?)?[0-9]+(?:[.\-][0-9]+)*)(?:\s+|$)/i;
   // Gives a figure or table its caption, and the number the draft had there.
   // sure: the text is known to be a caption. Returns whether it is one.
   function named(onto, text, kind, sure) {
     var m = (kind === "figure" ? FIGURE : CAPTION).exec(text) || NUMBERED.exec(text);
     if (m && !sure && !/[:.\-\u2013\u2014]\s*$/.test(m[0]) && !/^[A-Z]/.test(text.slice(m[0].length))) m = null;
-    if (!m && !sure) return false;
+    if (!m && (!sure || !/\p{L}{2}/u.test(text))) return false;   // "(d)" is a label in a picture
     onto.caption = text.slice(m ? m[0].length : 0).trim();
     onto.number = m && m[1] ? m[1].toUpperCase() : "";
     return true;
@@ -1034,6 +1045,9 @@
       });
       return text.trim();
     }
+    function captionTex(text) {
+      return text.split(SUM).map(function (part, k) { return k % 2 ? "$" + part + "$" : escapeText(part, state); }).join("").replace(/\s+/g, " ").trim();
+    }
     // "[" at the start of an \item or a table row would be read as an option.
     function guard(text) { return text.charAt(0) === "[" ? "{[}" + text.slice(1) : text; }
     function pictureLines(pictures, indent) {
@@ -1047,7 +1061,7 @@
       });
     }
     function figure(picture) {
-      var caption = picture.caption ? escapeText(picture.caption, state).replace(/\s+/g, " ").trim() : "";
+      var caption = picture.caption ? captionTex(picture.caption) : "";
       if (out.length && out[out.length - 1] !== "") out.push("");
       if (!caption) { notes.add("figcaption"); at("figcaption", out.length + 3); }
       counts.fig++;
@@ -1128,7 +1142,7 @@
       var share = longCols ? Math.max(0.15, Math.round((0.85 - 0.1 * (cols - longCols)) / longCols * 100) / 100) : 0;
       numeric.forEach(function (k) { spec += k === "p" ? "p{" + share + "\\linewidth}" : k; });
       counts.tab++;
-      var caption = b.caption ? escapeText(b.caption, state).replace(/\s+/g, " ").trim() : "";
+      var caption = b.caption ? captionTex(b.caption) : "";
       if (!caption) notes.add("caption");
       if (out.length && out[out.length - 1] !== "") out.push("");
       var start = out.length;
@@ -1331,6 +1345,9 @@
     if (html.length > LIMIT) { html = ""; notes.add("plain"); }
     if (text.length > LIMIT) { text = text.slice(0, LIMIT); notes.add("cut"); }
     if (options.comments) notes.add("comment", options.comments);
+    var lost = options.lost || [];
+    if (lost.length) notes.count.lost = lost;
+    notes.zip = options.word && options.chapter;
     var read = null;
     if (/<[a-z][\s\S]*>/i.test(html)) {
       read = readHtml(html, notes, !!options.word);
@@ -1353,6 +1370,7 @@
     }
     return {
       files: options.word ? result.files : [],
+      lost: lost,
       latex: result.latex,
       source: read.source,
       sourceName: options.word ? "a Word file" : NAMES[read.source],

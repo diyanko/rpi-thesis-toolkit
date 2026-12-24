@@ -732,6 +732,16 @@ class Convert(unittest.TestCase):
         self.assertIn("figures/a.png}\n  \\caption{" + none, latex)
         self.assertIn("\\begin{table}[htbp]\n  \\centering\n  \\caption{Visits}", latex)
 
+    def test_captions_that_need_care(self):
+        picture = '<img src="media/%s.png" />'
+        latex = self.word("<h1>ONE</h1><table><tr><td>" + picture % "a" + "</td><td>" + picture % "b" + "</td></tr></table>"
+                          '<p>Figure 3.4:A) The <span class="math inline">\\(\\mu_{opt}\\)</span> of 5%.</p><p>Text.</p>'
+                          "<p>" + picture % "c" + '</p><p class="MsoCaption">(d)</p>')["latex"]
+        self.assertNotIn("tabular", latex)
+        self.assertIn("{figures/a.png}\n  \\includegraphics[width=0.48\\linewidth]{figures/b.png}\n  \\caption{A) The $\\mu_{opt}$ of 5\\%.}", latex)
+        self.assertIn("\\label{fig:a-the-mu-opt-of-5}", latex)
+        self.assertIn("\n(d)\n", latex)
+
     def test_a_footnote_in_a_caption(self):
         html = ('<h1>ONE</h1><figure><img src="media/a.png" /><figcaption>Figure 1: Map.<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a></figcaption></figure>'
                 '<section class="footnotes"><ol><li id="fn1"><p>Drawn by hand.<a href="#fnref1" class="footnote-back">x</a></p></li></ol></section>')
@@ -783,8 +793,20 @@ class Convert(unittest.TestCase):
                         text = data.decode("utf-8")
                         self.assertIn(">Figure NUMBER: Flow.<", text)
                         data = text.replace(">Figure NUMBER: Flow.", '>Figure </w:t></w:r><w:fldSimple w:instr=" SEQ Figure \\* ARABIC "><w:r><w:t>1</w:t></w:r>'
-                                            "</w:fldSimple><w:r><w:t>: Flow.").encode("utf-8")
+                                            "</w:fldSimple><w:r><w:t>: Flow.")
+                        # A picture in a group, which Pandoc skips.
+                        group = ('<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wpg"><w:drawing>'
+                                 '<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+                                 '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">'
+                                 '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId99"/>'
+                                 '</pic:blipFill></pic:pic></wpg:wgp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>')
+                        end = data.rindex("<w:sectPr" if "<w:sectPr" in data else "</w:body>")
+                        data = (data[:end] + group + data[end:]).encode("utf-8")
+                    if name == "word/_rels/document.xml.rels":
+                        data = data.replace(b"</Relationships>", b'<Relationship Id="rId99" Target="media/grouped.png" '
+                                            b'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"/></Relationships>')
                     new.writestr(name, data)
+                new.writestr("word/media/grouped.png", (Path(tmp) / "plot.png").read_bytes())
             draft = made.getvalue()
             picture = (Path(tmp) / "plot.png").read_bytes()
         self.ui()
@@ -809,12 +831,15 @@ class Convert(unittest.TestCase):
             self.assertIsNone(made.testzip())
             pictures = [n for n in made.namelist() if n.startswith("figures/")]
             self.assertEqual(sorted(made.namelist()), sorted(["chapters/introduction.tex", "chapters/methods.tex", "left-out.tex", *pictures]))
+            self.assertIn("figures/grouped.png", pictures)
+            pictures.remove("figures/grouped.png")
             self.assertEqual([made.read(n) for n in pictures], [picture])
             text = made.read("chapters/introduction.tex").decode("utf-8")
             self.assertIn("Budget: 5\\% \\& $x^{2}$, see Figure~\\ref{fig:flow}.\\footnote{Noted.}", text)
             self.assertIn("{" + pictures[0] + "}\n  \\caption{Flow.}", text)
             self.assertIn("Rivers \\& rain\n\nA Student", made.read("left-out.tex").decode("utf-8"))
         self.assertIn("1 comment was left out.", found["results"])
+        self.assertIn("1 picture is missing from the text, because Word has it in a group or a drawing: grouped.png. It is in figures/ in the ZIP", found["results"])
 
     def test_ui_late_file_read_is_ignored(self):
         self.ui()
