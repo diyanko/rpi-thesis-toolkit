@@ -144,7 +144,7 @@ jobs:
         run: |  # make the installed LaTeX believe it is last year's
           TL="$HOME/texlive/rpi-thesis"
           perl -pi -e 's/(ReleaseYear = )(\d+)/$1.($2-1)/e' "$TL/tlpkg/TeXLive/TLConfig.pm"
-          echo '\usepackage{yhmath}' >> "$RUNNER_TEMP/My Thesis/preamble.tex"
+          echo '\usepackage{bbding}' >> "$RUNNER_TEMP/My Thesis/preamble.tex"
           rm -rf "$RUNNER_TEMP/My Thesis/build"
           "$RUNNER_TEMP/My Thesis/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/year.log"
           grep "new yearly edition" "$RUNNER_TEMP/year.log"
@@ -155,7 +155,7 @@ jobs:
         shell: cmd
         run: |
           powershell -NoProfile -Command "$f='C:\texlive\rpi-thesis\tlpkg\TeXLive\TLConfig.pm'; $t=[IO.File]::ReadAllText($f); $y=[int][regex]::Match($t,'ReleaseYear = (\d+)').Groups[1].Value; [IO.File]::WriteAllText($f,$t.Replace(\"ReleaseYear = $y\",\"ReleaseYear = $($y-1)\"))"
-          echo \usepackage{yhmath}>> "%RUNNER_TEMP%\My Thesis\preamble.tex"
+          echo \usepackage{bbding}>> "%RUNNER_TEMP%\My Thesis\preamble.tex"
           rmdir /s /q "%RUNNER_TEMP%\My Thesis\build"
           call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\year.log"
           if errorlevel 1 (type "%RUNNER_TEMP%\year.log" & exit /b 1)
