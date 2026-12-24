@@ -1608,9 +1608,9 @@ class Site:
             "license_url": self.relative(here, self.pages["LICENSE.md"]),
             "navgroups": groups,
             "header": header,
-            "stages": stages,
-            # Footer columns: the stages (above), the tools, then Help and the
+            # Footer columns: the stages' pages, the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
+            "footer_guide": pages([entry for name in STAGES for entry in dict(NAV)[name] if entry[0] not in PAGE_SCRIPTS]),
             "footer_tools": pages([entry for entry in GUIDE if entry[0] in PAGE_SCRIPTS]),
             "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
             "project": [
