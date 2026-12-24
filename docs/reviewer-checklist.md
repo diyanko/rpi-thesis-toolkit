@@ -26,7 +26,7 @@ Every rule the toolkit follows, with the manual's section and page, is in the
 ## If you advise students
 
 - **What students get:** a thesis that compiles from the first day, on
-  Overleaf or their own computer, with the title page, contents, page
+  their own computer or Overleaf, with the title page, contents, page
   numbers, and references laid out by one shared class file. They write
   the chapters; no programming, Git, or paid software is needed.
 - **What stays theirs:** checking the PDF against OGE's current manual,

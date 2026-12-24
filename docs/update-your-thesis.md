@@ -87,15 +87,14 @@ and compare.
 
 1. In Overleaf, download the project **source** as a ZIP
    ([Overleaf: downloading a project](https://docs.overleaf.com/managing-projects-and-files/downloading-a-project)),
-   and extract it into a normal folder.
-2. **Add the desktop build files** the Overleaf starter leaves out. Find your
-   version in the `\ProvidesClass` line of `rpi-thesis.cls`, download that
-   version's **starter ZIP** from [all releases](https://github.com/diyanko/rpi-thesis-toolkit/releases),
-   and copy only `scripts/build.py`, `latexmkrc`, and the `.vscode` folder
-   into your thesis folder (show hidden files to see `.vscode`).
-3. No LaTeX on your computer yet? Follow
-   [Step 2: On your computer](get-started.md#step-2-on-your-computer).
-4. Compile `main.tex` and compare the PDF with Overleaf's.
+   and unzip it.
+2. [Download the starter](get-started.md#step-2-on-your-computer) too, and
+   unzip it. It has the setup file for your computer.
+3. **Copy everything from your Overleaf folder into the starter's folder,**
+   and let it replace what is there. Your chapters, settings, and
+   `rpi-thesis.cls` take the place of the sample ones.
+4. **Open the setup file** in that folder. It installs what is missing and
+   makes the PDF. Compare it with Overleaf's.
 
 </details>
 

@@ -114,6 +114,8 @@ section and page of OGE's manual it comes from ({{cite:page-size,heading-top,pag
 | `rpi-thesis.cls` | The formatting rules | Normally never |
 | `assets/` | Where the RPI seal you download goes | Once, to [add the seal](get-started.md#add-the-rpi-seal-one-minute) |
 | `build/` | Output from the build helper or VS Code | No, it is regenerated |
+| `Set up my ...` | Sets up your computer, repairs LaTeX, and gets the newest formatting | No: double-click it |
+| `latexmkrc`, `scripts/`, `.vscode/` | Settings for VS Code and the setup file | No |
 
 </details>
 
