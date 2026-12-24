@@ -4,8 +4,8 @@ name: Fresh-machine test
 # "setup" runs the double-click setup files, answering yes (RPI_SETUP_YES), in a
 # folder laid out like the ZIP. Each installs a small TeX Live and VS Code and
 # ends with the PDF. Then it runs again on a thesis that uses packages it did not
-# install, beside a LaTeX that does not run, and with last year's TeX Live: it
-# must put each right by itself.
+# install and that has an old rpi-thesis.cls, beside a LaTeX that does not run,
+# and with last year's TeX Live: it must put each right by itself.
 # "older-latex" compiles the starter with the full TeX Live of an older Ubuntu,
 # the oldest LaTeX the starter supports.
 # Runs on pull requests that change what a fresh install must provide, once a
@@ -114,10 +114,13 @@ jobs:
           # A package that needs another engine or option is fine; a missing file is not.
           if grep -H "^! LaTeX Error: File .* not found" load-*.log; then exit 1; fi
 
-      - name: Use packages it did not install
+      - name: Use packages it did not install, and offer a newer rpi-thesis.cls
         shell: bash
         run: |
           cd "$RUNNER_TEMP/My Thesis"
+          sed '/ProvidesClass/s/ v[0-9.]* / v99.0.0 /' rpi-thesis.cls > "$RUNNER_TEMP/newest.cls"
+          newest="$RUNNER_TEMP/newest.cls"; [ "$RUNNER_OS" != Windows ] || newest="/$(cygpath -m "$newest")"
+          echo "RPI_SETUP_CLASS=file://$newest" >> "$GITHUB_ENV"
           printf '%s\n' '\usepackage{lettrine}' '\usepackage{musicography}' >> preamble.tex
           rm -rf build
 
@@ -131,6 +134,13 @@ jobs:
         run: |
           call "%RUNNER_TEMP%\My Thesis\${{ matrix.file }}" < NUL
           if errorlevel 1 exit /b 1
+
+      - name: The class is the newer one, and the old one is kept
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/My Thesis"
+          grep "ProvidesClass.* v99.0.0 " rpi-thesis.cls
+          ls rpi-thesis-v*.cls
 
       - name: Set up beside a LaTeX that does not run (Mac, Linux)
         if: runner.os != 'Windows'

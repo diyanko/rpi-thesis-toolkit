@@ -177,7 +177,7 @@ you type. Both are free, and it needs no administrator password.
 > **Keep that file.** Open it again whenever LaTeX says a file ending in
 > `.sty` is not found: it finds the package that has it and installs it. It
 > also moves you to the new TeX Live, which comes out each spring, when you
-> need a package from it.
+> need a package from it, and offers the newest `rpi-thesis.cls`.
 
 Something stopped? The window says what, and opening the file again picks up
 where it left off. If the compile failed, **View → Problems** in VS Code

@@ -1,13 +1,14 @@
 @echo off
 rem Set up this Windows PC for the RPI Thesis Toolkit starter: a small LaTeX
 rem (TeX Live), VS Code, and its LaTeX Workshop extension. Then make the PDF and
-rem open it beside main.tex. It asks once, skips what is already there, needs no
-rem administrator password, and changes nothing in your thesis files. Run it again
-rem any time: it also installs LaTeX packages your thesis now needs. To undo it,
+rem open it beside main.tex. It asks first, skips what is already there, and needs no
+rem administrator password. Run it again any time: it installs LaTeX packages your
+rem thesis now needs, and offers the newest formatting file. That file,
+rem rpi-thesis.cls, is the only thesis file it ever changes. To undo the setup,
 rem delete the folder named in TL below. Unofficial and community-made.
 rem
 rem For the toolkit's own tests: RPI_SETUP_YES=1 answers yes and skips pauses;
-rem RPI_SETUP_CTAN picks the CTAN mirror.
+rem RPI_SETUP_CTAN picks the CTAN mirror, RPI_SETUP_CLASS the newest rpi-thesis.cls.
 setlocal
 cd /d "%~dp0"
 set "FOLDER=%CD%"
@@ -43,9 +44,31 @@ echo   In VS Code: LaTeX Workshop and Code Spell Checker, free extensions
 echo.
 echo Then it makes your PDF and opens it.
 echo.
-if defined RPI_SETUP_YES goto :latex
+if defined RPI_SETUP_YES goto :class
 choice /c YN /m "Continue"
 if errorlevel 2 set "WHY=nothing was installed."& goto :fail
+
+:class
+rem A newer formatting file? Only with a yes, and the old one is kept.
+set "OLDCLASS="
+set "HAVE="
+if not defined RPI_SETUP_CLASS set "RPI_SETUP_CLASS=https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls"
+curl.exe -fsL --max-time 20 -o "%WORK%\new.cls" "%RPI_SETUP_CLASS%"
+if errorlevel 1 goto :latex
+for /f "usebackq tokens=1,2" %%A in (`powershell -NoProfile -Command "$v=foreach($f in 'rpi-thesis.cls',(Join-Path $env:WORK 'new.cls')){[regex]::Match((Get-Content -Raw $f),'ProvidesClass\{rpi-thesis\}\[\S+ v([\d.]+)').Groups[1].Value}; if($v[0] -and $v[1] -and ([version]$v[1]).CompareTo([version]$v[0]) -eq 1){$v -join ' '}"`) do set "HAVE=%%A"& set "NEW=%%B"
+if not defined HAVE goto :latex
+echo.
+echo A newer formatting file is out: yours is version %HAVE%, the newest is %NEW%.
+echo   What changed: https://diyanko.github.io/rpi-thesis-toolkit/project/changelog.html
+echo   Your writing stays as it is, and the old file is kept as rpi-thesis-v%HAVE%.cls.
+if defined RPI_SETUP_YES goto :newclass
+choice /c YN /m "Update rpi-thesis.cls? Close to a deadline, choose N"
+if errorlevel 2 goto :latex
+:newclass
+copy /y rpi-thesis.cls "rpi-thesis-v%HAVE%.cls" >nul
+if errorlevel 1 goto :latex
+copy /y "%WORK%\new.cls" rpi-thesis.cls >nul
+set "OLDCLASS=rpi-thesis-v%HAVE%.cls"
 
 :latex
 rem 1. LaTeX: TeX Live's own installer, its basic set, then the package list.
@@ -171,6 +194,8 @@ goto :open
 echo.
 echo Setup is done, but this thesis did not compile cleanly. In VS Code, View, Problems
 echo shows the first error; the guide's Explain my error page says what to do.
+if defined OLDCLASS echo Did it compile before this update? To go back, delete rpi-thesis.cls and
+if defined OLDCLASS echo rename %OLDCLASS% to rpi-thesis.cls.
 if defined RPI_SETUP_YES type "%WORK%\build.log"
 if defined RPI_SETUP_YES exit /b 1
 :open
@@ -235,7 +260,7 @@ if exist "%TL%.old" if not exist "%TL%\bin\windows\tlmgr.bat" (
 )
 echo.
 echo Stopped: %WHY%
-echo Your thesis files were not changed. You can open this file again to continue, or
+echo Your writing was not changed. You can open this file again to continue, or
 echo see the guide's Get started page.
 if not defined RPI_SETUP_YES pause
 exit /b 1

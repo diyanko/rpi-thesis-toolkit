@@ -34,11 +34,18 @@ Close to a deadline? Update only if a change fixes something that affects you.
 
 ## On your computer
 
-1. Save the new file over the `rpi-thesis.cls` next to `main.tex`. If your
-   browser named it `rpi-thesis (1).cls`, rename it to `rpi-thesis.cls`.
-2. Make any other edit the changelog named.
-3. Compile, and compare the new PDF with the old one: title page, contents,
-   page numbers, and any page the changelog mentions.
+1. Open the setup file in your thesis folder again (**Set up my Windows PC**,
+   **Set up my Mac**, or **Set up my Linux PC**). If a newer class is out, it
+   asks before it updates `rpi-thesis.cls`, keeps the old one beside it, and
+   makes the PDF.
+2. Make any other edit the changelog named, and compile.
+3. Compare the new PDF with the old one: title page, contents, page numbers,
+   and any page the changelog mentions.
+
+No setup file, or an older one that doesn't ask? Save the
+[newest class](https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls)
+over the `rpi-thesis.cls` next to `main.tex`. If your browser named it
+`rpi-thesis (1).cls`, rename it to `rpi-thesis.cls`.
 
 ## On Overleaf
 
@@ -70,7 +77,8 @@ GitHub, open the file, choose **History**, and download the older version.
 
 ## If something looks wrong
 
-Put your saved `rpi-thesis.cls` back and compile again: you are where you
+Put your old `rpi-thesis.cls` back (the setup file kept it with its version in
+the name; rename it) and compile again: you are where you
 started. Then paste the first error into [Explain my error](explain-my-error.md),
 or [ask for help](troubleshooting.md#ask-for-help) and name both versions.
 
