@@ -172,8 +172,9 @@
         }
         else if (command === "footnote" || command === "footnotetext" || command === "thanks") {
           j = Math.max(after, group(after, end, "["));
-          var note = group(j, end, "{");
+          var note = group(j, end, "{"), before = paras.length;
           if (note > 0) own(j + 1, note - 1);
+          if (paras.length > before) paras[paras.length - 1].note = true;
           i = Math.max(note, after);
           if (text) tail = i;
         }
@@ -182,8 +183,10 @@
           if (command === "captionof") j = Math.max(j, group(j, end, "{"));
           j = blanks(j, end);
           var inner = group(j, end, "{");
+          var count = paras.length;
           if (inner > 0) own(j + 1, inner - 1, true);
           i = Math.max(inner, after);
+          if (paras.length > count) paras[paras.length - 1].end = i + /^(?:\s*\\label\s*\{[^{}]*\})*/.exec(source.slice(i, i + 200))[0].length;
         }
         else if (command === "item") {
           flush();
@@ -399,7 +402,7 @@
       out.formatting += every(doc, "rPrChange").length + every(doc, "pPrChange").length;
       every(doc, "p").forEach(function (p) {
         for (var up = p.parentNode; up; up = up.parentNode) if (up.localName === "Fallback") return;   // a second copy for old versions
-        if (!para) { para = { text: "", edits: [] }; out.paras.push(para); }
+        if (!para) { para = { text: "", edits: [], note: name !== WORD_PARTS[0] }; out.paras.push(para); }
         if (/^Bibliography/.test(style(p))) para.reference = true;
         walk(p, "", null, para);
         var typed = mark(p, "ins"), dropped = mark(p, "del");
@@ -505,6 +508,13 @@
     var near = words.filter(function (t) { return t.end <= a; }).slice(-3).concat(words.filter(function (t) { return t.at >= b; }).slice(0, 3));
     return near.filter(function (t) { return map[t.at] >= 0; }).length * 2 >= near.length;
   }
+  // Inside a figure or a table, where a new paragraph has no place of its own.
+  function boxed(source, at) {
+    var depth = 0;
+    source.slice(0, at).replace(/\\(begin|end)\{(?:figure|table|longtable|tabular[xy]?|tabulary|sidewaysfigure|sidewaystable|wrapfigure|wraptable)\*?\}/g,
+      function (_, which) { depth += which === "begin" ? 1 : -1; });
+    return depth > 0;
+  }
   function placeEdit(edit, text, map, para) {
     var chapter = para.chapter, source = chapter.source, a = edit.a, b = edit.b, from, to, k;
     if (edit.removed.indexOf(OBJECT) >= 0) return { why: "markup" };
@@ -521,12 +531,16 @@
     else return { why: "place" };
     if (!sure(text, map, a, b)) return { why: "place" };
     if (b === a && /^\n\n/.test(edit.added) && map[a - 1] === para.text.length - 1) from = to = para.end;
+    if (/\n\n/.test(edit.added) && boxed(source, from)) return { why: "markup" };
     // Typed after a space that LaTeX has as a line break: keep the break.
     if (b === a && a > 0 && /\s/.test(source.charAt(from - 1)) && edit.added) from = to;
     return { from: from, to: to };
   }
   function fromWord(word, chapters) {
     var places = index(chapters), edits = [], comments = [];
+    word.paras = word.paras.filter(function (para, n) {   // what copy.js adds
+      return !/^\s*\[Picture: [^\]]*\]\s*$/.test(para.text) && !(/^\s*References\s*$/.test(para.text) && (word.paras[n + 1] || { reference: true }).reference);
+    });
     word.paras.forEach(function (para) {
       var mine = null, map = null;
       function locate() {
@@ -535,6 +549,7 @@
         if (hit) {
           places.last = hit.k;
           mine = places.paras[hit.k];
+          para.k = hit.k;
           map = align(para.text, mine);
         }
         para.mine = mine;
@@ -559,6 +574,7 @@
     if (untracked) {
       var long = word.paras.filter(function (para) { return !para.reference && (para.text.match(/\p{L}{2,}/gu) || []).length > 7; });
       if (long.length && long.filter(function (para) { return para.mine; }).length * 2 < long.length) return { edits: [], unknown: true };
+      var missing = pairUp(word.paras, places);
       edits = compare(word.paras);
     }
     word.comments.forEach(function (note) {
@@ -571,31 +587,107 @@
       if (!item.quote && para) item.quote = snippet(para.text, note.at, note.at)[0].trim();
       comments.push(item);
     });
-    return { edits: edits, comments: comments, formatting: word.formatting, joins: word.joins, untracked: untracked && edits.length > 0 };
+    return { edits: edits, comments: comments, formatting: word.formatting, joins: word.joins, untracked: untracked && edits.length + missing.length > 0,
+             missing: untracked ? missing.map(function (para) { return { file: para.file, line: lineOf(para.chapter, para.from[0]) }; }) : [] };
   }
 
-  // Track changes was off: their text against the student's. Numbers and
-  // citations, which LaTeX makes, are not differences.
+  // Track changes was off, and some paragraphs are too different to be found
+  // by their words: they are paired with the student's paragraphs that nothing
+  // else matched, between the same two neighbors. Returns the student's
+  // paragraphs there that are still without a partner.
+  function pairUp(paras, places) {
+    var words = /\p{L}{2,}/gu, taken = new Set(), missing = [], files = new Set();
+    function size(text) { return (text.match(words) || []).length; }
+    function alike(a, b) {
+      var x = bag(a.replace(NUMBERED, "")), shared = 0;
+      x.forEach(function (word) { if (b.words.has(word)) shared++; });
+      return 2 * shared / Math.max(1, x.size + b.words.size);
+    }
+    paras = paras.filter(function (para) { return !para.reference && /[\p{L}\p{N}]/u.test(para.text.replace(/\ufffc|\(\d[\d.]*\)/g, "")); });
+    var order = -1;
+    paras.forEach(function (para, n) {   // a few words can match anywhere: only in their turn
+      if (!para.mine || para.note) return;
+      var next = paras.slice(n + 1).filter(function (p) { return p.mine && !p.note && size(p.text) > 4; })[0];
+      var stray = size(para.text) < 5 && (para.k < order || next && next.k > order && para.k > next.k);
+      if (stray || para.k !== order && para.text.length < para.mine.text.length / 4 && size(para.text) < 3) { para.mine = para.map = null; return; }
+      if (size(para.text) > 4) order = para.k;
+    });
+    paras.forEach(function (para) {
+      if (para.mine && !para.note === !!para.mine.note) para.mine = para.map = null;   // a footnote is not a paragraph
+      if (para.mine) { taken.add(para.k); files.add(para.mine.file); }
+    });
+    function edge(para, step) {
+      for (var k = para.k; places.paras[k] && places.paras[k].chapter === para.mine.chapter; k += step);
+      return k;
+    }
+    function pair(paras, note) {
+      var anchors = [-1];
+      paras.forEach(function (para, n) { if (para.mine) anchors.push(n); });
+      anchors.forEach(function (before, turn) {
+        var after = turn + 1 < anchors.length ? anchors[turn + 1] : paras.length, inside = before >= 0 && after < paras.length;
+        // Before the first match and after the last: to the end of that file.
+        var first = before >= 0 ? paras[before].k : note ? -1 : edge(paras[after], -1);
+        var last = after < paras.length ? paras[after].k : note ? places.paras.length : edge(paras[before], 1);
+        if (last < first || last - first > 60 && !note) return;
+        var theirs = paras.slice(before + 1, after), own = [];
+        for (var k = first + 1; k < last; k++) if (!taken.has(k) && !!places.paras[k].note === note) own.push(k);
+        if (!inside && !note || theirs.length !== own.length) {   // the likeliest partner for each, in order
+          var from = 0, rest = [];
+          theirs = theirs.filter(function (para) {
+            var best = -1, score = 0.25;
+            for (var o = from; o < own.length; o++) { var s = alike(para.text, places.paras[own[o]]); if (s > score) { score = s; best = o; } }
+            if (best < 0) return false;
+            rest.push(own[best]);
+            from = best + 1;
+            return true;
+          });
+          own.forEach(function (k) { if (rest.indexOf(k) < 0 && size(places.paras[k].text) > 1) missing.push(places.paras[k]); });
+          own = rest;
+        }
+        theirs.forEach(function (para, o) {
+          para.k = own[o];
+          para.mine = places.paras[para.k];
+          para.map = align(para.text, para.mine);
+        });
+      });
+    }
+    if (!paras.some(function (para) { return para.mine && !para.note; })) return [];
+    pair(paras.filter(function (para) { return !para.note; }), false);
+    pair(paras.filter(function (para) { return para.note; }), true);
+    return missing.filter(function (para) {   // a theorem's name is in its first line in Word
+      return files.has(para.file) && !paras.some(function (p) { return plain(p.text).indexOf(plain(para.text)) >= 0; });
+    });
+  }
+
+  // Their text against the student's. Numbers and citations, which LaTeX
+  // makes, are not differences.
   function compare(paras) {
     var edits = [], last = null, pairs = [];
     paras.forEach(function (para) {
       var mine = para.mine, text = para.text, had = pairs[pairs.length - 1];
-      if (mine && text.length < mine.text.length / 4 && (text.match(/\p{L}{2,}/gu) || []).length < 3) mine = null;   // one shared word is no match
       if (mine && had && had.mine === mine) had.text += " " + OBJECT + " " + text;   // an equation splits a paragraph in Word
       else if (mine) pairs.push({ mine: mine, text: text });
-      else if (last && !para.reference && text.indexOf(OBJECT) < 0 && (text.match(/\p{L}{2,}/gu) || []).length > 4) {   // typed after one of the student's
+      else if (last && !para.reference && /\p{L}{2,}/u.test(text)) {
+        // Typed after one of the student's.
         var end = last.end, added = "\n\n" + text.trim();
-        edits.push({ file: last.file, line: lineOf(last.chapter, end), from: end, to: end, put: latex(added),
-                     before: snippet(last.text, last.text.length, last.text.length)[0], removed: "", added: added, after: "", who: "" });
+        var item = { file: last.file, line: lineOf(last.chapter, end), before: snippet(last.text, last.text.length, last.text.length)[0],
+                     removed: "", added: added, after: "", who: "" };
+        if (para.note) { item.file = item.before = ""; item.added = text.trim(); item.why = "place"; }
+        else if (text.indexOf(OBJECT) >= 0 || (text.match(/\p{L}{2,}/gu) || []).length < 5 || boxed(last.chapter.source, end)) item.why = "markup";
+        else { item.from = item.to = end; item.put = latex(added); }
+        edits.push(item);
       }
-      last = mine || last;
+      if (!para.note) last = mine || last;
     });
     pairs.forEach(function (pair) {
       var mine = pair.mine, text = pair.text, own = tokens(plain(mine.text)), skip = (NUMBERED.exec(text) || [""])[0].length;
-      if (own[0] && plain(text).indexOf(own[0].t) < skip) skip = 0;
+      if (own[0] && plain(text.slice(0, skip)).indexOf(own[0].t) >= 0) skip = 0;
       gaps(own, tokens(plain(text.slice(skip)))).forEach(function (gap) {
         var removed = mine.text.slice(gap[0], gap[1]), added = text.slice(skip + gap[2], skip + gap[3]), words = /[\p{L}\p{N}]/u;
-        if (removed.indexOf(OBJECT) >= 0 && !words.test(removed) || added.indexOf(OBJECT) >= 0 && !words.test(removed)) return;
+        if (!words.test(removed) && (removed + added).indexOf(OBJECT) >= 0) {
+          var at = mine.text.indexOf(OBJECT, gap[0]), made = at >= 0 && at < gap[1] ? mine.chapter.source.slice(mine.from[at], mine.to[at]) : "";
+          if (generated(made, added)) return;
+        }
         if (plain(removed).trim() === plain(added).trim()) return;
         var around = snippet(mine.text, gap[0], gap[1]);
         var from = gap[0] < mine.from.length ? mine.from[gap[0]] : mine.to[mine.to.length - 1], to = from;
@@ -612,6 +704,15 @@
       });
     });
     return edits;
+  }
+  // Is `added` just what LaTeX or the Word copy prints for this citation or reference?
+  function generated(made, added) {
+    if (/^\\(?:[A-Za-z]*ref)\b/.test(made)) return /\d|\?\?|\u2026|\b[A-Z]\b/.test(added) && !/\p{L}{2,}/u.test(added);
+    if (!/^\\[A-Za-z]*cite/.test(made)) return true;
+    // Names, a year, and the student's own words, such as "see": nothing else.
+    var rest = added.replace(/\p{Lu}[\p{L}.'\u2019-]*/gu, "").replace(/\b(?:n\.d|et al|eds?|and|of|for|the|in|de|del|della|der|den|di|du|la|le|van|von|ten|ter|pp?)\b/g, "");
+    var extra = (rest.match(/\p{L}{2,}/gu) || []).filter(function (word) { return made.indexOf(word) < 0; });
+    return /\d{4}|n\.d\./.test(added) && !extra.length;
   }
   // The nearest place in the source to a character of theirs.
   function near(map, at, para) {

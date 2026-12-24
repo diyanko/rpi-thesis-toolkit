@@ -201,6 +201,14 @@ class Feedback(unittest.TestCase):
         _, made = self.docx(paragraph("The same words appear twice here. The same words appear twice here.", TYPED), "{+A new paragraph, 100% theirs.+}")
         self.assertEqual(made["chapters/one.tex"], ONE.replace("twice here.\n\\begin", "twice here.\n\nA new paragraph, 100\\% theirs.\n\\begin"))
 
+    def test_a_paragraph_typed_after_a_heading_or_a_caption(self):
+        _, made = self.docx(paragraph("2.1 Yield by site", TYPED), "{+Sites were chosen by hand.+}")
+        self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand.")})
+        _, made = self.docx(paragraph("Chapter 1. Growing Things", TYPED), "{+Farms come first.+}")
+        self.assertEqual(made, {"chapters/one.tex": ONE.replace("{ch:one}", "{ch:one}\n\nFarms come first.")})
+        found, made = self.docx(paragraph("Table 2.1. Yield in each plot.", TYPED), "{+No room for this in a table.+}")
+        self.assertEqual((made, found["edits"][0]["why"]), ({}, "markup"))
+
     def test_what_latex_makes_is_left_to_the_student(self):
         cases = [FIRST.replace("(Lee 2020)", "{-(Lee 2020)-}{+(Kim 2021)+}"), FIRST.replace("Table 2.1", "Table {-2.1-}{+2.2+}"),
                  "{-2.1-}{+3+} Yield by site", "Theorem {-2.1-}{+2.2+} (Bounded growth). Every plot with finite water has bounded growth over a season."]
@@ -230,6 +238,51 @@ class Feedback(unittest.TestCase):
         self.assertTrue(found["untracked"])
         self.assertEqual(made, {"chapters/one.tex": ONE.replace("often overlooked", "rarely discussed").replace("every plot we", "every field we")
                                 .replace("winter months.}\n", "winter months.}\n\nA paragraph they added without tracking it.\n")})
+
+    WHOLE = ("Chapter 1. Growing Things", FIRST, "The same words appear twice here. The same words appear twice here.", "Equation (1.1) describes the growth of every plot we measured.",
+             "Chapter 2. Results", "2.1 Yield by site", "The sandy loam held water longer than the clay did in most weeks.",
+             "Theorem 2.1 (Bounded growth). Every plot with finite water has bounded growth over a season.",
+             "Theorem 2.1 and Appendix A say more about the limits of water.", "Table 2.1. Yield in each plot.", "Control group", "12.5", "Nothing unusual was seen",
+             "Figure 2.1. A sample picture.", "A framed box of words.", "Figure 2.2. A framed box.")
+
+    def compared(self, *changes, notes=("Site B was closed in the winter months.",)):
+        paragraphs = list(self.WHOLE)
+        for old, new in changes:
+            at = next(n for n, text in enumerate(paragraphs) if old in text)
+            paragraphs[at:at + 1] = [paragraphs[at].replace(old, new)] if isinstance(new, str) else [paragraphs[at], *new]
+        return self.docx(*paragraphs, footnotes=notes)
+
+    def test_a_rewritten_paragraph_is_found_by_its_neighbors(self):
+        for name, old, new, now in (
+                ("sentence", "The sandy loam held water longer than the clay did in most weeks.", "Clay dried out sooner, as did silt, and only loam held on.", None),
+                ("heading", "Yield by site", "What each place grew", "\\section{What each place grew}"),
+                ("caption", "Yield in each plot.", "Harvest weight, field by field.", "\\caption{Harvest weight, field by field.}"),
+                ("cell", "12.5", "21", "Control group & 21 &")):
+            found, made = self.compared((old, new))
+            self.assertEqual(found["missing"], [], name)
+            if now:
+                self.assertIn(now, made["chapters/two.tex"], name)
+            else:   # part of it is a macro: listed, in its place
+                self.assertTrue(all(e["file"] == "chapters/two.tex" and e["line"] == 4 for e in found["edits"]) and found["edits"], name)
+
+    def test_a_new_paragraph_goes_after_the_heading(self):
+        _, made = self.compared(("Yield by site", ["Sites were chosen by hand in the spring."]))
+        self.assertEqual(made, {"chapters/two.tex": TWO.replace("by site}", "by site}\n\nSites were chosen by hand in the spring.")})
+        found, made = self.compared(("Yield in each plot.", ["There is no room for this inside a table."]))
+        self.assertEqual((made, [e["why"] for e in found["edits"]]), ({}, ["markup"]))
+
+    def test_a_rewritten_footnote_stays_a_footnote(self):
+        _, made = self.compared(notes=("Snow kept us away until March.",))
+        self.assertEqual(made, {"chapters/one.tex": ONE.replace("Site B was closed in the winter months.", "Snow kept us away until March.")})
+        found, made = self.compared(notes=("Site B was closed in the winter months.", "A second note that they added."))
+        self.assertEqual((made, [e["why"] for e in found["edits"]]), ({}, ["place"]))
+
+    def test_nothing_is_lost_without_a_word(self):
+        found, made = self.compared(("Yield by site", ["Too short."]), ("(Lee 2020)", "(see also Lee 2020)"))
+        self.assertEqual((made, [e["why"] for e in found["edits"]]), ({}, ["markup", "markup"]))
+        for gone, listed, line in (("The same words", "edits", 7), ("The sandy loam", "missing", 4)):   # a paragraph with an equation; a whole one
+            found, made = self.docx(*[text for text in self.WHOLE if gone not in text], footnotes=["Site B was closed in the winter months."])
+            self.assertEqual((made, [item["line"] for item in found[listed]]), ({}, [line]), gone)
 
     def test_a_file_from_somewhere_else(self):
         found, _ = self.docx(*[f"Minutes of meeting number {n}, about budgets, parking permits, and the holiday party" for n in range(6)])

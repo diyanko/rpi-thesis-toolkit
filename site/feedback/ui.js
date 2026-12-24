@@ -348,9 +348,9 @@
 
   function show(found, name, kind) {
     var ready = found.edits.filter(function (e) { return !e.why; }), hand = found.edits.filter(function (e) { return e.why; });
-    var comments = found.comments || [];
+    var comments = found.comments || [], missing = found.missing || [];
     result.textContent = "";
-    if (!found.edits.length && !comments.length) {
+    if (!found.edits.length && !comments.length && !missing.length) {
       if (found.unknown) fail("That file does not match a chapter", "Its text is too different from the chapters that are open. Check that it is from this thesis.");
       else say("No changes or comments in " + name + ".", "done");
       return;
@@ -359,7 +359,7 @@
     if (ready.length) parts.push(count(ready.length, "change", "changes") + " ready");
     if (hand.length) parts.push(count(hand.length, "change", "changes") + " to make by hand");
     if (comments.length) parts.push(count(comments.length, "comment", "comments"));
-    say(name + ": " + parts.join(", ") + ".", "done");
+    say(name + ": " + (parts.join(", ") || "no changes or comments") + ".", "done");
     var head = result.appendChild(el("h2", "What they sent back", { tabindex: "-1" }));
 
     if (ready.length) {
@@ -396,6 +396,8 @@
     var left = [];
     if (found.formatting) left.push(count(found.formatting, "formatting change", "formatting changes") + " (LaTeX does the formatting)");
     if (found.joins) left.push(count(found.joins, "place", "places") + " where two paragraphs were joined");
+    if (missing.length) left.push(count(missing.length, "paragraph", "paragraphs") + " of yours that their file does not have (" + missing.slice(0, 5).map(where).join("; ") + (missing.length > 5 ? "; \u2026" : "") + ")");
+    if (found.untracked) left.push("changes to the title or the reference list, which show only with track changes on");
     if (left.length) result.appendChild(el("p", "Not listed: " + left.join(", and ") + ".", { "class": "feedback-fine" }));
     head.focus();
   }
