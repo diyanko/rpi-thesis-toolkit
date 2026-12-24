@@ -24,6 +24,11 @@ updates the class, and nothing needs the Terminal.
   [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
   chapter, with its equations, footnotes, tables, and pictures. "See
   Figure 1" becomes a link to that figure, with the number it has now.
+- **Drafts out, edits back in:** the new [Share drafts](docs/share-drafts.md)
+  makes a Word copy with track changes on for your advisor, and puts the
+  changes that come back, in Word, a PDF, or a `.tex` file, into your
+  chapters. You see each one first. It also turns emailed comments into a
+  to-do list.
 - **One page for every check:** [Check your thesis](docs/check-your-thesis.md)
   takes over from Check your PDF, Check your references, and Explain my
   error. Drop your whole thesis folder, an Overleaf ZIP, a PDF, or
