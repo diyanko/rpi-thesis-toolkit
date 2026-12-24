@@ -494,12 +494,16 @@ class Browser(unittest.TestCase):
                     placeholders: [document.getElementById('setting-degree-name').placeholder,
                                    (document.querySelectorAll('.settings-member [data-member-name]')[1] || {}).placeholder]};
           };
+          const more = document.querySelector('.settings-more'), closed = !more.open && more.contains(document.getElementById('setting-degree-name'));
           const odd = await load(ODD);
+          const folds = {closed, open: more.open};
           const name = document.getElementById('setting-degree-name');
           name.value = 'Master'; name.dispatchEvent(new Event('input', {bubbles: true}));
           const typed = document.querySelector('[data-settings-output]').textContent;
-          return {odd, typed, none: await load(NONE)};
+          return {odd, typed, folds, none: await load(NONE)};
         })()""".replace("ODD", odd).replace("NONE", none))
+        # The fold with the settings few change opens when the file changes one.
+        self.assertEqual(result["folds"], {"closed": True, "open": True})
         # The fields stay empty and say what is kept; the copied block keeps it as written.
         self.assertEqual(result["odd"]["rows"], ["Ann", ""])
         self.assertEqual(result["odd"]["placeholders"], ["Kept from your file: M\\'{a}ster", "Kept from your file: Jos\\'{e} X"])

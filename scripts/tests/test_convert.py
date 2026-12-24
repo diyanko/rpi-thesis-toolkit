@@ -748,6 +748,11 @@ class Convert(unittest.TestCase):
           window.finish();
           return new Promise(r => setTimeout(() => r(true), 300)); })()""")
         self.assertIn(r"\section{Late}", self.browser.evaluate("document.querySelector('.convert-output').textContent"))
+        # Part of a chapter, or a new one: asked with a result, and gone with it.
+        asked = "document.querySelector('.convert-options').hidden"
+        self.assertFalse(self.browser.evaluate(asked))
+        self.browser.evaluate("document.querySelector('.convert-clear').click(); true")
+        self.assertTrue(self.browser.evaluate(asked))
 
 
 @unittest.skipUnless(find_chrome(), "no Chrome or Chromium found")

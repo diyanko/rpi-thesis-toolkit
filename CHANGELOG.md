@@ -19,7 +19,8 @@ updates the class, and nothing needs the Terminal.
 - **One file to set up, repair, and update:** the setup file now also offers
   the newest `rpi-thesis.cls`. It asks first and keeps your old one.
 - **Your title page, already filled in:** the Settings builder can download
-  the whole starter with your details in it.
+  the whole starter with your details in it. The form asks only for what
+  everyone needs; the rest is under **More choices**.
 - **Your Word draft, in one go:** choose the whole `.docx` on
   [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
   chapter, with its equations, footnotes, tables, and pictures. "See

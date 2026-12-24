@@ -65,9 +65,18 @@
     }
     const isYesNo = spec => Boolean(spec.choices) && spec.choices.length === 2 &&
       spec.choices.includes("true") && spec.choices.includes("false");
+    // What every student fills in; the rest has good defaults and sits in one fold,
+    // open when a loaded file changes any of it (fill).
+    const FIRST = ["title", "author", "degree", "department", "graduation-month", "graduation-year", "citation-style"];
+    const more = element("details", "", null);
+    more.className = "settings-more";
+    element("summary", "More choices", more);
+    const extra = element("div", "", more);
+    extra.className = "settings-fields";
     for (const [key, spec] of Object.entries(schema.keys)) {
+      const home = FIRST.includes(key) ? fields : extra;
       if (isYesNo(spec)) {  // a yes/no setting: a native checkbox drawn as a switch, all in one row
-        const row = fields.querySelector(".settings-switches") || element("div", "", fields);
+        const row = home.querySelector(".settings-switches") || element("div", "", home);
         row.className = "settings-switches";
         const label = element("label", "", row);
         label.className = "tool-switch";
@@ -81,7 +90,7 @@
         controls.set(key, control);
         continue;
       }
-      const container = element("div", "", fields);
+      const container = element("div", "", home);
       const label = element("label", labels[key] || key, container);
       label.htmlFor = `setting-${key}`;
       // Long text grows with what you type (title, department); Enter adds no line break.
@@ -150,6 +159,7 @@
         if (window.ToolState && window.ToolState.dropZone) window.ToolState.dropZone(pick, event => useName(event.dataTransfer.files));
       }
     }
+    fields.append(more);
     // The title page sketch: the class's \maketitle lines and gaps, scaled to the box
     // (site.css, "Settings builder"). Plain text only; the PDF is the real check.
     const preview = root.querySelector("[data-settings-preview]");
@@ -336,6 +346,8 @@
         if (control.type === "checkbox") control.checked = value === "true";
         else control.value = value;
       }
+      if ([...Object.entries(found.settings), ...Object.entries(kept)].some(([key, value]) =>
+        controls.has(key) && !FIRST.includes(key) && value !== (schema.keys[key].default ?? schema.keys[key].starter ?? ""))) more.open = true;
       // The committee always comes from the file: with no lines there, one empty chair row.
       members.querySelectorAll(".settings-member").forEach(row => row.remove());
       for (const member of found.committee) {

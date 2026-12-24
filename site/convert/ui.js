@@ -259,6 +259,8 @@
     marked = null;
     sketchDone = false;
     sketch.textContent = "";
+    // Asked with a result, when it matters; a whole Word file has chapters of its own.
+    root.querySelector(".convert-options").hidden = !result || !result.latex || !!(pasted && pasted.word);
     if (!result || !result.latex) {
       renderLatex("");
       source.textContent = "";

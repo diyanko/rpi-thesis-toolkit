@@ -20,7 +20,7 @@ description: Fill in your title page details and download the starter with them 
 <p class="tool-file-names" data-settings-loaded aria-live="polite"></p>
 <div class="settings-layout">
 <form autocomplete="off" novalidate>
-<fieldset><legend>Title page settings</legend><div data-settings-fields></div></fieldset>
+<fieldset><legend>Title page settings</legend><div class="settings-fields" data-settings-fields></div></fieldset>
 <fieldset><legend>Committee</legend><p>Every approved member, with at least one Chair or Co-Chair.</p><div data-settings-members></div><button class="button button-secondary button-small" type="button" data-settings-add data-icon="add">Add a member</button></fieldset>
 </form>
 <figure class="settings-preview" data-settings-preview><label class="tool-switch"><input type="checkbox" role="switch" checked data-settings-sketch> <span>Show a sketch of the title page</span></label><figcaption>A sketch drawn from the form, for spacing and spelling. Your PDF from LaTeX is the real title page.</figcaption></figure>
