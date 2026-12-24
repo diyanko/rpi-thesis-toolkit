@@ -253,6 +253,14 @@ writes the ZIPs to `dist/`.
   `RULE_IDS` and `MEASURE_IDS` in `core.js`; `build_site.py` stops on an
   unknown id. `check.py` reads the same Measurements table, so change a number
   only there. The offline guide leaves the checker out.
+- **Share drafts** (`site/feedback/`): `core.js` finds a Word file's, PDF's, or
+  `.tex` file's changes in the chapters, `copy.js` and `worker.js` make the
+  Word copy with Pandoc's WebAssembly build. Pandoc is 62 MB unpacked, so
+  `pandoc_wasm()` in `build_site.py` fetches the pinned npm package once into
+  `build/cache/`; without a network a local build warns and leaves it out. An
+  edit is placed only when the words around it match; anything else is listed
+  for the student. Keep it that way: a change in the wrong place is worse than
+  one to make by hand. The offline guide leaves the tool out.
 - **Colors:** light and dark tokens live in section 2 of `site/site.css`.
 - **Allowed files:** HTML, CSS, SVG, the named scripts, WOFF2 fonts, PNG or
   WebP under `previews/`, and the cheat sheet PDF.
@@ -306,6 +314,10 @@ CI pins its tools so a build does not change by itself.
   the comment. Look at the PDFs after a change.
 - **pypdf:** `PYPDF_VERSION` and `PYPDF_SHA256` (the `py3-none-any` wheel on
   [PyPI](https://pypi.org/project/pypdf/#files)).
+- **Pandoc in the browser:** `PANDOC_NPM` and `PANDOC_SHA256` in
+  `scripts/build_site.py` (the `pandoc-wasm` package on
+  [npm](https://www.npmjs.com/package/pandoc-wasm)), and the version in
+  `site/feedback/pandoc/LICENSE`. Run `test_feedback.py` and make a Word copy.
 - **Actions:** the latest major version of each `actions/...` step.
 - **Helper websites:** the `helpers` list in `sources.json` (named in
   "Helpers for common tasks" in `docs/writing.md`). Each must load without

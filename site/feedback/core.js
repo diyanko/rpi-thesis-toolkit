@@ -468,8 +468,8 @@
   }
   function snippet(text, a, b) {
     var before = text.slice(Math.max(0, a - CONTEXT), a), after = text.slice(b, b + CONTEXT);
-    if (a > CONTEXT) before = "\u2026" + before.replace(/^\S*\s/, "");
-    if (b + CONTEXT < text.length) after = after.replace(/\s\S*$/, "") + "\u2026";
+    if (a > CONTEXT) before = "\u2026 " + before.replace(/^\S*\s/, "");
+    if (b + CONTEXT < text.length) after = after.replace(/\s\S*$/, "") + " \u2026";
     return [before, after];
   }
   // Can source[from..to) be taken out in one piece?
@@ -483,6 +483,16 @@
       else if (c === "}" && --depth < 0) return false;
     }
     return depth === 0;
+  }
+  // "very" and its space, of \emph{very} text: the command goes with its words.
+  function styled(source, from, to, deleted) {
+    var open = /\\(?:emph|text[a-z]{2}|underline|enquote)\{$/.exec(source.slice(Math.max(0, from - 20), from));
+    if (open && (deleted && source.charAt(to) === "}" || !whole(source.slice(from, to)))) {
+      var start = from - open[0].length, end = whole(source.slice(start, to)) ? to : to + 1;
+      if (whole(source.slice(start, end))) return [start, end];
+    }
+    if (source.charAt(to) === "}" && !whole(source.slice(from, to)) && whole(source.slice(from, to + 1))) return [from, to + 1];
+    return [from, to];
   }
   // Do the words around the change sit around the same place in the source?
   function sure(text, map, a, b) {
@@ -498,6 +508,9 @@
       for (k = a; k < b; k++) if (map[k] < 0 || (k > a && map[k] !== map[k - 1] + 1)) return { why: map[a] < 0 && map[b - 1] < 0 ? "place" : "markup" };
       from = para.from[map[a]];
       to = para.to[map[b - 1]];
+      var piece = styled(source, from, to, !edit.added);
+      from = piece[0];
+      to = piece[1];
       if (!whole(source.slice(from, to))) return { why: "markup" };
     } else if (a > 0 && map[a - 1] >= 0) from = to = para.to[map[a - 1]];
     else if (a < text.length && map[a] >= 0) from = to = para.from[map[a]];
@@ -581,7 +594,12 @@
         if (removed.indexOf(OBJECT) >= 0 && !words.test(removed) || added.indexOf(OBJECT) >= 0 && !words.test(removed)) return;
         if (plain(removed).trim() === plain(added).trim()) return;
         var around = snippet(mine.text, gap[0], gap[1]);
-        var from = gap[0] < mine.from.length ? mine.from[gap[0]] : mine.to[mine.to.length - 1], to = gap[1] > gap[0] ? mine.to[gap[1] - 1] : from;
+        var from = gap[0] < mine.from.length ? mine.from[gap[0]] : mine.to[mine.to.length - 1], to = from;
+        if (gap[1] > gap[0]) {
+          var piece = styled(mine.chapter.source, from, mine.to[gap[1] - 1], !added);
+          from = piece[0];
+          to = piece[1];
+        }
         var item = { file: mine.file, line: lineOf(mine.chapter, from), before: around[0], removed: removed, added: added, after: around[1], who: "" };
         var numbered = !gap[0] && !gap[1] && /\d/.test(added);   // typed before a number LaTeX makes
         if (numbered || removed.indexOf(OBJECT) >= 0 || added.indexOf(OBJECT) >= 0 || !whole(mine.chapter.source.slice(from, to))) item.why = "markup";

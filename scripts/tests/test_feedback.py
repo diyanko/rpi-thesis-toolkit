@@ -189,6 +189,12 @@ class Feedback(unittest.TestCase):
         self.assertEqual(made["chapters/two.tex"], TWO.replace("by site}", "by place}").replace("each plot.", "each field.").replace("unusual", "very unusual"))
         self.assertIn("{ADDITIONAL TABLES}", made["appendices/more.tex"])
 
+    def test_a_command_goes_with_its_words(self):
+        for theirs, now in ((" {-small-} farms", " farms"), (" {-small -}farms", " farms"), ("{- small-} farms", " farms"),
+                            (" {-small -}{+tiny +}farms", " tiny farms"), (" {-small-}{+tiny+} farms", " \\emph{tiny} farms")):
+            _, made = self.docx(FIRST.replace(" small farms", theirs))
+            self.assertEqual(re.sub(r"  +", " ", made["chapters/one.tex"]), re.sub(r"  +", " ", ONE.replace(" \\emph{small} farms", now)), theirs)
+
     def test_a_typed_paragraph(self):
         _, made = self.docx(paragraph("The same words appear twice here. The same words appear twice here.", TYPED), "{+A new paragraph, 100% theirs.+}")
         self.assertEqual(made["chapters/one.tex"], ONE.replace("twice here.\n\\begin", "twice here.\n\nA new paragraph, 100\\% theirs.\n\\begin"))

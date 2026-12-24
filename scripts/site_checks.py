@@ -49,7 +49,7 @@ EXPLAIN = ["explain/ui.js", "explain/core.js"]
 # WebAssembly build. PANDOC_WASM is that build: 62 MB unpacked, too big for
 # Git, so build_site.py fetches it (see pandoc_wasm there). Online only.
 SHARE_DRAFTS = ["feedback/ui.js", "feedback/core.js", "feedback/copy.js", "feedback/worker.js"] + [
-    f"feedback/pandoc/{name}" for name in ("LICENSE", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
+    f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
                                            "strace.js", "wasi.js", "wasi_defs.js")]
 PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,

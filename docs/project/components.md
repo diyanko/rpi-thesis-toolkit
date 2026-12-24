@@ -385,7 +385,7 @@ the names' positions into `site/site.css`.
 ## Tool pages
 
 Every tool (Settings builder, Convert to LaTeX, Check your references,
-Explain my error, Check your PDF) follows one pattern, so a new tool reuses
+Explain my error, Check your PDF, Share drafts) follows one pattern, so a new tool reuses
 it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 `scripts/build_site.py`) keep the same frame as every page, drop the
 right-hand rail so the tool uses the whole main column, and show the tool's
@@ -415,6 +415,11 @@ doodle from the home page before the title. The classes live in section 12 of `s
    a moment before showing, so a slow load does not flash it. The site check
    fails a page whose hidden `.tool` has no such note.
 
+A list of changes or comments to accept (Share drafts) is a `.feedback-list`
+with one `.feedback-item` each: `.feedback-head` (the place on the left, the
+tick on the right) and `.feedback-text`, with `<del>` and `<ins>`, so color is
+never the only sign. An item left out gets `.is-off`.
+
 Wording: each result says what is wrong, why it matters in one clause, and
 the fix, with a guide link. Every tool has a short message for empty input,
 input that is too large, a wrong file type, nothing found, a clean result
@@ -433,6 +438,7 @@ the settings schema), so a change is usually one row.
 <p class="tool-actions"><button type="button" class="button">Check</button> <button type="button" class="button button-secondary">Clear</button></p>
 <p class="tool-status">1 point to review. Nothing was uploaded.</p>
 <div class="tool-results tool-card"><h3>Results</h3><h4>May print wrong (1)</h4><ul><li><strong>example — date or year:</strong> Check the source and add its publication date if available. <a href="../citations.md#check-the-output-yourself">Citations guide</a></li></ul></div>
+<ul class="feedback-list" role="list"><li class="feedback-item"><div class="feedback-head"><p class="feedback-where">chapters/01-introduction.tex, line 2</p><label class="tool-done"><input type="checkbox" checked>Use it</label></div><p class="feedback-text">This thesis explains why they <del>matters</del><ins>matter</ins>, and how…</p></li><li class="feedback-item is-off"><div class="feedback-head"><p class="feedback-where">chapters/01-introduction.tex, line 3</p><label class="tool-done"><input type="checkbox">Use it</label></div><p class="feedback-text">Results are <del>very</del> promising.</p></li></ul>
 <p class="tool-label" id="gallery-tool-output">Output to copy</p>
 <pre class="tool-output" aria-labelledby="gallery-tool-output"><span class="tok-cmd">\thesissetup</span><span class="tok-brace">{</span>
   title = <span class="tok-brace">{</span>Your thesis title<span class="tok-brace">}</span>, <span class="tok-com">% a comment</span>

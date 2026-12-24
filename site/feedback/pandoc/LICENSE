@@ -1,3 +1,11 @@
+pandoc.wasm.gz is Pandoc 3.14, copyright John MacFarlane and contributors, under
+the GNU General Public License, version 2 or later (text: COPYING). It is the
+unchanged pandoc.wasm of the pandoc-wasm npm package, 1.2.0, packed with gzip.
+Source code: https://github.com/jgm/pandoc/tree/3.14
+
+The .js files are browser_wasi_shim 0.4.2, unchanged
+(https://github.com/bjorn3/browser_wasi_shim), under this license:
+
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the
