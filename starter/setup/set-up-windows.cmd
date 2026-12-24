@@ -40,11 +40,11 @@ echo.
 echo Set up this PC for your thesis
 echo ------------------------------
 echo.
-echo This installs what is missing, makes your PDF, and opens it. Your thesis folder:
+echo This installs what is missing, makes your first PDF, and opens your thesis:
 rem In quotes, or Windows would run what follows an & in the name.
 echo   "%FOLDER%"
 echo.
-set "WAIT=10 to 20 minutes, almost all of it waiting"
+set "WAIT=about 10 minutes, longer on slow internet"
 if defined HAVE_LATEX set "WAIT=a few minutes"
 if defined HAVE_LATEX echo   LaTeX, which makes the PDF:   already here
 if not defined HAVE_LATEX echo   LaTeX, which makes the PDF:   to install, about 200 MB, in %TL%
@@ -93,6 +93,7 @@ rem mirror.ctan.org forwards to a random mirror, and some are broken, so try a f
 rem and keep the one that answers for everything that follows: first a quick one,
 rem then any that works (the number is bytes a second).
 set "TEXLIVE_INSTALL_ENV_NOCHECK=1"
+set "NEWLATEX="
 rem What the installers say goes to a log, kept only if something stops. TeX Live
 rem names each package on its own line; this shows one line that fills up (without
 rem the installer's own first four).
@@ -150,6 +151,7 @@ call :havelatex
 if not defined HAVE_LATEX goto :fail
 if exist "%TL%.old" rmdir /s /q "%TL%.old"
 echo   LaTeX is ready.
+set "NEWLATEX=1"
 
 :code
 rem A LaTeX installed for all users of this PC, such as MiKTeX, comes before this
@@ -270,7 +272,7 @@ goto :end
 :opencode
 if defined RPI_SETUP_YES exit /b 0
 echo.
-echo Next, two clicks in VS Code:
+echo Next, in VS Code:
 if defined ASKS echo   1. When it asks, choose Yes, I trust the authors.
 if not defined ASKS echo   1. In the Restricted Mode bar at the top, choose Manage, then Trust, and go
 if not defined ASKS echo      back to your text. No bar? Then this folder is trusted already.
@@ -279,8 +281,8 @@ echo.
 echo From then on, just write: VS Code saves, and the PDF follows.
 echo Next time, open VS Code, and your thesis is there.
 echo.
-echo Was VS Code already open? Close it now.
-echo.
+rem A VS Code that is already open does not know the new LaTeX yet.
+if defined NEWLATEX tasklist /fi "imagename eq Code.exe" 2>nul | findstr /i "Code.exe" >nul && echo VS Code is open. Save your work and close it first, so that it finds LaTeX.
 echo Press any key to open VS Code.
 pause >nul
 rem The first chapter, where the writing is; main.tex if that one is gone.

@@ -103,7 +103,7 @@ small {{ color: #555; }}
 <p>This folder is a complete sample thesis. Set up your computer once, then replace the sample words
 with yours.</p>
 <ol>
-<li><strong>Set up</strong> (once, 10 to 20 minutes, mostly waiting): in this folder, double-click
+<li><strong>Set up</strong> (once, about 10 minutes, mostly waiting): in this folder, double-click
 <strong>Set up my Windows PC</strong> or <strong>Set up my Mac</strong>, or right-click
 <strong>Set up my Linux PC</strong> and choose Run as a Program. It says what it will install and asks
 first. Then it makes your PDF and opens your thesis.

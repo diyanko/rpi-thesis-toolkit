@@ -7,7 +7,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 <div class="in-short"><p class="in-short-title">In short</p>
 
 - **You'll:** get the *starter*, a complete sample thesis in a folder, and see its PDF. Then you replace its words with yours.
-- **Time:** about half an hour on your computer, mostly waiting, and only once; about 15 minutes on Overleaf.
+- **Time:** about 20 minutes on your computer, half of it waiting, and only once; about 15 minutes on Overleaf.
 - **You need:** no LaTeX experience, and nothing to buy.
 
 </div>
@@ -15,7 +15,7 @@ description: Get the RPI Thesis Toolkit starter and compile your first thesis or
 ## Step 1: Choose where to write
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Free, no time limits, and it works offline. One double-click, then 10 to 20 minutes of waiting.</p></div><p class="help-action"><a class="button" href="#step-2-on-your-computer">Set up your computer</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>On your computer (recommended)</h3><p>Free, no time limits, and it works offline. One double-click, then about 10 minutes of waiting.</p></div><p class="help-action"><a class="button" href="#step-2-on-your-computer">Set up your computer</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>In your browser, with Overleaf</h3><p>Nothing to install, and easy to edit together. The free plan limits compile time, history, and collaborators.</p></div><p class="help-action"><a class="button button-secondary" href="#step-2-on-overleaf">Use Overleaf</a></p></li>
 </ul>
 
@@ -30,7 +30,7 @@ later. Nothing you already have goes to waste:
 
 <details id="help-me-choose"><summary>Help me choose: the two routes side by side</summary>
 
-![Two routes over the months of a thesis. On your computer: set up once, 10 to 20 minutes, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
+![Two routes over the months of a thesis. On your computer: set up once, about 10 minutes, then every save makes the PDF with no time limit; it works offline, your files stay yours, and Git and AI assistants work with the folder. On Overleaf's free plan: ready in minutes with real-time co-editing, but a compile stops after 10 seconds, which a long thesis with many figures can pass; that limit was 60 seconds until 2023 and 20 seconds until 2025. One collaborator per project; history covers the last 24 hours.](diagrams/set-up-once.svg)
 
 <!-- Checked 8 Dec 2026 on Overleaf's own pages. Plans page: free plan has
 1 collaborator per project, 24 hours of history, 2 minutes of offline
@@ -44,7 +44,7 @@ https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits
 https://www.overleaf.com/blog/changes-to-free-compile-timeout
 https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 
-*In words:* 10 to 20 minutes once on your computer buys a setup with no limits
+*In words:* About 10 minutes once on your computer buys a setup with no limits
 for the rest of your degree. Overleaf needs no install and is easier to
 share, but it sets the limits, and has
 [shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
@@ -52,7 +52,7 @@ twice since 2023.
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
-| **Setting up** | One double-click, 10 to 20 minutes; no administrator password | Nothing to install |
+| **Setting up** | One double-click, about 10 minutes; no administrator password | Nothing to install |
 | **Space** | About 1.5 GB with the editor, half a GB without | None |
 | **Cost** | Free | Free plan; [paid plans](https://www.overleaf.com/user/subscription/plans) add features |
 | **Compiling** | No time limit | Free plan: [10 seconds](https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits) a compile |
@@ -130,8 +130,8 @@ the [Title page builder](settings-builder.md) instead.
 3. **Press Y to start.** The window first lists what it will install; nothing
    needs an administrator password. Prefer [another editor](#other-editors)?
    Press **E** instead.
-4. **Wait 10 to 20 minutes.** Bars show how far it is. Keep the window open;
-   you can use your computer meanwhile.
+4. **Wait about 10 minutes,** longer on slow internet. Bars show how far it
+   is. Keep the window open; you can use your computer meanwhile.
 5. **Trust the folder.** VS Code opens your thesis, with LaTeX off until you
    say the folder is safe: in the **Restricted Mode** bar at the top, choose
    **Manage → Trust**, then go back to your text. If VS Code asks instead,
@@ -165,8 +165,9 @@ the [Title page builder](settings-builder.md) instead.
 - **Setup stopped?** The window says why. Open the file again, and it goes on
   where it stopped. Asking for help? Send along `build/setup-log.txt`.
 - **To remove LaTeX,** open **TeX Live** in the Windows Start menu and choose
-  **Uninstall TeX Live**; on macOS and Linux, delete the `texlive` folder in
-  your home folder. Your thesis stays.
+  **Uninstall TeX Live**, then delete the `texlive` folder on drive C. On
+  macOS and Linux, delete the `texlive` folder in your home folder. Your
+  thesis stays.
 
 <details id="set-up-by-hand"><summary>If the setup file does not work: install everything by hand</summary>
 
@@ -350,9 +351,10 @@ are the usual cause of timeouts later. -->
 <details><summary>What has been tested</summary>
 
 Automated runs on fresh Windows Server 2025, macOS, and Ubuntu machines:
-running the setup file and compiling the starter. No separate
-Windows 11 test is recorded. Overleaf's free plan: opening and compiling it.
-A Mac: VS Code with LaTeX Workshop, and TeXShop. Tried another setup? Share
+running the setup file and compiling the starter. A Windows 10 laptop and a
+Mac: the setup file, and VS Code making the PDF; on the Mac, TeXShop too. No
+separate Windows 11 test is recorded. Overleaf's free plan: opening and
+compiling the starter. Tried another setup? Share
 how it went through the [help and feedback form](help.md#ask-for-help).
 
 </details>
