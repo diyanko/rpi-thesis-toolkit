@@ -65,7 +65,7 @@ means adapting thesis-only commands.
 - **Errors look scary,** but the useful part names a file and a line
   ([read an error message](help.md#read-an-error-message)).
 - **Advisors who prefer Word:** send a Word copy and bring their tracked
-  changes back ([share drafts](share-drafts.md)). Edits to equations and
+  changes back ([get feedback](get-feedback.md)). Edits to equations and
   citations are still yours to make.
 - **Tables take more effort:** paste cells into [Convert to LaTeX](convert-to-latex.md).
 - **The Office of Graduate Education (OGE) can't debug LaTeX;** its staff
@@ -158,11 +158,11 @@ compile and review. After a section moves, revise its `.tex` file.
 
 **Required versus recommended.** OGE's manual and your degree checklist, on the
 [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation),
-win over anything here ([submitting](submission.md)). `rpi-thesis.cls` is
+win over anything here ([submit your thesis](submission.md)). `rpi-thesis.cls` is
 this toolkit's reading of those rules, starting from RPI's official LaTeX
 template on RPI ITS's
 [Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation),
-so you still check the PDF ([what OGE commonly flags](before-you-submit.md#what-oge-commonly-flags)).
+so you still check the PDF ([what OGE commonly flags](submission.md#what-oge-commonly-flags)).
 Everything else, from drafting apps and Zotero to
 [optional helpers](tools.md#other-free-tools-that-help), is a convenience.
 
@@ -175,7 +175,7 @@ Everything else, from drafting apps and Zotero to
 4. **Move stable material in one section at a time,** starting early with one
    that has a figure and a few citations.
 5. **Look through the whole PDF every so often,** and use the
-   [checklist](before-you-submit.md) before you submit.
+   [checklist](submission.md#check-it-yourself-first) before you submit.
 
 <details id="draft-where-you-and-your-advisor-can-work-comfortably"><summary>Where to draft, if you are still choosing</summary>
 
@@ -196,7 +196,7 @@ need to learn it.
 
 **Word** works too, for an existing draft or an advisor who reviews in Word
 ([from Word](bring-your-draft.md#from-word-or-google-docs),
-[an advisor wants Word](share-drafts.md#your-advisor-wants-word)).
+[an advisor wants Word](get-feedback.md#send-a-word-copy)).
 
 </details>
 

@@ -1,4 +1,4 @@
-// "Share a copy, bring back the edits" (docs/share-drafts.md): the page part.
+// "Share a copy, bring back the edits" (docs/get-feedback.md): the page part.
 // An extra only: with JavaScript off the page explains how to do it by hand.
 //
 // The student opens the thesis once (a folder, or a project ZIP from

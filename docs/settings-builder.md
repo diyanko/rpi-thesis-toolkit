@@ -2,21 +2,15 @@
 description: Fill in your title page details and download the starter with them in it, or a new metadata.tex, with a sketch of the title page. Nothing is uploaded.
 ---
 
-# Settings builder
+# Title page builder
 
-<div class="in-short"><p class="in-short-title">In short</p>
+Fill in the form and see your title page as you type. Then download the starter with your details in it, or update the LaTeX thesis you already have.
 
-- **You'll:** fill in your title page details and download the starter with
-  them in it, or update the `metadata.tex` you have.
-- **Type:** plain text; `&` and `%` are handled for you.
-
-</div>
-
-<p class="tool-privacy"><strong>Nothing is uploaded.</strong> The form and any file you choose stay in your browser and clear when you leave the page. A thesis folder you save to is remembered in this browser until you choose <strong>Forget this folder</strong>.</p>
+<p class="tool-privacy"><strong>Nothing is uploaded.</strong> The form stays in your browser and clears when you leave.</p>
 
 <div class="tool settings-builder" data-settings-builder hidden>
-<div class="tool-drop tool-open settings-load"><p class="tool-actions"><label class="tool-pick" for="settings-load"><span class="tool-file-button" data-icon="file">Start from your metadata.tex</span></label><input class="visually-hidden" id="settings-load" type="file" accept=".tex,text/plain" data-settings-load> <button type="button" class="button button-secondary" id="example" data-settings-example data-icon="eye">Show an example</button></p>
-<p class="tool-file-or">or drop it here. Optional: it fills in the form, read in your browser.</p>
+<div class="tool-drop tool-open settings-load"><p class="tool-actions"><label class="tool-pick" for="settings-load"><span class="tool-file-button" data-icon="file">Open my metadata.tex</span></label><input class="visually-hidden" id="settings-load" type="file" accept=".tex,text/plain" data-settings-load> <button type="button" class="button button-secondary" id="example" data-settings-example data-icon="eye">Show an example</button></p>
+<p class="tool-file-or">New thesis? Go straight to the form. Already have one? Open or drop its <code>metadata.tex</code> here to fill the form in.</p>
 <p class="tool-file-names" data-settings-loaded aria-live="polite"></p></div>
 <div class="settings-layout">
 <form autocomplete="off" novalidate>
@@ -53,11 +47,12 @@ Keep text inside braces, for example <code>title = {Your thesis title},</code>.<
    `metadata.tex` in place of the old one. In Chrome or Edge on a computer,
    **Save in your thesis folder** does this for you: choose the folder with
    `main.tex` and allow the browser to change it. The old file is kept as
-   `metadata.tex.bak`, and [Check your thesis](check-your-thesis.md) can check the
+   `metadata.tex.bak`, the browser remembers the folder until you choose
+   **Forget this folder**, and [Check your thesis](check-your-thesis.md) can check the
    same folder.
 2. Compile and check your title page. The form checks the settings, not
    whether the names are right; use the
-   [before you submit](before-you-submit.md) checklist.
+   [checks before you submit](submission.md#check-it-yourself-first).
 
 ## Add the seal
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" width="280" height="96" role="img" aria-labelledby="t d">
-  <title id="t">Settings builder</title>
-  <desc id="d">Settings builder: a short form becomes your title page.</desc>
+  <title id="t">Title page builder</title>
+  <desc id="d">Title page builder: a short form becomes your title page.</desc>
   <style>
     svg { --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24; --sage: #4a6b42; --blue-w: #e0e6ef; }
     @media (prefers-color-scheme: dark) {

@@ -6,8 +6,8 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Find the answ
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **An error?** Paste it into [Check your thesis](check-your-thesis.md), fix only the **first** one, and compile again.
-- **A task?** Search the guide, or [find it below](#find-your-task).
+- **An error?** [Paste it here](check-your-thesis.md#paste), fix only the **first** one, and compile again.
+- **No message?** See [where to look](#when-a-compile-stops).
 - **Still stuck?** [Ask for help](#ask-for-help); every question is welcome.
 
 </div>
@@ -15,7 +15,7 @@ description: Help with a LaTeX thesis from the RPI Thesis Toolkit. Find the answ
 <p class="tool-actions"><button type="button" class="button" data-search-open data-icon="search" aria-haspopup="dialog" hidden>Search the guide</button></p>
 
 <ul class="guide-list doors action-rows" role="list">
-<li class="card help-card"><div class="help-text"><h3>Paste an error</h3><p>See what it means and what to try; the whole log works too.</p></div><p class="help-action"><a class="button button-secondary" href="check-your-thesis.md#paste">Check an error</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>Paste an error</h3><p>See what it means and what to try; the whole log works too.</p></div><p class="help-action"><a class="button button-secondary" href="check-your-thesis.md#paste">Paste my error</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Fix a compile that stops</h3><p>Find the first error, and the common messages.</p></div><p class="help-action"><a class="button button-secondary" href="#when-a-compile-stops">My PDF won’t build</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Glossary</h3><p>Compile, class, preamble, and other LaTeX words in plain English.</p></div><p class="help-action"><a class="button button-secondary" href="glossary.md">Look up a word</a></p></li>
 <li class="card help-card"><div class="help-text"><h3>Ask a person</h3><p>A short form, no account needed; every question is welcome.</p></div><p class="help-action"><a class="button button-secondary" href="#ask-for-help">Ask for help</a></p></li>
@@ -89,12 +89,12 @@ Open a group, and follow the link to the answer.
 
 <details><summary>Share and review</summary>
 
-- [Send my advisor a PDF to comment on](share-drafts.md#your-advisor-reads-a-pdf)
-- [Send my advisor a Word copy](share-drafts.md#your-advisor-wants-word)
-- [Put my advisor's edits and comments into my chapters](share-drafts.md)
+- [Send my advisor a PDF to comment on](get-feedback.md#send-a-pdf)
+- [Send my advisor a Word copy](get-feedback.md#send-a-word-copy)
+- [Put my advisor's edits and comments into my chapters](get-feedback.md)
 - [Get help converting Markdown, LaTeX, Word, or image files](going-further.md#ask-for-a-file-conversion)
-- [Show the changes between drafts](share-drafts.md#your-advisor-wants-word)
-- [Work with co-authors or lab-mates](share-drafts.md#co-authors-and-lab-mates)
+- [Show the changes between drafts](get-feedback.md#send-a-word-copy)
+- [Work with co-authors or lab-mates](get-feedback.md#co-authors-and-lab-mates)
 - [Move between Overleaf and my computer](update-your-thesis.md#use-your-computer-and-overleaf)
 - [Back up my thesis](update-your-thesis.md#back-up-your-work)
 
@@ -103,9 +103,9 @@ Open a group, and follow the link to the answer.
 <details><summary>Submit</summary>
 
 - [See the steps to graduation](submission.md#the-path-to-graduation)
-- [Run a final check of my PDF](before-you-submit.md)
+- [Run a final check of my PDF](submission.md#check-it-yourself-first)
 - [Check my PDF's page size, margins, page numbers, and contents](check-your-thesis.md)
-- [Turn OGE's comments into a to-do list](share-drafts.md#comments-in-an-email)
+- [Turn OGE's comments into a to-do list](submission.md#if-oge-asks-for-changes)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
 

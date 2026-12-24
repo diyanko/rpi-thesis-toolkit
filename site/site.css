@@ -171,7 +171,6 @@
   --radius-sm: 6px;       /* small things: inline code, list rows, pictures of pages */
   --control-h: 2.75rem;      /* 44 px at the usual text size: every control and row target: buttons, fields, switches, menus */
   --control-h-sm: 2.25rem;   /* 36 px: small buttons beside text (Copy, Share, Previous/Next): compact where 44px looks bulky */
-  --control-h-lg: 3rem;      /* 48 px: the home page's two ways to start, nothing else */
   --tick: 1.375rem;          /* 22 px: every tick box and radio button */
   --wobble: 58% 42% 55% 45% / 48% 56% 44% 52%;   /* hand-drawn circle */
   --sketch: 14px 18px 13px 17px / 17px 13px 18px 14px;  /* hand-drawn box */
@@ -594,7 +593,6 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
    Disabled: add aria-disabled="true" (links) or the disabled attribute. */
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; }
 .guide-content > .hero-actions { margin: var(--space-4) 0; }
-.hero-actions .button { min-height: var(--control-h-lg); padding-inline: var(--space-4); font-size: var(--text-lg); }   /* the one place buttons are larger */
 @media (max-width: 37.5em) {   /* phones: the actions stack, one width, the primary on top */
   .hero-actions { flex-direction: column; align-items: stretch; max-width: 24rem; margin-inline: auto; }
 }
@@ -776,32 +774,20 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
   .action-rows .button { white-space: normal; }   /* large text: the label wraps inside its button */
 }
 
-/* Home page: the message with the two ways to start and one drawing; the map of
-   three stages ("What are you working on?"); then feedback, "What's new" and
-   "Share this guide". */
+/* Home page: the message; "Where are you with your thesis?" with three doors;
+   how it works, in one drawing; the later moments ("When you need it"); then
+   feedback, "What's new" and "Share this guide". */
 .home-top { max-width: var(--page-max); margin: 0 auto; padding: var(--space-block) var(--gutter) 0; }
 .home-top h1 { max-width: 26ch; font-size: clamp(2.1rem, 0.9rem + 3vw, 3.25rem); margin-bottom: var(--space-4); }
 .home-top .lead { max-width: 68ch; }
 .home-top { text-align: center; }
 .home-top :is(h1, .lead) { margin-inline: auto; }
-.home-actions { margin: 0 0 var(--space-4); }
-.home-top .home-actions { justify-content: center; }
-.home-local { max-width: 68ch; margin: 0 auto var(--space-4); text-wrap: balance; font-size: var(--text-md); line-height: 1.45; color: var(--ink-soft); }
-/* Four more ways in: a row on wide screens, a 2 by 2 grid on phones, each a
-   short question with its link. */
-.home-more { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-5); margin: 0 0 var(--space-3); padding: 0; font-size: var(--text-md); color: var(--ink-soft); }
-.home-more li { margin: 0; }
-.stages .home-more { margin-top: var(--space-5); }
-.home-more a { display: inline-block; padding: var(--space-2) 0; }
-@media (max-width: 53.75em) {   /* tablets: two by two rather than three and one */
-  .home-more { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; column-gap: var(--space-6); }
-}
+.home-local { max-width: 68ch; margin: var(--space-4) auto 0; padding: 0 var(--gutter); text-align: center; text-wrap: balance; font-size: var(--text-md); line-height: 1.45; color: var(--ink-soft); }
 /* "On a phone?" (the home page, Get started, the tools): a visitor from a
    poster's QR code sends the page to the computer they will use. Touch phones
-   only; on the home page it takes the place of the setup line. */
+   only. */
 .phone-note { display: none; }
 @media (max-width: 37.5em) and (pointer: coarse) {
-  .home-local { display: none; }
   .phone-note {
     display: grid; justify-items: center; gap: var(--space-2);
     margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4);
@@ -809,7 +795,7 @@ a:is(:hover, :focus-visible) { text-decoration-style: solid; }
     border: 1.5px dashed var(--line-strong); border-radius: var(--sketch);
   }
 }
-.home-figure { max-width: var(--page-max); margin: var(--space-block) auto 0; padding: 0 var(--gutter); }
+.home-figure { max-width: var(--page-max); margin: var(--space-4) auto 0; padding: 0 var(--gutter); }
 .home-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
 .home-figure.wide img { max-width: 57.5rem; }   /* 920px; grows with the type on very large screens */
 .home-sample { max-width: var(--page-max); margin: var(--space-2) auto 0; padding: 0 var(--gutter); text-align: center; }
@@ -842,40 +828,51 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 .viewer-step:hover { background: rgb(0 0 0 / 0.6); border-color: var(--overlay-ink); }
 .viewer-step:focus-visible { outline: 2px solid var(--overlay-ink); outline-offset: 3px; }
 .section-title { margin: 0 0 var(--space-4); }
-.stages :is(.section-title, .section-lead) { text-align: center; }   /* the home page has one axis: message, drawing, map */
+:is(.home-doors, .home-how, .home-later) :is(.section-title, .section-lead) { text-align: center; }   /* the home page has one axis */
 .section-title:has(+ .section-lead) { margin-bottom: var(--space-1); }
 .section-lead { margin: 0 0 var(--space-4); color: var(--ink-soft); }
 
 .toolkit-isnt { max-width: 76ch; margin: var(--space-3) auto 0; text-align: center; text-wrap: balance; font-size: var(--text-md); line-height: 1.45; color: var(--ink-soft); }
 .toolkit-isnt strong { color: var(--ink); }
 
-/* The home page's map: a drawn road over three cards, one per stage, each with
-   what a student comes to do there. A row is one link: the task, then a hint. */
-.stages { padding-top: var(--space-section); }
-.stage-road { display: block; width: 100%; height: auto; }
-.stage-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); }
-.stage-map > li { margin: 0; }
-.stage-card { padding: var(--space-4) var(--space-box) var(--space-2); }
-.stage-card h3 { margin: 0; font-size: var(--text-2xl); text-align: center; }
-.stage-card h3 a { color: inherit; text-decoration: none; }
-.stage-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
-.stage-card h3 .stage-num { display: none; }   /* the drawing numbers the rings */
-.stage-card > p { margin: 0 0 var(--space-2); font-size: var(--text-md); text-align: center; color: var(--ink-soft); }
-.stage-card ul { list-style: none; margin: 0; padding: 0; }
-.stage-card ul li { margin: 0; border-top: 1.5px solid var(--line); }
-.stage-card ul a { display: block; padding: var(--space-2) 0; line-height: 1.35; text-decoration: none; }
-.stage-card ul a:hover .stage-task { text-decoration-thickness: 2px; }
-.stage-task { display: block; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.stage-hint { display: block; color: var(--ink-soft); font-size: var(--text-md); }
-@media (max-width: 53.75em) {   /* one card per row, numbered; the road needs three columns */
-  .stage-road { display: none; }
-  .stage-map { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .stage-card h3 { display: flex; align-items: center; gap: var(--space-2); text-align: left; }
-  .stage-card h3 .stage-num { display: grid; }
-  .stage-card > p { margin-top: var(--space-1); text-align: left; }
-  .stage-card ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }   /* two by two: a wide card has no empty half */
+/* "Where are you with your thesis?": a drawn road over three doors, one card per
+   answer: what you get, then one button. Below 860 px a door is a row, its
+   button on the right, and on phones its button is under the words. */
+.home-doors { max-width: var(--page-max); margin: 0 auto; padding: var(--space-5) var(--gutter) 0; }
+.home-doors .section-title { margin-bottom: 0; }
+.door-road { display: block; width: 100%; height: auto; }
+.door-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.door-card { display: flex; flex-direction: column; margin: 0; padding: var(--space-4) var(--space-box); text-align: center; }
+.door-card h3 { margin: 0 0 var(--space-2); font-size: var(--text-2xl); }
+.door-card p { margin: 0; color: var(--ink-soft); text-wrap: pretty; }
+.door-card .door-action { display: grid; gap: var(--space-2); margin-top: auto; padding-top: var(--space-4); }
+.door-note { font-size: var(--text-md); }
+.home-reviewer { margin: var(--space-4) 0 0; text-align: center; font-size: var(--text-md); color: var(--ink-soft); }
+.home-doors .phone-note { margin: var(--space-4) 0 0; }
+@media (max-width: 53.75em) {
+  .door-road { display: none; }
+  .home-doors .section-title { margin-bottom: var(--space-4); }
+  .door-map { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .door-card { display: grid; grid-template-columns: minmax(0, 1fr) 13.5rem; column-gap: var(--space-5); align-items: center; text-align: left; }
+  .door-card .door-action { grid-area: 1 / 2 / span 2; margin: 0; padding: 0; text-align: center; }
 }
-@media (max-width: 37.5em) { .stage-card ul { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 37.5em) {
+  .door-card { display: block; }
+  .door-card .door-action { margin-top: var(--space-3); }
+}
+.home-how { max-width: var(--page-max); margin: 0 auto; padding: var(--space-section) 0 0; }
+.home-how .section-lead { max-width: 68ch; margin-inline: auto; padding: 0 var(--gutter); text-wrap: pretty; }
+
+/* "When you need it": the later moments, each one link with a hint. */
+.home-later { padding-top: var(--space-section); }
+.task-grid { list-style: none; margin: 0; padding: var(--space-3) var(--space-box); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); }
+.task-grid li { margin: 0; }
+.task-grid a { display: block; padding: var(--space-2) 0; line-height: 1.35; text-decoration: none; }
+.task-grid a:hover .task { text-decoration-thickness: 2px; }
+.task { display: block; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.task-hint { display: block; color: var(--ink-soft); font-size: var(--text-md); }
+@media (max-width: 53.75em) { .task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 30em) { .task-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* A tool card's stage, above its name on the Toolbox page. */
 .action-rows .kicker { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -962,9 +959,6 @@ dialog.viewer:has(.viewer-step) { padding-bottom: 72px; }
 }
 @media (max-width: 37.5em) {
   .home-top br { display: none; }   /* the message wraps naturally on phones */
-  .home-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); line-height: 1.35; }
-  .home-more li { display: grid; justify-items: center; font-size: var(--text-sm); }   /* the question above its link */
-  .home-more a { padding: var(--space-1) 0; font-size: var(--text-md); }
   .home-foot { justify-content: flex-start; }
 }
 
@@ -1159,8 +1153,9 @@ body > .stage-strip { display: none; }
   .page-wide .guide-frame { grid-template-columns: var(--sidebar) minmax(0, 1fr); gap: var(--space-7); }
   .page-wide .page-toc-wide { display: none; }
   .page-wide.page-wide .guide-content .page-toc { display: block; }
-  /* Action rows on a wide page stand two by two, each card upright: the words, then the button at its foot. */
+  /* Action rows on a wide page stand side by side (two by two; three in one row), each card upright: the words, then the button at its foot. */
   .guide-content > .action-rows:is(.page-wide *) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-content > .action-rows:is(.page-wide *):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page-wide .guide-content .action-rows .help-card { flex-direction: column; align-items: stretch; gap: var(--space-4); }
 }
 .tool-mark { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.3em; vertical-align: -0.18em; }   /* the tool's doodle from the home page */
@@ -2141,7 +2136,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 @media (max-width: 37.5em) { dialog.benefit-preview { padding-top: 72px; } }
 
 /* ---------- 12. Tools: one pattern ------------------------------------
-   Settings builder, Convert to LaTeX, Check your thesis. Every tool page uses the same parts and classes
+   Title page builder, Convert to LaTeX, Check your thesis. Every tool page uses the same parts and classes
    (docs/project/components.md, "Tool pages"):
      .tool          the tool's root; hidden until its script runs
      .tool-privacy  "Nothing is uploaded." under the one-line purpose
@@ -2388,7 +2383,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .tool-results li { margin: 0 0 var(--space-2); }
 .guide-content .tool-results pre { margin: var(--space-2) 0; }
 
-/* Settings builder: two fieldsets; short fields side by side on wide screens. */
+/* Title page builder: two fieldsets; short fields side by side on wide screens. */
 .settings-builder fieldset > p { margin: var(--space-2) 0 0; color: var(--muted); }
 .settings-builder .settings-more { margin: var(--space-4) 0 0; }
 .settings-switches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin-top: var(--space-4); }
@@ -2568,7 +2563,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
   .tool .convert-input, .guide-content .tool .convert-output, .guide-content .tool .convert-preview { height: 15rem; }
 }
 
-/* Share drafts: open the thesis, then two steps side by side; under them the
+/* Get feedback: open the thesis, then two steps side by side; under them the
    result and its button, then each chapter's changes, with what goes struck through and what comes in underlined. */
 .tool .feedback-zip { display: inline; margin: 0; font-weight: 700; color: var(--link); text-decoration: underline; cursor: pointer; }
 .feedback-zip:has(+ input:focus-visible) { outline: var(--focus-ring); outline-offset: 3px; }
@@ -2599,7 +2594,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: var
 .pdf-check-results .pdf-check-progress { margin: 0; color: var(--muted); }
 .pdf-check-results .pdf-check-summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
 .pdf-check-results :is(.tool-card, .pdf-check-item) .tool-actions { margin: var(--space-3) 0; }
-/* One to-do card for Check your thesis's points, Share drafts' changes, and pasted comments (search.js):
+/* One to-do card for Check your thesis's points, Get feedback's changes, and pasted comments (search.js):
    an even edge, a Done tick at the right, and a done card that fades to dashes. */
 .guide-content :is(.pdf-check-list, .search-list-items) { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
 .tool-results > :is(h2, h3, h4) + ul { margin-top: 0; }

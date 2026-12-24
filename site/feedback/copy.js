@@ -1,4 +1,4 @@
-// "Make a copy to share" (docs/share-drafts.md): a Word copy of the thesis or
+// "Make a copy to share" (docs/get-feedback.md): a Word copy of the thesis or
 // of one chapter for people who comment in Word, with track changes already on.
 // Pandoc does the conversion in the browser (worker.js); this file does what
 // Pandoc cannot know: it joins the thesis's files, works out the chapter,

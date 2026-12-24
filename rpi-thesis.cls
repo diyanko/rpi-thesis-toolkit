@@ -685,7 +685,7 @@
 
 % ---------------------------------------------------------------------------
 % 10. Your thesis settings: \thesissetup{...} and \committeemember in
-%     metadata.tex. Every key is in the guide: Settings builder, "All thesis settings".
+%     metadata.tex. Every key is in the guide: Title page builder, "All thesis settings".
 %     Rules: title-page, degree-wording, graduation-date
 % ---------------------------------------------------------------------------
 \ExplSyntaxOn
@@ -1094,7 +1094,7 @@
 \RequirePackage[hidelinks,unicode]{hyperref}
 % Title, author, and language for screen readers and library catalogs, and
 % the class version (shown as "Creator"). Math in a title needs
-% \texorpdfstring (see "Math in the title" in the guide's Settings builder page).
+% \texorpdfstring (see "Math in the title" in the guide's Title page builder page).
 \ExplSyntaxOn
 \AtBeginDocument
   {

@@ -46,7 +46,7 @@ PANDOC = ["feedback/pandoc.js", "feedback/worker.js"] + [
     f"feedback/pandoc/{name}" for name in ("LICENSE", "COPYING", "debug.js", "fd.js", "fs_mem.js", "fs_opfs.js", "index.js",
                                            "strace.js", "wasi.js", "wasi_defs.js")]
 PANDOC_WASM = "feedback/pandoc/pandoc.wasm.gz"
-# The Share drafts page (docs/share-drafts.md): ui.js (the page), core.js
+# The Get feedback page (docs/get-feedback.md): ui.js (the page), core.js
 # (finding their changes in the chapters), and copy.js (the Word copy).
 SHARE_DRAFTS = ["feedback/ui.js", "feedback/core.js", "feedback/copy.js"]
 BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js"]
@@ -60,7 +60,7 @@ CHEATSHEET_PDF = "downloads/rpi-thesis-cheatsheet.pdf"
 # their copy with this one (docs/going-further.md). Only the website carries it;
 # --publish keeps it equal to the released class.
 CLASS_DOWNLOAD = "downloads/rpi-thesis.cls"
-# The one archive: the starter ZIP, which the Settings builder fills in. A page
+# The one archive: the starter ZIP, which the Title page builder fills in. A page
 # can't read the release's copy, on another site.
 STARTER_DOWNLOAD = "downloads/rpi-thesis-starter.zip"
 FORBIDDEN_FOLDERS = {".git", "_local", "reference", "assets", "build"}

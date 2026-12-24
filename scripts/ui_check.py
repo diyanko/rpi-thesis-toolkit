@@ -388,10 +388,10 @@ function hardShadow(value) {
 // Guide-column blocks meant to be narrower than the reading width.
 const COLUMN_SHORT = ".page-feedback";
 // Cards laid out side by side whose rows must not stretch one card with empty space.
-const ROW_CARDS = ".stage-card";
+const ROW_CARDS = ".door-card";
 // Components that must look the same wherever they appear (measured at one width).
 const STYLE_WIDTH = 1280;
-const STYLED = [".button:not(.button-small, .hero-actions .button)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
+const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",
   ".tool-privacy", ".tool-results", ".tool-hint", ".tool-label", ".tool-switch", ".tool select",
   ".tool :is(input[type=text], textarea.settings-grow)", ".tool textarea:not(.tool-drop, .settings-grow)", ".tool textarea.tool-drop", ".tool-output", ".tag",
   ".pager a", ".guide-content > h2", ".guide-content > h3", ".action-rows .help-card", ".button-quiet", ".stage-strip a:not([aria-current])", ".guide-group:not([aria-current])", ".table-wrap", ".tip", ".note", ".warning", ".important", ".in-short"];
@@ -574,9 +574,9 @@ def search_quality(chrome: str, url: str) -> list[str]:
     with Chrome(chrome) as browser:
         browser.open(f"{url}/index.html")
         found = browser.evaluate(SEARCH_RUN % json.dumps(cases))
-        # "Comments in an email" on Share drafts: its example becomes five comments, each
+        # "If OGE asks for changes" on Submit your thesis: its example becomes five comments, each
         # with a link, and the greeting and sign-off are left out.
-        browser.open(f"{url}/guide/share-drafts.html")
+        browser.open(f"{url}/guide/submission.html")
         todo = browser.evaluate("""(async () => {
           document.querySelector("[data-search-list-example]").click();
           for (let i = 0; i < 100 && !document.querySelector(".search-list-item"); i++) await new Promise(r => setTimeout(r, 100));
