@@ -99,7 +99,7 @@ FIXTURES = {
         "l.14 \\thesisfrontmatter\n", "missing-setting", "main.tex", "14"),
     "unknown-setting": (wrap(
         "./metadata.tex:25: Class rpi-thesis Error: Unknown setting \"departmnt\" in metadata.tex."
-        " Check its spelling against the guide: Settings builder, \"All thesis settings\".")
+        " Check its spelling against the guide: Title page builder, \"All thesis settings\".")
         + "\nl.25 }\n", "unknown-setting", "metadata.tex", "25"),
     "unknown-degree": (wrap(
         "./metadata.tex:25: Class rpi-thesis Error: Unknown degree choice \"PhD\" in metadata.tex:"

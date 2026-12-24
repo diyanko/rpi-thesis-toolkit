@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the Share drafts tool (site/feedback/).
+"""Tests for the Get feedback tool (site/feedback/).
 
     python3 scripts/tests/test_feedback.py
 
@@ -128,7 +128,7 @@ FIRST = ("Winter crops are often overlooked, and this thesis explains why it mat
 
 
 def widget():
-    return re.search(r'(?m)^<div class="tool feedback".*$', (ROOT / "docs/share-drafts.md").read_text(encoding="utf-8"))[0]
+    return re.search(r'(?m)^<div class="tool feedback".*$', (ROOT / "docs/get-feedback.md").read_text(encoding="utf-8"))[0]
 
 
 def dynamic(path, query):

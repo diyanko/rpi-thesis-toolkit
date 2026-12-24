@@ -73,7 +73,7 @@
     s.textContent = typeof c === "string" ? c : c ? c.title + ". " + c.text : ""; } };
   function say(text, state) { State.set(root, status, state || "", text, button); }
   function fail(title, text, href, link) { State.set(root, status, "error", { title: title, text: text, href: href, link: link }); }
-  var checklist = pageLink("before-you-submit");
+  var checklist = pageLink("submission");
 
   // ---------- Loading the checks and the PDF reader -----------------------
   // Loaded once; a load that fails or takes longer than LOAD_LIMIT is given
@@ -1029,7 +1029,7 @@
            word ? "In Word, choose File, then Save As or Export, and pick PDF. Then choose that PDF. More in the"
                : (chosen.length > 1 ? "What you chose has no PDF, .tex, .bib, or .log file. " : chosen[0].file.name + " is not a PDF file. ") +
                  "Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf. More in the",
-           checklist, "Before you submit");
+           checklist, "Submit your thesis");
       input.value = "";
       if (folder) folder.value = "";
       finished();
@@ -1085,10 +1085,10 @@
         fail("The PDF reader did not start", location.protocol === "file:"
           ? "This browser does not let a page opened from a file start the PDF reader. Open \"Check your thesis\" on the toolkit's website instead; your PDF still stays on your computer. Or check by eye with the"
           : "It could not be loaded, perhaps because the connection dropped. Reload the page and try again, or check by eye with the",
-          checklist, "Before you submit");
+          checklist, "Submit your thesis");
       } else if (error && error.name === "PasswordException") {
         fail("This PDF has a password", name + " is protected, so the checker cannot open it. Check a copy saved without the password, as your editor makes it. More in the",
-             checklist, "Before you submit");
+             checklist, "Submit your thesis");
       } else {
         fail("This file could not be read as a PDF", name + " may be damaged or only partly saved. Compile again, then choose the new PDF. If it happens again, see",
              pageLink("help") ? pageLink("help") + "#clean-recompile" : "", "Clean recompile");
@@ -1142,7 +1142,7 @@
         fail("The example could not be loaded", "The connection may have dropped. Reload the page, or choose your own PDF.");
       });
     });
-    if (location.hash === "#example") example.click();   // from the Toolbox page
+    if (location.hash === "#example") example.click();   // from the Tools page
   }
   // Files, folders, and ZIPs are opened by site/folder.js, loaded with the page:
   // a drop's folders can only be asked for at once.
@@ -1169,7 +1169,7 @@
     if (paste.value) checkText("ieee");
   }
   if (location.hash === "#paste") paste.focus();
-  // Chrome and Edge on a computer: the folder is picked and remembered, so the Settings builder can
+  // Chrome and Edge on a computer: the folder is picked and remembered, so the Title page builder can
   // save into it and "Check ... again" reads it without choosing it again.
   var remembered = root.querySelector(".pdf-check-remembered");
   var folders = null;

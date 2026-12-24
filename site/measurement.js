@@ -92,6 +92,6 @@
   }
   document.addEventListener("click", record);
   document.addEventListener("auxclick", record);
-  // The Settings builder's filled-in starter is made in the page, so no link is clicked.
+  // The Title page builder's filled-in starter is made in the page, so no link is clicked.
   document.addEventListener("rpi:starter", function () { count({asset: "starter", version: release}); });
 }());

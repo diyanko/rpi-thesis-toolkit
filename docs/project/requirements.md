@@ -50,7 +50,7 @@ is the reference for each. No RPI files are included in this project.
 ## What you still check
 
 The class cannot check these for you; look at each before you submit (the
-[reviewer checklist](../reviewer-checklist.md) helps).
+[page for advisors and OGE](../reviewer-checklist.md) helps).
 
 - Capitalization: consistent throughout.
 - Full names: department, and every committee member.

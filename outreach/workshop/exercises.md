@@ -7,7 +7,7 @@ paste the first error into Check your thesis. Everything here is in the guide:
 
 ## A. Put your name on the title page
 
-1. Open the **Settings builder** (diyanko.github.io/rpi-thesis-toolkit/guide/settings-builder.html)
+1. Open the **Title page builder** (diyanko.github.io/rpi-thesis-toolkit/guide/settings-builder.html)
    and fill in the form. Check `degree`: `masters` for a master's thesis.
    Mark one committee member as Chair.
 2. Click **Copy settings**.

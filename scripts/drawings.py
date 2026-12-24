@@ -2,7 +2,7 @@
 """Keep the hand-drawn SVGs small, and redraw the home page's road.
 
     python3 scripts/drawings.py tidy [FILE ...]   # default: docs/diagrams/*.svg and site/art/*.svg
-    python3 scripts/drawings.py stages            # site/art/home-stages.svg
+    python3 scripts/drawings.py road              # site/art/home-road.svg
     python3 scripts/drawings.py check             # exit 1 if either would change a file
     python3 scripts/drawings.py card              # site/og-image.png from site/og-card.svg, and
                                                   # site/apple-touch-icon.png from site/logo.svg (needs Chrome)
@@ -12,8 +12,8 @@ shapes, to the same decimals), and drops style rules, color variables and
 arrow markers the drawing does not use. The LaTeX code colors stay whole when
 any code is drawn (build_site.py checks them).
 
-stages draws the road over the home page's three cards: a hand-drawn ring for
-each stage, with a doodle from site/doodles.html and its number.
+road draws the road over the home page's three doors: a hand-drawn ring for
+each, with a doodle from site/doodles.html.
 Python standard library only.
 """
 import math
@@ -166,11 +166,11 @@ def tidy(svg):
     return re.sub(r'(\sd=")([^"]*)"', lambda m: m[1] + path(m[2]) + '"', svg)
 
 
-# ---------- stages ----------
+# ---------- road ----------
 DOODLES = dict(re.findall(r'<svg data-doodle="([\w-]+)" viewBox="0 0 48 48">(.*?)</svg>',
                           (ROOT / "site" / "doodles.html").read_text(encoding="utf-8"), re.S))
-STAGES = [("get-started", "w-blue"), ("writing", "w-sage"), ("check-your-thesis", "w-butter")]
-WIDE = dict(w=1040, h=140, r=44, icon=50, y=80)     # each ring over the middle of its card
+DOORS = [("writing", "w-blue"), ("convert-to-latex", "w-sage"), ("check-your-thesis", "w-butter")]
+WIDE = dict(w=1040, h=120, r=44, icon=50, y=56)     # each ring over the middle of its card
 STYLE = """  <style>
     svg { --bg: #faf5ea; --card: #fffcf5; --ink: #2d2620; --muted: #625547; --terra: #a24a24;
       --terra-w: #f6dfcd; --sage-w: #e4ecd2; --blue-w: #e0e6ef; --butter-w: #f7e8b3; --plum-w: #f1e0ea; }
@@ -180,18 +180,15 @@ STYLE = """  <style>
     }
     .road { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 9 9; }
     .road-w { fill: none; stroke: var(--butter-w); stroke-width: 16; stroke-linecap: round; }
-    .ring, .arrow, .dd, .dd * { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .ring { stroke-width: 2.2; } .arrow { stroke: var(--terra); }
+    .ring, .dd, .dd * { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ring { stroke-width: 2.2; }
     .dd, .dd * { vector-effect: non-scaling-stroke; } .dd .ln { stroke: var(--muted); stroke-width: 1.45; } .dd .sp { stroke: var(--terra); }
-    .fill, .dd .k { fill: var(--card); stroke: none; } .badge { fill: var(--butter-w); stroke: none; }
+    .fill, .dd .k { fill: var(--card); stroke: none; }
     .w-terra { fill: var(--terra-w); stroke: none; } .w-sage { fill: var(--sage-w); stroke: none; } .w-blue { fill: var(--blue-w); stroke: none; }
     .w-butter { fill: var(--butter-w); stroke: none; } .w-plum { fill: var(--plum-w); stroke: none; }
-    text { fill: var(--ink); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 700; font-size: 16px; text-anchor: middle; }
-    .hand { font-weight: 400; font-style: italic; font-size: 20px; fill: var(--terra); text-anchor: start;
-      paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
   </style>
 """
-TITLE = "A road through three stages: set up, write, check and submit"
+TITLE = "A road past three places: starting, with a draft, and almost done"
 
 
 def f(x):
@@ -226,14 +223,10 @@ def wobble(points, seed, jitter=1.2):
 
 
 def ring(i, cx, cy, r, wash, name, icon):
-    bx, by, br = cx - 0.75 * r, cy - 0.78 * r, 12 if r < 40 else 13
     return (f'  <path class="{wash}" d="{blob(cx + 6, cy + 7, r, i * 7)}"/>\n'
             f'  <path class="fill" d="{blob(cx, cy, r, i * 7 + 1)}"/>\n'
             f'  <path class="ring" d="{blob(cx, cy, r, i * 7 + 2)}"/>\n'
-            f'  <svg x="{f(cx - icon / 2)}" y="{f(cy - icon / 2)}" width="{icon}" height="{icon}" viewBox="0 0 48 48" overflow="visible">{DOODLES[name]}</svg>\n'
-            f'  <path class="badge" d="{blob(bx, by, br, i * 7 + 3)}"/>\n'
-            f'  <path class="ring" style="stroke-width:1.8" d="{blob(bx, by, br, i * 7 + 4)}"/>\n'
-            f'  <text x="{f(bx)}" y="{f(by + 5.5)}">{i}</text>\n')
+            f'  <svg x="{f(cx - icon / 2)}" y="{f(cy - icon / 2)}" width="{icon}" height="{icon}" viewBox="0 0 48 48" overflow="visible">{DOODLES[name]}</svg>\n')
 
 
 def drawing(size, body):
@@ -242,22 +235,20 @@ def drawing(size, body):
                 + STYLE + body + "</svg>\n")
 
 
-def stages():
-    """The road over the home page's three cards."""
+def road():
+    """The road over the home page's three doors."""
     w = WIDE
     rings = [(170 + 350 * i, w["y"]) for i in range(3)]
     bends = [(345, w["y"] + 18), (695, w["y"] - 14)]   # the road waves between rings
-    road = [(6, w["y"] + 24), rings[0], bends[0], rings[1], bends[1], rings[2], (1034, w["y"] - 22)]
-    body = (f'  <path class="road-w" d="{wobble(road, 1)}" transform="translate(3 6)"/>\n'
-            f'  <path class="road" d="{wobble(road, 2)}"/>\n'
-            '  <text class="hand" x="28" y="22">start here</text>\n'
-            f'  <path class="arrow" d="{wobble([(72, 30), (82, 42), (98, 50)], 5, 0.3)}M91 52C93.4 52 96 51.6 98.4 50.6C98 48 97 45.8 96 43.6"/>\n')
-    body += "".join(ring(i, x, y, w["r"], wash, name, w["icon"]) for i, ((name, wash), (x, y)) in enumerate(zip(STAGES, rings), 1))
+    points = [(6, w["y"] + 24), rings[0], bends[0], rings[1], bends[1], rings[2], (1034, w["y"] - 22)]
+    body = (f'  <path class="road-w" d="{wobble(points, 1)}" transform="translate(3 6)"/>\n'
+            f'  <path class="road" d="{wobble(points, 2)}"/>\n')
+    body += "".join(ring(i, x, y, w["r"], wash, name, w["icon"]) for i, ((name, wash), (x, y)) in enumerate(zip(DOORS, rings), 1))
     return drawing(w, body)
 
 
 def changes(command, files=None):
-    """{path: new text} for the files tidy or stages would change."""
+    """{path: new text} for the files tidy or road would change."""
     files = files or sorted((ROOT / "docs" / "diagrams").glob("*.svg")) + sorted(ART.glob("*.svg"))
     out = {}
     if command in ("tidy", "check"):
@@ -265,17 +256,17 @@ def changes(command, files=None):
             text = path.read_text(encoding="utf-8")
             if tidy(text) != text:
                 out[path] = tidy(text)
-    if command in ("stages", "check"):
-        path = ART / "home-stages.svg"
-        if not path.exists() or path.read_text(encoding="utf-8") != stages():
-            out[path] = stages()
+    if command in ("road", "check"):
+        path = ART / "home-road.svg"
+        if not path.exists() or path.read_text(encoding="utf-8") != road():
+            out[path] = road()
     return out
 
 
 def problems():
     """One line per file that is not as this script makes it (build_site.py reports them)."""
     return [f"{path.relative_to(ROOT)}: not as scripts/drawings.py makes it; run python3 scripts/drawings.py "
-            + ("stages" if path.name == "home-stages.svg" else f"tidy {path.relative_to(ROOT)}")
+            + ("road" if path.name == "home-road.svg" else f"tidy {path.relative_to(ROOT)}")
             for path in changes("check")]
 
 
@@ -313,7 +304,7 @@ def main(argv):
         found = problems()
         print("\n".join(found) or "drawings: all tidy")
         return 1 if found else 0
-    if command not in ("tidy", "stages"):
+    if command not in ("tidy", "road"):
         print(__doc__)
         return 2
     for path, text in changes(command, [Path(a).resolve() for a in argv[1:]]).items():

@@ -4,17 +4,11 @@ description: Check a thesis or dissertation before you submit it, or fix the err
 
 # Check your thesis
 
-<div class="in-short"><p class="in-short-title">In short</p>
+Choose your thesis folder or a PDF, even one made in Word, and get one list of what to look at, with the section of OGE’s manual behind each formatting rule. You can also paste an error message or your references.
 
-- **You'll:** drop your thesis folder, an Overleaf ZIP, or a PDF made with any program; or paste an error message or your references.
-- **You get:** one list of what to fix, with the PDF checked against OGE's *Dissertation and Thesis Manual*.
-- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist, or the [reviewer checklist](reviewer-checklist.md) for someone else's thesis.
+<p class="tool-privacy"><strong>Nothing is uploaded.</strong> It runs in your browser, and it is not an OGE review.</p>
 
-</div>
-
-<p class="tool-privacy"><strong>Nothing is uploaded.</strong> The page reads your files in your browser; they never leave your computer.</p>
-
-<div class="tool pdf-check" data-pdf-check data-version="" hidden><div class="pdf-check-drop tool-drop tool-open"><p class="tool-actions"><label class="tool-pick" for="pdf-check-file"><span class="tool-file-button is-primary" data-icon="file">Choose a file</span></label><input class="visually-hidden" id="pdf-check-file" type="file" accept=".pdf,.zip,.bib,.tex,.bcf,.log" multiple> <button type="button" class="button button-secondary pdf-check-remembered" hidden data-icon="again"></button> <button type="button" class="button button-secondary pdf-check-folder" hidden data-icon="file">Choose your thesis folder</button> <button type="button" id="example" class="button button-secondary pdf-check-example" hidden data-icon="eye">Show an example</button> <button type="button" class="button button-secondary pdf-check-cancel" hidden data-icon="remove">Cancel the check</button> <button type="button" class="button button-secondary pdf-check-again" hidden data-icon="again">Check something else</button></p><p class="tool-file-or">or drop your thesis folder, an Overleaf ZIP, or a PDF here</p><p class="tool-file-names" data-file-names></p></div><input id="pdf-check-folder" type="file" webkitdirectory multiple hidden tabindex="-1"><label for="check-text" id="paste">Or paste an error message, or your references</label><textarea id="check-text" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="./chapters/01-introduction.tex:12: Undefined control sequence."></textarea><p class="tool-actions"><button type="button" class="button button-secondary pdf-check-paste" data-icon="search">Check the text</button></p><div class="pdf-check-status tool-status" role="status" aria-live="polite"></div><div class="pdf-check-results tool-results"></div></div>
+<div class="tool pdf-check" data-pdf-check data-version="" hidden><div class="pdf-check-drop tool-drop tool-open"><p class="tool-actions"><label class="tool-pick" for="pdf-check-file"><span class="tool-file-button is-primary" data-icon="file">Choose a file</span></label><input class="visually-hidden" id="pdf-check-file" type="file" accept=".pdf,.zip,.bib,.tex,.bcf,.log" multiple> <button type="button" class="button button-secondary pdf-check-remembered" hidden data-icon="again"></button> <button type="button" class="button button-secondary pdf-check-folder" hidden data-icon="file">Choose your thesis folder</button> <button type="button" id="example" class="button button-secondary pdf-check-example" hidden data-icon="eye">Show an example</button> <button type="button" class="button button-secondary pdf-check-cancel" hidden data-icon="remove">Cancel the check</button> <button type="button" class="button button-secondary pdf-check-again" hidden data-icon="again">Check something else</button></p><p class="tool-file-or">or drop it here: your thesis folder, an Overleaf ZIP, or a PDF. In Word, save your thesis as a PDF first.</p><p class="tool-file-names" data-file-names></p></div><input id="pdf-check-folder" type="file" webkitdirectory multiple hidden tabindex="-1"><label for="check-text" id="paste">Or paste an error message, or your references</label><textarea id="check-text" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="./chapters/01-introduction.tex:12: Undefined control sequence."></textarea><p class="tool-actions"><button type="button" class="button button-secondary pdf-check-paste" data-icon="search">Check the text</button></p><div class="pdf-check-status tool-status" role="status" aria-live="polite"></div><div class="pdf-check-results tool-results"></div></div>
 
 <p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The check needs JavaScript, which is off or not available in this browser. Look for an error under <a href="help.md#common-messages">Common messages</a>. For the rest, <a href="#about-these-checks">about these checks</a> lists every point to check by hand.</p>
 
@@ -46,13 +40,6 @@ Every message the page knows is in the guide, under
 [common messages](help.md#common-messages).
 
 </details>
-
-## Writing in Word?
-
-![Writing in Word: draft.docx is saved as a PDF, and Check your thesis measures that PDF against the manual. The example result ticks page numbers, headings, and line spacing, and marks a margin on page 12 to look at.](diagrams/word-to-checked.svg)
-
-*In words:* keep writing in Word, save a copy as a PDF, and drop that PDF
-above. Fix what the page points out in Word, then check again.
 
 ## Check by eye
 
@@ -328,7 +315,7 @@ limited to 5 MB per selection; split larger libraries before checking.
   the details of each reference, permissions, and chapter attributions. The
   checks for heading case, caption endings, and citation brackets are hints
   to look at, not a verdict. See
-  [what OGE commonly flags](before-you-submit.md#what-oge-commonly-flags).
+  [what OGE commonly flags](submission.md#what-oge-commonly-flags).
 - **Pictures and figures:** only text is measured, so a figure that runs into
   a margin is not found. Look at each figure page.
 - **Scanned pages:** a page that is a picture of text has no text to measure,

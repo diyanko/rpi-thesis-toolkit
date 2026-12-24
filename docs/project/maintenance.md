@@ -27,13 +27,14 @@ from RPI ITS's [Thesis Preparation page](https://services.rpi.edu/TDClient/277/P
   Stray `.html` files next to Markdown, and PDFs or LaTeX working files
   outside `build/`, are leftovers: delete them.
 - **Pages:** guide groups and order are `NAV` in `scripts/build_site.py`: the
-  three stages (Set up, Write, Check and submit), then Toolbox, Help, and
+  three stages (Set up, Write, Check and submit), then Tools, Help, and
   Learn more. A tool sits in the stage where it helps; a page with a script in
-  `PAGE_SCRIPTS` is a tool, listed apart in the sidebar, in the footer, and as a
-  card on the Toolbox page (add that card by hand). The header (`HEADER`), sidebar, stage strip (narrow screens),
+  `PAGE_SCRIPTS` is laid out as a tool, and those in `TOOLS` are listed apart in
+  the sidebar, in the footer, and as a card on the Tools page (add that card by
+  hand). Get feedback is a page of the Write stage instead. The header (`HEADER`), sidebar, stage strip (narrow screens),
   previous/next links and footer follow it; the guide list in `README.md`
   follows it by hand. The home page (`site/index.html`) shows
-  the same stages with the tasks in `TASKS`, beside `NAV`; its "What's new" line from `CHANGELOG.md`.
+  `DOORS` and `TASKS`, beside `NAV`; its "What's new" line from `CHANGELOG.md`.
 - **Help** arrives through the issue forms in `.github/ISSUE_TEMPLATE/` and
   one no-sign-in form, whose URL lives only in the "Ask for help" section of
   `docs/help.md`. The repository is on the owner's personal GitHub
@@ -89,8 +90,8 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   `site/art/`, run `python3 scripts/drawings.py tidy FILE`: it writes path data
   with relative coordinates where shorter and drops style rules, colors and
   arrow markers the drawing does not use (the same shapes; edges may shift by
-  a fraction of a pixel). `python3 scripts/drawings.py stages` redraws the road
-  over the home page's stage cards. The build fails on a drawing the script would change.
+  a fraction of a pixel). `python3 scripts/drawings.py road` redraws the road
+  over the home page's three doors. The build fails on a drawing the script would change.
 
 ## Pull requests from forks
 
@@ -244,7 +245,7 @@ writes the ZIPs to `dist/`.
   `site_checks.py`); `NO_ANSWER` in `build_site.py` lists sections whose
   opening only introduces them, and `ANSWERS` in `ui_check.py` checks it. The same engine
   turns comments pasted from an email into a to-do list (`[data-search-list]` on
-  Share drafts); `ui_check.py` runs its example.
+  Get feedback); `ui_check.py` runs its example.
 - **Check your thesis** (`site/pdf-check/`) reads a PDF in the browser with
   pdf.js, vendored unchanged in `site/pdf-check/pdfjs/` with its license (to
   update it, follow the comment at the top of `core.js`). Its checks name
@@ -258,7 +259,7 @@ writes the ZIPs to `dist/`.
   62 MB unpacked, so `pandoc_wasm()` in `build_site.py` fetches the pinned npm
   package once into `build/cache/`; without a network a local build warns and
   leaves it out.
-- **Share drafts** (`site/feedback/`): `core.js` finds a Word file's, PDF's, or
+- **Get feedback** (`site/feedback/`): `core.js` finds a Word file's, PDF's, or
   `.tex` file's changes in the chapters;
   `copy.js` makes the Word copy with the same Pandoc. An edit is placed only
   when the words around it match; anything else is listed for the student. Keep

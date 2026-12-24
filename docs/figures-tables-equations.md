@@ -258,7 +258,7 @@ caption (example in `chapters/02-research.tex`):
 `\fullcite{key}` prints the full citation in most styles
 ([check yours](citations.md#print-a-full-reference-in-the-text)). Keep the
 permission emails or license text, and follow OGE's current instructions for
-them ([submitting](submission.md)). With a
+them ([submit your thesis](submission.md)). With a
 numbered style, also check
 [delayed figures and tables](citations.md#numbered-styles-check-delayed-figures-and-tables).
 

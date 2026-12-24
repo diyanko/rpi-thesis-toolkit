@@ -17,19 +17,21 @@ suggestions, never the only way.
 
 The site has one idea: a thesis has three stages (**Set up**, **Write**,
 **Check and submit**), and each page and tool sits in the stage where it
-helps. The home page gives the message, one big-picture drawing, and that map,
-with the tasks of each stage ("What are you working on?"). The header has
-three doors, **Guide**, **Toolbox**, **Help**, so each visitor reaches their
+helps. The home page asks a first-time visitor the one thing they can answer,
+"Where are you with your thesis?", with one door for each answer (`DOORS` in
+`scripts/build_site.py`); computer or Overleaf comes one page later. Under it:
+how it works, in one drawing, and the later moments (`TASKS`). The header has
+three doors, **Guide**, **Tools**, **Help**, so each visitor reaches their
 next step in one or two clicks:
 
 | Visitor | First click | Then |
 | --- | --- | --- |
-| First-time student | Guide | Overleaf or your computer, first compile |
-| Draft written elsewhere | Home: Bring my draft | Convert to LaTeX, place into the starter |
-| Already uses LaTeX | Home: just the class | Swap the class, compile |
-| Stuck on an error | Home: An error?, or Help | Check your thesis, or the first error by hand |
-| Writing in Word | Home: check your PDF | Check your thesis, Before you submit |
-| Advisor or OGE reviewer | Home: for advisors | Reviewer checklist, Check your thesis |
+| First-time student | Home: I'm just starting | Your computer or Overleaf, first PDF |
+| Draft written elsewhere | Home: I have a draft | Convert to LaTeX, place into the starter |
+| Already uses LaTeX | Home: I have a draft, or the starter's ZIP | Swap the class, compile |
+| Stuck on an error | Home: Fix an error, or Help | Check your thesis, or the first error by hand |
+| Writing in Word | Home: I'm almost done | Check your thesis, Submit your thesis |
+| Advisor or OGE reviewer | Home: the line under the doors | For advisors and OGE, Check your thesis |
 | Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
 
 For anything people will see, show the maintainer two or three concrete
@@ -48,7 +50,9 @@ of the guide as a toolkit: many small things that each help with one task.
   every fold still finishes the task.
 - **Every page opens with an "In short" box** under its title: at most three
   lines, such as what you'll do, how long it takes, and what you need, or
-  the one-sentence answer ([component gallery](components.md#in-short)).
+  the one-sentence answer ([component gallery](components.md#in-short)). Tool
+  pages and the Tools page open with one or two plain sentences instead: when you
+  want it, and what you get.
 - **Supportive and practical:** say what to do next, not everything there is
   to know. Plain words; define a term in passing or leave it out.
 
@@ -130,7 +134,7 @@ longer fits.
    (`.button`, or one `.action-rows` row per way of doing it), near the top.
    Other links stay in the text.
 3. **Name a tool where it helps,** in one sentence, at the step where a
-   student needs it (the Settings builder at "put your name on it", Explain
+   student needs it (the Title page builder at "put your name on it", Explain
    my error where a compile fails).
 4. **Fold only alternatives and depth:** a specific editor, style, system, or
    optional detail longer than about five lines goes in
@@ -172,10 +176,10 @@ the full explanation in one bounded place
   Recommend no plugin collections, note-taking systems, or new apps just to
   start writing.
 - **Tools by task:** keep the practical helper picker visible in
-  [the Toolbox](../tools.md#other-free-tools-that-help), with direct links
+  [the Tools page](../tools.md#other-free-tools-that-help), with direct links
   from [Help](../help.md) and the relevant writing steps. Drafting
   choices stay in How it works; review and sharing help stay in
-  [Share drafts](../share-drafts.md), and conversion help
+  [Get feedback](../get-feedback.md), and conversion help
   in [Bring your draft](../bring-your-draft.md).
   Each tool has one canonical explanation; link to it rather than repeating
   a catalog across pages.
@@ -249,7 +253,7 @@ optional:
   rankings, or promises that an AI tool is free. Never name an AI product.
 - **Helper websites:** name only the tools in the `helpers` list of
   `sources.json`, each beside its task in
-  [the Toolbox](../tools.md#other-free-tools-that-help); add or replace
+  [the Tools page](../tools.md#other-free-tools-that-help); add or replace
   one only after a re-review recorded there. Present them as optional,
   independent third-party services, and favour tools whose output stays an
   editable file.
@@ -305,12 +309,12 @@ step differs by degree, say so explicitly ("Doctoral students: ...").
 ## Page or section
 
 Add a new page only for a new student task with its own goal; add it to one
-group in `NAV` in `scripts/build_site.py` (a stage, Toolbox, Help, or
+group in `NAV` in `scripts/build_site.py` (a stage, Tools, Help, or
 Learn more), and to the list in `README.md`. A task students arrive with also
-goes in `TASKS`, which the home page shows. Otherwise add a section to an existing page. Each topic has
+goes in `TASKS`, which the home page shows (keep eight). Otherwise add a section to an existing page. Each topic has
 one canonical page; elsewhere, link to it instead of repeating it.
 
-Open every page with its "In short" box ([above](#a-toolkit-not-a-course)),
+Open every page as described [above](#a-toolkit-not-a-course),
 and give it a `description:` line in the front matter for search engines and
 link previews. End it so the next step is obvious: the previous/next links follow
 `NAV`, so add a closing link only when a different page is the better next step.

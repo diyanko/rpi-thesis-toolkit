@@ -44,7 +44,7 @@ Planned for 60 minutes. The minutes include the live steps.
 | What LaTeX does for a thesis | 4-8 | 4 |
 | Three ways in | 9 | 2 |
 | Live: open and compile the sample on Overleaf | 10-12 | 6 |
-| Live: put your name on it with the Settings builder | 13 | 5 |
+| Live: put your name on it with the Title page builder | 13 | 5 |
 | Live: a section, a figure, a table | 14-18 | 8 |
 | Live: cite a source; Zotero | 19-22 | 5 |
 | When it breaks; exercise: break it on purpose | 23-26 | 7 |
@@ -76,7 +76,7 @@ after slide 22.
 ### The day before
 
 1. Run every live step yourself on a fresh Overleaf account: **Open in
-   Overleaf** from the website, **Recompile**, the Settings builder, each
+   Overleaf** from the website, **Recompile**, the Title page builder, each
    snippet, and the broken `\autocit`. Steps and button names come from
    [Get started](../../docs/get-started.md) and the tool pages; if anything
    on screen differs from the slides, follow the website and note it for the
@@ -86,7 +86,7 @@ after slide 22.
 3. Download the compiled sample PDF from your Overleaf project, for the
    Check your thesis demonstration.
 4. Open these tabs in order: the website home page, the
-   [Settings builder](../../docs/settings-builder.md),
+   [Title page builder](../../docs/settings-builder.md),
    [Convert to LaTeX](../../docs/convert-to-latex.md), and
    [Check your thesis](../../docs/check-your-thesis.md).
 5. Print `exercises.md` (one per attendee, double-sided is fine) and the
@@ -155,7 +155,7 @@ quotes are a starting point, not a script.
 
 ### Live: put your name on it (slide 13)
 
-- **Do:** open the Settings builder. Type a title, a name, a degree
+- **Do:** open the Title page builder. Type a title, a name, a degree
   (`masters` or `doctoral`), a department, a graduation month and year, and
   two committee members, one marked Chair. Show the sketch of the title page
   updating.
@@ -316,7 +316,7 @@ details to get help.
   that way.
 - **When the guide changes,** recheck the slides and `exercises.md` against
   it. The names to look for: **Open in Overleaf**, **Recompile**, **Logs and
-  output files**, **Settings builder**, **Copy settings**, **Explain the
+  output files**, **Title page builder**, **Copy settings**, **Explain the
   error**, **Convert to LaTeX**, **Part of a chapter**, **Copy**, **Check
   your PDF**, **Choose your PDF** and its four results, and the files
   `metadata.tex`, `chapters/01-introduction.tex`, `references.bib`, and

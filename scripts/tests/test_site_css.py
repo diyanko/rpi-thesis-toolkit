@@ -28,8 +28,8 @@ class SiteCss(unittest.TestCase):
                              "add a width to the list in site.css section 2 and here, or use a listed one")
 
     def test_controls_grow_with_the_type(self):
-        sizes = re.findall(r"--(?:control-h(?:-sm|-lg)?|tick): ([^;]+);", CSS[:CSS.index("3. Base --")])
-        self.assertEqual(len(sizes), 4)
+        sizes = re.findall(r"--(?:control-h(?:-sm)?|tick): ([^;]+);", CSS[:CSS.index("3. Base --")])
+        self.assertEqual(len(sizes), 3)
         for size in sizes:
             self.assertRegex(size, r"^[\d.]+rem$", "a control's size is in rem")
 
@@ -179,12 +179,12 @@ class SiteCss(unittest.TestCase):
         self.assertIn("(https://github.com/e/t/blob/main/rpi-thesis.cls)", copy)
         self.assertNotIn("Needs JavaScript", copy)
 
-    def test_phone_note_goes_under_the_title(self):
-        body = build_site.phone_note("<h1>Check your thesis</h1>\n<p>Intro</p>", "This tool works best on a computer.",
+    def test_phone_note_goes_under_the_opening_sentence(self):
+        body = build_site.phone_note("<h1>Check your thesis</h1>\n<p>Intro</p>\n<h2>Next</h2>", "This tool works best on a computer.",
                                      "https://example.org/guide/check-your-thesis.html")
-        self.assertRegex(body, r'</h1>\n<p class="phone-note">.*data-share="https://example.org/guide/check-your-thesis.html"')
+        self.assertRegex(body, r'<p>Intro</p>\n<p class="phone-note">.*data-share="https://example.org/guide/check-your-thesis.html"')
         self.assertIn("mailto:?subject=", body)
-        self.assertLess(body.index("phone-note"), body.index("Intro"))
+        self.assertLess(body.index("phone-note"), body.index("Next"))
 
     def test_link_only_lists_become_rows(self):
         body = build_site.link_lists('<ul>\n<li><a href="a.html">One</a></li>\n<li><a href="b.html">Two</a></li>\n</ul>'

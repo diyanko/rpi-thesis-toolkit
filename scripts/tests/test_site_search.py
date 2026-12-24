@@ -131,23 +131,21 @@ class SearchDiscovery(unittest.TestCase):
 
 
 class SiteMap(unittest.TestCase):
-    """NAV, TASKS, and PAGE_SCRIPTS name every page once; what is written by hand must follow them."""
+    """NAV, DOORS, TASKS, and PAGE_SCRIPTS name every page once; what is written by hand must follow them."""
 
-    def test_toolbox_shows_every_tool_with_its_stage(self):
-        cards = re.findall(r'<p class="kicker">([^<]+)</p><h3>([^<]+)</h3>.*?href="([\w-]+)\.md"',
+    def test_toolbox_shows_every_tool(self):
+        cards = re.findall(r'<h3>([^<]+)</h3>.*?href="([\w-]+)\.md"',
                            (ROOT / "docs/tools.md").read_text(encoding="utf-8"))
         labels = dict(build_site.GUIDE)
-        self.assertEqual(sorted(cards), sorted((build_site.GROUP_OF[page], labels[page], page) for page in build_site.PAGE_SCRIPTS))
+        self.assertEqual(sorted(cards), sorted((labels[page], page) for page in build_site.TOOLS))
 
-    def test_each_page_is_in_one_group_and_each_stage_has_as_many_tasks(self):
+    def test_each_page_is_in_one_group_and_the_home_page_links_real_pages(self):
         pages = [page for page, _ in build_site.GUIDE]
         self.assertEqual(len(pages), len(set(pages)))
         self.assertEqual(sorted(pages), sorted(path.stem for path in (ROOT / "docs").glob("*.md")))
         self.assertEqual(build_site.STAGES, [group for group, _ in build_site.NAV][:len(build_site.STAGES)])
-        self.assertEqual(len({len(tasks) for _, tasks in build_site.TASKS.values()}), 1)
-        for _, tasks in build_site.TASKS.values():
-            for _, target, _ in tasks:
-                self.assertIn(target.partition("#")[0], pages)
+        for target in [door[0] for door in build_site.DOORS] + [target for _, target, _ in build_site.TASKS]:
+            self.assertIn(target.partition("#")[0], pages)
 
 
 class PageGuards(unittest.TestCase):
@@ -221,13 +219,13 @@ class HeadingOutline(unittest.TestCase):
 
 class ExampleLinks(unittest.TestCase):
     def test_every_see_an_example_link_runs_one(self):
-        # "or see an example" on the Toolbox opens a tool at #example; the
+        # "or see an example" on the Tools page opens a tool at #example; the
         # page needs the button with that id and the script that clicks it.
         root = Path(__file__).resolve().parents[2]
         tools = re.findall(r'href="([a-z-]+)\.md#example"', (root / "docs/tools.md").read_text(encoding="utf-8"))
-        self.assertEqual(len(tools), 4)
+        self.assertEqual(len(tools), 3)   # Get feedback is a page of the Write stage, not on Tools
         scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-your-thesis": "pdf-check",
-                   "share-drafts": "feedback"}
+                   "get-feedback": "feedback"}
         for tool in tools:
             with self.subTest(tool=tool):
                 self.assertRegex((root / f"docs/{tool}.md").read_text(encoding="utf-8"), r'<button[^>]*id="example"')

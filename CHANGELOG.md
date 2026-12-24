@@ -26,18 +26,20 @@ updates the class, and nothing needs the Terminal.
 - **No warning in a new starter:** VS Code marked `references.bib` because of
   its comment, and could not suggest citation keys from it. The spelling
   checker now knows the starter's own words.
-- **Your title page, already filled in:** the Settings builder can download
+- **Your title page, already filled in:** the
+  [Title page builder](docs/settings-builder.md), before called Settings
+  builder, can download
   the whole starter with your details in it. The form asks only for what
   everyone needs; the rest is under **More choices**.
 - **Your Word draft, in one go:** choose the whole `.docx` on
   [Convert to LaTeX](docs/convert-to-latex.md), and get a file for each
   chapter, with its equations, footnotes, tables, and pictures. "See
   Figure 1" becomes a link to that figure, with the number it has now.
-- **Drafts out, edits back in:** the new [Share drafts](docs/share-drafts.md)
+- **Drafts out, edits back in:** the new [Get feedback](docs/get-feedback.md) page
   makes a Word copy with track changes on for your advisor, and puts the
   changes that come back, in Word, a PDF, or a `.tex` file, into your
-  chapters. You see each one first. It also turns emailed comments into a
-  to-do list.
+  chapters. You see each one first. Comments in an email, such as OGE's,
+  become a to-do list on [Submit your thesis](docs/submission.md#if-oge-asks-for-changes).
 - **One page for every check:** [Check your thesis](docs/check-your-thesis.md)
   takes over from Check your PDF, Check your references, and Explain my
   error. Drop your whole thesis folder, an Overleaf ZIP, a PDF, or
@@ -46,19 +48,22 @@ updates the class, and nothing needs the Terminal.
   Old links still work.
 - **One Help page:** [Help](docs/help.md) now holds the answers by task, the
   error messages, and how to ask a person. Old links still work.
-- **One map of the thesis:** the site follows three stages, Set up, Write,
-  and Check and submit, and each page and tool sits in the stage where it
-  helps. The home page shows them with the tasks of each.
+- **One question on the home page:** "Where are you with your thesis?", with
+  a way in for someone starting, someone with a draft, and someone almost
+  done, also in Word. Below it: what you type beside the page you get, and
+  what helps later.
+- **One order for the guide:** three stages, Set up, Write, and Check and
+  submit, with each page and tool in the stage where it helps.
 - **A calmer guide:** shorter pages, each thing in one place.
   [Figures, tables, and equations](docs/figures-tables-equations.md) have
   their own page, with the recipes for theorems, algorithms, and code.
   [Back up, move, and update](docs/update-your-thesis.md) covers your files,
-  [Before you submit](docs/before-you-submit.md) has the one list of what OGE
-  commonly flags, and the settings are on the
-  [Settings builder](docs/settings-builder.md).
+  [Submit your thesis](docs/submission.md) goes from your own checks to OGE's
+  steps and the changes they ask for, and the settings are on the
+  [Title page builder](docs/settings-builder.md#all-thesis-settings) page.
 - **One look on every page:** the same spacing, widths, and button sizes on
-  the home page, the guide, and the tools. Each tool opens the same way: one
-  box with the ways to start, and one line about dropping a file. Tablets
+  the home page, the guide, and the tools. Each tool opens the same way: what
+  it does for you in a sentence, then one box with the ways to start. Tablets
   and wide screens use their room, and every button answers a tap or the
   pointer the same way. If you enlarge your browser's text, the pages
   rearrange instead of squeezing.

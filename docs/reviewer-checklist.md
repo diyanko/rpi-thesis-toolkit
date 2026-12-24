@@ -2,29 +2,29 @@
 description: For advisors, committee members, and OGE reviewers. What this unofficial toolkit sets in a thesis or dissertation, and what still needs your eye.
 ---
 
-# Reviewer checklist
+# For advisors and OGE
 
 <div class="in-short"><p class="in-short-title">In short</p>
 
-- **For:** advisors, committee members, and Office of Graduate Education (OGE) reviewers.
-- **You'll:** see what this unofficial, community-made toolkit sets in a thesis or dissertation, and what still needs your eye.
-- **Start with:** [if you advise students](#if-you-advise-students). For a quick first pass on any thesis PDF, use [Check your thesis](check-your-thesis.md); nothing is uploaded.
+- **It is:** a free LaTeX starter, tools, and guide for RPI theses, made by students. Unofficial: not made or reviewed by RPI or OGE.
+- **To review:** you need nothing installed. Ask the student for a PDF, or for a Word copy.
+- **OGE first:** its current manual and checklists are on the [OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
 
 </div>
 
-This is not an OGE checklist: OGE's current manual and checklists on the
-[OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation)
-come first. Each rule below is quoted from the
-[requirements map](project/requirements.md), which ties it to the manual;
-page numbers are the manual's printed pages, **FC** is OGE's Formatting
-Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
+| The starter sets | The checker measures | A person still looks at |
+| --- | --- | --- |
+| Margins, spacing, page numbers, headings, title page, contents, and lists | The same points in any finished PDF, and common problems in the references | Figures, wording, permissions, attributions, and each reference |
+| [What the class sets](#what-the-class-sets) | [Every check, with its section](check-your-thesis.md#all-the-checks) | [The checklist](#what-still-needs-a-human-look) |
+
+Every rule the toolkit follows, with the manual's section and page, is in the
+[requirements map](project/requirements.md). It follows {{manual-checked}}. Found one that is wrong or out of date? Please
+[say so](help.md#ask-for-help).
+
+<p class="tool-actions"><a class="button" href="check-your-thesis.md">Check a PDF</a> <a class="button button-secondary" href="project/requirements.md">See every rule and its source</a></p>
 
 ## If you advise students
 
-- **What it is:** a free LaTeX thesis starter for RPI master's theses and
-  doctoral dissertations, built rule by rule from OGE's manual and
-  checklists, with a plain-language guide and browser tools. Unofficial:
-  not made or reviewed by RPI or OGE.
 - **What students get:** a thesis that compiles from the first day, on
   Overleaf or their own computer, with the title page, contents, page
   numbers, and references laid out by one shared class file. They write
@@ -38,6 +38,9 @@ Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
   version. {{share-site}}
 
 ## What the class sets
+
+Page numbers here are the manual's printed pages, **FC** is OGE's Formatting
+Checklist, and **LT** its *LaTeX Formatting Tips & Tricks*.
 
 The class file (`rpi-thesis.cls`) supplies the layout defaults below; each
 area links to its rows in the requirements map. Content choices, optional

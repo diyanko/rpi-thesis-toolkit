@@ -150,7 +150,7 @@ I have [input file] and need [output format] for [purpose]. I use [Windows/macOS
 Try one section or image first, and compare wording, values, equations,
 citation keys, and image quality with the original. Without AI:
 [bring a draft into LaTeX](bring-your-draft.md),
-[make a Word copy](share-drafts.md#your-advisor-wants-word), or
+[make a Word copy](get-feedback.md#send-a-word-copy), or
 [export a chart or image](figures-tables-equations.md#export-a-chart-or-convert-an-image).
 
 </details>

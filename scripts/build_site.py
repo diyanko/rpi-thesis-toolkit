@@ -45,7 +45,7 @@ import rules  # scripts/rules.py: the OGE rules in docs/project/requirements.md
 
 from common import ROOT, class_version, site_config
 import drawings
-import package  # scripts/package.py: the starter ZIP, also filled in by the Settings builder
+import package  # scripts/package.py: the starter ZIP, also filled in by the Title page builder
 from site_checks import (BUILD_FILE, CHEATSHEET_PDF, CLASS_DOWNLOAD, CONVERT, EXPLAIN, PANDOC, PANDOC_WASM, PDF_CHECK, BIB_CHECK, SHARE_DRAFTS, SearchSections, STARTER_DOWNLOAD,
                          answer_fields, checker_ids, search_route_problems, validate, validate_search)
 import build as build_helper  # scripts/build.py: KNOWN_PROBLEMS, shared with "Check your thesis"
@@ -58,56 +58,56 @@ HOME_DESCRIPTION = (
     "master's theses and doctoral dissertations."
 )
 
-# The guide, grouped: the three stages of a thesis (STAGES), then the Toolbox,
+# The guide, grouped: the three stages of a thesis (STAGES), then the Tools page,
 # Help, and Learn more. Each page is in one group:
 # (group, [(file in docs/, label), ...]); a group's name links its first page.
 # The header, sidebar, stage strip, previous/next links and the footer all
 # come from here. A tool is listed in the stage where it helps.
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft"),
-                ("settings-builder", "Settings builder"), ("convert-to-latex", "Convert to LaTeX")]),
+                ("settings-builder", "Title page builder"), ("convert-to-latex", "Convert to LaTeX")]),
     ("Write", [("writing", "Writing basics"), ("figures-tables-equations", "Figures, tables, equations"),
-               ("citations", "Citations"), ("share-drafts", "Share drafts")]),
-    ("Check and submit", [("before-you-submit", "Before you submit"), ("submission", "Submitting"),
+               ("citations", "Citations"), ("get-feedback", "Get feedback")]),
+    ("Check and submit", [("submission", "Submit your thesis"),
                           ("check-your-thesis", "Check your thesis")]),
-    ("Toolbox", [("tools", "Toolbox")]),   # one page that shows every tool
+    ("Tools", [("tools", "Tools")]),   # one page that shows every tool
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
               ("update-your-thesis", "Back up, move, update")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
-                    ("from-word", "If you know Word"),
                     # For readers who check a thesis rather than write one.
                     ("reviewer-checklist", "For advisors and OGE")]),
 ]
-# The home page's map: for each stage, one line about it and what a student comes
-# to do there: (task, page#section, a few words). The stages are numbered in the
-# sidebar and the strip, and previous/next run on from one to the next.
-TASKS = {
-    "Set up": ("Once, in 10 to 20 minutes", [
-        ("Start a thesis", "get-started", "The starter and your first PDF"),
-        ("Bring my draft", "bring-your-draft", "From Word or Google Docs"),
-        ("Fill in my title page", "settings-builder", "A form, with a preview"),
-        ("Use my own LaTeX files", "bring-your-draft#already-have-a-latex-thesis-use-just-the-class", "Add only the class file")]),
-    "Write": ("The months in between", [
-        ("Write a chapter", "writing", "Ten commands do most of it"),
-        ("Add a figure or table", "figures-tables-equations", "Paste an example and change it"),
-        ("Add a reference", "citations", "With Zotero, or by hand"),
-        ("Share a draft", "share-drafts", "Send it; bring the edits back")]),
-    "Check and submit": ("Before OGE sees it", [
-        ("Check my thesis", "check-your-thesis", "One list of what to fix"),
-        ("Check a PDF from Word", "check-your-thesis#writing-in-word", "No LaTeX needed"),
-        ("Follow OGE’s steps", "submission", "In order, to graduation"),
-        ("Review a student’s thesis", "reviewer-checklist", "For advisors and committees")]),
-}
-STAGES = list(TASKS)
+STAGES = ["Set up", "Write", "Check and submit"]   # numbered in the sidebar and the strip; previous/next run on along them
+# The home page. Its first question, "Where are you with your thesis?", has one
+# door per answer: (page, answer, what you get, button, note).
+DOORS = [
+    ("get-started", "I'm just starting", "Get a sample RPI thesis and type over it. The margins and headings are already set up.",
+     "Start my thesis", "On your own computer or in Overleaf"),
+    ("bring-your-draft", "I have a draft", "Turn a Word or Google Docs draft into LaTeX chapters, or bring the LaTeX chapters you already have.",
+     "Bring my draft", "Your original stays as it is"),
+    ("check-your-thesis", "I'm almost done", "Check your PDF, even one made in Word. Get one list of what to look at, with the page in RPI's manual.",
+     "Check my thesis", "In your browser; nothing is uploaded"),
+]
+# Then the moments that come later: (what a student would say, page#section, a few words).
+TASKS = [
+    ("Fill in my title page", "settings-builder", "See a preview as you type"),
+    ("Add a figure or table", "figures-tables-equations", "Copy an example and change it"),
+    ("Add a reference", "citations", "With Zotero or by hand"),
+    ("Fix an error", "check-your-thesis#paste", "Paste the message, see what to try"),
+    ("Get feedback", "get-feedback", "Send Word or PDF, bring edits back"),
+    ("Keep my files safe", "update-your-thesis", "Back up, move, or update them"),
+    ("See common OGE requests", "submission#what-oge-commonly-flags", "What students are asked to change"),
+    ("Follow OGE's steps", "submission#the-path-to-graduation", "From formatting review to graduation"),
+]
 GUIDE = [page for _, pages in NAV for page in pages]  # the same pages, in one list
 GROUP_OF = {name: group for group, pages in NAV for name, _ in pages}
 # The header: label, the page it opens, and the groups whose pages light it up.
-HEADER = [("Guide", "get-started", STAGES + ["Learn more"]), ("Toolbox", "tools", ["Toolbox"]), ("Help", "help", ["Help"])]
+HEADER = [("Guide", "get-started", STAGES + ["Learn more"]), ("Tools", "tools", ["Tools"]), ("Help", "help", ["Help"])]
 # The task index: its links' labels also describe their destinations in search.
 HELP = "help"
 # Old guide addresses -> their new page, so links and bookmarks keep working.
 # Each becomes a small page that forwards without JavaScript (online site only).
-MOVED = {"bring-your-work-in": "convert-to-latex", "how-do-i": "help", "troubleshooting": "help",
+MOVED = {"bring-your-work-in": "convert-to-latex", "before-you-submit": "submission", "from-word": "writing", "how-do-i": "help", "troubleshooting": "help",
          "check-pdf": "check-your-thesis", "check-references": "check-your-thesis", "explain-my-error": "check-your-thesis"}
 # Guide pages with at least this many ## sections get an "On this page" list.
 TOC_MIN = 5
@@ -139,7 +139,10 @@ FORM_PAGE = "entry.335479543"
 # The tools: guide page -> the script only it loads. The sidebar, the footer,
 # and the page's layout follow this list.
 PAGE_SCRIPTS = {"check-your-thesis": "pdf-check/ui.js", "convert-to-latex": "convert/ui.js",
-                 "settings-builder": "settings/ui.js", "share-drafts": "feedback/ui.js"}
+                 "settings-builder": "settings/ui.js", "get-feedback": "feedback/ui.js"}
+# The tools the site shows as tools (Tools page, sidebar, footer). Get feedback has a
+# script too, but it is a page of the Write stage, found when that moment comes.
+TOOLS = [page for page in PAGE_SCRIPTS if page != "get-feedback"]
 # Pages a phone visitor (a poster's QR code) would rather open on a computer:
 # on a touch phone they show "On a phone?" and a button that shares or copies
 # the page's address (site/share.js; site.css .phone-note). Page -> what to say.
@@ -752,12 +755,12 @@ def share_button(url):
 
 
 def phone_note(body, text, url):
-    """Put the "On a phone?" note under the page title (shown on touch phones only)."""
+    """Put the "On a phone?" note under the title and opening sentence (shown on touch phones only)."""
     link, mail = share_link(url)
     note = (f'<p class="phone-note"><span>On a phone? {escape(text)}</span> '
             f'<a class="button button-secondary button-small" href="{mail}" data-share="{link}" data-icon="link">'
             'Send to your computer</a><span class="share-status" role="status"></span></p>')
-    return re.sub(r"(</h1>)", lambda m: m[1] + "\n" + note, body, count=1)
+    return re.sub(r"(</h1>(?:\s*<p>.*?</p>)?)", lambda m: m[1] + "\n" + note, body, count=1, flags=re.S)
 
 
 def tool_mark(body, name):
@@ -783,7 +786,7 @@ NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If 
              "What to finish by hand, and how", "All thesis settings",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
-SEARCH_ROWS = {"docs/check-your-thesis.md": "About these checks", "docs/before-you-submit.md": "What OGE commonly flags"}
+SEARCH_ROWS = {"docs/check-your-thesis.md": "About these checks", "docs/submission.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
@@ -1564,7 +1567,7 @@ class Site:
 
         stem = Path(source).stem if kind == "guide" else ""
         group = GROUP_OF.get(stem)
-        tool = stem in PAGE_SCRIPTS   # listed under Tools in its stage, and part of the Toolbox in the header
+        tool = stem in TOOLS   # listed under Tools in its stage, and part of Tools in the header
 
         def link(path, label):
             entry = {"href": self.relative(here, path), "label": escape(label)}
@@ -1577,7 +1580,7 @@ class Site:
 
         # The sidebar: every group by name (the stages numbered); the current
         # group also lists its pages, a stage's tools apart. A group that is
-        # one page of the same name (Toolbox) is that page's own link.
+        # one page of the same name (Tools) is that page's own link.
         groups = []
         for number, (name, entries) in enumerate(NAV, 1):
             listed = pages(entries)
@@ -1588,13 +1591,13 @@ class Site:
             if name == group and [label for _, label in entries] == [name]:
                 groups[-1].update(current=True, page=True)
             elif name == group:
-                groups[-1].update(current=True, pages=pages([entry for entry in entries if entry[0] not in PAGE_SCRIPTS]),
-                                  tools=pages([entry for entry in entries if entry[0] in PAGE_SCRIPTS]))
+                groups[-1].update(current=True, pages=pages([entry for entry in entries if entry[0] not in TOOLS]),
+                                  tools=pages([entry for entry in entries if entry[0] in TOOLS]))
         stages = [{key: entry[key] for key in ("label", "href", "number")} for entry in groups if "number" in entry]
         header = []
         for label, name, owns in HEADER:
             header.append(link(self.pages[f"docs/{name}.md"], label))
-            if ("Toolbox" if tool else group) in owns and not header[-1].get("current"):
+            if ("Tools" if tool else group) in owns and not header[-1].get("current"):
                 header[-1]["section"] = True   # a page in this part of the site
         values = {
             "lang": "en",
@@ -1610,8 +1613,8 @@ class Site:
             "header": header,
             # Footer columns: the stages' pages, the tools, then Help and the
             # Learn more pages a student looks for (the sidebar lists them all).
-            "footer_guide": pages([entry for name in STAGES for entry in dict(NAV)[name] if entry[0] not in PAGE_SCRIPTS]),
-            "footer_tools": pages([entry for entry in GUIDE if entry[0] in PAGE_SCRIPTS]),
+            "footer_guide": pages([entry for name in STAGES for entry in dict(NAV)[name] if entry[0] not in TOOLS]),
+            "footer_tools": pages([entry for entry in GUIDE if entry[0] in TOOLS]),
             "footer_more": pages([(HELP, "Help")] + dict(NAV)["Help"][1:] + dict(NAV)["Learn more"]),
             "project": [
                 link(self.pages[path], label)
@@ -1625,11 +1628,10 @@ class Site:
         }
         if kind == "home":
             values["home"] = True
-            values["map"] = [{"number": number, "label": escape(name), "hint": escape(TASKS[name][0]),
-                              "href": f"docs/{dict(NAV)[name][0][0]}.md",
-                              "tasks": [{"label": escape(label), "hint": escape(hint),
-                                         "href": "docs/" + re.sub(r"(?=#|$)", ".md", to, count=1)} for label, to, hint in TASKS[name][1]]}
-                             for number, name in enumerate(STAGES, 1)]
+            to = lambda target: "docs/" + re.sub(r"(?=#|$)", ".md", target, count=1)
+            values["doors"] = [{"href": to(page), "answer": escape(answer), "text": escape(text), "button": escape(button), "note": escape(note)}
+                               for page, answer, text, button, note in DOORS]
+            values["tasks"] = [{"href": to(target), "label": escape(label), "hint": escape(hint)} for label, target, hint in TASKS]
             values["doodle"] = {name.replace("-", "_"): doodle(name, "tk-icon") for name in
                                 re.findall(r'data-doodle="([\w-]+)"', (SITE / "doodles.html").read_text(encoding="utf-8"))}
             news = whats_new()
@@ -1652,7 +1654,7 @@ class Site:
             # Previous and next stay inside one group; along the stages they
             # run on from the last page of one to the next. Tools are
             # side trips: they are not in the chain and have no previous or next.
-            chain = [name for name, _ in GUIDE if f"docs/{name}.md" in self.pages and name not in PAGE_SCRIPTS]
+            chain = [name for name, _ in GUIDE if f"docs/{name}.md" in self.pages and name not in TOOLS]
             index, labels = chain.index(stem), dict(GUIDE)
             for key, other in (("prev", index - 1), ("next", index + 1)):
                 near = GROUP_OF[chain[other]] if 0 <= other < len(chain) else None
@@ -1917,7 +1919,7 @@ def write_llms(site, destination):
               f"- Bring in a draft (Word, Markdown, a LaTeX paper): {guide}bring-your-draft.html",
               "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
               " for input and explains the first error and other problems with file and line.",
-              f"- Comments from OGE: {guide}before-you-submit.html#what-oge-commonly-flags",
+              f"- Comments from OGE: {guide}submission.html#what-oge-commonly-flags",
               "- Each guide page also has a plain Markdown copy (same address, .md instead of .html):"
               " the same text in far fewer tokens.",
               "- The rules for editing a student's thesis are below; the starter ships them as AGENTS.md.",
@@ -2249,7 +2251,7 @@ def build_into(destination, previews, cheatsheet, publish):
     try:
         shutil.copyfile(pandoc_wasm(), destination / PANDOC_WASM)
     except OSError as error:   # no internet: everything else still builds
-        (site.errors if publish else site.warnings).append(f"Convert to LaTeX and Share drafts cannot use Word files in this build: {error}")
+        (site.errors if publish else site.warnings).append(f"Convert to LaTeX and Get feedback cannot use Word files in this build: {error}")
     # The known error messages, for "Check your thesis".
     (destination / "explain/problems.js").write_text(
         "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")

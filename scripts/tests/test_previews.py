@@ -19,7 +19,7 @@ class LooksLike(unittest.TestCase):
         self.assertIn("\n    return sum(values)", code["listing"])   # Python's indent survives
 
     def test_every_marker_follows_a_code_block(self):
-        for name in ("writing", "from-word", "figures-tables-equations"):
+        for name in ("writing", "figures-tables-equations"):
             text = (ROOT / f"docs/{name}.md").read_text(encoding="utf-8")
             self.assertEqual(text.count("<!-- looks-like "), len(previews.LOOKS_LIKE.findall(text)), name)
 

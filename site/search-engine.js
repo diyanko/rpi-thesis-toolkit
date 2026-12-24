@@ -89,7 +89,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(overleaf (menu|buttons?|layout|interface|toolbar|upload|logs?|history|settings|download( pdf)?)|(upload|logs?|history|download pdf|recompile)( button)? (in )?overleaf)$/, ["Where things are in Overleaf"]],
     [/^((re)?name (the |my )?pdf|pdf (file )?name|file ?name|output (file|name)|main pdf)$/, ["The path to graduation"]],
     // The tools: short searches for a tool's job open the tool first.
-    [/^(settings|settings builder|settings form|metadata( tex)?|title page settings|thesis settings)$/, ["Settings builder", "All thesis settings", "Put your name on it"]],
+    [/^(settings|settings builder|title page (builder|form)|settings form|metadata( tex)?|title page settings|thesis settings)$/, ["Title page builder", "All thesis settings", "Put your name on it"]],
     [/^(bib|bib file|references bib|(references?|bib|bibliography|citations?) (check|checker)|check (references?|bib|bibliography|citations?))$/, ["Check your thesis", "Citations and references"]],
     [/^(error|errors|error message|explain|explain error|compile error|latex error|log|log file|main log)$/, ["Check your thesis", "Read an error message"]],
     [/^(pdf (check|checker)|check (your |my )?(pdf|thesis)|check final pdf)$/, ["Check your thesis", "Step 3: Look at what no tool can"]],
@@ -139,11 +139,11 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/\bcaptions?\b.*\bmatch\b/, ["Use one full caption, not a short one"]],
     [/\blists? (tables|figures)\b.*\b(empty|missing|blank|remove|delete|drop)\b|\b(empty|blank|remove|delete|drop)\b.*\blists? (tables|figures)\b/, ["Lists of tables and figures", "All thesis settings"]],
     // What changed between drafts, before "send it to my advisor".
-    [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Your advisor wants Word"]],
+    [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Send a Word copy"]],
     // Working with other people: advisors, committees, co-authors.
-    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Your advisor reads a PDF", "Your advisor wants Word"]],
+    [/\b(share|committee|advisor|supervisor|chair)\b.*\b(share|pdf|draft|review|comments?|feedback|read)\b|^(share|review)( (my )?(draft|pdf))?$/, ["Send a PDF", "Send a Word copy"]],
     [/\b(collaborat\w*|co ?authors?|lab ?mates?|coauthors?|together|same project|invite)\b/, ["Co-authors and lab-mates", "If co-authors use Word"]],
-    [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["Your advisor wants Word"]],
+    [/\b(latex|tex|pdf|thesis|chapter)( to| into)? (word|docx)\b|\bword (copy|version)\b|\bexport (to )?(word|docx)\b/, ["Send a Word copy"]],
     [/\b(cite|citing|reference|referencing) (a )?(website|web ?page|url|online source|link)\b|\b(urldate|access date|accessed)\b/, ["Web sources need an access date"]],
     [/\b(chatgpt|chat gpt|claude|copilot|gemini|ai|llm|chatbot|assistant)\b/, ["Use AI for technical help", "Prompts to copy"]],
     [/\b(slow|faster|speed( up)?|long time)\b.*\b(compile|build)\b|\b(compile|build)\b.*\b(slow|faster|long time)\b|\bincludeonly\b/, ["Compile selected chapters", "Overleaf says the compile timed out"]]

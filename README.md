@@ -33,12 +33,13 @@ file for your computer (no account needed). Prefer Overleaf?
   your first PDF, and put your name on the title page.
 - **Already have a draft** in Word, Google Docs, Markdown, or RPI's own
   template? [Bring your draft](docs/bring-your-draft.md).
-- **Nearly done?** [Before you submit](docs/before-you-submit.md) walks
+- **Nearly done?** [Submit your thesis](docs/submission.md) walks
   through the checks, and [the tools](docs/tools.md) check your PDF and
   references in your browser (nothing is uploaded).
 - **Stuck?** [Help](docs/help.md): find your task, fix a compile that stops,
   or ask a person.
-- **Advisor or OGE reviewer?** The [reviewer checklist](docs/reviewer-checklist.md).
+- **Advisor or OGE?** [What it sets, and what still needs a
+  person](docs/reviewer-checklist.md).
 
 Writing an undergraduate thesis, a course paper, or slides? The writing and
 citation help works for you too; the title page and layout follow RPI's

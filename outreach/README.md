@@ -103,7 +103,7 @@ The pages name no versions, dates, deadlines, or staff, and send readers to
 the website for everything else. Recheck them when any of these change:
 
 - **The steps on the back of the handout** and the names of the browser
-  tools they mention (Settings builder, Convert to LaTeX, Share drafts,
+  tools they mention (Title page builder, Convert to LaTeX, Get feedback,
   Check your thesis).
 - **What the starter sets up**, as listed on the back of the handout and on
   the system card (with its tools, needs, and what it does not do).

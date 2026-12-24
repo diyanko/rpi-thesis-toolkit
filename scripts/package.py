@@ -348,7 +348,7 @@ def package_overleaf(version):
 
 def write_starter(path):
     """Write the starter ZIP, checked, to `path`: for the release (package) and
-    for the Settings builder's filled-in starter (build_site.py). Returns the
+    for the Title page builder's filled-in starter (build_site.py). Returns the
     names in the ZIP."""
     verify_files()
     start = guide_url() + "guide/get-started.html"  # fails before replacing either archive if unset

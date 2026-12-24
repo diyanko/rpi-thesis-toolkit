@@ -161,7 +161,7 @@
     }
     fields.append(more);
     // The title page sketch: the class's \maketitle lines and gaps, scaled to the box
-    // (site.css, "Settings builder"). Plain text only; the PDF is the real check.
+    // (site.css, "Title page builder"). Plain text only; the PDF is the real check.
     const preview = root.querySelector("[data-settings-preview]");
     const sheet = preview ? element("div", "", null) : null;
     const full = preview ? element("p", "", null) : null;
@@ -486,7 +486,7 @@
       }
     });
     addMember(schema.chairRoles[0]);
-    // "See an example" on the Toolbox page; after the starting row, so the example replaces it.
+    // "See an example" on the Tools page; after the starting row, so the example replaces it.
     if (example && location.hash === "#example") example.click();
     root.hidden = false;
     document.querySelector("[data-settings-nojs]").hidden = true;

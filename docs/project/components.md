@@ -19,8 +19,7 @@ not the one spot where it showed up.
 - **One control height.** Buttons, fields, switches and menu rows use
   `--control-h` (44 px at the usual text size); small buttons that sit beside text (Copy,
   Share, Previous and Next) use `--control-h-sm` (36 px), since a 44 px
-  box there looks bulky. Only the home page's two ways to start are larger
-  (`--control-h-lg`, 48 px). Borders and padding fit inside that height
+  box there looks bulky. Borders and padding fit inside that height
   (`box-sizing: border-box`, one line of text at `line-height: 1.4`). Tick
   boxes and radio buttons are all `--tick` (22 px).
 - **Button weight says what matters.** Red with a dark shadow is the one main
@@ -63,7 +62,7 @@ not the one spot where it showed up.
   one width, the primary on top, below 600 px, and an action row's button
   fills its card. Pages set no phone-only button widths.
 - **Room is used, not left over.** A page that is a tool or a set of cards
-  (`.page-wide`: the tools, the Toolbox, the requirements map) takes the
+  (`.page-wide`: the tools, the Tools page, the requirements map) takes the
   whole main column, and action rows stand two by two there. On a tablet a
   stage card lists its tasks in two columns, the form and its sketch stay
   side by side from 40rem of the tool's own width, and the header is one row
@@ -100,8 +99,8 @@ not the one spot where it showed up.
   size except a card title. In results, `h2` is a section, `h3` has
   the size of a card title, and `h4` is bold body text. Use `##` for sections and `###` for parts of one;
   a bold line labels a list or prompt, never a section.
-- **Cards in a row match.** The home page's stage cards list the same
-  number of tasks. `ui_check.py` fails a row whose cards
+- **Cards in a row match.** The home page's three doors say about the same
+  amount. `ui_check.py` fails a row whose cards
   differ by half a line (`ROW_CARDS`).
 - **One reading width.** The guide column is `--measure` wide (68ch of body
   text); every block in it spans that width or is centered in it, so text,
@@ -404,7 +403,7 @@ hand-drawn edge and shadow, with a check on the chosen side.
 per way of doing something, its title and one line on the left and one
 button on the right; stacked on phones. The Contribute page uses it.
 
-**Header.** Three links, Guide, Toolbox and Help (`HEADER` in
+**Header.** Three links, Guide, Tools and Help (`HEADER` in
 `scripts/build_site.py`). The current page, or a page in that part of the
 site (`aria-current="true"`), wears the sage pill: the same bold text on
 sage, with hand-drawn corners, as the current stage in the stage strip and
@@ -430,33 +429,41 @@ Text after a horizontal rule.
 and tablets, where the sidebar is folded: the three stages, the current one
 (`aria-current="step"`) in sage, in one compact row.
 
-<nav class="stage-strip" aria-label="Stage strip example"><ol role="list"><li><a href="../get-started.md"><span class="stage-num">1</span><span class="stage-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="stage-num">2</span><span class="stage-name">Write</span></a></li><li><a href="../before-you-submit.md"><span class="stage-num">3</span><span class="stage-name">Check and submit</span></a></li></ol></nav>
+<nav class="stage-strip" aria-label="Stage strip example"><ol role="list"><li><a href="../get-started.md"><span class="stage-num">1</span><span class="stage-name">Set up</span></a></li><li><a href="../writing.md" aria-current="step"><span class="stage-num">2</span><span class="stage-name">Write</span></a></li><li><a href="../submission.md#check-it-yourself-first"><span class="stage-num">3</span><span class="stage-name">Check and submit</span></a></li></ol></nav>
 
 **Sidebar.** Every group by name, the stages numbered; the group of the page
 lists its pages, and a stage also its tools. Each tool is in one stage; the
-Toolbox is one page that shows them all. On phones the same list sits in
+Tools is one page that shows them all. On phones the same list sits in
 the "Guide pages" disclosure.
 
 **On this page.** The page's main (`##`) sections only, from five of them up;
 folded parts and `###` headings are reached from their section.
 
-**Stage map** (`.stage-map`, home page): one card per stage under a drawn
-road (`python3 scripts/drawings.py stages`), each listing what a student comes
-to do there. The stages, tasks, and hints are `TASKS` in
-`scripts/build_site.py`; keep the same number of tasks in each card.
+**Doors** (`.door-map`, home page): one card per answer to "Where are you with
+your thesis?" under a drawn road (`python3 scripts/drawings.py road`): the
+answer, what you get, one button, and a short note. The words are `DOORS` in
+`scripts/build_site.py`; the doors are equal, so all have the main button, and
+the only one on the page.
 
-<ol class="stage-map" role="list"><li class="card stage-card"><h3><span class="stage-num">1</span> <a href="../get-started.md">A stage</a></h3><p>One short line</p><ul role="list"><li><a href="../citations.md"><span class="stage-task">A task</span> <span class="stage-hint">A few words</span></a></li><li><a href="../citations.md"><span class="stage-task">Another task</span> <span class="stage-hint">A few words</span></a></li></ul></li></ol>
+<ul class="door-map" role="list"><li class="card door-card"><h3>An answer</h3><p>What you get, in two short sentences. Nothing technical.</p><p class="door-action"><a class="button" href="../get-started.md">Do this</a> <span class="door-note">A short note</span></p></li><li class="card door-card"><h3>Another</h3><p>What you get, in two short sentences. Nothing technical.</p><p class="door-action"><a class="button" href="../bring-your-draft.md">Do this</a> <span class="door-note">A short note</span></p></li></ul>
+
+**Task grid** (`.task-grid`, home page): the later moments, each one link in a
+student's words with a hint. `TASKS` in `scripts/build_site.py`; keep eight, so
+the rows stay full.
+
+<ul class="card task-grid" role="list"><li><a href="../citations.md"><span class="task">A task</span> <span class="task-hint">A few words</span></a></li><li><a href="../citations.md"><span class="task">Another task</span> <span class="task-hint">A few words</span></a></li></ul>
 
 ## Tool pages
 
-Every tool (Settings builder, Convert to LaTeX, Share drafts, Check your thesis)
+Every tool (Title page builder, Convert to LaTeX, Get feedback, Check your thesis)
 follows one pattern, so a new tool reuses
 it instead of adding styles. Tool pages (`PAGE_SCRIPTS` in
 `scripts/build_site.py`) keep the same frame as every page, drop the
 right-hand rail so the tool uses the whole main column, and show the tool's
 doodle from the home page before the title. The classes live in section 12 of `site/site.css`.
 
-1. **In short:** the [In short](#in-short) box under the title: what to paste or choose, what comes back, and any caveat.
+1. **Opening:** one or two plain sentences under the title: when you want it,
+   what you give it, and what comes back. No In short box.
 2. **Privacy:** `<p class="tool-privacy"><strong>Nothing is uploaded.</strong> ...</p>`,
    one sentence on what stays in the browser: a quiet line with a drawn check.
 3. **Steps** (optional): three short numbered steps.
@@ -474,7 +481,7 @@ doodle from the home page before the title. The classes live in section 12 of `s
    panel) for results.
 5. **Preview** (optional): a live picture of the result beside the form on
    wide screens and under it otherwise, captioned as a sketch, never as the
-   real output; the Settings builder's title page (`.settings-preview`) is
+   real output; the Title page builder's title page (`.settings-preview`) is
    the example. It uses the page's tokens, so it follows light and dark.
 6. **No JavaScript:** `<p class="tool-nojs" data-NAME-nojs>`: "The X needs
    JavaScript, which is off or not available in this browser", then what to
@@ -485,7 +492,7 @@ doodle from the home page before the title. The classes live in section 12 of `s
    covers in a few lines. Full lists of checks, settings, and limits are folded.
    No "On this page" list and no previous or next: a tool is a side trip.
 
-A list of changes or comments (Share drafts) uses the to-do card of
+A list of changes or comments (Get feedback) uses the to-do card of
 `search.js`: `.search-list-items` with one `.search-list-item` each,
 `.search-list-head` (the place on the left, the tick on the right), and
 `.feedback-text` with `<del>` and `<ins>`, so color is never the only sign.
@@ -553,7 +560,7 @@ turns blue while a file is over it (`ToolState.dropZone`), on every tool.
 <div class="tool">
 <p class="tool-actions"><button type="button" class="button" data-busy aria-disabled="true">Check references</button> <button type="button" class="button button-secondary">Clear</button></p>
 <div class="tool-status" data-state="working">Reading page 12 of 140…</div>
-<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../before-you-submit.md">Before you submit</a>.</p></div></div>
+<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../submission.md#check-it-yourself-first">Before you submit</a>.</p></div></div>
 <div class="tool-status" data-state="done">3 points to review in 42 entries. Nothing was uploaded.</div>
 <p class="tool-actions"><button type="button" class="button" disabled>Copy settings</button> <button type="button" class="button button-secondary">Clear</button></p>
 <label class="tool-drop tool-file is-over" for="gallery-over"><span class="tool-file-button">Choose files</span> <span class="tool-file-or">or drop them here (a file is over this zone)</span></label><input class="visually-hidden" id="gallery-over" type="file">

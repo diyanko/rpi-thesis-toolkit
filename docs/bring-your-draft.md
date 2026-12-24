@@ -4,21 +4,17 @@ description: Move a thesis or dissertation draft from Word, Google Docs, Markdow
 
 # Bring your draft
 
-<div class="in-short"><p class="in-short-title">In short</p>
+Pick what you have. Your original stays as it is.
 
-- **You'll:** bring your draft in, chapter by chapter; your original stays untouched.
-- **Fastest:** choose your Word file, or paste a section, in [Convert to LaTeX](convert-to-latex.md).
-- **You need:** a starter that compiles ([get started](get-started.md)).
+<ul class="guide-list doors action-rows" role="list">
+<li class="card help-card"><div class="help-text"><h3>A Word or Google Docs draft</h3><p>Choose the file and get LaTeX chapters, with the tables, footnotes, equations, and pictures.</p></div><p class="help-action"><a class="button button-secondary" href="convert-to-latex.md">Convert my draft</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>A LaTeX or Overleaf project</h3><p>Keep your files, and add the one that does RPI's layout. Work on a copy.</p></div><p class="help-action"><a class="button button-secondary" href="#already-have-a-latex-thesis-use-just-the-class">Use my own files</a></p></li>
+<li class="card help-card"><div class="help-text"><h3>A thesis you want to leave where it is</h3><p>Stay in Word, or in your own template. Check the PDF, and fix what the list says.</p></div><p class="help-action"><a class="button button-secondary" href="check-your-thesis.md">Check my PDF</a></p></li>
+</ul>
 
-</div>
-
-Where do you start?
-
-- [Word or Google Docs](#from-word-or-google-docs)
-- [Markdown](#from-markdown)
-- [A LaTeX paper (IEEE, ACM, Elsevier)](#from-a-latex-paper-ieee-acm-elsevier)
-- [RPI's official LaTeX template](#from-rpis-official-latex-template)
-- [Your own LaTeX thesis](#already-have-a-latex-thesis-use-just-the-class)
+Something else? [Markdown](#from-markdown), a
+[LaTeX paper](#from-a-latex-paper-ieee-acm-elsevier), or
+[RPI's official LaTeX template](#from-rpis-official-latex-template).
 
 ## What goes where
 
@@ -29,8 +25,8 @@ the title page, contents, and page numbers are made for you.
 
 ## From Word or Google Docs
 
-New to LaTeX? [If you know Word](from-word.md) shows what to type for each
-thing you do in Word.
+You need a starter that compiles ([get started](get-started.md)). New to
+LaTeX? See [each Word habit beside its command](writing.md#word-to-latex).
 
 1. **Convert it** with [Convert to LaTeX](convert-to-latex.md): choose the
    whole Word file, and get one LaTeX file for each chapter, with its

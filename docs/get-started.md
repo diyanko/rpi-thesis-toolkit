@@ -59,7 +59,7 @@ twice since 2023.
 | **Internet** | Works offline | Needed |
 | **Your files** | On your machine | On Overleaf's servers |
 | **History** | Any backup you use, or Git | Free plan: the last 24 hours |
-| **Working with others** | [Share drafts](share-drafts.md) as Word or PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
+| **Working with others** | [Send drafts](get-feedback.md) as Word or PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
 | **References** | Zotero (recommended) or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
 | **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
 | **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 Jun 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
@@ -93,7 +93,7 @@ page's computer card opens this step. -->
 <p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.14.0/rpi-thesis-starter-v0.14.0.zip">Download the starter (ZIP)</a></p>
 
 No account needed. Want your title page filled in already? Download it from
-the [Settings builder](settings-builder.md) instead.
+the [Title page builder](settings-builder.md) instead.
 
 1. **Unzip it** (on Windows, right-click → **Extract All**) and move the
    folder somewhere normal, such as `Documents`. In OneDrive, iCloud Drive, or
@@ -389,7 +389,7 @@ The seal belongs to RPI, so this unofficial starter doesn't include it.
 
 Open **`metadata.tex`** and replace the value after each `=`, keeping the
 names, braces, and commas. Prefer a form? The
-[Settings builder](settings-builder.md) writes the block for you, with a
+[Title page builder](settings-builder.md) writes the block for you, with a
 sketch of the title page.
 
 Below the settings, list **every** approved committee member, one per line, with `[Chair]`
@@ -424,7 +424,7 @@ setting are listed under [all thesis settings](settings-builder.md#all-thesis-se
 
 **Next:** [bring your draft](bring-your-draft.md), or start fresh with
 [writing basics](writing.md). Coming from Word?
-[If you know Word](from-word.md) shows what to type for what you already do.
+[Word habits beside their commands](writing.md#word-to-latex).
 
 <details><summary>Optional: undergraduate theses, posters, proposals, and qualifying exams</summary>
 

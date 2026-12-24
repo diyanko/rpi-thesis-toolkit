@@ -1,4 +1,4 @@
-// "Bring back what they sent" (docs/share-drafts.md): reading a marked-up
+// "Bring back what they sent" (docs/get-feedback.md): reading a marked-up
 // Word file, a commented PDF, or an edited chapter, and finding each change's
 // place in the student's own .tex files. No page code here, so
 // scripts/tests/test_feedback.py can run it in a headless browser.
