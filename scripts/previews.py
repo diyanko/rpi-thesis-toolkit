@@ -418,7 +418,7 @@ def snippets():
 
 def extras(preamble):
     """The starter's preamble with every optional extra switched on, so recipes
-    from Going further compile (and are tested) the way the guide says."""
+    from Figures, tables, and equations compile (and are tested) the way the guide says."""
     head, start, rest = preamble.partition("% ---- Optional extras")
     block, end, tail = rest.partition("% ---- ")
     return head + start + re.sub(r"(?m)^% (\\.*)$", r"\1", block) + end + tail

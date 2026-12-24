@@ -53,7 +53,7 @@ in a file of its own. **Preview** is a rough sketch, not your PDF; **Copy** and
 | Bulleted and numbered lists | `itemize` and `enumerate`, one `\item` each |
 | Links to web and e-mail addresses, and web addresses typed in the text | `\url{...}` or `\href{...}{...}` |
 | Footnotes from Word or Google Docs | `\footnote{...}` at the marker |
-| A table, or cells copied from Excel or Google Sheets | The starter's [table](writing.md#edit-a-table): caption above, a `\label`, and rules from `booktabs` |
+| A table, or cells copied from Excel or Google Sheets | The starter's [table](figures-tables-equations.md#edit-a-table): caption above, a `\label`, and rules from `booktabs` |
 | `%` `&` `_` `#` `$` `{` `}` `~` `^` `\` | `\%` `\&` `\_` `\#` `\$` and so on, so they print as typed |
 | Greek letters and math signs, such as α and ± | `\ensuremath{\alpha}`, `\ensuremath{\pm}` |
 | In Markdown: `$x$` and `$$ ... $$` | `$x$` unchanged; a numbered `equation` with a `\label` |
@@ -91,7 +91,7 @@ in the LaTeX, or in the preview; press it again for the next place.
 <details id="what-to-finish-by-hand"><summary>What to finish by hand, and how</summary>
 
 - **Pasted pictures:** a `%` line marks where each one was. Save the picture in
-  `figures/` and [add a figure](writing.md#add-a-figure).
+  `figures/` and [add a figure](figures-tables-equations.md#add-a-figure).
 - **Footnotes** whose text was not copied with the marker, and endnotes: the
   marker stays as text, such as `[1]`. Move the text into `\footnote{...}` at
   its marker.
@@ -99,7 +99,7 @@ in the LaTeX, or in the preview; press it again for the next place.
   "Chapter 2: Methods", are removed, because LaTeX numbers headings itself:
   `\section{Data collection}`. Check each heading's level.
 - **Equations pasted from Word:** each is marked `[equation]`. Write it again in
-  LaTeX ([equations](writing.md#equations)).
+  LaTeX ([equations](figures-tables-equations.md#equations)).
 - **Comments** from Word or Google Docs are left out.
 - **Citations:** typed citations, such as (Smith, 2020) or [12, 13], and
   citation-manager fields stay as text, and the page points to each line.
@@ -126,8 +126,8 @@ The same steps by hand, which also work without JavaScript:
    `\textbf{...}`, and italics with `\emph{...}`.
 3. Put a backslash before special characters in ordinary text: `%` → `\%`,
    `&` → `\&`, `_` → `\_`, `$` → `\$`, `#` → `\#`.
-4. Rebuild tables from the [table example](writing.md#edit-a-table), or with
-   [a spreadsheet helper](writing.md#make-a-table-from-a-spreadsheet).
+4. Rebuild tables from the [table example](figures-tables-equations.md#edit-a-table), or with
+   [a spreadsheet helper](figures-tables-equations.md#make-a-table-from-a-spreadsheet).
 5. Compile, and fix the first error before moving the next section.
 
 [Bring your draft](bring-your-draft.md) has the full route for Word, Google

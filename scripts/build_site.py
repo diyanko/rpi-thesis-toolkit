@@ -66,14 +66,15 @@ HOME_DESCRIPTION = (
 NAV = [
     ("Set up", [("get-started", "Get started"), ("bring-your-draft", "Bring your draft"),
                 ("settings-builder", "Settings builder"), ("convert-to-latex", "Convert to LaTeX")]),
-    ("Write", [("writing", "Writing basics"), ("share-drafts", "Share drafts")]),
+    ("Write", [("writing", "Writing basics"), ("figures-tables-equations", "Figures, tables, equations"),
+               ("share-drafts", "Share drafts")]),
     ("Cite", [("citations", "Citations")]),
     ("Check", [("before-you-submit", "Before you submit"), ("check-your-thesis", "Check your thesis")]),
     ("Submit", [("submission", "Submitting")]),
     # One page that lists the tools; each tool is in the stop where it helps.
     ("Toolbox", [("tools", "Toolbox")]),
     ("Help", [("help", "Answers and fixes"), ("glossary", "Glossary"),
-              ("update-your-thesis", "Update your thesis")]),
+              ("update-your-thesis", "Back up, move, update")]),
     ("Learn more", [("how-it-works", "How it works"), ("going-further", "Going further"),
                     ("from-word", "If you know Word"),
                     # For readers who check a thesis rather than write one.
@@ -762,10 +763,10 @@ GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your thesis measures, and what OGE commonly flags.
 NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "What it looks at",
-             "What to finish by hand, and how", "Every setting and its choices", "Helpers for common tasks",
+             "What to finish by hand, and how", "All thesis settings",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}
-SEARCH_ROWS = {"docs/check-your-thesis.md": "What it looks at", "docs/submission.md": "What OGE commonly flags"}
+SEARCH_ROWS = {"docs/check-your-thesis.md": "What it looks at", "docs/before-you-submit.md": "What OGE commonly flags"}
 GLOSSARY_HEADING = "Words in this guide"
 GLOSSARY_MAX = 150   # one plain line
 # Never mark a term inside these elements: code, headings, links, controls, bold
@@ -1450,7 +1451,7 @@ class Site:
             title, description, text = read_markdown(source)
             if title == NAME:
                 title = PROJECT[source][1]
-            # {{settings-table}} includes the settings table of docs/going-further.md (scripts/settings.py).
+            # {{settings-table}} includes the settings table of docs/settings-builder.md (scripts/settings.py).
             text, problems = settings.include(text, self.settings["table"], source)
             self.errors.extend(problems)
             if source == "docs/help.md":
@@ -1509,7 +1510,7 @@ class Site:
                 body = tool_mark(body, Path(source).stem)
             if Path(source).stem == "check-your-thesis":  # the page script reads rules and measurements
                 body += rules.embed()
-            # Update your thesis names the newest release, from CHANGELOG.md.
+            # "Update the formatting" names the newest release, from CHANGELOG.md.
             news = whats_new() if 'data-newest-version' in body else None
             if news:
                 body = re.sub(r'(<p class="release-meta" data-newest-version>).*?</p>', lambda m: m[1] +
@@ -1895,7 +1896,7 @@ def write_llms(site, destination):
               f"- Bring in a draft (Word, Markdown, a LaTeX paper): {guide}bring-your-draft.html",
               "- A compile fails: run `python3 scripts/build.py` in the thesis folder; it never waits"
               " for input and explains the first error and other problems with file and line.",
-              f"- Comments from OGE: {guide}submission.html#what-oge-commonly-flags",
+              f"- Comments from OGE: {guide}before-you-submit.html#what-oge-commonly-flags",
               "- Each guide page also has a plain Markdown copy (same address, .md instead of .html):"
               " the same text in far fewer tokens.",
               "- The rules for editing a student's thesis are below; the starter ships them as AGENTS.md.",

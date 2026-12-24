@@ -87,7 +87,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(title page|committee|committee chair|graduation( month| year| date)?|masters( degree)?|doctoral( degree)?|engineering doctorate)$/, ["Put your name on it", "All thesis settings"]],
     [/^copyright( page)?$/, ["All thesis settings", "Put your name on it"]],
     [/^(overleaf (menu|buttons?|layout|interface|toolbar|upload|logs?|history|settings|download( pdf)?)|(upload|logs?|history|download pdf|recompile)( button)? (in )?overleaf)$/, ["Where things are in Overleaf"]],
-    [/^((re)?name (the |my )?pdf|pdf (file )?name|file ?name|output (file|name)|main pdf)$/, ["Name your PDF"]],
+    [/^((re)?name (the |my )?pdf|pdf (file )?name|file ?name|output (file|name)|main pdf)$/, ["The path to graduation"]],
     // The tools: short searches for a tool's job open the tool first.
     [/^(settings|settings builder|settings form|metadata( tex)?|title page settings|thesis settings)$/, ["Settings builder", "All thesis settings", "Put your name on it"]],
     [/^(bib|bib file|references bib|(references?|bib|bibliography|citations?) (check|checker)|check (references?|bib|bibliography|citations?))$/, ["Check your thesis", "Citations and references"]],
@@ -136,6 +136,7 @@ window.GUIDE_SEARCH_ENGINE = function (dialog) {
     [/^(?!.*\b(contents|list|lists|captions?|headings?|citation|citations)\b).*\b(bold|italics?|italici[sz]e|underline|underlined|line break|new line|newline|superscript|subscript|strikethrough|indent|indentation)\b/, ["Word to LaTeX, side by side", "The 10 commands you'll actually use", "Paragraphs and headings"]],
     [/\b(grouped citations|numbered citation)\b/, ["One reference in each pair of brackets", "Change the citation style"]],
     [/\btables?\b.*\b(one page|single page|fit on|fits on|split|splits|broken across)\b/, ["If a table is longer than a page"]],
+    [/\bcaptions?\b.*\bmatch\b/, ["Use one full caption, not a short one"]],
     [/\blists? (tables|figures)\b.*\b(empty|missing|blank|remove|delete|drop)\b|\b(empty|blank|remove|delete|drop)\b.*\blists? (tables|figures)\b/, ["Lists of tables and figures", "All thesis settings"]],
     // What changed between drafts, before "send it to my advisor".
     [/\b(differences|diff|latexdiff|redline|redlined)\b|\b(changed|changes)\b.*\b(advisor|committee|draft|drafts|version|versions|chair)\b|\b(advisor|committee|draft|drafts|version|versions|chair)\b.*\b(changed|changes)\b/, ["Show what changed between drafts"]],

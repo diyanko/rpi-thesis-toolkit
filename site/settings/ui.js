@@ -42,7 +42,7 @@
     const link = (text, href) => { const a = document.createElement("a"); a.textContent = text; a.href = href; return a; };
     const HINTS = {
       title: () => ["In normal capitalization; the title page prints capitals. Math in a title: edit the copied block (",
-                    link("example", "going-further.html#math-in-the-title"), ")."],
+                    link("example", "settings-builder.html#math-in-the-title"), ")."],
       "degree-name": () => ["Only if your degree's name is not in the menu."],
       "graduation-month": () => ["The month you graduate, not the month you submit."],
       "list-of-tables": () => ["auto: only if your thesis has a table. true: always. false: never."],

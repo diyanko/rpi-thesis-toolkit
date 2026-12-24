@@ -28,9 +28,9 @@ optional, and the guide explains how it fits.
 | Writing and compiling | [VS Code](https://code.visualstudio.com/) with LaTeX Workshop | [Step 3a: On your computer](get-started.md#step-3a-on-your-computer) |
 | Writing in your browser | [Overleaf](https://www.overleaf.com/) | [The Overleaf route](get-started.md#step-3b-on-overleaf) |
 | Collecting sources | [Zotero](https://www.zotero.org/) and Better BibTeX | [Collect and cite with Zotero](citations.md#step-2-collect-and-cite-sources-with-zotero) |
-| Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](writing.md#make-a-table-from-a-spreadsheet) |
-| Finding a symbol | [Detexify](https://detexify.kirelabs.org/) | [Find a symbol's command](writing.md#find-a-symbols-command) |
-| History and backups | Git, or [GitHub Desktop](https://desktop.github.com/) | [Use a private GitHub repository](going-further.md#use-a-private-github-repository) |
+| Tables from a spreadsheet | [Tables Generator](https://www.tablesgenerator.com/latex_tables) | [Make a table from a spreadsheet](figures-tables-equations.md#make-a-table-from-a-spreadsheet) |
+| Finding a symbol | [Detexify](https://detexify.kirelabs.org/) | [Find a symbol's command](figures-tables-equations.md#find-a-symbols-command) |
+| History and backups | Git, or [GitHub Desktop](https://desktop.github.com/) | [Use a private GitHub repository](update-your-thesis.md#use-a-private-github-repository) |
 
 Prefer paper? The [cheat sheet](../cheatsheet/) has the commands you use
 most on one page, ready to print.

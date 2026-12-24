@@ -388,7 +388,7 @@ function hardShadow(value) {
 // Guide-column blocks meant to be narrower than the reading width.
 const COLUMN_SHORT = ".page-feedback, .journey-map";   // the stacked journey map keeps its drawing's width
 // Cards laid out side by side whose rows must not stretch one card with empty space.
-const ROW_CARDS = ".task-card, .side-card";
+const ROW_CARDS = ".task-card";
 // Components that must look the same wherever they appear (measured at one width).
 const STYLE_WIDTH = 1280;
 const STYLED = [".button:not(.button-small)", ".button-small", ".tool-file", ".tool-file-button", ".tool-status",

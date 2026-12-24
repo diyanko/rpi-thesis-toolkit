@@ -685,7 +685,7 @@
 
 % ---------------------------------------------------------------------------
 % 10. Your thesis settings: \thesissetup{...} and \committeemember in
-%     metadata.tex. Every key is in the guide: Going further, "All thesis settings".
+%     metadata.tex. Every key is in the guide: Settings builder, "All thesis settings".
 %     Rules: title-page, degree-wording, graduation-date
 % ---------------------------------------------------------------------------
 \ExplSyntaxOn
@@ -767,9 +767,9 @@
     unknown .code:n =
       { \ClassError{rpi-thesis}{Unknown~setting~
           "\l_keys_key_str"~in~metadata.tex.~Check~its~spelling~against~
-          the~guide:~Going~further,~"All~thesis~settings"}
+          the~guide:~Settings~builder,~"All~thesis~settings"}
           {Check~its~spelling~in~the~thesissetup~braces~of~metadata.tex.~
-           Every~setting~is~listed~in~the~guide:~Going~further,~
+           Every~setting~is~listed~in~the~guide:~Settings~builder,~
            "All~thesis~settings".} },
   }
 \cs_new_protected:Npn \rpi_list_unknown:
@@ -1094,7 +1094,7 @@
 \RequirePackage[hidelinks,unicode]{hyperref}
 % Title, author, and language for screen readers and library catalogs, and
 % the class version (shown as "Creator"). Math in a title needs
-% \texorpdfstring (see "Math in the title" in the guide's Going further page).
+% \texorpdfstring (see "Math in the title" in the guide's Settings builder page).
 \ExplSyntaxOn
 \AtBeginDocument
   {

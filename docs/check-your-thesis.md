@@ -330,7 +330,7 @@ limited to 5 MB per selection; split larger libraries before checking.
   the details of each reference, permissions, and chapter attributions. The
   checks for heading case, caption endings, and citation brackets are hints
   to look at, not a verdict. See
-  [what OGE commonly flags](submission.md#what-oge-commonly-flags).
+  [what OGE commonly flags](before-you-submit.md#what-oge-commonly-flags).
 - **Pictures and figures:** only text is measured, so a figure that runs into
   a margin is not found. Look at each figure page.
 - **Scanned pages:** a page that is a picture of text has no text to measure,

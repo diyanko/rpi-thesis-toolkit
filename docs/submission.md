@@ -1,5 +1,5 @@
 ---
-description: The usual path from a finished thesis or dissertation draft to the final PDF upload, and what OGE commonly flags.
+description: The usual path from a finished thesis or dissertation draft to the final PDF upload.
 ---
 
 # Submitting your thesis or dissertation
@@ -53,35 +53,19 @@ advisor and committee informed.
    </details>
 6. **Upload your final PDF to ProQuest promptly.** Choose any embargo there.
    Upload each reuse permission (the whole document) as a copyright
-   permission, not a supplemental file.
+   permission, not a supplemental file. For a clearer file name, such as
+   `Lastname-Dissertation-2027.pdf`, rename a copy of the PDF, not `main.tex`.
+   <!-- TODO(verify): the OGE submission page and the master's checklist set no file-name rule (read 2026-10-20); check the current Dissertation and Thesis Manual for one and quote it here if it exists. -->
 7. **Expect several rounds of formatting revisions,** often with short
    turnaround. Emails may come from ProQuest rather than RPI: check your spam
    folder.
-
-## What OGE commonly flags
-
-The class handles the layout ([what it sets](reviewer-checklist.md#what-the-class-sets)),
-following {{manual-checked}}. These parts are yours to check. If OGE's current
-manual or OGE itself says otherwise, follow OGE. In brackets, § and p. point to
-the manual, and FC to OGE's Formatting Checklist.
-
-| Area | What you check |
-| --- | --- |
-| Title page | Exact names, degree, department, month and year; the current seal from RPI ITS's Thesis Preparation page (OGE returns theses with the older seal), no placeholder box ([add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)) |
-| Margins and page numbers | Nothing extends into the margins, even a little (wide tables, images, long URLs, landscape pages); make a wide table or figure smaller |
-| Contents and lists | Levels 2-4 headings all in Sentence case or all in Title Case; one consistent case for captions (the starter's capital chapter titles are only its convention); no short captions; each list appears only if you have that kind of object (automatic with the default `auto` setting) |
-| Captions | Each `\caption` placed (table above, figure below); every figure and table has one and is mentioned in the text; in Sentence case, every caption ends with a period ({{cite:captions}}); a table on one page when possible, and a continued table without a repeated caption; figure parts lettered (a), (b) with the explanation in the caption only |
-| Attributions and co-contribution | Exact wording from the current manual ({{cite:attribution}}) with the full citation (`\fullcite{key}`); an attribution for every reused paper, even sole-authored; every co-authored one on the Declaration of Co-Contribution |
-| Reproduced figures and tables | Permission or license for each item; credit in the caption; permissions documents as OGE instructs |
-| Equations | {{rule:equations}}. {{rule:unnumbered-displays}}. Long equations broken ({{cite:equations,unnumbered-displays}}) |
-| Citations and references | Style agreed with your advisor; every reference checked against that style's official guide, because OGE checks every one; for IEEE, abbreviated journal and conference names and the other points [Check your thesis](check-your-thesis.md) lists |
 
 ## If OGE asks for changes
 
 Paste the comments from OGE's email into
 [Share drafts](share-drafts.md#comments-in-an-email). Each becomes a line of a
 to-do list with the part of this guide that helps. Or match each one to
-[what OGE commonly flags](#what-oge-commonly-flags) above.
+[what OGE commonly flags](before-you-submit.md#what-oge-commonly-flags).
 
 OGE asked for something this guide or its tools did not catch? Tell the
 toolkit, in a [short form on GitHub](https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=oge-comment.yml)

@@ -110,7 +110,7 @@ The tables follow the class's structure, one row per rule.
 | `contents-entries` Contents lists all front matter except title, copyright, itself; all chapters, sections, references, appendices; plain weight (bold typed in a heading prints plain here); numbers right aligned; text clear of number column; an APPENDICES line has a dot leader and a page number | §1.3 p. 4; FC | cls §6 "Contents and lists" (`\rpi@plainweight`); `\frontchapter`; cls §4: REFERENCES contents line without biblatex | regressions `bib-bibtex` (one REFERENCES line, page number matches); check (entries; the first entry is the page after the contents); regressions `contents-stress` (numbers to 12.10.10.10 at least 3.5 pt from their text, measured; contents over two pages); check (APPENDICES line with dots and appendix A's page); regressions `plain-weight`; browser checker (bold lines; APPENDICES line without a page number) |
 | `contents-match` Contents entries identical to body headings | §1.3 p. 4 | cls §6: `\cftchapaftersnum` ("1." and "A.") | check |
 | `lists` Lists of tables/figures when present; full caption; entries separated by a space; appendix objects included; plain weight like the contents (see confirmation list) | §§1.4-1.5 pp. 7-10; FC | cls §6 "Contents and lists"; cls §10: `list-of-tables`, `list-of-figures` (default `auto`: a list prints only if the previous compile wrote an entry to its `.lot` or `.lof` file, appendices and chapters left out by `\includeonly` included; `true` or `false` forces it); cls §12: `\thesisfrontmatter` (`\rpi_list:nNNN`, `\listoftables`, `\listoffigures`); `build.py` short-caption hint; cls §6 `\rpi@plainweight` | regressions `plain-weight`; browser checker (bold list entries); check (full captions; the `minimal` variant has no tables or figures and no lists); regressions `lists-auto` (no tables, no figures, a table only in an appendix, `\includeonly`, `true` forcing an empty list; after latexmk, no rerun request and every contents page number matches its page); browser checker (a list with no entries); visual |
-| `nomenclature` Nomenclature/list of equations optional, after lists, in contents, formatted like the lists | §1.6 p. 13; FC | `main.tex` comment; cls §12: `\frontchapter`; recipe in `docs/going-further.md` (`longtable`, single spaced by the class, 10 pt between entries like the lists) | visual (recipe, three engines); student |
+| `nomenclature` Nomenclature/list of equations optional, after lists, in contents, formatted like the lists | §1.6 p. 13; FC | `main.tex` comment; cls §12: `\frontchapter`; recipe in `docs/figures-tables-equations.md` (`longtable`, single spaced by the class, 10 pt between entries like the lists) | visual (recipe, three engines); student |
 | `abstract` Abstract required; no length limit; no figures, references, attributions | §1.8 p. 14 | `frontmatter/abstract.tex` | student |
 
 ### Headings
@@ -124,9 +124,9 @@ The tables follow the class's structure, one row per rule.
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
 | `captions` Tables/figures centered; table captions above, figure captions below; bold; one alignment; colon delimiter; chapter numbering with periods; no color; one case for all captions, and in sentence case every caption ends with a period | §§2.4-2.5 pp. 18-22; §1.4 p. 7; FC | cls §7: `\captionsetup`; cls §7 caption-period warning ("Captions end in two ways"); `build.py` hint; sample floats | regressions `caption-period`; browser checker (list entries that end differently); visual |
-| `continued-tables` A table fits on one page when possible; a table that continues repeats its column headings, not its caption | §2.4 p. 18 (one page); caption: see confirmation list | `docs/writing.md` ("Tables longer than a page"); `build.py` hint for a caption in a repeated heading | regressions `longtable-recipe` |
+| `continued-tables` A table fits on one page when possible; a table that continues repeats its column headings, not its caption | §2.4 p. 18 (one page); caption: see confirmation list | `docs/figures-tables-equations.md` ("If a table is longer than a page"); `build.py` hint for a caption in a repeated heading | regressions `longtable-recipe` |
 | `landscape` Landscape table: caption "above" (left); page number placement | §2.4 p. 19, Fig. 2.4 | cls §7: `rotating` `sidewaystable`; top-right number stays in place | regressions `contents-stress` (rotated table single spaced, page number top right); visual; see confirmation list |
-| `lettered-parts` Lettered figure parts: only the letter in the figure, explanation in the caption, one letter style throughout | §2.5 pp. 22-23 | subfigure recipe in `docs/going-further.md` (`subcaption`, empty sub-captions print "(a)"); only the main caption enters the list of figures | visual (recipe, three engines); student (letter style) |
+| `lettered-parts` Lettered figure parts: only the letter in the figure, explanation in the caption, one letter style throughout | §2.5 pp. 22-23 | subfigure recipe in `docs/figures-tables-equations.md` (`subcaption`, empty sub-captions print "(a)"); only the main caption enters the list of figures | visual (recipe, three engines); student (letter style) |
 | `reproduced` Reproduced tables/figures: full citation and permission or license wording in caption | §2.6 pp. 24-25 | `chapters/02-research.tex` example | student |
 
 ### Equations
@@ -134,7 +134,7 @@ The tables follow the class's structure, one row per rule.
 | Rule | Manual | Where | Checked by |
 | --- | --- | --- | --- |
 | `equations` Equations centered, numbered right in parentheses, multi-line number centered, every display numbered | §2.7 pp. 26-27; FC | amsmath defaults; sample `split`; cls §4: space around displays scaled once by the line spacing (`setspace`); `build.py` hints (multline, or one numbered line that is not the middle line; an unnumbered display such as `\[ \]` or `align*` outside a proof, algorithm, or theorem-like environment) | check (space above and below a display, `display-skip`); regressions `equation-number` (number within 3 pt of the lines' middle; this project's tolerance); visual; student |
-| `unnumbered-displays` Displays inside a lemma, algorithm, theorem, or proof may be unnumbered | §2.7 p. 27 | theorem and algorithm recipes in `docs/going-further.md` (`amsthm`, `algorithm`, `algpseudocode`; lines commented out in `preamble.tex`); `package/amsthm/before` hook lets `amsthm` load after `newtxmath` (pdfLaTeX) | visual (recipe, three engines) |
+| `unnumbered-displays` Displays inside a lemma, algorithm, theorem, or proof may be unnumbered | §2.7 p. 27 | theorem and algorithm recipes in `docs/figures-tables-equations.md` (`amsthm`, `algorithm`, `algpseudocode`; lines commented out in `preamble.tex`); `package/amsthm/before` hook lets `amsthm` load after `newtxmath` (pdfLaTeX) | visual (recipe, three engines) |
 
 ### Chapter attributions
 
@@ -319,10 +319,10 @@ naming no one ([private OGE feedback](../../AGENTS.md#private-oge-feedback)).
   unless they come first.
 - **Copyright year**: the class prints the graduation year.
 - **Monospaced code** in appendices (FC: same font throughout). The code
-  listing recipe in `docs/going-further.md` uses a typewriter font and documents
+  listing recipe in `docs/figures-tables-equations.md` uses a typewriter font and documents
   a text-font alternative.
 - **Algorithms and code listings**: the manual does not mention their
-  format. The recipes in `docs/going-further.md` single-space them (§2.1 p. 16
+  format. The recipes in `docs/figures-tables-equations.md` single-space them (§2.1 p. 16
   lists only captions, footnotes, block quotes, attributions, and
   references), number them by chapter like figures, and give them bold
   captions with a colon, placed above. They appear in neither the list of

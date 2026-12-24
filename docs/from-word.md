@@ -28,11 +28,11 @@ compile and look at the PDF.
 | Make a bulleted or numbered list | `itemize` or `enumerate` ([example](#lists-and-footnotes)) |
 | Insert a footnote | `\footnote{Your note.}`, right after the word |
 | Indent a long quotation | `\begin{quote}` ... `\end{quote}`; for a short one, `\enquote{...}` |
-| Insert a picture with a caption | A `figure` block ([add a figure](writing.md#add-a-figure)) |
-| Insert a table | A `table` block ([edit a table](writing.md#edit-a-table)), or paste the cells into [Convert to LaTeX](convert-to-latex.md) |
+| Insert a picture with a caption | A `figure` block ([add a figure](figures-tables-equations.md#add-a-figure)) |
+| Insert a table | A `table` block ([edit a table](figures-tables-equations.md#edit-a-table)), or paste the cells into [Convert to LaTeX](convert-to-latex.md) |
 | Type "see Figure 3" | `see Figure~\ref{fig:my-plot}`; LaTeX fills in the number ([cross-references](writing.md#cross-references)) |
 | Insert a citation from Zotero | `\autocite{your-key}`; the reference list builds itself ([cite a source](writing.md#cite-a-source)) |
-| Insert an equation | `$x = 2$` in a sentence, or an `equation` block ([equations](writing.md#equations)) |
+| Insert an equation | `$x = 2$` in a sentence, or an `equation` block ([equations](figures-tables-equations.md#equations)) |
 | Type %, &, $, #, or _ | Put a backslash before it: `\%`, `\&`, `\$`, `\#`, `\_` |
 | Add a comment | `% check this number`; LaTeX ignores the rest of the line |
 | Track changes | Send a Word copy, and bring the tracked changes back into your chapters ([share drafts](share-drafts.md)) |

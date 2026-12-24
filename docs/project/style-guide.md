@@ -23,10 +23,11 @@ next step in one or two clicks:
 | Visitor | First click | Then |
 | --- | --- | --- |
 | First-time student | Guide | Overleaf or your computer, first compile |
-| Draft written elsewhere | Toolbox: Convert to LaTeX | Choose the file or paste, convert, place into the starter |
+| Draft written elsewhere | Home: Bring my draft | Convert to LaTeX, place into the starter |
 | Already uses LaTeX | Home: just the class | Swap the class, compile |
-| Stuck on an error | Help | Check your thesis, or the first error by hand |
-| Advisor or OGE reviewer | Toolbox: Check your thesis | Reviewer checklist |
+| Stuck on an error | Home: Fix an error, or Help | Check your thesis, or the first error by hand |
+| Writing in Word | Home: check your PDF | Check your thesis, Before you submit |
+| Advisor or OGE reviewer | Home: for advisors | Reviewer checklist, Check your thesis |
 | Contributor | Footer: Contribute, or the end of any guide page | The form, an issue, a suggested edit, or the agent prompt |
 
 For anything people will see, show the maintainer two or three concrete
@@ -169,7 +170,7 @@ the full explanation in one bounded place
   Recommend no plugin collections, note-taking systems, or new apps just to
   start writing.
 - **Tools by task:** keep the practical helper picker visible in
-  [writing basics](../writing.md#helpers-for-common-tasks), with direct links
+  [the Toolbox](../tools.md#other-free-tools-that-help), with direct links
   from [Help](../help.md) and the relevant writing steps. Drafting
   choices stay in How it works; review and sharing help stay in
   [Share drafts](../share-drafts.md), and conversion help
@@ -246,7 +247,7 @@ optional:
   rankings, or promises that an AI tool is free. Never name an AI product.
 - **Helper websites:** name only the tools in the `helpers` list of
   `sources.json`, each beside its task in
-  [writing basics](../writing.md#helpers-for-common-tasks); add or replace
+  [the Toolbox](../tools.md#other-free-tools-that-help); add or replace
   one only after a re-review recorded there. Present them as optional,
   independent third-party services, and favour tools whose output stays an
   editable file.
