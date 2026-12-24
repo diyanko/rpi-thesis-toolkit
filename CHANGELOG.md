@@ -50,6 +50,8 @@ updates the class, and nothing needs the Terminal.
 - **An older LaTeX no longer gets in the way:** when the LaTeX already on a
   computer doesn't run or lacks a package, the setup file adds its own beside
   it instead of stopping.
+- **A download server that doesn't answer** no longer stops a repair: the
+  setup file tries another one, and says so when none answers.
 - **Ready for the new TeX Live each spring:** the setup file moves to it by
   itself when your thesis needs a new package, and keeps the old one if the
   download fails.
