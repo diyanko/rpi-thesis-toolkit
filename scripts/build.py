@@ -68,7 +68,7 @@ def clean_tex(text):
     lines = []
     for line in text.split("\n"):
         line = re.sub(r"\\(?:verb\*?|lstinline)\s*([^a-zA-Z\s*])(.*?)\1", blank, line)
-        lines.append(re.sub(r"((?:\\.|[^\\%])*)%.*", r"\1", line))
+        lines.append(re.sub(r"^((?:\\.|[^\\%])*)%.*", r"\1", line))
     text = "\n".join(lines)
     text = re.sub(r"\\begin\{(" + VERBATIM_ENVS + r")\}.*?\\end\{\1\}", blank, text, flags=re.S)
     return re.sub(r"\\iffalse\b.*?\\fi\b", blank, text, flags=re.S)

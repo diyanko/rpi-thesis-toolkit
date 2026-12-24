@@ -2177,7 +2177,7 @@ def build_into(destination, previews, cheatsheet, publish):
     site.errors.extend(stylesheet_colors())
     checks = (SITE / "pdf-check/core.js").read_text(encoding="utf-8")
     pinned = re.search(r'PDFJS_VERSION = "([^"]+)"', checks)
-    for name in PDF_CHECK[3:]:
+    for name in (name for name in PDF_CHECK if name.endswith(".mjs")):
         if not pinned or f'"{pinned.group(1)}"' not in (SITE / name).read_text(encoding="utf-8"):
             site.errors.append(f"site/{name} is not the pdf.js version in PDFJS_VERSION (site/pdf-check/core.js); "
                                "set it to the version you vendored, as the comment there says.")
@@ -2208,6 +2208,9 @@ def build_into(destination, previews, cheatsheet, publish):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(svg_appearance(text, theme), encoding="utf-8")
     (destination / "settings/data.js").write_text(settings.javascript(site.settings), encoding="utf-8")
+    # For a log in the folder on "Check your PDF"; the Explain my error page has them inline.
+    (destination / "explain/problems.js").write_text(
+        "self.ExplainProblems = " + json.dumps(build_helper.page_problems(), separators=(",", ":")) + ";\n", encoding="utf-8")
     if previews:
         site.previews = make_previews(destination)
     else:  # reuse the last --previews pictures if they still match their sources

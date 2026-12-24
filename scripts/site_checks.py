@@ -25,13 +25,14 @@ ALLOWED = {".html", ".css", ".svg", ".woff2"}  # plus fonts/*.txt, previews/*.pn
 # page also carries <meta name="rpi-thesis-build" content="SHA">, so anyone can tell which build is live.
 BUILD_FILE = "build.txt"
 # The "Check your PDF" page (docs/check-pdf.md) reads a student's PDF in the
-# browser: ui.js (the page), core.js (the checks), and Mozilla's pdf.js, kept
+# browser: ui.js (the page), core.js (the checks), source.js (the .tex files and
+# the log in a chosen folder), and Mozilla's pdf.js, kept
 # unchanged with its license. core.js lists every rule and measurement id it
 # uses in RULE_IDS and MEASURE_IDS (checker_ids); each must be a row of
 # docs/project/requirements.md, whose rules and measurements the page carries
 # as JSON (rules.embed()). core.js says how to update pdf.js; its PDFJS_VERSION
 # must match the vendored files.
-PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/pdfjs/LICENSE",
+PDF_CHECK = ["pdf-check/ui.js", "pdf-check/core.js", "pdf-check/source.js", "pdf-check/pdfjs/LICENSE",
              "pdf-check/pdfjs/pdf.min.mjs", "pdf-check/pdfjs/pdf.worker.min.mjs"]
 # The "Convert to LaTeX" page (docs/convert-to-latex.md) converts pasted
 # text to LaTeX in the browser: ui.js (the page) and core.js (the readers and
@@ -42,7 +43,7 @@ BIB_CHECK = ["bibcheck/core.js", "bibcheck/list.js", "bibcheck/ui.js"]
 # (finding the first error).
 EXPLAIN = ["explain/ui.js", "explain/core.js"]
 SITE_SCRIPTS = {"measurement.js", "sw.js", "copy.js", "viewer.js", "theme.js", "search.js", "search-index.js", "share.js", "tools-highlight.js", "dates.js", "progress.js", "os-first.js", *PDF_CHECK, *CONVERT, *BIB_CHECK,
-                *EXPLAIN, "settings/core.js", "settings/ui.js", "settings/starter.js", "settings/data.js", "folder.js"}
+                *EXPLAIN, "explain/problems.js", "settings/core.js", "settings/ui.js", "settings/starter.js", "settings/data.js", "folder.js"}
 # The one PDF the website may hold: the cheat sheet (no RPI artwork), built
 # from cheatsheet/cheatsheet.tex with --previews or --cheatsheet. package.py
 # puts a copy in the starter ZIP.

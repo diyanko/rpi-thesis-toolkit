@@ -915,7 +915,7 @@ class ThesisFolder(unittest.TestCase):
     def test_without_a_pdf_the_references_are_checked_alone(self):
         text = self.choose([["references.bib", "bib", self.BIB], ["metadata.tex", "tex", "citation-style = ieee,\n"]])
         self.assertEqual(self.browser.evaluate("heading()"), "Results for references.bib")
-        self.assertIn("only the references were checked", text)
+        self.assertIn("only your other files were checked", text)
         self.assertIn("Web sources need an access date (web)", text)
 
     def test_the_thesis_folder_from_the_folder_picker(self):
@@ -936,6 +936,18 @@ class ThesisFolder(unittest.TestCase):
             self.assertEqual(again, "Check \u201cmy-thesis\u201d again")
         finally:
             folder_fixture.remove(self.browser, script)
+
+    def test_the_log_and_the_tex_files_name_the_line_to_paste(self):
+        log = ("(./main.tex (./chapters/one.tex\n./chapters/one.tex:3: Misplaced alignment tab character &.\n"
+               "l.3 A &\n        B\n! Emergency stop.\n")
+        text = self.choose([["main.log", "log", log], ["main.tex", "tex", "\\include{one}"],
+                            ["one.tex", "tex", 'He said "yes".\nAbout 40% of them.\nA & B\n']])
+        self.assertEqual(self.browser.evaluate("heading()"), "Results for your thesis files")
+        self.assertIn("LaTeX stopped at an error", self.browser.evaluate("document.querySelector('.pdf-check-item').textContent"))
+        self.assertIn("chapters/one.tex, line 3: Misplaced alignment tab character &.", text)
+        pasted = self.browser.evaluate("[...document.querySelectorAll('.pdf-check-item pre')].map(p => p.previousElementSibling.textContent + p.textContent)")
+        self.assertIn("In one.tex, replace line 2 with:About 40\\% of them.", pasted)
+        self.assertIn("In one.tex, replace line 1 with:He said ``yes\'\'.", pasted)
 
     def test_nothing_to_check_says_so(self):
         self.choose([["notes.txt", "txt", "hello"]])
