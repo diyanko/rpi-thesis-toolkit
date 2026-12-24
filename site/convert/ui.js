@@ -396,10 +396,11 @@
   function readWord(file, asked) {
     function late() { return asked !== revision; }
     root.querySelector("input[name=convert-start][value=chapter]").checked = true;
-    say("Reading " + file.name + "…", "working");
+    var reading = "Reading " + file.name + ". A long draft can take a minute.";
+    say(reading, "working");
     Promise.all([file.arrayBuffer(), import(base + "word.js")]).then(function (got) {
       return got[1].readWord(new Uint8Array(got[0]), function (part) {
-        if (!late()) say("Getting the Word reader, about 17 MB, the first time only: " + Math.floor(part * 10) * 10 + "%", "working");
+        if (!late()) say(part < 1 ? "Getting the Word reader, about 17 MB, the first time only: " + Math.floor(part * 10) * 10 + "%" : reading, "working");
       }).then(function (draft) {
         if (late()) return;
         var text = new DOMParser().parseFromString(draft.html, "text/html").body.textContent.trim();
