@@ -43,52 +43,28 @@ https://status.overleaf.com/incidents/rn6nd0kvfgtd -->
 for the rest of your degree. Overleaf needs no install and is easier to
 share, but it sets the limits, and has
 [shortened the free compile limit](https://www.overleaf.com/blog/changes-to-free-compile-timeout)
-twice since 2023. You can [move to your computer later](update-your-thesis.md#use-your-computer-and-overleaf)
-with the same files.
-
-
-![Your thesis folder in the middle, linked to six things: any editor, such as VS Code, TeXShop, or Vim; AI assistants that edit files; Git and GitHub, with full history; Zotero, for your references; the backups you already use, such as OneDrive or Time Machine; and papers, slides, and posters in the same LaTeX.](diagrams/your-folder-your-tools.svg)
-
-*In words:* on your computer the thesis is an ordinary folder, so every
-tool you choose can work with it, and the LaTeX you learn also makes papers,
-slides, and posters. Plots from your scripts land in the thesis without an
-upload ([ways to work faster](going-further.md#work-faster-on-your-computer)).
+twice since 2023.
 
 | | Your computer (an editor) | Overleaf (in your browser) |
 | --- | --- | --- |
-| **Setting up** | One double-click, 10 to 20 minutes | Nothing to install |
+| **Setting up** | One double-click, 10 to 20 minutes; no administrator password | Nothing to install |
+| **Space** | About 1.5 GB with the editor, half a GB without | None |
 | **Cost** | Free | Free plan; [paid plans](https://www.overleaf.com/user/subscription/plans) add features |
 | **Compiling** | No time limit | Free plan: [10 seconds](https://docs.overleaf.com/getting-started/free-and-premium-plans/plan-limits) a compile |
 | **Internet** | Works offline | Needed |
 | **Your files** | On your machine | On Overleaf's servers |
 | **History** | Any backup you use, or Git | Free plan: the last 24 hours |
-| **Working with others** | Share the PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
+| **Working with others** | [Share drafts](share-drafts.md) as Word or PDF, or Git | Real-time co-editing; free plan: one collaborator a project, no track changes |
 | **References** | Zotero (recommended) or any manager writes `references.bib` | Upload `references.bib`; Zotero and Mendeley sync on paid plans |
 | **Other tools** | Git, AI assistants, scripts, any editor | Overleaf's own features; Git and GitHub sync on paid plans |
 | **If the service is down** | Not affected | No editing or compiling until it is back, [as on 12 Jun 2025](https://status.overleaf.com/incidents/rn6nd0kvfgtd) for about an hour |
 
 With the same files, engine, packages, and fonts, both make the same PDF.
 It is your choice, not an OGE requirement, and you can
-[switch later](update-your-thesis.md#use-your-computer-and-overleaf).
+[switch either way later](update-your-thesis.md#use-your-computer-and-overleaf).
 
-**Questions before you install**
-
-- **Is it technical?** No: you double-click one file and answer yes
-  ([Step 3a](#step-3a-on-your-computer)). Or let
-  [an AI assistant](#let-an-ai-assistant-set-it-up) do it while you watch.
-- **How much space?** About 1.5 GB with the editor, or half a GB without. No administrator password.
-- **My advisor or coauthors use Overleaf.** Send them the PDF to comment on,
-  or keep a copy on Overleaf for them and
-  [move the files](update-your-thesis.md#use-your-computer-and-overleaf) when
-  they are done. Edit in one place at a time.
-- **Can I start on Overleaf and move later?** Yes, any time
-  ([how to move](update-your-thesis.md#overleaf-to-your-computer)); your writing
-  stays the same.
-
-
-**A Chromebook, or a computer you can't install on?** Use Overleaf. **An AI
-assistant** can also [set up your computer](#let-an-ai-assistant-set-it-up). Not sure LaTeX suits you? Read
-[why LaTeX](how-it-works.md#why-latex-for-a-thesis).
+**A Chromebook, or a computer you can't install on?** Use Overleaf. **Not
+sure LaTeX suits you?** Read [why LaTeX](how-it-works.md#why-latex-for-a-thesis).
 
 </details>
 
@@ -220,10 +196,8 @@ waiting.
    to that line. Text too small? Ctrl+= (Cmd+= on macOS) makes everything
    larger; Ctrl+- (Cmd+-) makes it smaller.
 
-Compile failed? **View → Problems** lists the errors; start with the first.
 "latexmk not found" or `spawn latexmk ENOENT` right after installing: quit
 VS Code completely and reopen it (on Windows, restart the computer).
-Anything else: [Check your thesis](check-your-thesis.md).
 
 **The LaTeX installer fails?**
 
