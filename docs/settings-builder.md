@@ -57,7 +57,7 @@ Overleaf. Your title page is already filled in; you still add the seal.
    same folder.
 2. Compile and check your title page. The form checks the settings, not
    whether the names are right; use the
-   [final PDF checklist](submission.md#final-pdf-checklist).
+   [before you submit](before-you-submit.md) checklist.
 
 ## Settings reference
 

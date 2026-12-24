@@ -1,5 +1,5 @@
 ---
-description: The usual path from a finished thesis or dissertation draft to the final PDF upload, what OGE commonly flags, and a final PDF checklist.
+description: The usual path from a finished thesis or dissertation draft to the final PDF upload, and what OGE commonly flags.
 ---
 
 # Submitting your thesis or dissertation
@@ -28,17 +28,14 @@ advisor and committee informed.
 ![The path to graduation, in seven stops: finish a draft and run the checks; request OGE's preliminary formatting review at least a week before your defense (not after it); defend, then make your committee's changes; complete signatures and paperwork from OGE's checklist; upload the final PDF to ProQuest; expect a few rounds of formatting revisions; graduate.](diagrams/path-to-graduation.svg)
 
 1. **Finish a complete draft** and work through the
-   [final PDF checklist](#final-pdf-checklist). Check every attribution,
+   [before you submit](before-you-submit.md) checklist. Check every attribution,
    quotation, and citation: OGE's review starts with an academic-integrity
    check (manual §3.1).
 2. **Doctoral students:** confirm any committee changes were approved before
    you defend.
 3. **Request a preliminary formatting review** from OGE at least a week before
    your defense, with a mostly complete draft and the name of your citation
-   style. It is not available after you defend. Run
-   [Check your references](check-references.md) and
-   [Check your PDF](check-pdf.md) first and fix what they flag, so the review
-   finds less.
+   style. It is not available after you defend.
 4. **Defend,** then make the content revisions your committee asks for.
 5. **Complete signatures and paperwork** from OGE's current checklist for your
    degree. A chapter that reuses a paper written **with co-authors** also needs
@@ -95,23 +92,6 @@ OGE asked for something this guide or its tools did not catch? Tell the
 toolkit, in a [short form on GitHub](https://github.com/diyanko/rpi-thesis-toolkit/issues/new?template=oge-comment.yml)
 or the [help and feedback form](troubleshooting.md#ask-for-help), so the fix
 reaches every student after you.
-
-## Final PDF checklist
-
-First do the [before you submit](before-you-submit.md) steps: a clean
-compile, Check your references, and Check your PDF. Then tick what no tool
-covers. The ticks are not saved.
-
-- [ ] Every sample paragraph, placeholder, and invented example is gone.
-- [ ] On Overleaf, the compile mode is back to **Normal** (not **Fast draft**), and every figure and the seal show.
-- [ ] If you use the optional build helper, its pre-submission hints are resolved.
-- [ ] No missing characters (an empty box or a gap where a symbol should be).
-- [ ] Contents and lists include figures and tables in the appendices.
-- [ ] Newer class changes are reviewed: Check your PDF names your version; read the [changelog](../CHANGELOG.md) since then, starting with **Changes your PDF?** ([update your thesis](update-your-thesis.md)).
-
-A successful compile proves only that LaTeX made a PDF. Archive the final
-source, the exact PDF you submitted, and your permission documents in two
-places ([back up your work](going-further.md#back-up-your-work)).
 
 ## Official resources
 

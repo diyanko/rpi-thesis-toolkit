@@ -206,7 +206,7 @@ Everything else, from drafting apps and Zotero to
 4. **Move stable material in one section at a time,** starting early with one
    that has a figure and a few citations.
 5. **Look through the whole PDF every so often,** and use the
-   [final PDF checklist](submission.md#final-pdf-checklist) before you submit.
+   [checklist](before-you-submit.md) before you submit.
 
 ### Draft where you and your advisor can work comfortably
 

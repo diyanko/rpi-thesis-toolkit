@@ -141,4 +141,4 @@ with this starter.
 - Send one dated PDF to everyone at once, and say what changed since the
   last one they saw (a [changes PDF](#show-what-changed-between-drafts) helps).
 - Before you send the final version, run [Check your PDF](check-pdf.md)
-  and the [final PDF checklist](submission.md#final-pdf-checklist).
+  and the [before you submit](before-you-submit.md) checklist.

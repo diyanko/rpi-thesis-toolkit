@@ -476,7 +476,7 @@ and dashed while a file is over it (`ToolState.dropZone`), on every tool.
 <div class="tool">
 <p class="tool-actions"><button type="button" class="button" data-busy aria-disabled="true">Check references</button> <button type="button" class="button button-secondary">Clear</button></p>
 <div class="tool-status" data-state="working">Reading page 12 of 140…</div>
-<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../submission.md#final-pdf-checklist">Final PDF checklist</a>.</p></div></div>
+<div class="tool-status" data-state="error"><div class="tool-error"><p class="tool-error-title">That is not a PDF</p><p>draft.docx is not a PDF file. Choose the PDF your editor made, often main.pdf. <a href="../before-you-submit.md">Before you submit</a>.</p></div></div>
 <div class="tool-status" data-state="done">3 points to review in 42 entries. Nothing was uploaded.</div>
 <p class="tool-actions"><button type="button" class="button" disabled>Copy settings</button> <button type="button" class="button button-secondary">Clear</button></p>
 <label class="tool-drop tool-file is-over" for="gallery-over"><span class="tool-file-button">Choose files</span> <span class="tool-file-or">or drop them here (a file is over this zone)</span></label><input class="visually-hidden" id="gallery-over" type="file">

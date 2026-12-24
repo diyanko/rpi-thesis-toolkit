@@ -757,7 +757,7 @@ def highlight_code(body):
 GLOSSARY = "docs/glossary.md"
 # Tables whose rows are search results of their own (heading of the table's
 # section): what Check your PDF measures, and what OGE commonly flags.
-NO_ANSWER = {"What OGE commonly flags", "Final PDF checklist", "If OGE asks for changes", "What it looks at",
+NO_ANSWER = {"What OGE commonly flags", "Step 3: Look at what no tool can", "If OGE asks for changes", "What it looks at",
              "What it leaves for you", "Messages this page knows", "Settings reference", "Helpers for common tasks",
              "Other free tools that help", "The 10 commands you'll actually use", "From Word or Google Docs",
              "What has been tested", "Example: a table of words, with a wrapped column and a merged heading"}

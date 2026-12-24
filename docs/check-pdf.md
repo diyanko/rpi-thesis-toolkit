@@ -9,7 +9,7 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 - **You'll:** choose your PDF, made with any program; the page measures it against OGE's *Dissertation and Thesis Manual*.
 - **Checks:** paper size, page numbers, headings, side margins, line spacing, the contents and lists, citation brackets, and fonts, plus signs of unfinished work such as sample text.
 - **Whole folder:** drop your thesis folder, and one report also covers your references, your `.tex` files, and the error that stopped the last compile, with the line to paste where there is one.
-- **Note:** it is not an OGE review; also use the [final PDF checklist](submission.md#final-pdf-checklist). Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
+- **Note:** it is not an OGE review; also use the [before you submit](before-you-submit.md) checklist. Reviewing someone else's thesis? See the [reviewer checklist](reviewer-checklist.md).
 
 </div>
 
@@ -17,7 +17,7 @@ description: Check a thesis or dissertation PDF, made with any program, against 
 
 <div class="tool pdf-check" data-pdf-check data-version="" hidden><label class="pdf-check-drop tool-drop tool-file" for="pdf-check-file"><span class="tool-file-button is-primary" data-icon="file">Choose your PDF</span> <span class="tool-file-or">or drop it, or your whole thesis folder, here</span></label><input class="visually-hidden" id="pdf-check-file" type="file" accept="application/pdf,.pdf,.bib,.tex,.bcf,.log" multiple><input id="pdf-check-folder" type="file" webkitdirectory multiple hidden tabindex="-1"><p class="tool-file-names" data-file-names></p><div class="pdf-check-status tool-status" role="status" aria-live="polite"></div><p class="tool-actions pdf-check-actions"><button type="button" class="button button-secondary pdf-check-remembered" hidden data-icon="again"></button> <button type="button" class="button button-secondary pdf-check-folder" hidden data-icon="file">Choose your thesis folder</button> <button type="button" id="example" class="button button-secondary pdf-check-example" hidden data-icon="eye">Show an example</button> <button type="button" class="button button-secondary pdf-check-cancel" hidden data-icon="remove">Cancel the check</button> <button type="button" class="button button-secondary pdf-check-again" hidden data-icon="again">Check another PDF</button></p><div class="pdf-check-results tool-results"></div></div>
 
-<p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The checker needs JavaScript, which is off or not available in this browser. Everything it looks at is listed below; check those points by eye, then use the <a href="submission.md#final-pdf-checklist">final PDF checklist</a>.</p>
+<p class="pdf-check-nojs tool-nojs" data-pdf-check-nojs>The checker needs JavaScript, which is off or not available in this browser. Everything it looks at is listed below; check those points by eye, then use the <a href="before-you-submit.md">before you submit</a> checklist.</p>
 
 ## Check by eye
 
