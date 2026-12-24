@@ -2638,7 +2638,7 @@ dialog.benefit-caption[open] { grid-template-rows: auto minmax(0, 1fr); gap: 12p
   border: 1.5px solid var(--line-strong);
   border-radius: var(--sketch);
 }
-:is(.pdf-check-head, .search-list-head) { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+:is(.pdf-check-head, .search-list-head) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 :is(.pdf-check-item, .search-list-item).is-done { background: transparent; border-style: dashed; }
 .pdf-check-item { --c: var(--muted); --w: var(--paper-2); }   /* the state label says the status in words */
 .pdf-check-item.is-check { --c: var(--terra); --w: var(--terra-wash); }
