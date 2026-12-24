@@ -1479,9 +1479,9 @@ html:has(dialog.viewer[open]) { overflow: hidden; }   /* the page behind stays p
   color: var(--terra);
 }
 .guide-content .in-short ul { list-style: none; margin: 0; padding: 0; }
-.guide-content .in-short li { display: flow-root; margin: var(--space-1) 0; padding-left: 6.5em; line-height: 1.45; }
+.guide-content .in-short li { display: flow-root; margin: var(--space-1) 0; padding-left: 7em; line-height: 1.45; }
 /* A float, so the space after the label never indents the first line. */
-.in-short li > strong:first-child { float: left; width: 6.5em; margin-left: -6.5em; }
+.in-short li > strong:first-child { float: left; width: 6.5em; margin-left: -7em; }
 @media (max-width: 30em) {
   .guide-content .in-short li { padding-left: 0; }
   .in-short li > strong:first-child { float: none; width: auto; margin: 0; }

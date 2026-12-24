@@ -41,104 +41,6 @@ LaTeX? See [each Word habit beside its command](writing.md#word-to-latex).
    or [paste entries](citations.md#if-you-cant-use-zotero-paste-an-entry-by-hand)
    into `references.bib`.
 
-## From Markdown
-
-Most of a Markdown draft carries over once each symbol becomes its command.
-Your original file stays unchanged.
-
-- **In your browser:** paste a section, or choose the file, in [Convert to LaTeX](convert-to-latex.md).
-- **One short section:** [move it by hand](#move-a-section-by-hand).
-
-### Move a section by hand
-
-1. **Copy the text** into a chapter file, below its `\chapter{...}` and
-   `\label{...}` lines. A `# Title` line becomes the title in that
-   `\chapter{...}`.
-2. **Change the symbols** to commands ([what each becomes](#markdown-symbols)), and put a backslash
-   before `%`, `&`, `_`, `#`, and any `$` that is not math.
-3. **Compile,** and fix the first error before the next section.
-
-<details id="markdown-symbols"><summary>What each Markdown symbol becomes</summary>
-
-| In Markdown | In your chapter file | Example |
-| --- | --- | --- |
-| `# Title` | Replace the title in the existing `\chapter{...}`, in CAPITALS; keep one chapter heading per file | [Headings](writing.md#paragraphs-and-headings) |
-| `## Heading`, `### Heading` | `\section{...}`, `\subsection{...}` | [Headings](writing.md#paragraphs-and-headings) |
-| `**bold**`, `*italics*` | `\textbf{bold}`, `\emph{italics}` | [Commands](writing.md#the-10-commands-youll-actually-use) |
-| `[@key]` | `\autocite{key}` (key from `references.bib`) | [Cite a source](writing.md#cite-a-source) |
-| `@key` as part of a sentence | `\textcite{key}` | [Cite a source](writing.md#cite-a-source) |
-| `$x$` in a sentence | `$x$`, unchanged | [Equations](figures-tables-equations.md#equations) |
-| `$$ ... $$` | An `equation` with a `\label` | [Equations](figures-tables-equations.md#equations) |
-| A table with bars | The template's `table`, caption above | [Edit a table](figures-tables-equations.md#edit-a-table) |
-| `![caption](a.png)` | The template's `figure`, image in `figures/` | [Add a figure](figures-tables-equations.md#add-a-figure) |
-| "see Figure 3" | `Figure~\ref{fig:my-plot}` | [Cross-references](writing.md#cross-references) |
-| `- item` lines | `itemize` with one `\item` per line | |
-
-</details>
-
-<details><summary>Example: Markdown, the LaTeX, and the finished page</summary>
-
-![Three panels, left to right: Markdown, the LaTeX it becomes, and the printed page. The Markdown has a heading after two hash signs, Field results; a sentence with three sites between double asterisks, two seasons between single asterisks, and the citation key lamport1994 in square brackets after an at sign; and the equation y = mx + b between double dollar signs. The LaTeX has the section command with Field results, the sentence with the bold command around three sites, the emph command around two seasons, and an autocite command with lamport1994, then the equation inside an equation environment with a label. A note says the number and label were added by hand. The printed page shows a numbered section heading, Field results; the sentence with three sites in bold, two seasons in italics, and the citation as [1]; and the equation with its number at the right margin.](diagrams/markdown-to-latex.svg)
-
-*In words:* headings, bold, italics, and citations become LaTeX commands;
-a display equation goes in an `equation` environment so it gets a number.
-
-</details>
-
-## From a LaTeX paper (IEEE, ACM, Elsevier)
-
-Text, equations, figures, labels, and `\cite` keys usually carry over.
-
-1. Start a chapter file with `\chapter{...}` and copy the paper's body below it.
-2. Delete the venue's front matter and formatting: `\maketitle`, author
-   blocks, keywords, and commands such as `\IEEEPARstart`, `\ccsdesc`, or
-   Elsevier's `frontmatter`. Change `figure*` and `table*` to `figure` and
-   `table`.
-3. Paste the paper's `.bib` entries into `references.bib` (keys must be
-   unique), and delete `\bibliographystyle` and `\bibliography`.
-4. Copy the images into `figures/`, fix the `\includegraphics` paths, and add
-   any extra packages to `preamble.tex`.
-5. Add `\include{chapters/your-chapter-file}` to `main.tex`
-   ([chapters](writing.md#chapters)), compile, then add the
-   [chapter attribution](writing.md#chapters-based-on-published-papers) and
-   any [permission statements](figures-tables-equations.md#reproduced-figures-and-permissions).
-
-Paper used `\citep` or `\citet`? Change them to `\autocite` and `\textcite`,
-or load biblatex yourself with `natbib=true`
-([another style](citations.md#change-the-citation-style)). Two papers reuse a label such as `fig:results`? Prefix each
-chapter's labels (`ch3:fig:results`).
-
-## From RPI's official LaTeX template
-
-Your chapters, figures, tables, equations, labels, and citations mostly carry
-over. Copy each old chapter into its own file in `chapters/`, include it from
-`main.tex`, then change the old commands:
-
-<details id="from-rpi-commands"><summary>What each command of RPI's template becomes</summary>
-
-| RPI's official template | RPI Thesis Toolkit |
-| --- | --- |
-| `\documentclass[chap]{thesis}` | `\documentclass{rpi-thesis}`, no options (already in `main.tex`) |
-| `\thesistitle{...}`, `\author{...}` | `title`, `author` in `metadata.tex`; drop `\bf` and manual `\\` |
-| `\degree{Doctor of Philosophy}` | `degree = doctoral` (or `masters`, `engineering-doctorate`) |
-| `\department{...}` | `department = {...}`, full name |
-| `\thadviser{...}` / `\cothadviser{...}` | `\committeemember[Chair]{...}` / `[Co-Chair]` |
-| `\memberone{...}` … `\membersix{...}` | One `\committeemember{...}` each |
-| `\signaturelines{...}` | Delete |
-| `\submitdate{[May 2027]\\ Submitted ...}` | `graduation-month`, `graduation-year`; no submission date |
-| `\copyrightpage`, `\copyrightyear{...}` | `copyright-page = true` |
-| `\titlepage`, `\tableofcontents`, `\listoftables`, `\listoffigures` | Delete; `main.tex` makes them |
-| `\specialhead{ABSTRACT}` | `\frontchapter{ABSTRACT}` (already in `frontmatter/abstract.tex`) |
-| `thebibliography` with `\bibitem{key}` | One entry per source in `references.bib`, same keys |
-| `\caption[short]{long}` | `\caption{long}` only ([why](figures-tables-equations.md#use-one-full-caption-not-a-short-one)) |
-| ALL-CAPS chapter titles | Keep them |
-| `rpi_seal.png` | Leave it: OGE returns theses with older seals, so [download the current seal](get-started.md#add-the-rpi-seal-one-minute) |
-
-</details>
-
-Already have a `.bib` file? Copy it in as `references.bib` and
-[choose your style](citations.md#change-the-citation-style).
-
 ## Already have a LaTeX thesis? Use just the class
 
 Keep your own project and take only the formatting: one file,
@@ -182,6 +84,8 @@ Your chapters, or \include lines for them.
 \end{document}
 ```
 
+<details id="citations-with-just-the-class"><summary>Citations: another style, your own biblatex, or BibTeX</summary>
+
 `citation-style` loads biblatex for you; `ieee` is the starter's style
 ([other styles](citations.md#change-the-citation-style)). Put your other
 packages after the `\thesissetup` block. Already load biblatex yourself?
@@ -204,8 +108,109 @@ needs no `\thesisreferences`. Either way the class lays out the list as the
 biblatex route does: single spaced, one blank line between entries, titled
 REFERENCES, and listed in the contents.
 
-Coming from RPI's official template? [The section above](#from-rpis-official-latex-template)
-maps its settings one by one.
+</details>
+
+Coming from RPI's official template? [Each command and what
+it becomes](#from-rpis-official-latex-template) is below.
+
+## Another starting point
+
+<details id="from-markdown"><summary>From Markdown</summary>
+
+Most of a Markdown draft carries over once each symbol becomes its command.
+Your original file stays unchanged.
+
+Paste a section, or choose the file, in [Convert to LaTeX](convert-to-latex.md).
+Or move a short section by hand:
+
+1. **Copy the text** into a chapter file, below its `\chapter{...}` and
+   `\label{...}` lines. A `# Title` line becomes the title in that
+   `\chapter{...}`.
+2. **Change the symbols** to commands, as in the table below, and put a
+   backslash before `%`, `&`, `_`, `#`, and any `$` that is not math.
+3. **Compile,** and fix the first error before the next section.
+
+**What each Markdown symbol becomes**
+
+| In Markdown | In your chapter file | Example |
+| --- | --- | --- |
+| `# Title` | Replace the title in the existing `\chapter{...}`, in CAPITALS; keep one chapter heading per file | [Headings](writing.md#paragraphs-and-headings) |
+| `## Heading`, `### Heading` | `\section{...}`, `\subsection{...}` | [Headings](writing.md#paragraphs-and-headings) |
+| `**bold**`, `*italics*` | `\textbf{bold}`, `\emph{italics}` | [Commands](writing.md#the-10-commands-youll-actually-use) |
+| `[@key]` | `\autocite{key}` (key from `references.bib`) | [Cite a source](writing.md#cite-a-source) |
+| `@key` as part of a sentence | `\textcite{key}` | [Cite a source](writing.md#cite-a-source) |
+| `$x$` in a sentence | `$x$`, unchanged | [Equations](figures-tables-equations.md#equations) |
+| `$$ ... $$` | An `equation` with a `\label` | [Equations](figures-tables-equations.md#equations) |
+| A table with bars | The template's `table`, caption above | [Edit a table](figures-tables-equations.md#edit-a-table) |
+| `![caption](a.png)` | The template's `figure`, image in `figures/` | [Add a figure](figures-tables-equations.md#add-a-figure) |
+| "see Figure 3" | `Figure~\ref{fig:my-plot}` | [Cross-references](writing.md#cross-references) |
+| `- item` lines | `itemize` with one `\item` per line | |
+
+**Example: Markdown, the LaTeX, and the finished page**
+
+![Three panels, left to right: Markdown, the LaTeX it becomes, and the printed page. The Markdown has a heading after two hash signs, Field results; a sentence with three sites between double asterisks, two seasons between single asterisks, and the citation key lamport1994 in square brackets after an at sign; and the equation y = mx + b between double dollar signs. The LaTeX has the section command with Field results, the sentence with the bold command around three sites, the emph command around two seasons, and an autocite command with lamport1994, then the equation inside an equation environment with a label. A note says the number and label were added by hand. The printed page shows a numbered section heading, Field results; the sentence with three sites in bold, two seasons in italics, and the citation as [1]; and the equation with its number at the right margin.](diagrams/markdown-to-latex.svg)
+
+*In words:* headings, bold, italics, and citations become LaTeX commands;
+a display equation goes in an `equation` environment so it gets a number.
+
+
+</details>
+
+<details id="from-a-latex-paper-ieee-acm-elsevier"><summary>From a LaTeX paper (IEEE, ACM, Elsevier)</summary>
+
+Text, equations, figures, labels, and `\cite` keys usually carry over.
+
+1. Start a chapter file with `\chapter{...}` and copy the paper's body below it.
+2. Delete the venue's front matter and formatting: `\maketitle`, author
+   blocks, keywords, and commands such as `\IEEEPARstart`, `\ccsdesc`, or
+   Elsevier's `frontmatter`. Change `figure*` and `table*` to `figure` and
+   `table`.
+3. Paste the paper's `.bib` entries into `references.bib` (keys must be
+   unique), and delete `\bibliographystyle` and `\bibliography`.
+4. Copy the images into `figures/`, fix the `\includegraphics` paths, and add
+   any extra packages to `preamble.tex`.
+5. Add `\include{chapters/your-chapter-file}` to `main.tex`
+   ([chapters](writing.md#chapters)), compile, then add the
+   [chapter attribution](writing.md#chapters-based-on-published-papers) and
+   any [permission statements](figures-tables-equations.md#reproduced-figures-and-permissions).
+
+Paper used `\citep` or `\citet`? Change them to `\autocite` and `\textcite`,
+or load biblatex yourself with `natbib=true`
+([another style](citations.md#change-the-citation-style)). Two papers reuse a label such as `fig:results`? Prefix each
+chapter's labels (`ch3:fig:results`).
+
+</details>
+
+<details id="from-rpis-official-latex-template"><summary>From RPI's official LaTeX template</summary>
+
+Your chapters, figures, tables, equations, labels, and citations mostly carry
+over. Copy each old chapter into its own file in `chapters/`, include it from
+`main.tex`, then change the old commands:
+
+**What each command of RPI's template becomes**
+
+| RPI's official template | RPI Thesis Toolkit |
+| --- | --- |
+| `\documentclass[chap]{thesis}` | `\documentclass{rpi-thesis}`, no options (already in `main.tex`) |
+| `\thesistitle{...}`, `\author{...}` | `title`, `author` in `metadata.tex`; drop `\bf` and manual `\\` |
+| `\degree{Doctor of Philosophy}` | `degree = doctoral` (or `masters`, `engineering-doctorate`) |
+| `\department{...}` | `department = {...}`, full name |
+| `\thadviser{...}` / `\cothadviser{...}` | `\committeemember[Chair]{...}` / `[Co-Chair]` |
+| `\memberone{...}` … `\membersix{...}` | One `\committeemember{...}` each |
+| `\signaturelines{...}` | Delete |
+| `\submitdate{[May 2027]\\ Submitted ...}` | `graduation-month`, `graduation-year`; no submission date |
+| `\copyrightpage`, `\copyrightyear{...}` | `copyright-page = true` |
+| `\titlepage`, `\tableofcontents`, `\listoftables`, `\listoffigures` | Delete; `main.tex` makes them |
+| `\specialhead{ABSTRACT}` | `\frontchapter{ABSTRACT}` (already in `frontmatter/abstract.tex`) |
+| `thebibliography` with `\bibitem{key}` | One entry per source in `references.bib`, same keys |
+| `\caption[short]{long}` | `\caption{long}` only ([why](figures-tables-equations.md#use-one-full-caption-not-a-short-one)) |
+| ALL-CAPS chapter titles | Keep them |
+| `rpi_seal.png` | Leave it: OGE returns theses with older seals, so [download the current seal](get-started.md#add-the-rpi-seal-one-minute) |
+
+Already have a `.bib` file? Copy it in as `references.bib` and
+[choose your style](citations.md#change-the-citation-style).
+
+</details>
 
 ## Still drafting? Make the move easy
 
