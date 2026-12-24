@@ -50,8 +50,9 @@ numbers stay the PDF's job, so ask for comments on the words.
 ## Your advisor reads a PDF
 
 Send a PDF with the date in its name, such as `thesis-2027-02-10.pdf`. The
-comments they type on it come back as a list, each with its chapter and line.
-Handwriting is listed by page, since the words in it cannot be read.
+comments they type on it come back as a list, each with its chapter and line,
+and words they cross out or replace come back as changes. Handwriting is
+listed by page, since the words in it cannot be read.
 
 **A link that stays current:** keep your thesis folder in
 [RPI's OneDrive](https://dotcio.rpi.edu/services/email-web-conferencing-and-collaboration/file-sharing-onedrive)

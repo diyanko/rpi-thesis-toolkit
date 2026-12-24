@@ -201,9 +201,9 @@ class ExampleLinks(unittest.TestCase):
         # page needs the button with that id and the script that clicks it.
         root = Path(__file__).resolve().parents[2]
         tools = re.findall(r'href="([a-z-]+)\.md#example"', (root / "docs/tools.md").read_text(encoding="utf-8"))
-        self.assertEqual(len(tools), 5)
+        self.assertEqual(len(tools), 6)
         scripts = {"settings-builder": "settings", "convert-to-latex": "convert", "check-references": "bibcheck",
-                   "explain-my-error": "explain", "check-pdf": "pdf-check"}
+                   "explain-my-error": "explain", "check-pdf": "pdf-check", "share-drafts": "feedback"}
         for tool in tools:
             with self.subTest(tool=tool):
                 self.assertRegex((root / f"docs/{tool}.md").read_text(encoding="utf-8"), r'<button[^>]*id="example"')

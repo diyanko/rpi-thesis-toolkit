@@ -1356,7 +1356,7 @@ class Site:
             last = re.search(r"(<code\b[^>]*>[^<]*</code>|[^\s<>]+)(\s*)$", text)
             if re.search(r'class="[^"]*\bbutton\b', attrs):   # a button's label is one piece, its arrow after it
                 text = f'<span class="ext-last">{text}</span>'
-            elif last and len(last[1]) <= 30:  # a long address may wrap (site.css)
+            elif last and len(last[1]) <= 20:  # a long address may wrap (site.css)
                 text = text[:last.start()] + f'<span class="ext-last">{last[1]}</span>' + last[2]
             return (f'<a{attrs} href="{href}" target="_blank" rel="noopener">{text}'
                     '<span class="visually-hidden"> (opens in a new tab)</span></a>')
