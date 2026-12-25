@@ -333,9 +333,8 @@ not the Flatpak, which
 
 ## Make your PDF work better with screen readers
 
-Tags help screen readers follow headings and lists. With a current TeX Live,
-remove the `%` from this line near the top of `main.tex` and recompile.
-If an older LaTeX stops at this line, put the `%` back.
+Tags help screen readers follow headings and lists. With LaTeX from November 2026
+or newer, remove the `%` from this line in `main.tex` and recompile.
 
 ```latex
 \DocumentMetadata{tagging=on,lang=en-US}
