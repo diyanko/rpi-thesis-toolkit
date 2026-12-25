@@ -787,8 +787,22 @@
       /^\s*>\s/m.test(text) || /\$\$/.test(text);
   }
 
+  // In plain text a $ is money, unless what the pair holds can only be math:
+  // a ^, a _, or a LaTeX command, as in $x_i^2$.
+  function readPlain(text) {
+    var out = [], from = 0, m, find = /(^|[^0-9\\])\$([^\s$](?:[^$\n]*[^\s$])?)\$(?![0-9])/g;
+    while ((m = find.exec(text))) {
+      if (!/[\^_]|\\[A-Za-z]/.test(m[2])) { find.lastIndex = m.index + m[1].length + 1; continue; }
+      var at = m.index + m[1].length;
+      if (at > from) out.push(txt(text.slice(from, at)));
+      out.push({ type: "math", text: m[2] });
+      from = find.lastIndex;
+    }
+    if (from < text.length || !out.length) out.push(txt(text.slice(from)));
+    return out;
+  }
   function readInline(text, notes, markdown) {
-    if (!markdown) return [txt(text)];
+    if (!markdown) return readPlain(text);
     var out = [];
     var i = 0, buf = "";
     function push() { if (buf) out.push(txt(buf)); buf = ""; }
