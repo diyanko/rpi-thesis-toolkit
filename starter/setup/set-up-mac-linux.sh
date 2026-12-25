@@ -123,14 +123,9 @@ offer_class
 # mirror.ctan.org forwards to a random mirror, and some are broken, so try a few
 # and keep the one that answers for everything that follows: first a quick one,
 # then any that works (the number is bytes a second).
-new_latex=""
-install_latex() {
-  title "Step 1 of 3: LaTeX"
-  say "  You can use your computer meanwhile. Keep this window open and the computer awake."
-  say "  A bar that rests for a few minutes is on a large package; that is normal."
-  say "  Finding a fast download server..."
-  export TEXLIVE_INSTALL_ENV_NOCHECK=1
-  mirror="" ctan="${RPI_SETUP_CTAN:-https://mirror.ctan.org}"
+ctan="${RPI_SETUP_CTAN:-https://mirror.ctan.org}"
+find_server() {
+  mirror=""
   for slowest in 200000 200000 200000 20000 20000; do
     url="$(curl -fsIL --max-time 30 -o /dev/null -w '%{url_effective}' "$ctan/systems/texlive/tlnet/install-tl-unx.tar.gz")" || url=""
     ctan="https://mirror.ctan.org"
@@ -139,13 +134,25 @@ install_latex() {
     curl -fsL --speed-limit "$slowest" --speed-time 15 -o "$WORK/install-tl-unx.tar.gz" "$url" || continue
     expected="$(curl -fsL "$url.sha512" | awk '{print $1}')"
     if [ -n "$MAC" ]; then actual="$(shasum -a 512 "$WORK/install-tl-unx.tar.gz")"; else actual="$(sha512sum "$WORK/install-tl-unx.tar.gz")"; fi
-    [ -n "$expected" ] && [ "$expected" = "${actual%% *}" ] && { mirror="$repo"; break; }
+    [ -n "$expected" ] && [ "$expected" = "${actual%% *}" ] && { mirror="$repo"; return; }
   done
-  [ -n "$mirror" ] || stop "the LaTeX download did not answer. Check your internet connection."
-  if [ -z "$(own_bin)" ]; then
-    rm -rf "$TL"  # only ever a half-finished install by this file
-    tar -xzf "$WORK/install-tl-unx.tar.gz" -C "$WORK" || stop "the LaTeX download could not be unpacked."
-    cat > "$WORK/profile" <<PROFILE
+  stop "the LaTeX download did not answer. Check your internet connection."
+}
+new_latex=""
+install_latex() {
+  title "Step 1 of 3: LaTeX"
+  say "  You can use your computer meanwhile. Keep this window open and the computer awake."
+  say "  A bar that rests for a few minutes is on a large package; that is normal."
+  say "  Finding a fast download server..."
+  export TEXLIVE_INSTALL_ENV_NOCHECK=1
+  # A server in the middle of its daily update hands out files that do not match: try another.
+  for try in 1 2 3; do
+    [ "$try" = 1 ] || say "  That server did not finish. Trying another..."
+    find_server
+    if [ -z "$(own_bin)" ]; then
+      rm -rf "$TL" "$WORK"/install-tl-2*  # only ever a half-finished install by this file
+      tar -xzf "$WORK/install-tl-unx.tar.gz" -C "$WORK" || stop "the LaTeX download could not be unpacked."
+      cat > "$WORK/profile" <<PROFILE
 selected_scheme scheme-basic
 TEXDIR $TL
 TEXMFLOCAL $TL/texmf-local
@@ -157,12 +164,17 @@ tlpdbopt_install_docfiles 0
 tlpdbopt_install_srcfiles 0
 tlpdbopt_autobackup 0
 PROFILE
-    "$WORK"/install-tl-2*/install-tl -profile "$WORK/profile" -repository "$mirror" 2>&1 | progress "LaTeX itself   "
-    [ "${PIPESTATUS[0]}" = 0 ] || stop "the LaTeX installer did not finish."
-    PATH="$(own_bin):$PATH"
-  fi
-  # shellcheck disable=SC2046  # one argument per package name
-  tlmgr --repository "$mirror" install $(grep -v '^#' "$LIST") 2>&1 | progress "Thesis packages"
+      (cd "$WORK" && install-tl-2*/install-tl -profile profile -repository "$mirror" 2>&1) | progress "LaTeX itself   "
+      [ "${PIPESTATUS[0]}" = 0 ] || { rm -rf "$TL"; continue; }
+      PATH="$(own_bin):$PATH"
+    fi
+    # shellcheck disable=SC2046  # one argument per package name
+    set -- --repository "$mirror" install --force scheme-basic $(grep -v '^#' "$LIST")
+    tlmgr "$@" 2>&1 | progress "Thesis packages"
+    # tlmgr also succeeds when a package failed: ask what it would still install.
+    if tlmgr --dry-run "$@" > "$WORK/left.log" 2>&1 && ! grep -q '\] install: ' "$WORK/left.log"; then break; fi
+  done
+  [ -n "$(own_bin)" ] || stop "the LaTeX installer did not finish."
   say "  Starting LaTeX for the first time. This can take two minutes..."
   have_latex || stop "some LaTeX packages did not install."
   rm -rf "$TL.old"
@@ -246,7 +258,8 @@ for _ in $(seq 1 25); do
   package="$(awk -v f="/$file" '/^[^ \t].*:$/ {p = substr($0, 1, length($0) - 1)} /^[ \t]/ {if (substr($0, length($0) - length(f) + 1) == f) {print p; exit}}' "$WORK/search")"
   [ -n "$package" ] || break
   say "  Your thesis uses $file. Installing the LaTeX package $package."
-  tlmgr install "$package" > "$WORK/package.log" 2>&1 || tlmgr --repository ctan install "$package" > "$WORK/package.log" 2>&1 || {
+  # --force: without it, tlmgr refuses once TeX Live has a newer tlmgr.
+  tlmgr install --force "$package" > "$WORK/package.log" 2>&1 || tlmgr --repository ctan install --force "$package" > "$WORK/package.log" 2>&1 || {
     cat "$WORK/package.log" >> "$LOG"; stop "$package did not install."; }
 done
 if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
