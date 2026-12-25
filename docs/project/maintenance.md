@@ -394,9 +394,9 @@ example, and focused validation before it reaches students.
   problems reported by students.
 - **Overleaf template gallery** submission, once a release has been stable
   through a real-student test and an OGE preliminary review.
-- **Accessible, tagged PDF**, once the LaTeX kernel's tagging support covers
-  the packages the class relies on (including `titlesec` and `caption`). Do
-  not claim tagged-PDF or PDF/UA compliance from visual checks.
+- **PDF tagging** needs checks with screen readers, especially tables and captions.
+  Do not claim tagged-PDF or PDF/UA compliance from visual checks.
+  Omit `pdfstandard` by default to avoid an unverified claim in the PDF.
 - Word export stays a review copy only.
 
 ## Feedback and the OGE review packet

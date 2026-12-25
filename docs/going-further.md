@@ -331,11 +331,30 @@ not the Flatpak, which
 
 </details>
 
+## Make your PDF work better with screen readers
+
+Tags help screen readers follow headings and lists. With a current TeX Live,
+remove the first `%` from this line in `main.tex` and recompile.
+If an older LaTeX stops at this line, put the `%` back.
+
+```latex
+\DocumentMetadata{tagging=on,lang=en-US}
+```
+
+Tagging and figure descriptions (alt text) are both optional.
+
+```latex
+\includegraphics[alt={Sales doubled in May.}]{figures/sales}
+```
+
+The starter keeps its layout. Compare pages if you use extra packages.
+
+Tagging alone cannot ensure an accessible PDF. If you need PDF/UA-2, add
+`,pdfstandard=ua-2` before `}` only after checking your PDF meets the
+standard, because this declares that it does.
+
 ## Not yet covered
 
 Publication-based theses need a tested example and are not covered yet;
 until then, try the usual packages and check the PDF against the manual. Want to help?
 See [how to contribute](../CONTRIBUTING.md).
-
-The PDF is not validated as tagged or PDF/UA accessible. Use descriptive
-captions, meaningful headings, and legible figures.
