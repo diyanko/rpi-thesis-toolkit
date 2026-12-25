@@ -128,8 +128,7 @@ The same steps by hand, which also work without JavaScript:
    `\textbf{...}`, and italics with `\emph{...}`.
 3. Put a backslash before special characters in ordinary text: `%` → `\%`,
    `&` → `\&`, `_` → `\_`, `$` → `\$`, `#` → `\#`.
-4. Rebuild tables from the [table example](figures-tables-equations.md#edit-a-table), or with
-   [a spreadsheet helper](figures-tables-equations.md#make-a-table-from-a-spreadsheet).
+4. Rebuild tables from the [table example](figures-tables-equations.md#edit-a-table).
 5. Compile, and fix the first error before moving the next section.
 
 [Bring your draft](bring-your-draft.md) has the full route for Word, Google

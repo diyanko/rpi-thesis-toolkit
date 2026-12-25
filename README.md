@@ -55,51 +55,35 @@ walks through each.
 
 ## Privacy
 
-The website uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/)
-for aggregate page views, visits, referrers, and page performance. Cloudflare
-describes its [privacy protections](https://www.cloudflare.com/web-analytics/):
-no cookies, local storage, or fingerprinting to track visitors. The site adds no Google Analytics, advertising tags, or visitor IDs.
-Search Console measures the site's appearance in Google Search; its ownership
-verification tag adds no visitor-tracking script.
+Your text and files stay on your device: the guide's search and the browser
+tools upload nothing. Your light or dark choice and your checklist ticks are
+kept in your own browser.
 
-An optional counter records the first download or Open in Overleaf click in
-one browser tab session. It sends only a fixed download type and the toolkit
-version of that file (such as 0.12.11) to Cloudflare; the database stores a
-daily total for each type and version. A temporary yes/no flag in
-your tab prevents repeated clicks from being counted again. No visitor ID,
-IP address, referrer, page address, or raw click record is stored by the counter.
-Cloudflare still handles network requests under its
-[privacy policy](https://www.cloudflare.com/privacypolicy/).
-Ticks in the guide's checklists, and your light or dark choice, are kept in
-your own browser's storage and never sent anywhere; each checklist has a
-Clear link.
+Two things are counted, without cookies, visitor IDs, or advertising tags:
 
-These counts estimate download sessions, not people, successful installations,
-or actual thesis use. Direct GitHub downloads and automated file checks do
-not use this counter. Browser automation and local previews are excluded;
-some bots and repeat visits can still affect totals.
+- **Page views**, with [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/):
+  totals of views, visits, referrers, and page performance
+  ([its privacy protections](https://www.cloudflare.com/web-analytics/)).
+- **Downloads.** The first download or Open in Overleaf click in a browser tab
+  sends the kind of download and its version (such as 0.12.11) to Cloudflare,
+  and the database keeps a daily total of each. It stores no IP address,
+  referrer, page address, or record of single clicks. The totals estimate
+  download sessions, not people.
 
 <div data-measurement-controls hidden>
 <p data-measurement-status role="status"></p>
 <p class="tool-actions"><button class="paper-button" type="button" data-measurement-choice="off">Exclude this browser</button> <button class="paper-button" type="button" data-measurement-choice="on">Allow aggregate measurement</button></p>
 </div>
 
-The browser choice applies to both page analytics and download counts. It
-stays on this device; repeat it in each browser or after clearing browser data.
-Reload other open tabs to apply a changed choice to their page analytics.
-Global Privacy Control and Do Not Track also turn measurement off. With
-JavaScript disabled, neither measurement script runs. Downloads always work
-without measurement.
+This choice covers both counts and stays in this browser; reload other open
+tabs to apply it there. Global Privacy Control, Do Not Track, and JavaScript
+turned off also stop both. Downloads always work.
 
-Guide search and the browser tools process your text and files on your device;
-they do not send that content to analytics or upload it. Your appearance preference is saved in your
-browser so it works on your next visit.
-
-GitHub hosts the site and release downloads under its
-[privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
-GitHub provides aggregate release download counts; these count requests,
-including automated checks and repeat downloads, rather than individual people.
-Following a link to another service uses that service's privacy practices.
+GitHub hosts the site and downloads under its
+[privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+and counts release downloads. Cloudflare handles its requests under its
+[privacy policy](https://www.cloudflare.com/privacypolicy/). Google Search
+Console shows how the site appears in Google Search, with no tracking script.
 For a privacy question, use [the help and feedback form](docs/help.md#ask-for-help).
 
 ## Credit and license

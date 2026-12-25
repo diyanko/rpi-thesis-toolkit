@@ -188,22 +188,6 @@ over the `rpi-thesis.cls` next to `main.tex`. If your browser named it
 
 </details>
 
-<details id="with-git"><summary>With Git</summary>
-
-Optional: only if your thesis is already in Git or a private GitHub
-repository ([set one up](#use-a-private-github-repository)).
-
-1. Commit (save a snapshot of) your work first, so the update is one change
-   you can see and undo.
-2. Replace `rpi-thesis.cls` as above, compile, and compare.
-3. Commit with a message that names the version, such as "Update
-   rpi-thesis.cls to the newest version".
-
-To undo it, restore the earlier `rpi-thesis.cls` from your history: on
-GitHub, open the file, choose **History**, and download the older version.
-
-</details>
-
 ### If something looks wrong
 
 Put your old `rpi-thesis.cls` back (the setup file kept it with its version in

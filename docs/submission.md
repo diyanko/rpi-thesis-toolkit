@@ -86,13 +86,6 @@ advisor and committee informed.
    The [CRediT contributor roles](https://credit.niso.org/) help you describe
    your role in each paper.
    <!-- TODO(verify): requirements.md records that the manual's treatment of a sole-authored paper that is submitted but not yet published is unresolved. -->
-   <details><summary>If your sole-authored paper is submitted but not yet published</summary>
-
-   The manual is unclear about whether it goes on the declaration. Check
-   OGE's current checklist, or ask OGE, before you decide
-   ([points that need OGE confirmation](project/requirements.md#needs-oge-confirmation)).
-
-   </details>
 6. **Upload your final PDF to ProQuest promptly.** Choose any embargo there.
    Upload each reuse permission (the whole document) as a copyright
    permission, not a supplemental file. For a clearer file name, such as
