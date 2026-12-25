@@ -42,9 +42,9 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    # TeX Live 2026 ("latest" image of 2026-10-11), pinned by digest. To update:
+    # TeX Live 2026 ("latest" image of 2026-12-20), pinned by digest. To update:
     # docs/project/maintenance.md, "Updating pinned tools".
-    container: texlive/texlive:latest@sha256:0f4884ca7d287f47ab466d2dd405d4c901c576585363f628863a7ca7eea21301
+    container: texlive/texlive:latest@sha256:24face11dc1c64a6e650356a90ea8624d28ebabd83c2d5d7e4f611816d204b68
     timeout-minutes: 30
     permissions:
       contents: read
