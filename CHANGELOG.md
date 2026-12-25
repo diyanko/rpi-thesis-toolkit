@@ -18,6 +18,7 @@ headings across page breaks.
 
 - [Turn on tagging](docs/going-further.md#make-your-pdf-work-better-with-screen-readers)
   with one line in `main.tex`. Figure descriptions are optional.
+- Shorter notes in the sample chapter, the figures folder, and the guide.
 
 ## 0.14 (beta)
 
