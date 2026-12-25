@@ -1819,15 +1819,22 @@ def structure_nodes(node):
 
 def case_tagged(proj, work):
     """Optional tagging keeps line positions and accepts figures with and without alt."""
-    if not shutil.which("kpsewhich"):
-        raise Skip("needs kpsewhich to check LaTeX tagging support")
-    code, _ = run(["kpsewhich", "latex-lab-testphase-sec-template.sty"], proj, work)
-    if code:
-        raise Skip("LaTeX lacks the current tagging support for headings")
+    switch = r"\DocumentMetadata{tagging=on,lang=en-US}"
+    # Exercise the old-format error even on a current installation.
+    (proj / "old-format.tex").write_text(
+        r"\IfFormatAtLeastTF{2026-11-01}{\typeout{RPI-current-format}\def\fmtversion{2026-06-01}}{}"
+        "\n" + switch + "\n\\documentclass{rpi-thesis}\n\\begin{document}Test\\end{document}\n",
+        encoding="utf-8")
+    code, out = run(["pdflatex", "-interaction=nonstopmode", "old-format.tex"], proj, work)
+    check(code != 0 and out.count("Class rpi-thesis Error:") == 1
+          and "Tags for screen readers need LaTeX from November 2026 or newer" in out.replace("\n", "")
+          and not (proj / "old-format.pdf").exists(), "expected one tagging update error: " + tail(out))
+    if "RPI-current-format" not in out:
+        return
+
     append(proj / "chapters/03-conclusion.tex", HEADING_PAGES +
            r"\includegraphics[width=1cm,alt={Striped sample}]{example-image}" + "\n")
     before = line_positions(starter_pdf(proj, work))
-    switch = r"\DocumentMetadata{tagging=on,lang=en-US}"
     replace_once(proj / "main.tex", "% " + switch, switch)
     for extra in ("", "\n\\usepackage{titlesec}\n"):
         append(proj / "preamble.tex", extra)
