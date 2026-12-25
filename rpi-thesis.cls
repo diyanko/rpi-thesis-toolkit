@@ -527,7 +527,7 @@
   \IfFormatAtLeastTF{2026-11-01}{\ifdefined\ParseLaTeXeHeading\rpi@taggedtrue\fi}{%
     \ClassError{rpi-thesis}{Tags for screen readers need LaTeX from November 2026 or newer.\MessageBreak
       Put the \@percentchar\space back in main.tex, or update LaTeX.\MessageBreak
-      Open the setup file again. On Overleaf, choose the newest TeX Live version}{}%
+      On Overleaf, choose the newest TeX Live version in Settings}{}%
     \@@end}}{}
 % Tagged chapters bypass \@makechapterhead. Match its layout after the preamble.
 \ifrpi@tagged
