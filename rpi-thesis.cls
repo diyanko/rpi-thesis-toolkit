@@ -521,11 +521,14 @@
   \let\section\rpi@section
   \let\subsection\rpi@subsection
   \let\subsubsection\rpi@subsubsection}
-% Use the tagged layout only when \DocumentMetadata enabled heading templates.
+% The tagged chapter template needs the November 2026 heading keys.
 \newif\ifrpi@tagged
-\ifdefined\IfDocumentMetadataT
-  \IfDocumentMetadataT{\ifdefined\ParseLaTeXeHeading\rpi@taggedtrue\fi}
-\fi
+\IfDocumentMetadataTF{%
+  \IfFormatAtLeastTF{2026-11-01}{\ifdefined\ParseLaTeXeHeading\rpi@taggedtrue\fi}{%
+    \ClassError{rpi-thesis}{Tags for screen readers need LaTeX from November 2026 or newer.\MessageBreak
+      Put the \@percentchar\space back in main.tex, or update LaTeX.\MessageBreak
+      Open the setup file again. On Overleaf, choose the newest TeX Live version}{}%
+    \@@end}}{}
 % Tagged chapters bypass \@makechapterhead. Match its layout after the preamble.
 \ifrpi@tagged
   \DeclareInstance{headformat}{rpi-chapter}{hang}{separator-b=\hspace{0.4em}}
