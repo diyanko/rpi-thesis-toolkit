@@ -6,7 +6,10 @@
 
 # What the starter needs: compiler helpers, fonts, every built-in citation style
 latexmk biber biblatex biblatex-ieee biblatex-apa biblatex-chicago biblatex-chem biblatex-mla
-collection-latexrecommended newtx txfonts fontaxes xpatch xkeyval xstring csquotes titlesec tocloft mwe
+collection-latexrecommended newtx txfonts fontaxes xpatch xkeyval xstring csquotes tocloft mwe
+
+# Optional PDF tagging and imported heading styles
+latex-lab tagpdf titlesec
 fontspec unicode-math tex-gyre tex-gyre-math
 
 # Math, science, and units
