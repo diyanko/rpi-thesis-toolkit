@@ -7,6 +7,18 @@ those pages. Before updating, read
 [update the formatting](docs/update-your-thesis.md#update-the-formatting); your version is on the
 `\ProvidesClass` line of `rpi-thesis.cls`.
 
+## 0.15 (beta)
+
+Optional PDF tagging for screen readers.
+
+### 0.15.0, 25 Dec 2026
+
+**Changes your PDF?** By default, only bookmarks change. They now follow
+headings across page breaks.
+
+- [Turn on tagging](docs/going-further.md#make-your-pdf-work-better-with-screen-readers)
+  with one line in `main.tex`. Figure descriptions are optional.
+
 ## 0.14 (beta)
 
 A smaller, simpler starter: one file sets up your computer, repairs it, and
