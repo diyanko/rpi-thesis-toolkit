@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/24 v0.14.0 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/25 v0.15.0 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -87,7 +87,6 @@
 \RequirePackage{booktabs}    % \toprule, \midrule, \bottomrule
 \RequirePackage{url}         % \url
 \RequirePackage{setspace}    % double and single spacing
-\RequirePackage{titlesec}    % section 5
 \RequirePackage[titles]{tocloft}  % section 6
 \RequirePackage{caption}     % section 7
 
@@ -486,27 +485,58 @@
 %    style for CONTENTS, the lists, front-matter sections, and REFERENCES.
 %    Rules: headings, heading-top, contents-match
 % ---------------------------------------------------------------------------
-% The space before a chapter title cancels the empty first line that
-% otherwise pushes it below the 1 in margin (OGE's LaTeX tips sheet calls
-% this a known glitch of the original class). 18pt is the line height of
-% \large text at 12 pt, so this removes one stretched line (this project's
-% choice; check.py measures the result). The 15pt after the title and the
-% section spacing are from RPI's template.
-\titleformat{\chapter}[hang]
-  {\vskip-\baselinestretch\dimexpr18pt\relax\centering\normalfont\large\bfseries}
-  {\thechapter.}{0.4em}{}
-\titlespacing*{\chapter}{0pt}{0pt}{15pt}
-% \nostruts: a heading that lands at the top of a page starts at the top
-% margin like body text; titlesec's stretched strut pushed levels 2-4 down by
-% up to 0.12 in. Spacing in mid-page is unchanged (regressions heading-levels-top).
-\titleformat{\section}{\nostruts\normalfont\large\bfseries}{\thesection}{1em}{}
-\titleformat{\subsection}{\nostruts\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+% Remove the original class's empty first line, a glitch noted in OGE's LaTeX tips sheet.
+% The 15pt after chapter titles and the section spacing come from RPI's template.
+\renewcommand{\@makechapterhead}[1]{%
+  \rpi@chapterhead{%
+    \ifnum\c@secnumdepth>\m@ne
+      \@hangfrom{\rpi@numberbox{\thechapter.\strut\hspace{0.4em}}}%
+    \fi}{#1}}
+\renewcommand{\@makeschapterhead}[1]{\rpi@chapterhead{}{#1}}
+\newcommand{\rpi@chapterhead}[2]{%
+  \vspace*{0pt}%
+  {\vskip-\baselinestretch\dimexpr18pt\relax
+   \centering\normalfont\large\bfseries\interlinepenalty\@M
+   #1#2\strut\par\nobreak}%
+  \vspace{15pt}}
+% Box the number separately to keep the title's original text positions.
+\DeclareRobustCommand{\rpi@numberbox}[1]{\sbox\z@{#1}\usebox\z@}
+\renewcommand{\@seccntformat}[1]{\rpi@numberbox{\csname the#1\endcsname\quad}}
+% Avoid extra line height so sections start at the top margin too.
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+  {-3.5ex plus -1ex minus -.2ex}{.5ex plus .3ex}{\normalfont\large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}%
+  {-3.25ex plus -1ex minus -.2ex}{.3ex plus .2ex}{\normalfont\normalsize\bfseries}}
 % Level 4 is italic, so that every heading level looks different (OGE manual).
-\titleformat{\subsubsection}{\nostruts\normalfont\normalsize\itshape}{\thesubsubsection}{1em}{}
-\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{.5ex plus .3ex}
-\titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{.3ex plus .2ex}
-\titlespacing*{\subsubsection}{0pt}{3.25ex plus 1ex minus .2ex}{.2ex plus .1ex}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{0pt}%
+  {-3.25ex plus -1ex minus -.2ex}{.2ex plus .1ex}{\normalfont\normalsize\itshape}}
 \setcounter{secnumdepth}{3}
+% The titlesec package replaces section commands and lowers headings.
+% Restore the commands above if a preamble loads it.
+\AddToHook{package/titlesec/before}{%
+  \let\rpi@section\section
+  \let\rpi@subsection\subsection
+  \let\rpi@subsubsection\subsubsection}
+\AddToHook{package/titlesec/after}{%
+  \let\section\rpi@section
+  \let\subsection\rpi@subsection
+  \let\subsubsection\rpi@subsubsection}
+% Use the tagged layout only when \DocumentMetadata enabled heading templates.
+\newif\ifrpi@tagged
+\ifdefined\IfDocumentMetadataT
+  \IfDocumentMetadataT{\ifdefined\ParseLaTeXeHeading\rpi@taggedtrue\fi}
+\fi
+% Tagged chapters bypass \@makechapterhead. Match its layout after the preamble.
+\ifrpi@tagged
+  \DeclareInstance{headformat}{rpi-chapter}{hang}{separator-b=\hspace{0.4em}}
+  \AtBeginDocument{\EditInstance{heading}{chapter}{
+    headformat-instance=rpi-chapter,
+    after-penalty-vspace=\dimexpr\topskip-\baselinestretch\dimexpr18pt\relax\relax,
+    after-vspace=15pt,
+    text=\NoValue, punct=.,
+    heading-decls=\centering\normalfont\large\bfseries,
+    title-decls={}, title-format=#1\strut\par}}
+\fi
 % Names printed by LaTeX, in capitals as on RPI's sample pages.
 \renewcommand{\contentsname}{CONTENTS}
 \renewcommand{\listtablename}{LIST OF TABLES}
@@ -567,6 +597,27 @@
 \captionsetup{format=hang,font={normalfont,bf},labelfont=bf,labelsep=colon,
   justification=raggedright,singlelinecheck=false}
 \captionsetup[table]{position=top}
+% Point links at the figure or table that LaTeX tagged.
+\ifrpi@tagged
+  \AddToHook{cmd/caption@prepareanchor/after}{%
+    \ifdefempty{\@current@float@struct}{}{%
+      \xdef\@currentHref{\@captype.struct.\@current@float@struct}}}
+  % Keep the hanging caption style while LaTeX tags the label and text.
+  \newcommand{\rpi@taggedcaption}[2]{%
+    \caption@make@above
+    \UseTaggingSocket{caption/begin}{\@current@float@struct}%
+    {\caption@applyfont\caption@labelseparator
+     \UseTaggingSocket{caption/label/begin}%
+     \@hangfrom{{\captionlabelfont#1}\caption@labelsep}%
+     \UseTaggingSocket{caption/label/end}%
+     \UseTaggingSocket{para/begin}%
+     \strut#2\@finalstrut\strutbox\par}%
+    \UseTaggingSocket{caption/end}%
+    \caption@make@below}
+  % Code listings have no figure or table type. Let caption handle them.
+  \AddToHook{begindocument/end}{%
+    \def\@makecaption{\@ifundefined{@captype}{\caption@makecaption}{\rpi@taggedcaption}}}
+\fi
 \AtBeginEnvironment{figure}{\singlespacing}
 \AtBeginEnvironment{table}{\singlespacing}
 \AtBeginEnvironment{longtable}{\singlespacing}
@@ -675,8 +726,15 @@
 \newif\ifrpi@appendixline
 \appto\appendix{\global\rpi@appendixlinetrue}
 \pretocmd{\chapter}{\ifrpi@appendixline
-    \global\rpi@appendixlinefalse\clearpage\phantomsection
-    \addcontentsline{toc}{chapter}{\appendicesname}\fi}{}
+    \global\rpi@appendixlinefalse
+    \ifrpi@tagged
+      % Link APPENDICES to the first tagged appendix before its own entry.
+      \AddToHookNext{cmd/chaptermark/before}{%
+        \addcontentsline{toc}{chapter}{\appendicesname}}%
+    \else
+      \clearpage\phantomsection\addcontentsline{toc}{chapter}{\appendicesname}%
+    \fi
+  \fi}{}
   {\ClassError{rpi-thesis}{Could not set up appendices: \string\chapter\space
     was changed}{A line above \string\documentclass\space in main.tex, or an
     outdated LaTeX installation, changed \string\chapter. Remove lines added
@@ -1008,7 +1066,10 @@
       { \rpi_list_entries:n {#1} }
     \bool_if:NTF \l_rpi_list_bool
       {
-        \phantomsection\addcontentsline{toc}{chapter}{#4}
+        % Wait for the list heading so the contents link points to its tag.
+        \legacy_if:nTF {rpi@tagged}
+          { \AddToHookNext{cmd/@starttoc/before}{\addcontentsline{toc}{chapter}{#4}} }
+          { \phantomsection\addcontentsline{toc}{chapter}{#4} }
         \begin{singlespace}\rpi_even_list: #3 \end{singlespace}\clearpage
       }
       {
@@ -1044,11 +1105,14 @@
 \ExplSyntaxOff
 
 % \frontchapter{ABSTRACT}: an unnumbered front-matter section, listed in the
-% contents. The link target goes at the top of the new page, before the
-% heading, so the contents and the PDF bookmark open at the heading.
-% (\chapter*'s own \clearpage adds no page: the target alone leaves it empty.)
+% contents. Use the tagged heading's own target when available.
 \NewDocumentCommand{\frontchapter}{m}{%
-  \clearpage\phantomsection\addcontentsline{toc}{chapter}{#1}\chapter*{#1}}
+  \ifrpi@tagged
+    \chapter*{#1}\addcontentsline{toc}{chapter}{#1}%
+  \else
+    % Put the target first so bookmarks open with the heading in view.
+    \clearpage\phantomsection\addcontentsline{toc}{chapter}{#1}\chapter*{#1}%
+  \fi}
 
 % \chapterattribution{...} (manual 2.8, pp. 27-29): a single-spaced note at
 % the foot of the current page, like a footnote but with no number or mark.
