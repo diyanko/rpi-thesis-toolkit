@@ -108,8 +108,8 @@ with yours.</p>
 <strong>Set up my Linux PC</strong> and choose Run as a Program. It says what it will install and asks
 first. Then it makes your PDF and opens your thesis.
 <a href="{url}#step-2-on-your-computer">A warning, or not sure? See each step</a>.</li>
-<li><strong>Fill in</strong> your name and title in <code>metadata.tex</code>, and
-<a href="{url}#add-the-rpi-seal-one-minute">add the RPI seal</a>.</li>
+<li><strong><a href="{url}#add-the-rpi-seal-one-minute">Add the RPI seal</a></strong>, and fill in
+your name and title in <code>metadata.tex</code>.</li>
 <li><strong>Write</strong> in the <code>chapters</code> folder. The PDF follows as you write.</li>
 <li><strong>Check</strong> the whole folder before you send or submit it:
 <a href="{check}">Check your thesis</a>.</li>
