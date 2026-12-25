@@ -154,9 +154,15 @@ class Convert(unittest.TestCase):
         result = self.convert(text="Plain words and 中文.")
         self.assertIn("中文", result["latex"])
         self.assertIn("中 文", self.notes(result)["odd"])
-        # Math kept only in Markdown; elsewhere $ is a dollar sign.
+        # Math is kept; in plain text only when it cannot be money.
         self.assertIn("$x^2$", self.convert(text="# T\n\nSee $x^2$ here.")["latex"])
-        self.assertIn(r"\$x\textasciicircum{}2\$", self.convert(text="See $x^2$ here.")["latex"])
+        for plain, latex in ((r"See $x_i^2$, or $\alpha$ alone.", r"See $x_i^2$, or $\alpha$ alone."),
+                             ("It costs $5 and then $6 more.", r"It costs \$5 and then \$6 more."),
+                             ("From US$ to $x$ and $y_1$.", r"From US\$ to \$x\$ and $y_1$."),
+                             ("Pay $5 for a_b, or $6.", r"Pay \$5 for a\_b, or \$6."),
+                             ("R$10_000 or R$20", r"R\$10\_000 or R\$20")):
+            with self.subTest(plain):
+                self.assertIn(latex, self.convert(text=plain)["latex"])
 
     def test_word_paste(self):
         result = self.convert(html=fixture("word-paste.html"), text="ignored", key="word")
