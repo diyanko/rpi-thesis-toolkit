@@ -84,7 +84,7 @@ with a message naming it.
 | `seal-file` | file path (default: `assets/rpi-seal.jpg`) | Download the seal from RPI ([add the RPI seal](get-started.md#add-the-rpi-seal-one-minute)). If missing, `assets/rpi-seal.png` is tried, then a placeholder box with a warning |
 | `copyright-page` | `true`, `false` (default) | Adds the optional copyright page (ii); read that part of the current OGE manual before choosing |
 | `list-of-tables` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a table caption (appendices included); `true` always prints it, `false` never |
-| `list-of-figures` | `auto` (default), `true`, `false` | `auto` prints the list only if the thesis has a figure caption (appendices included); `true` always prints it, `false` never |
+| `list-of-figures` | `auto` (default), `true`, `false` | The same, for figures |
 | `citation-style` | `ieee` (starter), `numeric`, `apa`, `chicago`, `acs`, `mla`, `custom` | The style your advisor or field expects ([choose a style](citations.md#change-the-citation-style)). `custom`: you load biblatex or natbib yourself in `preamble.tex` |
 | `separate-citation-brackets` | `true` (default), `false` | In numbered styles, each number in its own brackets, [1], [2], as OGE asks; `false` keeps the style's own [1, 2] |
 

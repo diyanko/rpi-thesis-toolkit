@@ -158,15 +158,11 @@ suggestion; you and your advisor decide how you work.
 *In words:* draft and discuss, move stable sections into chapter files, then
 compile and review. After a section moves, revise its `.tex` file.
 
-**Required versus recommended.** OGE's manual and your degree checklist, on the
-[OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation),
-win over anything here ([submit your thesis](submission.md)). `rpi-thesis.cls` is
-this toolkit's reading of those rules, starting from RPI's official LaTeX
-template on RPI ITS's
-[Thesis Preparation page](https://services.rpi.edu/TDClient/277/Portal/KB/Article/20354/Thesis-Preparation),
-so you still check the PDF ([what OGE commonly flags](submission.md#what-oge-commonly-flags)).
-Everything else, from drafting apps and Zotero to
-[optional helpers](tools.md#other-free-tools-that-help), is a convenience.
+Only OGE's manual and your degree checklist are required; both are on the
+[OGE submission page](https://graduate.rpi.edu/academic-progress/submit-your-thesis-dissertation).
+The rest, from drafting apps to Zotero, is a convenience. `rpi-thesis.cls` is
+this toolkit's reading of OGE's rules, so
+[check the PDF](submission.md#check-it-yourself-first) before you submit.
 
 1. **Talk about your research early;** feedback on the argument matters
    before the layout. Have a stable draft? [Bring it in](bring-your-draft.md).
@@ -199,20 +195,6 @@ need to learn it.
 **Word** works too, for an existing draft or an advisor who reviews in Word
 ([from Word](bring-your-draft.md#from-word-or-google-docs),
 [an advisor wants Word](get-feedback.md#send-a-word-copy)).
-
-</details>
-
-<details id="reuse-your-material-elsewhere"><summary>Reuse your material in papers, slides, and a Word copy</summary>
-
-![One source, many destinations. Your content files (chapters, figures, and references.bib) sit in the middle. Arrows lead outward to: the thesis PDF, through rpi-thesis.cls; a journal or conference paper, through the venue's class such as IEEEtran or acmart; slides, through Beamer; a Word copy for reviewers, through Pandoc; and a web page. A caption reads "a world of possibilities, not a to-do list".](diagrams/one-source-many-outputs.svg)
-
-*In words:* the thesis PDF is the one destination you need; the others are
-options, each needing its own template, cleanup, and requirements check
-([recipes](going-further.md#turn-a-chapter-into-a-paper)).
-
-Collect real source records early and keep their keys stable: only a key
-such as `lamport1994`, not a typed "(Lamport, 1994)", lets LaTeX build the
-citation ([citations](citations.md#step-2-collect-and-cite-sources-with-zotero)).
 
 </details>
 

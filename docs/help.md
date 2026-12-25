@@ -106,6 +106,7 @@ Open a group, and follow the link to the answer.
 - [Run a final check of my PDF](submission.md#check-it-yourself-first)
 - [Check my PDF's page size, margins, page numbers, and contents](check-your-thesis.md)
 - [Turn OGE's comments into a to-do list](submission.md#if-oge-asks-for-changes)
+- [Make my PDF work better with screen readers (optional)](going-further.md#make-your-pdf-work-better-with-screen-readers)
 - [Find OGE's manual, checklists, and forms](submission.md#official-resources)
 - [Give my advisor or committee a checklist for reviewing my PDF](reviewer-checklist.md)
 

@@ -279,33 +279,16 @@ changes; see [auto-export cautions](citations.md#set-it-and-forget-it).
 
 With your thesis folder, the style comes from your files. Without them, the
 page checks for IEEE, the starter's style, until you choose **Another style**.
-A biblatex `style=` in `preamble.tex` comes
-before `citation-style` in `metadata.tex`. It recognizes numeric,
-author–year, IEEE, APA, MLA, Chicago (including `biblatex-chicago`), and ACS
-setups from the [style examples](citations.md#change-the-citation-style).
-Unknown styles receive general checks with a notice. Field expectations are
-starting points from the [biblatex manual](https://ctan.org/pkg/biblatex),
-not a claim that every source must have every field. APA adds DOI or URL
-advice. APA and IEEE add a review of unprotected capitals in English titles
-(IEEE keeps book titles in title case); IEEE adds the
-[IEEE checks](#ieee-references); MLA, Chicago, and ACS add field
-suggestions. See the [APA package manual](https://ctan.org/pkg/biblatex-apa)
-and [IEEE style source](https://github.com/josephwright/biblatex-ieee/blob/main/ieee.bbx)
-for their sentence-case behavior. Custom styles and field options can change
-what prints.
+It knows numeric, author–year, IEEE, APA, MLA, Chicago, and ACS
+([styles](citations.md#change-the-citation-style)); any other style gets the
+general checks, and the page says so. The fields it expects are starting
+points from the [biblatex manual](https://ctan.org/pkg/biblatex), so not every
+source needs every one.
 
-This is a partial check, not Biber (the bibliography processor) or a style
-review. It does not visit links, verify published facts, infer which chapter
-files your document includes, or decide whether two similar names are the
-same person. Citation commands hidden in custom commands may be missed;
-`main.bcf` lists them all.
-It reads common braced and quoted entries, string macros defined before use,
-and concatenated values. When an entry is missing a closing brace, the page
-reports it and checks the following entries on their own. It skips citations
-inside `\verb`, `\lstinline`, and verbatim or listing environments. Inherited fields (`crossref` or `xdata`) are reported
-for review rather than treated as missing. Advanced date notation, custom
-name formats, and custom data models may need manual review. Files are
-limited to 5 MB per selection; split larger libraries before checking.
+It does not visit links, confirm facts, or decide whether two similar names are
+one person. It can miss citations inside commands of your own, and it lists
+inherited fields (`crossref`, `xdata`) for you to check. Files are limited to
+5 MB per selection.
 
 </details>
 

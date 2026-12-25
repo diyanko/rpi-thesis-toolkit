@@ -203,25 +203,6 @@ headings.
 
 </details>
 
-<details id="make-a-table-from-a-spreadsheet"><summary>Make a table from a spreadsheet</summary>
-
-[Tables Generator](https://www.tablesgenerator.com/latex_tables) turns
-spreadsheet cells into an editable LaTeX table.
-
-![Spreadsheet cells with three rows become a LaTeX tabular snippet, which prints as a table with its caption above it.](diagrams/helper-table.svg)
-
-1. Paste your cells into its grid, or use **File → Import CSV or Excel file**.
-2. Optional: pick the booktabs style, and give long-text columns a width.
-   Don't scale the table to fit.
-3. Copy only `\begin{tabular}` to `\end{tabular}` over the `tabular` part of
-   [the template's table](#edit-a-table), keeping its `\caption` and `\label`.
-4. Put any other `\usepackage` line it lists in `preamble.tex`.
-
-To put LaTeX in a cell on purpose, such as `$x^2$`, untick **Escape special
-characters**.
-
-</details>
-
 ## Captions
 
 ### Use one full caption, not a short one
