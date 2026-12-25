@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 
 from common import ROOT
 
@@ -1742,7 +1743,7 @@ HBODYD after the subsubsection.
 
 def case_heading_levels_top(proj, work):
     """Review: a level 2-4 heading at the top of a page sat up to 0.12 in below
-    the top margin (titlesec's stretched strut), the same glitch OGE flags on
+    the top margin (a stretched strut), the same glitch OGE flags on
     chapter pages. Each now starts at the body text's first baseline (84 pt),
     and the gap from a heading to its text is the same at the top and in mid-page."""
     if PdfReader is None:
@@ -1763,6 +1764,99 @@ def case_heading_levels_top(proj, work):
               % (word, baseline[word]))
     top, mid = baseline["HBODYA"] - baseline["HTOPA"], baseline["HBODYB"] - baseline["HMIDA"]
     check(abs(top - mid) < 0.1, "heading-to-text gap %.2f pt at the top, %.2f pt in mid-page" % (top, mid))
+
+
+def line_positions(pdf):
+    """Left edge and baseline of each line. Tagging splits text runs at spaces."""
+    result = []
+    for page in pdf.pages:
+        lines = {}
+        for _, _, x, y in word_fonts(page):
+            baseline = round(y, 2)
+            lines[baseline] = min(x, lines.get(baseline, x))
+        result.append(sorted(lines.items()))
+    return result
+
+
+def same_lines(expected, actual):
+    check(len(expected) == len(actual), "page count changed from %d to %d" % (len(expected), len(actual)))
+    for number, (a, b) in enumerate(zip(expected, actual), 1):
+        check(len(a) == len(b), "different line count on page %d" % number)
+        for left, right in zip(a, b):
+            check(max(abs(x - y) for x, y in zip(left, right)) < 0.05,
+                  "page %d line moved by at least 0.05 PDF point: %s to %s" % (number, left, right))
+
+
+def starter_pdf(proj, work, tagged=False):
+    if PdfReader is None:
+        raise Skip("needs pypdf")
+    code, out = latexmk(proj, work)
+    check(code == 0, "latexmk failed: " + tail(out))
+    pdf = PdfReader(str(proj / "main.pdf"))
+    check(("/StructTreeRoot" in pdf.trailer["/Root"]) == tagged,
+          "no structure tree" if tagged else "starter tagging must be off")
+    return pdf
+
+
+def case_titlesec(proj, work):
+    """Loading titlesec alone must not move headings or the text after them."""
+    append(proj / "chapters/03-conclusion.tex", HEADING_PAGES)
+    before = line_positions(starter_pdf(proj, work))
+    append(proj / "preamble.tex", "\n\\usepackage{titlesec}\n")
+    same_lines(before, line_positions(starter_pdf(proj, work)))
+
+
+def structure_nodes(node):
+    node = node.get_object()
+    if isinstance(node, list):
+        for child in node:
+            yield from structure_nodes(child)
+    elif isinstance(node, dict):
+        yield node
+        if "/K" in node:
+            yield from structure_nodes(node["/K"])
+
+
+def case_tagged(proj, work):
+    """Optional tagging keeps line positions and accepts figures with and without alt."""
+    if not shutil.which("kpsewhich"):
+        raise Skip("needs kpsewhich to check LaTeX tagging support")
+    code, _ = run(["kpsewhich", "latex-lab-testphase-sec-template.sty"], proj, work)
+    if code:
+        raise Skip("LaTeX lacks the current tagging support for headings")
+    append(proj / "chapters/03-conclusion.tex", HEADING_PAGES +
+           r"\includegraphics[width=1cm,alt={Striped sample}]{example-image}" + "\n")
+    before = line_positions(starter_pdf(proj, work))
+    switch = r"\DocumentMetadata{tagging=on,lang=en-US}"
+    replace_once(proj / "main.tex", "% " + switch, switch)
+    for extra in ("", "\n\\usepackage{titlesec}\n"):
+        append(proj / "preamble.tex", extra)
+        pdf = starter_pdf(proj, work, tagged=True)
+        same_lines(before, line_positions(pdf))
+        root = pdf.trailer["/Root"]
+        # LaTeX declares the pdfuaid namespace even without a claim.
+        xmp = ET.fromstring(root["/Metadata"].get_data())
+        names = {name for element in xmp.iter() for name in (element.tag, *element.attrib)}
+        check(not any(name.startswith("{http://www.aiim.org/pdfua/ns/id/}")
+                      or name.split("}")[-1] == "conformsTo" for name in names),
+              "optional tagging must not claim a PDF accessibility standard in XMP")
+        figures = [n.get("/Alt") for n in structure_nodes(root["/StructTreeRoot"])
+                   if n.get("/S") == "/Figure"]
+        check("Striped sample" in figures, "figure description missing from PDF")
+        log = read(proj / "main.log")
+        check(not re.search(r"Class rpi-thesis Warning:.*(?:alternative text|description|alt text)",
+                            log, re.I), "the class warned about a missing description")
+        check("has no related structure" not in " ".join(log.split()), "missing caption target")
+
+    # Listings can call the caption formatter without a float type.
+    append(proj / "preamble.tex", "\n\\usepackage{listings}\n")
+    append(proj / "chapters/03-conclusion.tex", r"""
+\begin{lstlisting}[caption={Code.}]
+x = 1
+\end{lstlisting}
+""")
+    code, out = latex(proj, work)
+    check(code == 0, "tagged listing failed: " + tail(out))
 
 
 CAPTION_ENDINGS = r"""
@@ -1848,6 +1942,8 @@ for _engine in ("pdflatex", "lualatex"):
     register("plain-weight:" + _engine, make_plain_weight(_engine),
              tools=("latexmk", _engine, "biber"), needs_pdf_text=True)
 register("url-font", case_url_font, needs_pdf_text=True)
+register("tagged", case_tagged, needs_pdf_text=True)
+register("titlesec", case_titlesec, needs_pdf_text=True)
 register("heading-levels-top", case_heading_levels_top, tools=("pdflatex",), needs_pdf_text=True)
 register("equation-number", case_equation_number, tools=("pdflatex",), needs_pdf_text=True)
 register("caption-period", case_caption_period)

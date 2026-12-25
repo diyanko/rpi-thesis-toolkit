@@ -61,9 +61,11 @@ FIXTURES = {
     # Layouts the checker once misread, and small differences from the
     # manual's wording that it reports as such (docs/check-your-thesis.md).
     # "CHAPTER 1" over the title in the body, "1. TITLE" in the contents.
-    "chapter-label": ("pdf", True, {"preamble.tex": r"""\titleformat{\chapter}[display]
+    "chapter-label": ("pdf", True, {"preamble.tex": r"""\usepackage{titlesec}
+\titleformat{\chapter}[display]
   {\vskip-\baselinestretch\dimexpr18pt\relax\centering\normalfont\large\bfseries}
   {\MakeUppercase{\chaptertitlename}\ \thechapter}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{15pt}
 """}, {}),
     # A title of four lines in the body that wraps at other words in the contents.
     "wrapped-heading": ("pdf", True, {}, {
