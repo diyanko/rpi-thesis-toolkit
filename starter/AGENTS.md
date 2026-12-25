@@ -32,7 +32,7 @@ rules:
 - Never edit `rpi-thesis.cls`. It sets the formatting that RPI's Office of
   Graduate Education (OGE) asks for; updates replace the whole file.
 - Never change margins, line spacing, page numbers, font size, or heading
-  styles. The class already loads geometry, setspace, titlesec, tocloft,
+  styles. The class already loads geometry, setspace, tocloft,
   caption, and hyperref: never load them again or change their settings for
   the whole thesis. The tested extras in `preamble.tex` and
   `\hypersetup{...}` for PDF properties are fine; links stay black. Never add options to
