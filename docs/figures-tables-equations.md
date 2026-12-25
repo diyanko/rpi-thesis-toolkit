@@ -131,9 +131,6 @@ Start from the sample table in `chapters/02-research.tex`. The caption goes
   that wraps, use `p{5cm}`.
 - `&` moves to the next cell; `\\` ends the row.
 
-Have the data in a spreadsheet? Paste the cells into
-[Convert to LaTeX](convert-to-latex.md); it writes the whole table.
-
 <details>
 <summary>Example: a table of words, with a wrapped column and a merged heading</summary>
 
@@ -154,6 +151,11 @@ Replace the `tabular` part of the sample with this.
 <!-- looks-like table-of-words: A table with the heading From 30 interviews spanning two columns, a short rule under it, and a comment that wraps onto three lines in its column. -->
 
 </details>
+
+### Make a table from a spreadsheet
+
+Copy the cells in Excel or Google Sheets, and paste them into
+[Convert to LaTeX](convert-to-latex.md). It writes the whole table.
 
 ### Too wide for the page?
 
