@@ -128,18 +128,6 @@
     "last_reviewed": "2026-10-14",
     "tools": [
       {
-        "name": "Tables Generator",
-        "url": "https://www.tablesgenerator.com/latex_tables",
-        "task": "tables from spreadsheet cells, CSV, or Excel",
-        "status": "recommended",
-        "verified": "Page loads; File > Import CSV or Excel file and paste from a spreadsheet; booktabs style; column width gives p{} columns; Escape special characters option (its help text says special characters are escaped); packages named in a comment. Changelog version 26.10.1. Privacy policy: table contents are sent to its server for some features and not stored permanently; CSV import is client-side (changelog 24.05.2). The guide's matching hand-written snippets compile with the class (the tool's own output was not compiled): p{5cm}, \\multicolumn, \\cmidrule, escaped & % _ # $.",
-        "related": [
-          "https://www.tablesgenerator.com/",
-          "https://www.tablesgenerator.com/changelog",
-          "https://www.tablesgenerator.com/privacy-policy"
-        ]
-      },
-      {
         "name": "LaTeXEditor.app",
         "url": "https://latexeditor.app/",
         "task": "equations by clicking symbols, fractions, matrices, systems, chemistry",
