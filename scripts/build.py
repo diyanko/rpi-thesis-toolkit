@@ -966,10 +966,10 @@ KNOWN_PROBLEMS = [
     },
     {
         "id": "option-clash", "section": "setup-and-files",
-        "pattern": r"Option clash for package (?:geometry|setspace|titlesec|tocloft|caption|hyperref|graphicx"
+        "pattern": r"Option clash for package (?:geometry|setspace|tocloft|caption|hyperref|graphicx"
                    r"|amsmath|booktabs|url)\b",
         "when": "failed",
-        "message": "Option clash for package geometry (or setspace, titlesec, caption, hyperref, ...)",
+        "message": "Option clash for package geometry (or setspace, tocloft, caption, hyperref, ...)",
         "means": "preamble.tex loads a package that rpi-thesis.cls already loads, with other options.",
         "fix": "Remove that \\usepackage line from preamble.tex. The class sets margins, spacing,"
                " headings, and links itself; to adjust a package it loads, use that package's"
