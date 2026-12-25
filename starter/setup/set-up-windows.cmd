@@ -108,8 +108,14 @@ echo   A bar that rests for a few minutes is on a large package; that is normal.
 echo   Finding a fast download server...
 set "ANY=https://mirror.ctan.org"
 if not defined RPI_SETUP_CTAN set "RPI_SETUP_CTAN=%ANY%"
+set "SERVERS=0"
+rem A server in the middle of its daily update hands out files that do not match: try another.
+:server
+set /a SERVERS+=1
 set "MIRROR="
+for /d %%D in ("%WORK%\install-tl-2*") do rmdir /s /q "%%D"
 call :mirror "%RPI_SETUP_CTAN%" 200000
+set "RPI_SETUP_CTAN=%ANY%"
 for %%N in (200000 200000 20000 20000) do if not defined MIRROR call :mirror "%ANY%" %%N
 set "WHY=the LaTeX download did not answer. Check your internet connection."
 if not defined MIRROR goto :fail
@@ -137,21 +143,34 @@ set "TLF=%TL:\=/%"
   echo tlpdbopt_w32_multi_user 0
 )
 set "LABEL=LaTeX itself   "
+pushd "%WORK%"
 call "%TLDIR%\install-tl-windows.bat" -no-gui -profile "%WORK%\profile.txt" -repository "%MIRROR%" < nul 2>&1 | powershell -NoProfile -InputFormat None -Command "%PROGRESS%"
-if not exist "%TL%\bin\windows\tlmgr.bat" goto :fail
+popd
+if not exist "%TL%\bin\windows\tlmgr.bat" goto :nextserver
 set "PATH=%TL%\bin\windows;%PATH%"
 :packages
 set "WHY=some LaTeX packages did not install."
 set "PACKAGES="
 for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call set "PACKAGES=%%PACKAGES%% %%L"
 set "LABEL=Thesis packages"
-call tlmgr --repository "%MIRROR%" install %PACKAGES% < nul 2>&1 | powershell -NoProfile -InputFormat None -Command "%PROGRESS%"
+call tlmgr --repository "%MIRROR%" install --force scheme-basic %PACKAGES% < nul 2>&1 | powershell -NoProfile -InputFormat None -Command "%PROGRESS%"
+rem tlmgr also succeeds when a package failed: ask what it would still install.
+set "LEFT="
+call tlmgr --repository "%MIRROR%" --dry-run install --force scheme-basic %PACKAGES% > "%WORK%\left.txt" 2>&1 < nul
+if errorlevel 1 set "LEFT=1"
+findstr /c:"] install: " "%WORK%\left.txt" >nul && set "LEFT=1"
+if defined LEFT if %SERVERS% lss 3 goto :nextserver
 echo   Starting LaTeX for the first time. This can take two minutes...
 call :havelatex
 if not defined HAVE_LATEX goto :fail
 if exist "%TL%.old" rmdir /s /q "%TL%.old"
 echo   LaTeX is ready.
 set "NEWLATEX=1"
+goto :code
+:nextserver
+if %SERVERS% geq 3 goto :fail
+echo   That server did not finish. Trying another...
+goto :server
 
 :code
 rem A LaTeX installed for all users of this PC, such as MiKTeX, comes before this
@@ -223,9 +242,10 @@ goto :search
 for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$p=''; foreach($l in Get-Content (Join-Path $env:WORK 'search.txt')){ if($l -match '^(\S.*):$'){$p=$Matches[1]} elseif($l.EndsWith('/'+$env:MISSING)){$p; break} }"`) do set "PACKAGE=%%P"
 if not defined PACKAGE goto :built
 echo   Your thesis uses %MISSING%. Installing the LaTeX package %PACKAGE%.
-call tlmgr install "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
+rem --force: without it, tlmgr refuses once TeX Live has a newer tlmgr.
+call tlmgr install --force "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
 if not errorlevel 1 goto :compile
-call tlmgr --repository ctan install "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
+call tlmgr --repository ctan install --force "%PACKAGE%" > "%WORK%\package.log" 2>&1 < nul
 if not errorlevel 1 goto :compile
 set "WHY=the LaTeX package %PACKAGE% did not install."
 type "%WORK%\package.log" >> "%LOG%"
