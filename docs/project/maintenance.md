@@ -59,7 +59,8 @@ redistribute RPI artwork.
 
 What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
 
-- **Modes:** `quick` (hygiene and the website without previews), `full`
+- **Modes:** `fast` (hygiene and offline Python tests), `quick` (hygiene
+  and the website without previews), `full`
   (the default, and what CI runs), and `release` (full plus a strict publish
   build, the browser layout sweep, and reproducible ZIPs; optional, locally).
 - **Full** compiles the thesis and runs `check.py` (isolated MS, PhD with
