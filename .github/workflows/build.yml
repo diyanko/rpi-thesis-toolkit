@@ -27,11 +27,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # Keep in step with the Pandoc you use locally (pandoc --version).
-  PANDOC_VERSION: '3.11'
-  PANDOC_SHA256: 89d4c9d97818c62a97157f0072844e4602c6cee795bf84abd1aee7273abcda99
-
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -53,10 +48,8 @@ jobs:
           apt-get install -y --no-install-recommends ca-certificates curl poppler-utils python3 python3-pip
           python3 -m pip install --break-system-packages --no-cache-dir --require-hashes -r requirements-dev.txt
           python3 -c "import pypdf; print('pypdf', pypdf.__version__)"
-          curl -fsSL -o /tmp/pandoc.deb "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
-          echo "${PANDOC_SHA256}  /tmp/pandoc.deb" | sha256sum -c -
-          dpkg -i /tmp/pandoc.deb
-          pandoc --version | head -1
+          python3 scripts/install_pandoc.py
+          echo "$PWD/build/tools" >> "$GITHUB_PATH"
       - name: Verify
         env:
           # No browser in this container: the browser unit tests skip here
@@ -107,10 +100,8 @@ jobs:
           persist-credentials: false
       - name: Install Pandoc
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/pandoc.deb" "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
-          echo "${PANDOC_SHA256}  $RUNNER_TEMP/pandoc.deb" | sha256sum -c -
-          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb"
-          pandoc --version | head -1
+          python3 scripts/install_pandoc.py
+          echo "$PWD/build/tools" >> "$GITHUB_PATH"
           google-chrome --version
       - name: Unit tests with a browser
         env:

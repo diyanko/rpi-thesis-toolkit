@@ -50,17 +50,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0  # tags, for verify's release guard
-      - name: Install Pandoc (the version build.yml pins), poppler, and pypdf (newest)
+      - name: Install pinned Pandoc, poppler, and pypdf (newest)
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates curl poppler-utils python3 python3-pip
           python3 -m pip install --break-system-packages --no-cache-dir pypdf
-          v=$(sed -n "s/^  PANDOC_VERSION: '\(.*\)'/\1/p" .github/workflows/build.yml)
-          sum=$(sed -n "s/^  PANDOC_SHA256: *//p" .github/workflows/build.yml)
-          curl -fsSL -o /tmp/pandoc.deb "https://github.com/jgm/pandoc/releases/download/$v/pandoc-$v-1-amd64.deb"
-          echo "$sum  /tmp/pandoc.deb" | sha256sum -c -
-          dpkg -i /tmp/pandoc.deb
-          pandoc --version | head -1
+          python3 scripts/install_pandoc.py
+          echo "$PWD/build/tools" >> "$GITHUB_PATH"
       - name: Verify on the newest TeX Live
         env:
           # No browser in this container; build.yml's browser job runs those tests.
