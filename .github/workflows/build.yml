@@ -31,13 +31,6 @@ env:
   # Keep in step with the Pandoc you use locally (pandoc --version).
   PANDOC_VERSION: '3.11'
   PANDOC_SHA256: 89d4c9d97818c62a97157f0072844e4602c6cee795bf84abd1aee7273abcda99
-  # pypdf for scripts/check.py, installed with pip (not the distribution's
-  # python3-pypdf, whose version varies) so CI reads PDFs as maintainers do.
-  # To update: run check.py locally with the new version, then copy the
-  # version and the sha256 of its py3-none-any wheel from
-  # https://pypi.org/project/pypdf/#files (or: pip hash <wheel>).
-  PYPDF_VERSION: '6.20.1'
-  PYPDF_SHA256: aa5a55ddcffdc5e5ab291d5decb23f6383f4e56f8e3263dc39af41fff03885ad
 
 jobs:
   build:
@@ -58,8 +51,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates curl poppler-utils python3 python3-pip
-          echo "pypdf==${PYPDF_VERSION} --hash=sha256:${PYPDF_SHA256}" > /tmp/pypdf-requirements.txt
-          python3 -m pip install --break-system-packages --no-cache-dir --require-hashes -r /tmp/pypdf-requirements.txt
+          python3 -m pip install --break-system-packages --no-cache-dir --require-hashes -r requirements-dev.txt
           python3 -c "import pypdf; print('pypdf', pypdf.__version__)"
           curl -fsSL -o /tmp/pandoc.deb "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
           echo "${PANDOC_SHA256}  /tmp/pandoc.deb" | sha256sum -c -

@@ -30,7 +30,7 @@ line per step, and the summary line names what passed, what was skipped and
 why, and what failed. CI runs the same command. Steps run with a fixed date,
 time zone, and locale, so results do not depend on the machine. The full run
 uses Python 3, TeX Live, Pandoc, and pypdf for the PDF checks (the script finds
-.venv/bin/python, or tells you how to make it); the release sweep also needs
+the local .venv on Windows, macOS and Linux); the release sweep also needs
 Chrome or Chromium.
 """
 
@@ -84,9 +84,16 @@ def git(*args, cwd=ROOT):
 
 
 def pypdf_python():
-    for candidate in (os.environ.get("VERIFY_PYTHON"), str(ROOT / ".venv/bin/python"), PY):
-        if candidate and Path(candidate).exists() and subprocess.run(
-                [candidate, "-c", "import pypdf"], capture_output=True).returncode == 0:
+    candidates = (os.environ.get("VERIFY_PYTHON"), str(ROOT / ".venv/bin/python"),
+                  str(ROOT / ".venv/Scripts/python.exe"), PY)
+    for candidate in candidates:
+        if not candidate or not Path(candidate).exists():
+            continue
+        try:
+            probe = subprocess.run([candidate, "-c", "import pypdf"], capture_output=True)
+        except OSError:  # stale environment or a checkout shared between operating systems
+            continue
+        if probe.returncode == 0:
             return candidate
     return None
 
@@ -161,7 +168,7 @@ def thesis():
 def pdf_checks():
     reason = unavailable(*TEX, pypdf=True)
     if reason:
-        return skip(reason + (" (python3 -m venv .venv && .venv/bin/pip install pypdf)"
+        return skip(reason + (" (see CONTRIBUTING.md for requirements-dev.txt)"
                               if reason == "pypdf not installed" else ""))
     return run("pdf_checks", [pypdf_python(), "scripts/check.py"])
 

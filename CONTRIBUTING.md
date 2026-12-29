@@ -55,6 +55,31 @@ finish it. Never include your own thesis files or data.
 
 </details>
 
+## Running the checks from a clean checkout
+
+For guide edits, install Python 3 and Pandoc and run
+`python3 scripts/verify.py quick`. For the PDF checks, use a full Git clone
+with tags and install the same PDF reader as CI in a local environment.
+Run these commands from the repository root on macOS or Linux.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements-dev.txt
+python3 scripts/verify.py
+```
+
+On Windows, use `py -m venv .venv`, then
+`.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-dev.txt`
+and `py scripts/verify.py`. No activation is needed. Repeat the install
+command when the requirements file changes.
+
+For all checks, install TeX Live with latexmk, pdfLaTeX, LuaLaTeX and Biber,
+Poppler utilities, Pandoc and Chrome or Chromium. Run
+`python3 scripts/verify.py release --keep-going` to check the website layout
+and rebuild the ZIPs twice. This runs locally without publishing. The
+[maintenance notes](docs/project/maintenance.md#updating-pinned-tools)
+list CI's tool sources. Look in `build/verify/` for each step's log.
+
 ## Especially welcome
 
 Tips that saved you time, notes for your department, edge cases and their
