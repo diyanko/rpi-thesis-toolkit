@@ -147,8 +147,13 @@ FIXTURES = {
     "access-visited": ("pdf", True, {}, {
         "metadata.tex": [("citation-style = ieee", "citation-style = numeric")],
         "rpi-thesis.cls": [("urlseen={Accessed}", "urlseen={visited on}")]}),
+    # Without geometry, letterpaper sets LaTeX's layout but pdfTeX may
+    # still emit A4. Match the PDF page to the class in these articles.
     # Long enough to cancel while it is read.
-    "many-pages": ("pdf", None, "\\documentclass[letterpaper,12pt]{article}\n\\begin{document}\n"
+    "many-pages": ("pdf", None, r"""\documentclass[letterpaper,12pt]{article}
+\pdfpagewidth=\paperwidth \pdfpageheight=\paperheight
+\begin{document}
+"""
                    + "\n\n".join([FILLER] * 1500) + "\n\\end{document}\n"),
     # Half-size pages with /UserUnit 2: US letter in physical size.
     "user-unit": ("pdf", None, r"""\documentclass{article}
@@ -160,6 +165,7 @@ Text on a page whose user unit is two points.
 \end{document}
 """),
     "font-not-embedded": ("pdf", None, r"""\documentclass[letterpaper,12pt]{article}
+\pdfpagewidth=\paperwidth \pdfpageheight=\paperheight
 \usepackage{times}
 \pdfmapline{=ptmr8r Times-Roman "TeXBase1Encoding ReEncodeFont" <8r.enc}
 \begin{document}
@@ -183,6 +189,7 @@ but does not contain it.
 \end{document}
 """),
     "no-text": ("pdf", None, r"""\documentclass[letterpaper]{article}
+\pdfpagewidth=\paperwidth \pdfpageheight=\paperheight
 \pagestyle{empty}
 \begin{document}
 \rule{3in}{3in}
