@@ -507,6 +507,12 @@ def run_rejection(tmp, case):
         encoding="utf-8",
     )
     (folder / "build").mkdir()
+    env = os.environ.copy()
+    if engine == "lualatex":
+        # Match build.py even when running the engine directly. A read-only
+        # home directory must not make font loading fail before the class runs.
+        (folder / "build/tex-cache").mkdir()
+        env["TEXMFCACHE"] = "build/tex-cache"
     result = subprocess.run(
         [
             engine,
@@ -517,6 +523,7 @@ def run_rejection(tmp, case):
             "main.tex",
         ],
         cwd=folder,
+        env=env,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -544,26 +551,6 @@ def main():
         ("minimal", "pdflatex", "engineering-doctorate", "DOCTOR OF ENGINEERING", False, True),
         ("unicode-lua", "lualatex", "doctoral", "DOCTOR OF PHILOSOPHY", False, False),
     ]
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--case",
-        action="append",
-        choices=[case[0] for case in cases],
-        help="Run a selected PDF case; can be repeated",
-    )
-    args = parser.parse_args()
-    if PdfReader is None:
-        sys.exit("check.py needs pypdf. Run python3 scripts/verify.py (it finds .venv), or see"
-                 " CONTRIBUTING.md for requirements-dev.txt.")
-    check_legacy_copy()
-    seal = any((ROOT / name).is_file() for name in SEAL_FILES)
-    print(
-        "Seal: "
-        + ("present (title page shows it)" if seal else "absent (title page shows the placeholder)"),
-        flush=True,
-    )
-    if args.case:
-        cases = [case for case in cases if case[0] in args.case]
     rejections = [
         ("invalid-year", "{2027}", "{27}", "Graduation year must have four digits"),
         ("missing-chair", "[Chair]", "", "Committee chair is missing"),
@@ -600,6 +587,27 @@ def main():
         # No default degree: leaving the line out must not print DOCTOR OF PHILOSOPHY.
         ("missing-degree", "degree = doctoral,", "", "Missing degree in metadata.tex"),
     ]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--case",
+        action="append",
+        choices=[case[0] for case in cases + rejections],
+        help="Run a selected PDF or rejection case; can be repeated",
+    )
+    args = parser.parse_args()
+    if PdfReader is None:
+        sys.exit("check.py needs pypdf. Run python3 scripts/verify.py (it finds .venv), or see"
+                 " CONTRIBUTING.md for requirements-dev.txt.")
+    check_legacy_copy()
+    seal = any((ROOT / name).is_file() for name in SEAL_FILES)
+    print(
+        "Seal: "
+        + ("present (title page shows it)" if seal else "absent (title page shows the placeholder)"),
+        flush=True,
+    )
+    if args.case:
+        cases = [case for case in cases if case[0] in args.case]
+        rejections = [case for case in rejections if case[0] in args.case]
     with tempfile.TemporaryDirectory(prefix="rpi-thesis-check-") as tmp:
         tmp = Path(tmp)
         jobs = [(run_pdf_case, tmp, case) for case in cases]
