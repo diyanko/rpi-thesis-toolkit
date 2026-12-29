@@ -90,7 +90,7 @@ def pypdf_python():
         if not candidate or not Path(candidate).exists():
             continue
         try:
-            probe = subprocess.run([candidate, "-c", "import pypdf"], capture_output=True)
+            probe = subprocess.run([candidate, "-B", "-c", "import pypdf"], capture_output=True)
         except OSError:  # stale environment or a checkout shared between operating systems
             continue
         if probe.returncode == 0:
@@ -390,6 +390,11 @@ def main():
     parser.add_argument("mode", nargs="?", default="full", choices=list(MODES))
     parser.add_argument("--keep-going", action="store_true", help="run every step even after a failure")
     args = parser.parse_args()
+    # A rootless Linux setup places CI's Pandoc here. Include it in both
+    # the availability checks and the deterministic child environment.
+    tools = ROOT / "build/tools"
+    if sys.platform == "linux" and (tools / "pandoc").is_file():
+        ENV["PATH"] = os.environ["PATH"] = str(tools) + os.pathsep + os.environ["PATH"]
     LOGS.mkdir(parents=True, exist_ok=True)
     STRICT["on"] = strict_mode(args.mode)
     passed, failed, skipped, start = [], [], {}, time.time()
