@@ -91,6 +91,33 @@ class PdfPython(unittest.TestCase):
                 self.assertIsNotNone(verify.pypdf_python())
 
 
+class FastMode(unittest.TestCase):
+    def test_fast_runs_only_hygiene_and_offline_tests(self):
+        self.assertEqual(verify.MODES["fast"], [("hygiene", verify.hygiene),
+                                                ("offline tests", verify.fast_tests)])
+
+    def test_fast_uses_only_the_running_python_and_separate_log(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(verify, "LOGS", Path(folder)), \
+                patch.object(verify, "run", return_value=(True, "")) as run, \
+                patch.object(verify, "pypdf_python", side_effect=AssertionError):
+            (Path(folder) / "fast_tests.log").write_text(log(), encoding="utf-8")
+            self.assertEqual(verify.fast_tests(), (True, "10 run, 0 skipped"))
+            name, command = run.call_args.args
+            self.assertEqual(name, "fast_tests")
+            self.assertEqual(command[:5], [verify.PY, "-B", "-S", "-m", "unittest"])
+            self.assertNotIn("discover", command)
+
+    def test_fast_never_hides_a_skip_or_a_failure(self):
+        for ok, output in ((True, log(["no TeX Live"])), (False, log(failed=True))):
+            with tempfile.TemporaryDirectory() as folder, patch.object(verify, "LOGS", Path(folder)), \
+                    patch.object(verify, "run", return_value=(ok, "")):
+                (Path(folder) / "fast_tests.log").write_text(output, encoding="utf-8")
+                passed, note = verify.fast_tests()
+                self.assertFalse(passed)
+                if not ok:
+                    self.assertIn("fast_tests.log", note)
+
+
 class Strict(unittest.TestCase):
     def test_ci_variables_turn_strict_on(self):
         for env in ({"CI": "true"}, {"GITHUB_ACTIONS": "true"}):

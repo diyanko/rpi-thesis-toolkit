@@ -2,6 +2,7 @@
 """Run every maintainer check in one fixed order and print a short summary.
 
     python3 scripts/verify.py           same as full
+    python3 scripts/verify.py fast      offline hygiene and focused Python tests
     python3 scripts/verify.py quick     guide or website text (seconds)
     python3 scripts/verify.py full      thesis, PDF checks, regressions, unit
                                         tests, release guard, website, ZIPs,
@@ -301,14 +302,14 @@ def ui():
 BROWSER_SKIP = re.compile(r"no Chrome or Chromium")
 
 
-def unit_test_result(text, exit_ok, strict, allow_no_browser):
+def unit_test_result(text, exit_ok, strict, allow_no_browser, log="unit_tests.log"):
     """(ok, note) for a `unittest -v` log: executed and skipped tests counted
     apart. In strict mode any skip fails, except tests that need a browser
     when allow_no_browser (VERIFY_ALLOW_NO_BROWSER=1) says none can run here."""
     ran = re.search(r"^Ran (\d+) tests? in", text, re.M)
     if not exit_ok or not ran or not int(ran[1]):
         return False, (f"{ran[1]} test(s) ran: " if ran else "") + (
-            "failures, see build/verify/unit_tests.log" if ran and int(ran[1]) else "no tests ran")
+            f"failures, see build/verify/{log}" if ran and int(ran[1]) else "no tests ran")
     reasons = re.findall(r" \.\.\. skipped '(.*)'$", text, re.M)
     total = re.search(r"\bskipped=(\d+)", text)
     skipped = max(int(total[1]) if total else 0, len(reasons))
@@ -327,6 +328,15 @@ def unit_test_result(text, exit_ok, strict, allow_no_browser):
         whys = sorted(set(reasons)) or ["see the log"]
         return True, f"{counts} ({'; '.join(whys)})"
     return True, counts
+
+
+def fast_tests():
+    """Keep this list explicit so adding a browser or TeX suite cannot slow down the default edit loop."""
+    suites = ("build", "bump", "check", "dev", "install_pandoc", "release", "verify")
+    command = [PY, "-B", "-S", "-m", "unittest", "-v"]
+    ok, _ = run("fast_tests", command + [f"scripts.tests.test_{name}" for name in suites])
+    text = (LOGS / "fast_tests.log").read_text(encoding="utf-8")
+    return unit_test_result(text, ok, strict=True, allow_no_browser=False, log="fast_tests.log")
 
 
 def unit_tests():
@@ -363,6 +373,7 @@ def release_guard(root=ROOT, files=None):
 
 # A list inside a mode runs its steps at the same time (they use separate folders).
 MODES = {
+    "fast": [("hygiene", hygiene), ("offline tests", fast_tests)],
     "quick": [("hygiene", hygiene), ("site", lambda: site(previews=False))],
     "full": [("hygiene", hygiene), ("thesis", thesis),
              [("pdf checks", pdf_checks), ("regressions", regressions)],
@@ -393,7 +404,7 @@ def main():
     # A rootless Linux setup places CI's Pandoc here. Include it in both
     # the availability checks and the deterministic child environment.
     tools = ROOT / "build/tools"
-    if sys.platform == "linux" and (tools / "pandoc").is_file():
+    if args.mode != "fast" and sys.platform == "linux" and (tools / "pandoc").is_file():
         ENV["PATH"] = os.environ["PATH"] = str(tools) + os.pathsep + os.environ["PATH"]
     LOGS.mkdir(parents=True, exist_ok=True)
     STRICT["on"] = strict_mode(args.mode)
