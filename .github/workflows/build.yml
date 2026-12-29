@@ -45,11 +45,8 @@ jobs:
       - name: Install Pandoc, poppler (page previews), and pypdf (PDF checks)
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl poppler-utils python3 python3-pip
-          python3 -m pip install --break-system-packages --no-cache-dir --require-hashes -r requirements-dev.txt
-          python3 -c "import pypdf; print('pypdf', pypdf.__version__)"
-          python3 scripts/install_pandoc.py
-          echo "$PWD/build/tools" >> "$GITHUB_PATH"
+          apt-get install -y --no-install-recommends ca-certificates curl poppler-utils python3 python3-venv
+          python3 scripts/dev.py --setup
       - name: Verify
         env:
           # No browser in this container: the browser unit tests skip here
@@ -100,7 +97,7 @@ jobs:
           persist-credentials: false
       - name: Install Pandoc
         run: |
-          python3 scripts/install_pandoc.py
+          python3 scripts/dev.py --setup --guide
           echo "$PWD/build/tools" >> "$GITHUB_PATH"
           google-chrome --version
       - name: Unit tests with a browser

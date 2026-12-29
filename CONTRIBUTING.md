@@ -57,33 +57,32 @@ finish it. Never include your own thesis files or data.
 
 ## Running the checks from a clean checkout
 
-For guide edits, install Python 3 and Pandoc and run
-`python3 scripts/verify.py quick`. For the PDF checks, use a full Git clone
-with tags and install the same PDF reader as CI in a local environment.
-Run these commands from the repository root on macOS or Linux.
+Use Python 3 from the repository root. On Windows replace `python3` with
+`py`. Run `python3 scripts/dev.py` to compare your tools with the repository
+pins without installing anything. On a fresh checkout, run
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install --require-hashes -r requirements-dev.txt
-python3 scripts/verify.py
+python3 scripts/dev.py --setup
 ```
 
-On Windows, use `py -m venv .venv`, then
-`.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-dev.txt`
-and `py scripts/verify.py`. No activation is needed. Repeat the install
-command when the requirements file changes.
+This reuses matching tools. If needed it installs CI's hash-checked pypdf
+wheel in the ignored `.venv`. No activation is needed. For guide edits alone,
+use `--setup --guide` to skip pypdf, then `python3 scripts/verify.py quick`.
 
-For all checks, install TeX Live with latexmk, pdfLaTeX, LuaLaTeX and Biber,
-Poppler utilities, Pandoc and Chrome or Chromium. Run
-`python3 scripts/verify.py release --keep-going` to check the website layout
-and rebuild the ZIPs twice. This runs locally without publishing. The
-[maintenance notes](docs/project/maintenance.md#updating-pinned-tools)
-list CI's tool sources. Look in `build/verify/` for each step's log.
+On Linux x86-64 the same command uses `curl` and `dpkg-deb` to install
+CI's Pandoc under `build/tools/` if needed. Verification finds it automatically.
+For direct builds in Bash, run `export PATH="$PWD/build/tools:$PATH"` from the
+repository root. On other platforms, install a compatible native Pandoc.
+Run setup again after a pin changes or if you remove the installed tools.
+A restored Cloud checkout with matching tools needs no reinstall.
 
-On Linux x86-64 with `curl` and `dpkg-deb`, you can use CI's Pandoc
-without installing system packages. Run `python3 scripts/install_pandoc.py`
-once, then `export PATH="$PWD/build/tools:$PATH"` in each new shell at the
-repository root. Reinstall after clearing `build/` or updating the pin.
+For all checks, use a full clone with tags and install TeX Live with latexmk,
+pdfLaTeX, LuaLaTeX and Biber, Poppler utilities or Ghostscript, and Chrome
+or Chromium. Setup reports missing system tools and leaves their installation
+to you. See [pinned tools](docs/project/maintenance.md#updating-pinned-tools).
+Run `python3 scripts/verify.py release --keep-going` for browser layout
+checks and reproducible ZIPs. This runs locally without publishing.
+Step logs are in `build/verify/`.
 
 ## Especially welcome
 
