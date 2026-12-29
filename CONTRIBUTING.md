@@ -80,6 +80,11 @@ and rebuild the ZIPs twice. This runs locally without publishing. The
 [maintenance notes](docs/project/maintenance.md#updating-pinned-tools)
 list CI's tool sources. Look in `build/verify/` for each step's log.
 
+On Linux x86-64 with `curl` and `dpkg-deb`, you can use CI's Pandoc
+without installing system packages. Run `python3 scripts/install_pandoc.py`
+once, then `export PATH="$PWD/build/tools:$PATH"` in each new shell at the
+repository root. Reinstall after clearing `build/` or updating the pin.
+
 ## Especially welcome
 
 Tips that saved you time, notes for your department, edge cases and their

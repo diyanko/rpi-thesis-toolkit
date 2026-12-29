@@ -308,7 +308,7 @@ destinations are rewritten, and a broken or unfindable link stops the build.
 
 CI pins its tools so a build does not change by itself.
 
-- **Pandoc:** `PANDOC_VERSION` and `PANDOC_SHA256` in `build.yml` (checksum of
+- **Pandoc:** `VERSION` and `SHA256` in `scripts/install_pandoc.py` (checksum of
   `pandoc-<version>-1-amd64.deb` on the
   [Pandoc release page](https://github.com/jgm/pandoc/releases)).
 - **TeX Live:** the `sha256:` digest after `texlive/texlive:latest@`, from
