@@ -319,7 +319,7 @@ CI pins its tools so a build does not change by itself.
   [npm](https://www.npmjs.com/package/pandoc-wasm)), and the version in
   `site/feedback/pandoc/LICENSE`. Run `test_convert.py` and
   `test_feedback.py`.
-- **pypdf:** `PYPDF_VERSION` and `PYPDF_SHA256` (the `py3-none-any` wheel on
+- **pypdf:** version and SHA-256 in `requirements-dev.txt` (the `py3-none-any` wheel on
   [PyPI](https://pypi.org/project/pypdf/#files)).
 - **Actions:** the latest major version of each `actions/...` step.
 - **Helper websites:** the `helpers` list in `sources.json` (named in

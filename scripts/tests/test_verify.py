@@ -72,6 +72,25 @@ class UnitTestResult(unittest.TestCase):
         self.assertFalse(self.result("Ran 0 tests in 0.000s\n\nOK\n")[0])
 
 
+class PdfPython(unittest.TestCase):
+    def test_windows_venv_without_activation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            python = root / ".venv/Scripts/python.exe"
+            python.parent.mkdir(parents=True)
+            python.touch()
+            with patch.object(verify, "ROOT", root), patch.dict(os.environ, {}, clear=True), \
+                    patch.object(verify.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                self.assertEqual(verify.pypdf_python(), str(python))
+
+    def test_broken_venv_falls_back_to_running_python(self):
+        with patch.dict(os.environ, {"VERIFY_PYTHON": str(common.ROOT)}):
+            with patch.object(verify.subprocess, "run") as run:
+                run.side_effect = [PermissionError(), subprocess.CompletedProcess([], 0)]
+                self.assertIsNotNone(verify.pypdf_python())
+
+
 class Strict(unittest.TestCase):
     def test_ci_variables_turn_strict_on(self):
         for env in ({"CI": "true"}, {"GITHUB_ACTIONS": "true"}):

@@ -553,8 +553,8 @@ def main():
     )
     args = parser.parse_args()
     if PdfReader is None:
-        sys.exit("check.py needs pypdf. Run python3 scripts/verify.py (it finds .venv), or install it:"
-                 " python3 -m venv .venv && .venv/bin/pip install pypdf")
+        sys.exit("check.py needs pypdf. Run python3 scripts/verify.py (it finds .venv), or see"
+                 " CONTRIBUTING.md for requirements-dev.txt.")
     check_legacy_copy()
     seal = any((ROOT / name).is_file() for name in SEAL_FILES)
     print(
