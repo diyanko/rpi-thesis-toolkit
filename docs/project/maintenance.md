@@ -57,7 +57,18 @@ redistribute RPI artwork.
 
 ## Verification internals
 
-What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
+Start with [Working from a checkout](../../CONTRIBUTING.md#working-from-a-checkout).
+`python3 scripts/dev.py` checks the pins without installing. Setup uses the
+hash-checked wheel in `requirements-dev.txt` and finds `.venv` without
+activation. On Linux x86-64 it uses `curl` and `dpkg-deb` for Pandoc when
+needed. Verification finds `build/tools/` automatically. For direct builds
+in Bash, run `export PATH="$PWD/build/tools:$PATH"` from the repository root.
+
+Use a full clone with tags for integration checks. Install TeX Live with
+latexmk, pdfLaTeX, LuaLaTeX and Biber, Poppler utilities or Ghostscript,
+and Chrome or Chromium. Run one verification at a time per checkout.
+`python3 scripts/verify.py release` checks release readiness without publishing.
+Step logs are in `build/verify/`.
 
 - **Modes:** `fast` (hygiene and offline Python tests), `quick` (hygiene
   and the website without previews), `full`
