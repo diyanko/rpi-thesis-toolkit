@@ -184,14 +184,16 @@ chapter's labels (`ch3:fig:results`).
 <details id="from-rpis-official-latex-template"><summary>From RPI's official LaTeX template</summary>
 
 Your chapters, figures, tables, equations, labels, and citations mostly carry
-over. Copy each old chapter into its own file in `chapters/`, include it from
-`main.tex`, then change the old commands:
+over. Keep the starter's `\documentclass{rpi-thesis}` line in `main.tex`
+without options. Leave out the old `\documentclass[chap]{thesis}` line.
+
+Copy each old chapter into its own file in `chapters/`, include it from
+`main.tex`, then update the commands below.
 
 **What each command of RPI's template becomes**
 
 | RPI's official template | RPI Thesis Toolkit |
 | --- | --- |
-| `\documentclass[chap]{thesis}` | `\documentclass{rpi-thesis}`, no options (already in `main.tex`) |
 | `\thesistitle{...}`, `\author{...}` | `title`, `author` in `metadata.tex`; drop `\bf` and manual `\\` |
 | `\degree{Doctor of Philosophy}` | `degree = doctoral` (or `masters`, `engineering-doctorate`) |
 | `\department{...}` | `department = {...}`, full name |
