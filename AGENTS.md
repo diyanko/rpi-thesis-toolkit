@@ -8,6 +8,13 @@ reach students. For setup, everyday checks and handoffs, follow
 [Working from a checkout](CONTRIBUTING.md#working-from-a-checkout).
 Read the existing branch and pull request before starting a new change.
 
+In a fresh Codex Cloud task on the default checkout of this repository only
+(`main` or Cloud's untouched `work` branch), first run `git fetch origin main`.
+Skip this for offline work, selected revisions, resumed tasks or a dirty tree.
+If the fetch succeeds and HEAD is strictly behind FETCH_HEAD, a local
+`git merge --ff-only --no-overwrite-ignore FETCH_HEAD` is authorized.
+Otherwise preserve the checkout and report any sync problem.
+
 ## Non-negotiables
 
 1. **Sources of truth:** OGE's current Dissertation and Thesis Manual and
