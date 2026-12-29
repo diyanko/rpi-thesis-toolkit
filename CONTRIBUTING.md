@@ -68,8 +68,9 @@ LaTeX, browser or extra Python packages. For guide edits, also run
 <summary>Optional setup and checks for a code change</summary>
 
 Run `python3 scripts/dev.py --setup` once on a new machine or when the
-dependencies change. It reuses matching tools, installs the PDF reader in
-`.venv` if needed and lists missing system tools. For the guide alone, add
+dependencies change. It reuses matching tools and lists missing system tools.
+If needed, it installs the PDF reader specified in `requirements-dev.txt`
+in the local `.venv` folder. For the guide alone, add
 `--guide`. Linux x86-64 gets the same Pandoc as the automated checks.
 On other systems, install a compatible Pandoc yourself.
 
