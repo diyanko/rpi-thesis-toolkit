@@ -4,7 +4,9 @@ The RPI Thesis Toolkit is an unofficial, community-made LaTeX starter and guide
 for RPI graduate theses and dissertations. Everything a student uses must lead
 to a thesis OGE accepts, and stay doable without AI, Git, a terminal, paid
 services, or programming. AI agents draft changes for one maintainer; mistakes
-reach students. This is the only process document.
+reach students. For setup, everyday checks and handoffs, follow
+[Working from a checkout](CONTRIBUTING.md#working-from-a-checkout).
+Read the existing branch and pull request before starting a new change.
 
 ## Non-negotiables
 

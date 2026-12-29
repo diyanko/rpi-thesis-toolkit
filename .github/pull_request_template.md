@@ -11,6 +11,9 @@ project's license (see CONTRIBUTING.md).
 <!-- Paste the last line of `python3 scripts/verify.py`. "Did not run" or
 skipped steps are fine: the same checks run automatically here. -->
 
+<!-- When handing off, add the branch and exact commit checked, anything
+skipped or still local, the remaining issue and the next action. -->
+
 **Changes the PDF?** <!-- yes, no, or not sure. Formatting changes: name the
 OGE manual or checklist section and page. -->
 
