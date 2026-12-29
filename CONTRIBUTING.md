@@ -52,90 +52,59 @@ Read AGENTS.md in https://github.com/diyanko/rpi-thesis-toolkit and follow its "
 
 ## Working from a checkout
 
-You can [edit a page in your browser](#suggest-an-edit). If you have a copy
-on your computer or in the cloud, the same commands work in either place.
-Run them from the repository root. On Windows replace `python3` with `py`.
-
-### Everyday checks
-
-With just Python and Git, run this offline after a small edit.
+You can [edit a page in your browser](#suggest-an-edit). If you use Git and
+Python, run this from the repository root after a small edit. On Windows
+replace `python3` with `py`.
 
 ```sh
 python3 scripts/verify.py fast
 ```
 
-It checks repository hygiene and a small set of Python tests. It leaves the
-site, PDFs and ZIPs alone. Then choose the check closest to your change.
-
-- **Guide or site text.** Run `python3 scripts/verify.py quick` with Pandoc
-  to build the guide and check links.
-- **One script.** Run its test, for example
-  `python3 -m unittest scripts.tests.test_build`.
-- **One LaTeX regression.** Pick a name from
-  `python3 scripts/regressions.py --list` and run
-  `python3 scripts/regressions.py --case NAME --jobs 1` with TeX Live.
+This checks the files and runs a small set of tests offline. It needs no
+LaTeX, browser or extra Python packages. For guide edits, also run
+`python3 scripts/verify.py quick` with Pandoc to check the pages and links.
 
 <details>
-<summary>Optional setup for the guide, PDF checks and full verification</summary>
+<summary>Optional setup and checks for a code change</summary>
 
-Run `python3 scripts/dev.py` to compare installed tools with the versions
-used by the automated checks (CI). For guide edits alone, use
-`python3 scripts/dev.py --setup --guide` to prepare Pandoc. To include the PDF
-reader, run
+Run `python3 scripts/dev.py --setup` once on a new machine or when the
+dependencies change. It reuses matching tools, installs the PDF reader in
+`.venv` if needed and lists missing system tools. For the guide alone, add
+`--guide`. Linux x86-64 gets the same Pandoc as the automated checks.
+On other systems, install a compatible Pandoc yourself.
 
-```sh
-python3 scripts/dev.py --setup
-```
-
-Matching tools are reused. If needed, setup installs the hash-checked pypdf
-wheel in the ignored `.venv`. No activation is needed. On Linux x86-64 it uses
-`curl` and `dpkg-deb` to install CI's Pandoc in `build/tools/` if needed.
-Verification finds it automatically. For direct builds in Bash, run
-`export PATH="$PWD/build/tools:$PATH"` from the repository root.
-On other platforms, install a compatible native Pandoc.
-
-For full checks, use a full clone with tags and install TeX Live with latexmk,
-pdfLaTeX, LuaLaTeX and Biber, Poppler utilities or Ghostscript, and Chrome or
-Chromium. Setup reports missing system tools. See the
-[pinned tools](docs/project/maintenance.md#updating-pinned-tools).
-
-Run `python3 scripts/verify.py` before submitting code changes. Check the
-summary for skipped steps. Reserve `python3 scripts/verify.py release` for
-strict checks including browser layout and two ZIP builds. It publishes
-nothing. Run one verification at a time per checkout. Logs are in
-`build/verify/`.
+- To test one script, run its test, for example
+  `python3 -m unittest scripts.tests.test_build`.
+- To check one LaTeX case, choose a name from
+  `python3 scripts/regressions.py --list` and run
+  `python3 scripts/regressions.py --case NAME --jobs 1`.
+- Before submitting code, run `python3 scripts/verify.py`. Include its last
+  line in the pull request, including any skips. See the
+  [full setup and checks](docs/project/maintenance.md#verification-internals).
 
 </details>
 
 ### Switch tools or machines
 
-Keep one branch and pull request for the change. Pause the previous editor
-or assistant before the next one starts writing. In the same checkout, leave
-unfinished changes in place. Check the branch, local changes and exact commit
-before editing.
+Pause the previous editor or assistant before the next one starts writing.
+On the same computer, reopen the same folder. Leave unfinished edits in
+place. You can check the branch, local changes and exact commit with
 
 ```sh
 git status --short --branch
 git rev-parse HEAD
-git diff --stat
-git diff --cached --stat
 ```
 
-For a different machine, commit only the files you reviewed and share the
-branch with approval. Local commits, staged changes and untracked files
-stay on the original machine until you deliberately transfer them.
-If the work is still local, resume in that checkout.
+On another machine, use the same branch and compare the commit ID before
+editing. Cloud may give the checkout a different branch name. Only commits
+shared through Git will be there. If work is still local, return to the
+original folder or review, commit and share the changes with approval.
+Preserve unexpected edits and resolve any differences before continuing.
 
-In the existing pull request or the next session, give the **branch and
-full commit ID**, **what passed and what was skipped**, **remaining issue**
-and **next action**. Flag any uncommitted work. Never include private files,
-credentials or build output.
-
-Compare the receiving checkout's commit ID with the one you recorded.
-Cloud may name its working branch differently. If the commit differs or
-you find unexpected edits, reconcile them before writing. Never reset or
-discard work to make a checkout match. Reuse each machine's installed tools.
-Run setup only for missing or changed dependencies.
+Use the existing pull request or the next session to pass on the **branch
+and commit ID**, **checks and skips**, **remaining issue** and **next action**.
+Mention unfinished edits. Keep private data, caches and build output out of
+the handoff. Reuse the tools already installed on each machine.
 
 ## Especially welcome
 
