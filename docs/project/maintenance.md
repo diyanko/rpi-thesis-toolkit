@@ -66,6 +66,10 @@ What to run is in [AGENTS.md](../../AGENTS.md#shipping). How it works:
   copyright and a large committee, minimal DEng, and LuaLaTeX
   variants) and `regressions.py` in parallel, then `scripts/tests/test_*.py`,
   the release guard, the website, and the ZIPs.
+  To rerun a single PDF or rejection case, use its name from
+  `build/verify/pdf_checks.log`, for example
+  `.venv/bin/python scripts/check.py --case unknown-key-lua`. Repeat
+  `--case` to select more than one. Omit it to run every case.
 - **Release guard:** when the tag `v<class version>` exists, every file in
   `FILES` of `scripts/package.py` must equal it; otherwise the step asks for
   `python3 scripts/bump.py X.Y.Z` in the same pull request. Guide, website,
