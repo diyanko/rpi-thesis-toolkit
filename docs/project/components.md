@@ -146,6 +146,41 @@ not the one spot where it showed up.
   light and dark copies, chosen by the page; only reduced motion is left to
   the reader's system setting.
 
+## One design everywhere
+
+Print pages, slides, and videos read the website's own files, so a change here
+reaches them the next time they are built. Nothing keeps a second copy by hand
+except `outreach/outreach.css` and the cheat sheet, whose colors a test
+compares. The names below are the ones other designs look up. Rename or move
+one only together with what reads it; `scripts/tests/test_site_css.py` fails
+when one is missing.
+
+| Piece | Where, and its name |
+| --- | --- |
+| Colors, spacing, type, corners, shadows, speeds | `site/site.css`, the first `:root` block; dark values start with `--dark-` |
+| Icons | `site/doodles.html`, by `data-doodle`; their colors are the `.dd` lines of `site/site.css`, one rule to a line |
+| The mark | `site/logo.svg`: the two `brace` paths and the dot |
+| Fonts | `site/fonts/`: Fraunces for headings, Atkinson Hyperlegible Next for text |
+| Drawings | `site/art/` and `docs/diagrams/`; a `-stack` or `-narrow` copy fits a tall frame |
+| Words | A page's or tool's name is the first heading of its file in `docs/`; the headline is in `site/index.html`; the three answers are `DOORS` in `scripts/build_site.py` |
+
+The parts have one name each: a **card** (`.card`) is a box that holds text and
+sits flat; a **page** (`--page-paper`, `--page-ink`) is a sheet of the thesis,
+light in both themes; a **tag** (`.tag`) is a short label; the **check mark**
+(`--checkmark`) is sage; the **stage strip** (`.stage-strip`) shows how far
+along you are.
+
+What moves or is far away keeps the same rules, with these differences only:
+
+- **Film slows the speeds** by one factor for all three, so `--move` still
+  feels quickest and `--draw` slowest.
+- **Text grows as a set.** A slide or a frame multiplies the type steps by one
+  number; it does not choose sizes one by one.
+- **Depth still means "press this".** In a video only the button being pressed
+  casts a shadow; cards, pages and windows sit flat.
+- **A tall frame is a phone.** It stacks as the website does under 600 px:
+  words first, then one picture.
+
 ## The mark
 
 Two braces around a red dot: `site/logo.svg` is the original, and every other

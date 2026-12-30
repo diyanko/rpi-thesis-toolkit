@@ -149,6 +149,26 @@ class SiteCss(unittest.TestCase):
             if any(re.search(names, part) and "::" not in part for part in last):
                 self.assertNotRegex(block, r"(?<![\w-])(?:transform|transition|box-shadow):", f"{selector.strip()}: leave it to the shared press")
 
+    def test_names_other_designs_read_stay_put(self):
+        """Videos and slides are built from these files, by these names
+        (docs/project/components.md, "One design everywhere")."""
+        root = re.search(r":root\s*\{(.*?)\n\}", CSS, re.S)[1]
+        tokens = set(re.findall(r"--([\w-]+):", root))
+        for name in ("paper paper-2 card ink ink-soft muted line line-strong sage sage-wash blue blue-wash terra terra-wash plum "
+                     "plum-wash butter-wash rpi-red page-paper page-ink checkmark move grow draw radius sketch lift").split():
+            self.assertIn(name, tokens, f"site.css: --{name} left the first :root block")
+        icons = [line for line in CSS.splitlines() if re.match(r"\.dd\b", line)]
+        self.assertGreater(len(icons), 8)
+        for line in icons:
+            self.assertTrue(line.rstrip().endswith("}"), f"site.css: keep this icon rule on one line: {line}")
+        doodles = set(re.findall(r'<svg data-doodle="([\w-]+)"', (ROOT / "site/doodles.html").read_text(encoding="utf-8")))
+        self.assertLessEqual({"get-started", "writing", "citations", "submission", "settings-builder", "convert-to-latex",
+                              "check-your-thesis", "explain-my-error", "get-feedback", "update-your-thesis", "help"}, doodles)
+        for name in ("atkinson-hyperlegible-next-latin", "fraunces-600-latin", "fraunces-400-italic-latin"):
+            self.assertTrue((ROOT / f"site/fonts/{name}.woff2").is_file(), name)
+        for page in (ROOT / "docs").glob("*.md"):
+            self.assertRegex(page.read_text(encoding="utf-8"), r"(?m)^# \S", page.name)
+
     def test_printed_pages_use_the_same_colors(self):
         """The handout, poster and card (outreach.css) and the cheat sheet name the website's colors."""
         def tokens(text):
