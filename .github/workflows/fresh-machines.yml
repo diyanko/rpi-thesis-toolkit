@@ -5,6 +5,7 @@ name: Fresh-machine test
 # folder laid out like the ZIP. Each installs a small TeX Live and VS Code and
 # ends with the PDF. Then it runs again on a thesis that uses packages it did not
 # install and that has an old rpi-thesis.cls, beside a LaTeX that does not run,
+# after an install that was cut off, from a download server with a bad package,
 # and with last year's TeX Live: it must put each right by itself.
 # "older-latex" compiles the starter with the full TeX Live of an older Ubuntu,
 # the oldest LaTeX the starter supports.
@@ -25,6 +26,7 @@ on:
       - assets/**
       - scripts/build.py
       - starter/setup/**
+      - scripts/tests/broken_mirror.py
       - .vscode/**
       - .github/workflows/fresh-machines.yml
   schedule:
@@ -144,6 +146,14 @@ jobs:
           grep "ProvidesClass.* v99.0.0 " rpi-thesis.cls
           ls rpi-thesis-v*.cls
 
+      - name: Start a download server that hands out a bad package
+        shell: bash
+        run: |
+          python3 --version && python=python3 || python=python
+          $python scripts/tests/broken_mirror.py https://mirrors.mit.edu/CTAN amsmath > "$RUNNER_TEMP/mirror.log" 2>&1 &
+          sleep 5
+          curl -fsI -o /dev/null http://127.0.0.1:8099/systems/texlive/tlnet/install-tl.zip.sha512
+
       - name: Set up beside a LaTeX that does not run, for another editor (Mac, Linux)
         if: runner.os != 'Windows'
         shell: bash
@@ -151,9 +161,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/broken" "$RUNNER_TEMP/new-home"
           for name in latexmk biber pdflatex; do printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/broken/$name"; chmod +x "$RUNNER_TEMP/broken/$name"; done
           rm -rf "$RUNNER_TEMP/Thesis & Notes (1)/build"
+          # An earlier setup was cut off: half a LaTeX, which must not be used.
+          cp -R "$RUNNER_TEMP/broken" "$RUNNER_TEMP/half"
+          mkdir -p "$RUNNER_TEMP/new-home/texlive/rpi-thesis/bin" && mv "$RUNNER_TEMP/half" "$RUNNER_TEMP/new-home/texlive/rpi-thesis/bin/half"
+          touch "$RUNNER_TEMP/new-home/texlive/rpi-thesis.unfinished"
+          export RPI_SETUP_CTAN=http://127.0.0.1:8099
           HOME="$RUNNER_TEMP/new-home" PATH="$RUNNER_TEMP/broken:/usr/bin:/bin" RPI_SETUP_YES=e "$RUNNER_TEMP/Thesis & Notes (1)/${{ matrix.file }}" < /dev/null | tee "$RUNNER_TEMP/other.log"
           grep "VS Code is left out" "$RUNNER_TEMP/other.log"
-          test -d "$RUNNER_TEMP/new-home/texlive/rpi-thesis"
+          grep "Trying another" "$RUNNER_TEMP/other.log"
+          test -x "$(ls -d "$RUNNER_TEMP"/new-home/texlive/rpi-thesis/bin/*/latexmk)"
+          test ! -e "$RUNNER_TEMP/new-home/texlive/rpi-thesis.unfinished"
 
       - name: Set up beside a LaTeX that does not run, for another editor (Windows)
         if: runner.os == 'Windows'
@@ -165,12 +182,19 @@ jobs:
           move "C:\texlive\rpi-thesis" "C:\texlive\first" >nul
           rmdir /s /q "%RUNNER_TEMP%\Thesis & Notes (1)\build"
           set "PATH=%RUNNER_TEMP%\broken;%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\WindowsPowerShell\v1.0"
+          rem An earlier setup was cut off: half a LaTeX, which must not be used.
+          mkdir "C:\texlive\rpi-thesis\bin\windows"
+          for %%N in (tlmgr.bat latexmk.cmd biber.cmd pdflatex.cmd) do (echo @exit /b 1)> "C:\texlive\rpi-thesis\bin\windows\%%N"
+          type nul > "C:\texlive\rpi-thesis.unfinished"
+          set "RPI_SETUP_CTAN=http://127.0.0.1:8099"
           set "RPI_SETUP_YES=e"
           call "%RUNNER_TEMP%\Thesis & Notes (1)\${{ matrix.file }}" < NUL > "%RUNNER_TEMP%\other.log"
           if errorlevel 1 (type "%RUNNER_TEMP%\other.log" & exit /b 1)
           type "%RUNNER_TEMP%\other.log"
           findstr /c:"VS Code is left out" "%RUNNER_TEMP%\other.log" || exit /b 1
+          findstr /c:"Trying another" "%RUNNER_TEMP%\other.log" || exit /b 1
           findstr /c:"is not recognized" "%RUNNER_TEMP%\other.log" && exit /b 1
+          if exist "C:\texlive\rpi-thesis.unfinished" exit /b 1
           if not exist "C:\texlive\rpi-thesis\bin\windows\latexmk.exe" exit /b 1
           exit /b 0
 
