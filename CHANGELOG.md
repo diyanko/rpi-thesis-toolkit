@@ -11,6 +11,18 @@ those pages. Before updating, read
 
 Optional PDF tagging for screen readers.
 
+### 0.15.1, 30 Dec 2026
+
+**Changes your PDF?** No.
+
+- **Setup that was cut off now recovers.** If the window closed or the
+  computer slept while LaTeX was installing, opening the setup file again
+  blamed your thesis instead of finishing. It now starts LaTeX over.
+- On Windows, setup no longer stops at the download when Git or another
+  program puts its own `tar` before the one Windows has.
+- A setting that is misspelled in `metadata.tex` now points to the
+  [Title page builder](docs/settings-builder.md), its current name.
+
 ### 0.15.0, 25 Dec 2026
 
 **Changes your PDF?** By default, only bookmarks change. They now follow
