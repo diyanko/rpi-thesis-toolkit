@@ -300,6 +300,13 @@ def issue_link_problems(html, forms=ROOT / ".github/ISSUE_TEMPLATE"):
     return problems
 
 
+def raw_link_problems(html):
+    """Markdown link code a reader would see as text. Code samples may show it."""
+    text = re.sub(r"(?s)<(script|style|pre|code|textarea)\b.*?</\1>|<!--.*?-->|<[^>]+>", " ", html)
+    return [f"shows the code of a link instead of the link: {code}"
+            for code in re.findall(r"\[[^\[\]]{2,80}\]\((?:https?:|#|[\w./-]+\.(?:md|html|pdf)\b)[^)\s]*\)", text)]
+
+
 def page_weight(page):
     """Bytes a browser fetches before the page is usable (see PAGE_BUDGET)."""
     html = page.read_text(encoding="utf-8")
@@ -333,7 +340,7 @@ def validate(destination, search=()):
     pages = sorted(root.rglob("*.html"))
     for page in pages:   # feedback links open the form with its first answer chosen (FORM_PREFILL)
         html = page.read_text(encoding="utf-8")
-        errors += [f"{page.relative_to(root).as_posix()}: {problem}" for problem in issue_link_problems(html)]
+        errors += [f"{page.relative_to(root).as_posix()}: {problem}" for problem in issue_link_problems(html) + raw_link_problems(html)]
         for link in re.findall(r'class="page-feedback">[^<]*<a href="([^"]+)"', html):
             if link.startswith("https://docs.google.com/forms/") and "usp=pp_url" not in link:
                 errors.append(f"{page.relative_to(root).as_posix()}: the feedback link does not choose the form's first "

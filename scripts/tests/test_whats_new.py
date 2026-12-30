@@ -27,6 +27,10 @@ class WhatsNew(unittest.TestCase):
         news = whats_new(log("the build names an older TeX Live that drops a field, and how to fix it."))
         self.assertEqual(news["highlight"], "The build names an older TeX Live that drops a field")
 
+    def test_a_link_keeps_only_its_words(self):
+        news = whats_new(log("[Turn on tagging](docs/going-further.md#screen-readers)\n  with one line in `main.tex`. More."))
+        self.assertEqual(news["highlight"], "Turn on tagging with one line in main.tex")
+
     def test_versions_before_1_0_say_beta(self):
         news = whats_new(log("**Faster:** things."))
         self.assertEqual(news["beta"], " (beta)" if build_site.RELEASE_VERSION.startswith("0.") else "")

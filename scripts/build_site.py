@@ -323,9 +323,11 @@ def whats_new(text=None):
     if not item:
         return None
     # An item that starts with a bold label ("**Setup in one double-click:** ...")
-    # is summed up by that label; otherwise its first clause.
-    label = re.match(r"\*\*([^*]{3,60}?):?\*\*", item[1])
-    plain = re.sub(r"[*`]", "", " ".join((label[1] if label else item[1]).split())).rstrip(":")
+    # is summed up by that label; otherwise its first clause. The line is plain
+    # text, so a link keeps only its words.
+    words = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", item[1])
+    label = re.match(r"\*\*([^*]{3,60}?):?\*\*", words)
+    plain = re.sub(r"[*`]", "", " ".join((label[1] if label else words).split())).rstrip(":")
     cut = None if label else re.search(r"[,;.](\s|$)", plain[20:])
     plain = plain[: 20 + cut.start()] if cut else plain
     return {"version": RELEASE_VERSION, "beta": " (beta)" if RELEASE_VERSION.startswith("0.") else "",
