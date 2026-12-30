@@ -58,10 +58,13 @@ fi
 
 # What is here already
 [ -d /Library/TeX/texbin ] && PATH="$PATH:/Library/TeX/texbin"
-own_bin() { ls -d "$TL"/bin/* 2>/dev/null | head -1; }
+# While LaTeX is being installed, this file is there. Still there next time? Then a
+# closed window or a sleeping computer cut the install off: replace it.
+CUT="$TL.unfinished"
+own_bin() { [ -e "$CUT" ] || ls -d "$TL"/bin/* 2>/dev/null | head -1; }
 [ -n "$(own_bin)" ] && PATH="$(own_bin):$PATH"
 export PATH
-have_latex() { latexmk -v && biber --version && pdflatex --version; } >/dev/null 2>&1  # found, and it runs
+have_latex() { [ ! -e "$CUT" ] && latexmk -v && biber --version && pdflatex --version; } >/dev/null 2>&1  # found, and it runs
 find_code() {
   for app in "/Applications" "$HOME/Applications"; do
     CODE="$app/Visual Studio Code.app/Contents/Resources/app/bin/code"
@@ -151,6 +154,7 @@ install_latex() {
     find_server
     if [ -z "$(own_bin)" ]; then
       rm -rf "$TL" "$WORK"/install-tl-2*  # only ever a half-finished install by this file
+      mkdir -p "$(dirname "$TL")" && : > "$CUT"
       tar -xzf "$WORK/install-tl-unx.tar.gz" -C "$WORK" || stop "the LaTeX download could not be unpacked."
       cat > "$WORK/profile" <<PROFILE
 selected_scheme scheme-basic
@@ -166,11 +170,11 @@ tlpdbopt_autobackup 0
 PROFILE
       (cd "$WORK" && install-tl-2*/install-tl -profile profile -repository "$mirror" 2>&1) | progress "LaTeX itself   "
       [ "${PIPESTATUS[0]}" = 0 ] || { rm -rf "$TL"; continue; }
-      PATH="$(own_bin):$PATH"
+      rm -f "$CUT"; PATH="$(own_bin):$PATH"
     fi
     # shellcheck disable=SC2046  # one argument per package name
     set -- --repository "$mirror" install --force scheme-basic $(grep -v '^#' "$LIST")
-    tlmgr "$@" 2>&1 | progress "Thesis packages"
+    : > "$CUT"; tlmgr "$@" 2>&1 | progress "Thesis packages"; rm -f "$CUT"
     # tlmgr also succeeds when a package failed: ask what it would still install.
     if tlmgr --dry-run "$@" > "$WORK/left.log" 2>&1 && ! grep -q '\] install: ' "$WORK/left.log"; then break; fi
   done
@@ -252,7 +256,7 @@ for _ in $(seq 1 25); do
     say "  TeX Live has a new yearly edition. Replacing the LaTeX this file installed with it."
     rm -rf "$TL.old"; mv "$TL" "$TL.old" || stop "$TL could not be replaced. Close VS Code and open this file again."
     # The old one goes only once the new one is in; if that fails, it comes back.
-    trap 'rm -rf "$WORK"; [ ! -d "$TL.old" ] || [ -n "$(own_bin)" ] || { rm -rf "$TL"; mv "$TL.old" "$TL"; }' EXIT
+    trap 'rm -rf "$WORK"; [ ! -d "$TL.old" ] || [ -n "$(own_bin)" ] || { rm -rf "$TL" "$CUT"; mv "$TL.old" "$TL"; }' EXIT
     install_latex; last=""; continue
   fi
   package="$(awk -v f="/$file" '/^[^ \t].*:$/ {p = substr($0, 1, length($0) - 1)} /^[ \t]/ {if (substr($0, length($0) - length(f) + 1) == f) {print p; exit}}' "$WORK/search")"
