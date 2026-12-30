@@ -11,6 +11,19 @@ those pages. Before updating, read
 
 Optional PDF tagging for screen readers.
 
+### 0.15.2, 30 Dec 2026
+
+**Changes your PDF?** Yes, if it has figures, tables, block quotes, or long
+tables. Text near them can move up or down a little, so page breaks can shift.
+
+- **No more extra gap where you typed a figure or table.** It left an empty
+  line in the text there, even when the figure itself was on another page.
+- **A paragraph keeps its double spacing** when a figure, table, block quote,
+  or `longtable` follows it without a blank line in the source.
+- If you use the algorithm lines from `preamble.tex`, delete
+  `\AtBeginEnvironment{algorithm}{\singlespacing}`. The class now does
+  this, and that line adds the same extra gap.
+
 ### 0.15.1, 30 Dec 2026
 
 **Changes your PDF?** No.

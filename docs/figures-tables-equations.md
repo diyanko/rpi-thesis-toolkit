@@ -343,7 +343,7 @@ Use induction on $n$. \ldots
 
 <details id="add-an-algorithm"><summary>Add an algorithm</summary>
 
-The manual does not mention algorithms. Uncomment the four lines under
+The manual does not mention algorithms. Uncomment the three lines under
 "Algorithms" in `preamble.tex`: algorithms are numbered by chapter, with
 captions like figure captions, single-spaced, and not in the lists of tables
 or figures.

@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/30 v0.15.1 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/30 v0.15.2 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -111,8 +111,10 @@
 % lines instead of a line that runs into the right margin (manual 2.2: nothing
 % in the margins). Paragraphs that already fit are not changed.
 \setlength{\emergencystretch}{3em}
-\AtBeginEnvironment{quote}{\singlespacing}
-\AtBeginEnvironment{quotation}{\singlespacing}
+% \par first: without a blank line in the source, \singlespacing would set the
+% whole paragraph above the quotation single spaced.
+\AtBeginEnvironment{quote}{\par\singlespacing}
+\AtBeginEnvironment{quotation}{\par\singlespacing}
 % The space around displayed equations grows with the line spacing:
 % setspace already does this (\displayskipstretch), so it is not repeated
 % here. RPI's template scales it inside its own copy of setspace's code;
@@ -621,11 +623,14 @@
   \AddToHook{begindocument/end}{%
     \def\@makecaption{\@ifundefined{@captype}{\caption@makecaption}{\rpi@taggedcaption}}}
 \fi
-\AtBeginEnvironment{figure}{\singlespacing}
-\AtBeginEnvironment{table}{\singlespacing}
-\AtBeginEnvironment{longtable}{\singlespacing}
-\AtBeginEnvironment{sidewaysfigure}{\singlespacing}
-\AtBeginEnvironment{sidewaystable}{\singlespacing}
+% \setstretch, not \singlespacing: that also adds an empty line, which would
+% stay in the text where the float was typed. \@floatboxreset runs inside the
+% box of every float, also with [H], so the paragraph around it keeps its own
+% spacing. rotating's floats do not run it; a longtable is part of the text.
+\appto\@floatboxreset{\setstretch{1}}
+\AtBeginEnvironment{sidewaysfigure}{\setstretch{1}}
+\AtBeginEnvironment{sidewaystable}{\setstretch{1}}
+\AtBeginEnvironment{longtable}{\par\singlespacing}
 % One caption style for all tables and figures: in sentence case every
 % caption ends with a period; in title case all may go without (manual 2.4,
 % p. 18). At \begin{document} the class reads the lists the previous compile

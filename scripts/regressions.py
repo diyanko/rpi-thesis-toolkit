@@ -1296,6 +1296,50 @@ def _number_gaps(page):
     return gaps
 
 
+def case_float_spacing(proj, work):
+    """A figure or table used to leave an empty line in the text where it was typed.
+    Without a blank line above it, the whole paragraph there printed single spaced,
+    as it did above a block quote or a longtable."""
+    blocks = {
+        "figure": r"\begin{figure}[b]X\caption{A}\end{figure}",
+        "table": r"\begin{table}[b]\caption{A}X\end{table}",
+        "sidewaystable": r"\begin{sidewaystable}\caption{A}X\end{sidewaystable}",
+        "figure[H]": r"\begin{figure}[H]\caption{%s}\end{figure}" % ("inside " * 40),
+        "quote": r"\begin{quote}%s\end{quote}" % ("inside " * 40),
+        "quotation": r"\begin{quotation}%s\end{quotation}" % ("inside " * 40),
+        "longtable": r"\begin{longtable}{l}inside\\inside\\inside\end{longtable}",
+    }
+    cases = [(name, gap) for name in blocks for gap in ("\n\n", "\n")]
+    body = "".join("\\chapter{C}\n%s%s%s\n\n%s\n" % ("above " * 60, gap, blocks[name], "below " * 60)
+                   for name, gap in cases)
+    (proj / "floats.tex").write_text(
+        "\\documentclass{rpi-thesis}\n\\usepackage{float,longtable,rotating}\n"
+        "\\thesissetup{title={T}, author={A}, degree=doctoral, department={D},\n"
+        "  graduation-month=May, graduation-year={2027}}\n"
+        "\\begin{document}\n\\thesismainmatter\n%s\\end{document}\n" % body, encoding="utf-8")
+    code, out = latex(proj, work, name="floats.tex")
+    check(code == 0, "pdflatex exited %d: %s" % (code, tail(out)))
+    pages = [page for page in map(_chunks, PdfReader(str(proj / "floats.pdf")).pages)
+             if any("above" in text for _, _, text in page)]
+    check(len(pages) == len(cases), "expected one page per case, got %d" % len(pages))
+    wrong = []
+    for (name, gap), page in zip(cases, pages):
+        def lines(word):
+            return sorted({round(y, 1) for _, y, text in page if word in text}, reverse=True)
+        def pitches(ys):
+            return [a - b for a, b in zip(ys, ys[1:])]
+        above, below, inside = lines("above"), lines("below"), lines("inside")
+        body = pitches(above) + pitches(below)
+        if not inside:  # the float is elsewhere: nothing may show where it was typed
+            body.append(above[-1] - below[0])
+        where = "%s, %s" % (name, "blank line above" if gap == "\n\n" else "no blank line above")
+        if any(abs(p - 23.91) > 0.5 for p in body):
+            wrong.append("%s: body line pitches %s" % (where, sorted({round(p, 1) for p in body})))
+        if any(p > 17 for p in pitches(inside)):
+            wrong.append(where + ": its own text is not single spaced")
+    check(not wrong, "; ".join(wrong))
+
+
 def case_contents_stress(proj, work):
     """Requirements map stress test: numbers to 12.10.10.10 stay clear of the
     entry text, a contents over two pages, and single spacing in a longtable
@@ -1581,6 +1625,7 @@ def make_lists_auto(kind):
 
 
 register("contents-stress", case_contents_stress, tools=("pdflatex",), needs_pdf_text=True)
+register("float-spacing", case_float_spacing, tools=("pdflatex",), needs_pdf_text=True)
 register("seal-underscore", case_seal_underscore, tools=("pdflatex",), needs_pdf_text=True)
 for _kind in ("starter", "geometry", "newgeometry", "landscape"):
     register("layout-guard:" + _kind, make_layout_guard(_kind), tools=("pdflatex",))
