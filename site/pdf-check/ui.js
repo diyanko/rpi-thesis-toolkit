@@ -1026,9 +1026,9 @@
       if (names) names.textContent = "Chosen: " + chosen.slice(0, 5).map(function (c) { return c.path; }).join(", ") + (chosen.length > 5 ? ", and " + (chosen.length - 5) + " more" : "");
       var word = chosen.length === 1 && /\.docx?$/i.test(chosen[0].file.name);
       fail(word ? "Save it as a PDF first" : "Nothing to check here",
-           word ? "In Word, choose File, then Save As or Export, and pick PDF. Then choose that PDF. More in the"
+           word ? "In Word, choose File, then Save As or Export, and pick PDF. Then choose that PDF. More in"
                : (chosen.length > 1 ? "What you chose has no PDF, .tex, .bib, or .log file. " : chosen[0].file.name + " is not a PDF file. ") +
-                 "Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf. More in the",
+                 "Choose the PDF your editor made, often main.pdf, next to main.tex or under Download PDF on Overleaf. More in",
            checklist, "Submit your thesis");
       input.value = "";
       if (folder) folder.value = "";
@@ -1083,11 +1083,11 @@
       checked = null;
       if (error && error.message === "reader") {
         fail("The PDF reader did not start", location.protocol === "file:"
-          ? "This browser does not let a page opened from a file start the PDF reader. Open \"Check your thesis\" on the toolkit's website instead; your PDF still stays on your computer. Or check by eye with the"
-          : "It could not be loaded, perhaps because the connection dropped. Reload the page and try again, or check by eye with the",
+          ? "This browser does not let a page opened from a file start the PDF reader. Open \"Check your thesis\" on the toolkit's website instead; your PDF still stays on your computer. To check by eye, see"
+          : "It could not be loaded, perhaps because the connection dropped. Reload the page and try again. To check by eye, see",
           checklist, "Submit your thesis");
       } else if (error && error.name === "PasswordException") {
-        fail("This PDF has a password", name + " is protected, so the checker cannot open it. Check a copy saved without the password, as your editor makes it. More in the",
+        fail("This PDF has a password", name + " is protected, so the checker cannot open it. Check a copy saved without the password, as your editor makes it. More in",
              checklist, "Submit your thesis");
       } else {
         fail("This file could not be read as a PDF", name + " may be damaged or only partly saved. Compile again, then choose the new PDF. If it happens again, see",
