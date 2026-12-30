@@ -180,11 +180,13 @@ but does not contain it.
 \begin{document}
 \maketitle
 \tableofcontents
+\listoffigures
 \chapter{Introduction}
 """ + FILLER + r"""
 \section{Background}
 """ + FILLER + r"""
 \chapter{Results}
+\begin{figure}[h]\rule{2in}{1in}\caption{Map of the study sites}\end{figure}
 """ + FILLER + r"""
 \end{document}
 """),
