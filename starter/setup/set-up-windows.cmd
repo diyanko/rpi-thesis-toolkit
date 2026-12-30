@@ -32,6 +32,9 @@ if exist "%TL%\bin\windows\tlmgr.bat" goto :chosen
 mkdir "%SystemDrive%\texlive" >nul 2>&1
 if not exist "%SystemDrive%\texlive" set "TL=%LOCALAPPDATA%\texlive\rpi-thesis"
 :chosen
+rem While LaTeX is being installed, this file is there. Still there next time? Then a
+rem closed window or a sleeping PC cut the install off: replace it.
+set "CUT=%TL%.unfinished"
 if exist "%TL%\bin\windows\tlmgr.bat" set "PATH=%TL%\bin\windows;%PATH%"
 call :havelatex
 
@@ -119,9 +122,11 @@ set "RPI_SETUP_CTAN=%ANY%"
 for %%N in (200000 200000 20000 20000) do if not defined MIRROR call :mirror "%ANY%" %%N
 set "WHY=the LaTeX download did not answer. Check your internet connection."
 if not defined MIRROR goto :fail
-if exist "%TL%\bin\windows\tlmgr.bat" goto :packages
+if not exist "%CUT%" if exist "%TL%\bin\windows\tlmgr.bat" goto :packages
 rem Only ever a half-finished install by this file:
 if exist "%TL%" rmdir /s /q "%TL%"
+for %%D in ("%TL%\..") do if not exist "%%~fD" mkdir "%%~fD"
+type nul > "%CUT%"
 set "WHY=the LaTeX installer did not finish."
 set "TLDIR="
 for /d %%D in ("%WORK%\install-tl-2*") do set "TLDIR=%%D"
@@ -146,14 +151,17 @@ set "LABEL=LaTeX itself   "
 pushd "%WORK%"
 call "%TLDIR%\install-tl-windows.bat" -no-gui -profile "%WORK%\profile.txt" -repository "%MIRROR%" < nul 2>&1 | powershell -NoProfile -InputFormat None -Command "%PROGRESS%"
 popd
-if not exist "%TL%\bin\windows\tlmgr.bat" goto :nextserver
+rem The installer writes this log last, and only when it got that far.
+if not exist "%TL%\install-tl.log" goto :nextserver
 set "PATH=%TL%\bin\windows;%PATH%"
 :packages
 set "WHY=some LaTeX packages did not install."
 set "PACKAGES="
 for /f "usebackq eol=# delims=" %%L in ("%LIST%") do call set "PACKAGES=%%PACKAGES%% %%L"
 set "LABEL=Thesis packages"
+type nul > "%CUT%"
 call tlmgr --repository "%MIRROR%" install --force scheme-basic %PACKAGES% < nul 2>&1 | powershell -NoProfile -InputFormat None -Command "%PROGRESS%"
+del "%CUT%"
 rem tlmgr also succeeds when a package failed: ask what it would still install.
 set "LEFT="
 call tlmgr --repository "%MIRROR%" --dry-run install --force scheme-basic %PACKAGES% > "%WORK%\left.txt" 2>&1 < nul
@@ -318,6 +326,7 @@ exit /b 0
 rem HAVE_LATEX: the three programs are found, and run (MiKTeX's latexmk needs Perl)
 :havelatex
 set "HAVE_LATEX="
+if exist "%CUT%" exit /b 0
 call latexmk -v >nul 2>&1 < nul && call biber --version >nul 2>&1 < nul && call pdflatex --version >nul 2>&1 < nul && set "HAVE_LATEX=1"
 exit /b 0
 
@@ -328,7 +337,8 @@ for /f "usebackq delims=" %%U in (`curl.exe -fsIL --max-time 30 -o NUL -w "%%{ur
 if not defined URL exit /b 1
 curl.exe -fsL --speed-limit %~2 --speed-time 15 -o "%WORK%\install-tl.zip" "%URL%"
 if errorlevel 1 exit /b 1
-tar -xf "%WORK%\install-tl.zip" -C "%WORK%"
+rem Windows' own tar: one that Git or another program put first cannot read a ZIP.
+"%SystemRoot%\System32\tar.exe" -xf "%WORK%\install-tl.zip" -C "%WORK%"
 if errorlevel 1 exit /b 1
 set "MIRROR=%URL:/install-tl.zip=%"
 exit /b 0
@@ -356,6 +366,8 @@ echo choose Extract All, and open this file in the new folder.
 if not defined RPI_SETUP_YES pause
 exit /b 1
 :fail
+if exist "%CUT%" if exist "%TL%" rmdir /s /q "%TL%"
+if exist "%CUT%" if not exist "%TL%" del "%CUT%"
 if exist "%TL%.old" if not exist "%TL%\bin\windows\tlmgr.bat" (
   if exist "%TL%" rmdir /s /q "%TL%"
   move "%TL%.old" "%TL%" >nul
