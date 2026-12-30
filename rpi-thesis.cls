@@ -24,7 +24,7 @@
 % 1. Identity and options. Rules: page-size, font (12 pt, US letter)
 % ---------------------------------------------------------------------------
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{rpi-thesis}[2026/12/25 v0.15.0 RPI community thesis starter]
+\ProvidesClass{rpi-thesis}[2026/12/30 v0.15.1 RPI community thesis starter]
 % Every compile says which version this is and where the newest one lives.
 \typeout{rpi-thesis \csname ver@rpi-thesis.cls\endcsname. Newest version:^^J
   https://diyanko.github.io/rpi-thesis-toolkit/downloads/rpi-thesis.cls}
@@ -828,9 +828,9 @@
     unknown .code:n =
       { \ClassError{rpi-thesis}{Unknown~setting~
           "\l_keys_key_str"~in~metadata.tex.~Check~its~spelling~against~
-          the~guide:~Settings~builder,~"All~thesis~settings"}
+          the~guide:~Title~page~builder,~"All~thesis~settings"}
           {Check~its~spelling~in~the~thesissetup~braces~of~metadata.tex.~
-           Every~setting~is~listed~in~the~guide:~Settings~builder,~
+           Every~setting~is~listed~in~the~guide:~Title~page~builder,~
            "All~thesis~settings".} },
   }
 \cs_new_protected:Npn \rpi_list_unknown:

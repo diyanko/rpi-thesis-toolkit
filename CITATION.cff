@@ -12,8 +12,8 @@ abstract: >-
 authors:
   - given-names: Diyanko
     family-names: Bhowmik
-version: 0.15.0
-date-released: 2026-12-25
+version: 0.15.1
+date-released: 2026-12-30
 license: MIT
 identifiers:
   - type: doi

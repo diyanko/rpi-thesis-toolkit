@@ -90,7 +90,7 @@ the Overleaf link in the next one to the new tag, and build_site.py stops if the
 do not match the release (AGENTS.md, "Shipping"). The landing
 page's computer card opens this step. -->
 
-<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.15.0/rpi-thesis-starter-v0.15.0.zip">Download the starter (ZIP)</a></p>
+<p class="tool-actions"><a class="button" data-icon="download" href="https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.15.1/rpi-thesis-starter-v0.15.1.zip">Download the starter (ZIP)</a></p>
 
 No account needed. Want your title page filled in already? Download it from
 the [Title page builder](settings-builder.md) instead.
@@ -162,8 +162,9 @@ the [Title page builder](settings-builder.md) instead.
 - **Keep the setup file.** It also repairs and updates: open it again when
   LaTeX says a file ending in `.sty` is not found, or to get the newest
   formatting.
-- **Setup stopped?** The window says why. Open the file again, and it goes on
-  where it stopped. Asking for help? Send along `build/setup-log.txt`.
+- **Setup stopped, or the window closed too early?** Open the file again. It
+  goes on, or starts over if it was cut off. Asking for help? Send along
+  `build/setup-log.txt`.
 - **To remove LaTeX,** open **TeX Live** in the Windows Start menu and choose
   **Uninstall TeX Live**, then delete the `texlive` folder on drive C. On
   macOS and Linux, delete the `texlive` folder in your home folder. Your
@@ -301,9 +302,9 @@ Overleaf is a website that is editor and LaTeX in one. There is nothing to
 download.
 
 1. Sign in to [Overleaf](https://www.overleaf.com/); the free plan is enough to start.
-2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.15.0%2Frpi-thesis-overleaf-v0.15.0.zip)**.
+2. **[Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fdiyanko%2Frpi-thesis-toolkit%2Freleases%2Fdownload%2Fv0.15.1%2Frpi-thesis-overleaf-v0.15.1.zip)**.
    Or upload the
-   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.15.0/rpi-thesis-overleaf-v0.15.0.zip)
+   [Overleaf ZIP](https://github.com/diyanko/rpi-thesis-toolkit/releases/download/v0.15.1/rpi-thesis-overleaf-v0.15.1.zip)
    yourself: **New project → Upload project**
    ([Overleaf's steps](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project)).
    Safari unzipped it? Right-click the folder → **Compress**.
