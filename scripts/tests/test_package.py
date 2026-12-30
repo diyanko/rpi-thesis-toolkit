@@ -203,6 +203,19 @@ class SetupScripts(unittest.TestCase):
         self.assertLess(unix_text.index("ask yYeEnN"), unix_text.index("curl "))
         self.assertLess(win_text.index("choice /c YEN"), win_text.index("curl.exe "))
 
+    def test_website_pages_named_in_shipped_files_exist(self):
+        site = "https://diyanko.github.io/rpi-thesis-toolkit/"
+        for source in [*package.FILES, *package.STARTER_FILES.values()]:
+            path = self.root / source
+            if path.suffix not in (".cls", ".tex", ".sh", ".cmd", ".md", ".html", ".py", ".json", ""):
+                continue
+            text = path.read_text(encoding="utf-8")
+            for page in re.findall(re.escape(site) + r"([\w/-]+)\.html", text):
+                folder, _, name = page.rpartition("/")
+                markdown = {"guide": f"docs/{name}.md", "project": f"docs/project/{name}.md"}.get(folder, "")
+                known = page == "project/changelog" or (markdown and (self.root / markdown).is_file())
+                self.assertTrue(known, f"{source}: {site}{page}.html is not a page")
+
     def test_the_starter_references_open_without_a_warning(self):
         # VS Code's LaTeX Workshop reads an @ in a comment as an entry, fails on it,
         # marks the file, and offers no citation keys.

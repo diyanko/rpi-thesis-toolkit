@@ -271,7 +271,7 @@ if [ -s build/main.pdf ] && ! grep -qE "^!|^[^ ]+:[0-9]+: " build/main.log; then
 else
   title "Setup is done, but this thesis has a LaTeX error."
   say "The Check your thesis page finds the first one and says what to do. Drop this folder there:"
-  say "  https://diyanko.github.io/rpi-thesis-toolkit/check-your-thesis.html"
+  say "  https://diyanko.github.io/rpi-thesis-toolkit/guide/check-your-thesis.html"
   [ -n "$old_class" ] && say "Did it compile before this update? To go back, delete rpi-thesis.cls and rename $old_class to rpi-thesis.cls."
   [ -n "$YES" ] && { tail -20 "$WORK/build.log"; exit 1; }
 fi
