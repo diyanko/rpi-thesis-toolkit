@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, validate, validate_search
+from site_checks import PAGE_BUDGET, PageLinks, SearchSections, answer_fields, issue_link_problems, page_weight, raw_link_problems, validate, validate_search
 import build_site
 from build_site import FORM_PREFILL, MONO_RULE, Site, captions, css_without_comments, keep_short_code, prefilled, share_button, write_llms
 from types import SimpleNamespace
@@ -305,6 +305,10 @@ class ServedFiles(unittest.TestCase):
             self.assertIn("first answer", " ".join(validate(Path(folder))[0]))
             page.write_text('<!doctype html><title>a</title><p class="page-feedback">Wrong? <a href="' + prefilled(form, "feedback") + '">Send a note</a></p>')
             self.assertNotIn("first answer", " ".join(validate(Path(folder))[0]))
+
+    def test_link_code_a_reader_would_see_is_found(self):
+        self.assertEqual(raw_link_problems("<p><a href='x.html'>Fine</a>, [1] (see) and <code>[a link](x.md)</code></p>"), [])
+        self.assertEqual(len(raw_link_problems("<p>[Turn on tagging](docs/going-further.md#tags) now</p>")), 1)
 
     def test_issue_links_open_a_form_and_fill_only_its_fields(self):
         repo = "https://github.com/o/r"
