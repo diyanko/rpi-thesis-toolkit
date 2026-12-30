@@ -176,7 +176,7 @@
     "undefined-multirow": ["add", ["\\usepackage{multirow}"]],
     "undefined-subcaption": ["uncomment", ["\\usepackage[subrefformat=parens]{subcaption}"]],
     "undefined-algpseudocode": ["uncomment", ["\\usepackage[chapter]{algorithm}", "\\usepackage{algpseudocode}",
-      "\\captionsetup[algorithm]{labelsep=colon,font=bf}", "\\AtBeginEnvironment{algorithm}{\\singlespacing}"]],
+      "\\captionsetup[algorithm]{labelsep=colon,font=bf}"]],
     "undefined-listings": ["uncomment", ["\\usepackage{listings}", "\\lstset{basicstyle=\\small\\ttfamily\\setstretch{1}}",
       "\\lstset{breaklines=true,showstringspaces=false}", "\\captionsetup[lstlisting]{font+=singlespacing}"]]
   };
