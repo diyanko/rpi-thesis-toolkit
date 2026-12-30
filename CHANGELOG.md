@@ -20,6 +20,8 @@ Optional PDF tagging for screen readers.
   blamed your thesis instead of finishing. It now starts LaTeX over.
 - On Windows, setup no longer stops at the download when Git or another
   program puts its own `tar` before the one Windows has.
+- When your thesis has a LaTeX error, the setup window's link to
+  [Check your thesis](docs/check-your-thesis.md) opens that page again.
 - A setting that is misspelled in `metadata.tex` now points to the
   [Title page builder](docs/settings-builder.md), its current name.
 

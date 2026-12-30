@@ -282,7 +282,7 @@ goto :open
 echo.
 echo Setup is done, but this thesis has a LaTeX error.
 echo The Check your thesis page finds the first one and says what to do. Drop this folder there:
-echo   https://diyanko.github.io/rpi-thesis-toolkit/check-your-thesis.html
+echo   https://diyanko.github.io/rpi-thesis-toolkit/guide/check-your-thesis.html
 if defined OLDCLASS echo Did it compile before this update? To go back, delete rpi-thesis.cls and
 if defined OLDCLASS echo rename %OLDCLASS% to rpi-thesis.cls.
 if defined RPI_SETUP_YES type "%WORK%\build.log"
