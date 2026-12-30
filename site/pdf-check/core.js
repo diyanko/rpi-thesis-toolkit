@@ -681,8 +681,9 @@
         // otherwise the title goes on (it may end in a year) on the next line.
         var atColumn = function (line) { return column !== null && column - line.right <= limits.column; };
         var first = p.lines[0];
-        // A later page continues the contents only if most of its lines are entries.
-        if (i > tocStart && ((opens(p) && !(ENTRY.test(first.text) && atColumn(first)) && !wrapped(first)) ||
+        // A later page continues the contents only if most of its lines are
+        // entries and it is not a list of tables or figures, whatever its capitals.
+        if (i > tocStart && (LIST_PAGE.test(top(p)) || (opens(p) && !(ENTRY.test(first.text) && atColumn(first)) && !wrapped(first)) ||
             p.lines.filter(function (l) { return entryLike(l.text); }).length * 2 < p.lines.length)) break;
         tocEnd = i;
         p.lines.forEach(function (line, k) {
